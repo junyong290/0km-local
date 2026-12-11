@@ -37,6 +37,7 @@ const matches=peaks.map(({index,r},i)=>{
 })
 fs.writeFileSync(file('matches.json'),JSON.stringify(matches,null,2))
 console.log(matches)
+if(process.argv.includes('--audio-only'))process.exit(0)
 const take=fs.readdirSync(root).filter(x=>x.startsWith('take-')).sort().at(-1)
 const shift=Number(fs.readFileSync(file(take+'/offset.txt')))
 assert(Number.isFinite(shift))

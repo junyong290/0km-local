@@ -27,8 +27,15 @@ class SchoolFeaturesTest {
 
   LiveFlowTest.Person admin() throws Exception {
     String path = System.getenv("ZKM_V5_TEST_ADMIN_FILE");
-    Assumptions.assumeTrue(path != null, "Requires configured QA admin");
-    var creds = LiveFlowTest.json.readTree(Path.of(path).toFile());
+    String temporary = System.getenv("ZKM_CHECK_OPERATOR");
+    Assumptions.assumeTrue(path != null || temporary != null, "Requires configured QA admin");
+    if (temporary != null) {
+      assertEquals("13388", System.getenv("ZKM_V5_DB_PORT"));
+      assertEquals("18389", System.getenv("ZKM_V5_SERVER_PORT"));
+    }
+    var creds = temporary == null
+        ? LiveFlowTest.json.readTree(Path.of(path).toFile())
+        : LiveFlowTest.json.readTree(temporary);
     var p = new LiveFlowTest.Person();
     var me =
         p.call(

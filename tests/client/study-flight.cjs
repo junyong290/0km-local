@@ -92,7 +92,8 @@ async function dismissAlerts(page){
   const notice=page.locator('.study-alerts button')
   if(await notice.count())await notice.first().click({timeout:15000})
 }
-;(async()=>{
+module.exports={call,prepare,accounts,cleanup,setBooking:path=>{booking=path}}
+if(require.main===module)(async()=>{
   const browser=await chromium.launch({channel:process.env.ZERO_BROWSER_CHANNEL||'chrome',headless:true,timeout:120000,
     ...(process.env.ZERO_BROWSER_PATH?{executablePath:process.env.ZERO_BROWSER_PATH}:{})})
   const context=async()=>{const c=await browser.newContext({viewport:{width:1366,height:820},timezoneId:'UTC',reducedMotion:'reduce'});c.setDefaultTimeout(90000);return c}

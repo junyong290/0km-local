@@ -62,10 +62,15 @@ try {
   if($Check -and !$ServeOnly){
     $env:ZKM_V5_LIVE_TEST='true'
     $env:ZKM_V5_DB_PASSWORD=[IO.File]::ReadAllText((Join-Path $state 'app.pass')).Trim()
+    $previousMavenOpts=$env:MAVEN_OPTS
     try {
-      & $mvn @options test
+      # Bound both JVMs. The API, database and browser may already be resident.
+      $limits='-Xms32m -Xmx256m -XX:ActiveProcessorCount=2 -XX:+UseSerialGC'
+      $env:MAVEN_OPTS="$previousMavenOpts $limits"
+      & $mvn @options '-DforkCount=1' '-DreuseForks=true' "-DargLine=$limits" test
       if($LASTEXITCODE){throw 'Studio verification failed'}
     } finally {
+      $env:MAVEN_OPTS=$previousMavenOpts
       Remove-Item Env:ZKM_V5_DB_PASSWORD,Env:ZKM_V5_LIVE_TEST -ErrorAction SilentlyContinue
     }
   }

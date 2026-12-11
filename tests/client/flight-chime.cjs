@@ -3,6 +3,9 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 
+exports.instrument = async p => {
+  await p.addInitScript(recordEvents)
+}
 exports.observe = async (p,out) => {
   const requests=[]
   p.on('request',r=>{
@@ -15,36 +18,9 @@ exports.observe = async (p,out) => {
     const response=await route.fetch(), trip=await response.json()
     await route.fulfill({response,json:{...trip,phase}})
   })
-  await p.addInitScript(()=>{
-    const evidence=window.evidence={bells:[],films:[],finished:[]}
-    const start=AudioBufferSourceNode.prototype.start,connect=AudioNode.prototype.connect
-    const gains=new WeakMap()
-    AudioNode.prototype.connect=function(to){
-      if(this instanceof AudioBufferSourceNode && to instanceof GainNode)gains.set(this,to)
-      return connect.apply(this,arguments)
-    }
-    AudioBufferSourceNode.prototype.start=function(){
-      if(Math.abs(this.buffer?.duration-3.144)<.002){
-        const v=document.querySelector('.flight-film video')
-        const row={src:v && new URL(v.currentSrc).pathname,mediaTime:v?.currentTime,
-          at:performance.now(),audio:this.context.currentTime,rate:this.playbackRate.value,
-          loop:this.loop,duration:this.buffer.duration,channels:this.buffer.numberOfChannels,
-          gain:gains.get(this)?.gain.value}
-        evidence.bells.push(row)
-        this.addEventListener('ended',()=>{row.endedAfter=this.context.currentTime-row.audio})
-      }
-      return start.apply(this,arguments)
-    }
-    for(const type of ['playing','ended'])document.addEventListener(type,e=>{
-      const v=e.target
-      if(!(v instanceof HTMLVideoElement)||!v.closest('.flight-film'))return
-      const entry={src:new URL(v.currentSrc).pathname,at:performance.now(),time:v.currentTime,
-        duration:v.duration,rate:v.playbackRate,muted:v.muted}
-      if(type==='ended')evidence.finished.push(entry)
-      else evidence.films.push(entry)
-    },true)
-  })
-  return async btn=>{
+  await exports.instrument(p)
+  return run
+  async function run(btn){
     await p.waitForFunction(()=>evidence.bells.length===1)
     phase='CRUISE'
     await p.waitForFunction(()=>evidence.bells[0]?.endedAfter,null,{timeout:50000})
@@ -109,3 +85,33 @@ exports.observe = async (p,out) => {
     console.log('PASS one full stereo chime on each live boundary',proof.bells)
   }
 }
+
+function recordEvents(){
+    const evidence=window.evidence={bells:[],films:[],finished:[]}
+    const start=AudioBufferSourceNode.prototype.start,connect=AudioNode.prototype.connect
+    const gains=new WeakMap()
+    AudioNode.prototype.connect=function(to){
+      if(this instanceof AudioBufferSourceNode && to instanceof GainNode)gains.set(this,to)
+      return connect.apply(this,arguments)
+    }
+    AudioBufferSourceNode.prototype.start=function(){
+      if(Math.abs(this.buffer?.duration-3.144)<.002){
+        const v=document.querySelector('.flight-film video')
+        const row={src:v && new URL(v.currentSrc).pathname,mediaTime:v?.currentTime,
+          at:performance.now(),audio:this.context.currentTime,rate:this.playbackRate.value,
+          loop:this.loop,duration:this.buffer.duration,channels:this.buffer.numberOfChannels,
+          gain:gains.get(this)?.gain.value}
+        evidence.bells.push(row)
+        this.addEventListener('ended',()=>{row.endedAfter=this.context.currentTime-row.audio})
+      }
+      return start.apply(this,arguments)
+    }
+    for(const type of ['playing','ended'])document.addEventListener(type,e=>{
+      const v=e.target
+      if(!(v instanceof HTMLVideoElement)||!v.closest('.flight-film'))return
+      const entry={src:new URL(v.currentSrc).pathname,at:performance.now(),time:v.currentTime,
+        duration:v.duration,rate:v.playbackRate,muted:v.muted}
+      if(type==='ended')evidence.finished.push(entry)
+      else evidence.films.push(entry)
+    },true)
+  }
