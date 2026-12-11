@@ -1,0 +1,164 @@
+{
+  "slots": {
+    "kind": {
+      "giraffe": "루",
+      "boy": "하루",
+      "girl": "이솔",
+      "sheep": "모리"
+    },
+    "hair": {
+      "crop": "숏컷",
+      "bob": "단발",
+      "braid": "양갈래"
+    },
+    "hairColor": {
+      "282135": "흑단",
+      "503137": "밤색",
+      "836993": "라벤더",
+      "854326": "캐러멜",
+      "bf734b": "구리",
+      "e6bf81": "금빛"
+    },
+    "skin": {
+      "794833": "밤색",
+      "auto": "기본색",
+      "ffd3af": "살구",
+      "b87852": "황토",
+      "f5e7d6": "크림"
+    },
+    "iris": {
+      "396291": "청색",
+      "37887d": "비취",
+      "88502f": "호박",
+      "74509d": "자수정",
+      "49291c": "에스프레소"
+    },
+    "face": {
+      "normal": "차분한 눈",
+      "smile": "웃는 눈"
+    },
+    "top": {
+      "basic": "기본 재킷",
+      "hood": "후드티",
+      "coat": "겨울 코트",
+      "star": "별빛 여행복"
+    },
+    "color": {
+      "225847": "소나무",
+      "384469": "밤하늘",
+      "936491": "자두",
+      "21665b": "숲",
+      "ad4635": "단풍",
+      "d89832": "꿀빛",
+      "3155ab": "코발트",
+      "344e88": "인디고"
+    },
+    "pants": {
+      "344457": "남색",
+      "638075": "세이지",
+      "805542": "갈색",
+      "b55727": "테라코타",
+      "ed9027": "귤빛",
+      "fff0d7": "양털"
+    },
+    "shoes": {
+      "273243": "먹색",
+      "914f3c": "가죽",
+      "d4b980": "모래",
+      "ffe4bf": "바닐라",
+      "29498e": "블루",
+      "573b2d": "코코아"
+    },
+    "hat": {
+      "none": "벗기",
+      "beanie": "비니",
+      "beret": "베레모",
+      "roll": "두루마리 모자"
+    },
+    "neck": {
+      "none": "없음",
+      "scarf": "목도리"
+    },
+    "bag": {
+      "none": "없음",
+      "pack": "여행 백팩"
+    },
+    "eyes": {
+      "none": "없음",
+      "glasses": "안경"
+    },
+    "audio": {
+      "none": "없음",
+      "headset": "헤드셋"
+    },
+    "pin": {
+      "badge": "금빛 배지",
+      "none": "없음"
+    },
+    "study": {
+      "Study": "기본 자세",
+      "Read": "읽기",
+      "Write": "필기",
+      "Type": "타자"
+    }
+  },
+  "rules": {
+    "pack": {
+      "metric": "trips",
+      "min": 1,
+      "label": "첫 여행 완료"
+    },
+    "beret": {
+      "metric": "paris",
+      "min": 1,
+      "label": "파리 여행 완료"
+    },
+    "headset": {
+      "metric": "hours",
+      "min": 10,
+      "label": "공부 10시간"
+    },
+    "coat": {
+      "metric": "hours",
+      "min": 30,
+      "label": "공부 30시간"
+    },
+    "roll": {
+      "metric": "louvre",
+      "min": 1,
+      "label": "루브르 방문"
+    },
+    "star": {
+      "metric": "hours",
+      "min": 100,
+      "label": "공부 100시간"
+    },
+    "beanie": {
+      "price": 30,
+      "label": "30 P"
+    },
+    "scarf": {
+      "price": 20,
+      "label": "20 P"
+    }
+  },
+  "defaults": {
+    "kind": "boy",
+    "hair": "crop",
+    "hairColor": "854326",
+    "skin": "auto",
+    "iris": "49291c",
+    "face": "normal",
+    "top": "basic",
+    "color": "3155ab",
+    "pants": "b55727",
+    "shoes": "ffe4bf",
+    "hat": "none",
+    "neck": "none",
+    "bag": "none",
+    "eyes": "none",
+    "audio": "none",
+    "pin": "none",
+    "study": "Study"
+  }
+}

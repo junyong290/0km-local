@@ -1,0 +1,94 @@
+/* The rim is a static pair of glints. Only small HUD surfaces sample the backdrop. */
+:root {
+  --hud-surface: linear-gradient(137deg,#ffffff17,transparent 37%,#a0c9d40a 77%,#fff1de12),rgb(17 29 35 / .68);
+  --hud-filter: blur(11px) saturate(122%);
+  --hud-line: #effaff48;
+  --hud-depth: inset 0 1px 0 #ffffff54,inset 1px 0 0 #fff2,inset 0 -1px 1px #a8d3ff30,0 5px 19px #23232929;
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  :root {--hud-filter:none;--hud-surface:var(--graphite);--hud-depth:none;--hud-line:#fff}
+}
+@supports not (backdrop-filter:blur(1px)){:root{--hud-surface:#232329f5}}
+html body :is(.air-player .air-id,.air-player .air-clock,.air-player .air-data,.air-player .air-tools,
+.air-player .air-settings,.air-player .air-show,.air-player .air-mix-panel,.air-player .air-map,
+.room .hud,.room .room-panel,.room .room-note,.boarding-bar .boarding-route,.boarding-bar .glass-icon,
+.boarding-dock .boarding-caption,.boarding-dock .boarding-actions,.boarding-viewport .front-view,
+.boarding-viewport .personal>summary,.boarding-viewport .personal>div,.boarding-popover,.cabin-zoom,
+.boarding-bar .boarding-effects>summary) {
+  color:#fff; background:var(--hud-surface);border:1px solid var(--hud-line);
+  border-top-color:color-mix(in srgb,var(--hud-line),white 26%);
+  box-shadow:var(--hud-depth);backdrop-filter:var(--hud-filter);
+  -webkit-backdrop-filter:var(--hud-filter);
+  border-radius:16px;font-variant-numeric:tabular-nums;
+}
+html body :is(.boarding-bar .glass-icon,.air-player .air-show){border-radius:50%}
+/* Small controls use the same tinted highlights without stacking a separate
+   backdrop pass per icon. Larger readouts retain live frosted glass. */
+html body :is(.journey-prep,.air-player) :is(.glass-icon,.scene-full,.front-view,.personal>summary,.boarding-effects>summary) {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+html body :is(.journey-prep,.air-player)
+  :is(.glass-icon,.scene-full,.front-view,.personal>summary,.boarding-effects>summary) {
+  background:linear-gradient(145deg,#ffffff22,transparent 42%,#d5e6ec0b 80%,#fff6dd20),rgb(20 33 41 / .82);
+}
+.sky-choice{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:white}
+.sky-choice select {background:#232329;color:white;border:1px solid #ffffff59;padding:7px;border-radius:9px;font:inherit;cursor:pointer}
+.sky-choice option{background:#232329;color:white}
+.journey-prep .boarding-bar .scene-full{margin-left:0}
+html body .boarding-viewport .boarding-status{top:22%;bottom:auto;height:auto;width:fit-content;pointer-events:auto}
+@media(max-width:540px){
+ .journey-prep .boarding-bar{gap:5px;inset-inline:8px}
+ .journey-prep .boarding-route{min-width:0;overflow:hidden;white-space:nowrap}
+ .journey-prep .boarding-route small,.journey-prep .boarding-route svg{display:none}
+}
+.sky-choice{padding:6px 10px}
+:is(.hud,.air-tools,.boarding-dock,.seat-look-tools,.boarding-bar,.air-settings) :is(button,select,summary):focus-visible{outline:3px solid #ffcd80;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ html :is(.hud,.air-tools,.boarding-dock,.seat-look-tools) button{transition:background-color .14s,scale .14s,border-color .14s}
+ html :is(.hud,.air-tools,.boarding-dock,.seat-look-tools) button:active{scale:.97}
+ html :is(.room-panel,.air-settings,.boarding-popover,.personal[open]>div,.air-mix-panel){animation:hud-in .16s ease-out}
+}
+@keyframes hud-in {from{opacity:0;translate:0 4px}}
+@media(max-width:700px){
+ .room .hud-tr{flex-wrap:wrap;max-width:52%}
+ .boarding-viewport .personal>div{max-height:min(58svh,330px);overflow:auto}
+}
+
+/* Pale glass on paper, smoked glass over moving imagery. Text stays opaque. */
+:root{
+  --paper-glass:linear-gradient(134deg,#ffffff70,transparent 45%,#f3f0ea1a),rgb(255 253 248 / .76);
+  --paper-edge:1px solid #23232938;
+  --paper-depth:inset 0 1px 0 #fff,inset 1px 0 0 #fffc,inset 0 -1px 1px #ede9e4,0 10px 32px #23232910;
+  --hud-surface:linear-gradient(135deg,#ffffff18,transparent 46%,#f3f0ea12),rgb(13 29 33 / .77);
+}
+
+html body :is(.topbar,.surface,.sf-sheet,.form-card,.destination-plan,.space-card,.detail-panel,.atelier .closet,dialog){
+  background:var(--paper-glass);border:var(--paper-edge);box-shadow:var(--paper-depth);
+  backdrop-filter:var(--hud-filter);-webkit-backdrop-filter:var(--hud-filter)
+}
+html body .topbar{border-width:0 0 1px;box-shadow:inset 0 -1px #ffffffad,0 3px 18px #23232908}
+html body :is(.surface,.sf-sheet,.form-card,.destination-plan,.detail-panel,.closet,dialog){border-radius:22px}
+html body :is(.surface,.sf-sheet,.closet) .surface{background:transparent;box-shadow:none;backdrop-filter:none;border-width:1px 0 0;border-radius:0}
+html body :is(.wrap,.atelier,dialog) :is(input:not([type=range],[type=checkbox],[type=radio],[type=color]),textarea,select):not(.journey-prep *,.air-player *,.room *){
+  background-color:#fffaf6ba;color:var(--graphite);border:1px solid #23232968;box-shadow:inset 0 1px 3px #2323290c,0 1px 0 #fff;border-radius:12px
+}
+html body :is(.btn,.sf-actions button,.sf-primary,.stage-primary,.stage-secondary,.account-link,.closet button){
+  box-shadow:inset 0 1px #ffffff55,0 2px 7px #23232910
+}
+html body :is(.btn.outline,.account-link){background-color:#fff9;border:var(--paper-edge)}
+html body :is(.air-player,.room,.journey-prep) :is(.boarding-error,.room-loading,.walk-pad,.air-message,.air-nav>.air-switch,.air-seat-note,.air-settings,.air-data,.air-map,.air-tools,.air-id,.air-clock,.seat-pin,.plane-zone-bar){
+  color:white;background:var(--hud-surface);border:1px solid var(--hud-line);box-shadow:var(--hud-depth);
+  backdrop-filter:var(--hud-filter);-webkit-backdrop-filter:var(--hud-filter)
+}
+html body :is(.boarding-actions,.air-tools,.hud,.room-panel,.air-settings,.boarding-popover) :is(button,select){backdrop-filter:none;-webkit-backdrop-filter:none}
+html body :is(.boarding-caption,.air-id,.air-clock,.room-panel,.hud,.air-data) small{color:var(--cloud);opacity:1}
+html body :is(button,summary,a,input,textarea,select,[tabindex]):focus-visible{outline:3px solid var(--apricot);outline-offset:3px;box-shadow:0 0 0 2px var(--graphite)}
+html body :is(input,select,textarea)[aria-invalid=true]{border-color:#a1382e;outline:2px solid #b6413738}
+html body button:disabled{cursor:not-allowed}
+html body dialog::backdrop{background:#23232961}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  :root{--paper-glass:#fffdf8;--paper-edge:1px solid var(--muted);--hud-surface:var(--graphite);--hud-filter:none}
+  html body :is(.journey-prep,.air-player) :is(.glass-icon,.scene-full,.front-view,.personal>summary,.boarding-effects>summary){background:var(--graphite)}
+}
+@media(forced-colors:active){html body :is(button,select,input,dialog,.surface,.sf-sheet){border:1px solid ButtonText}}

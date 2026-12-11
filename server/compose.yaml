@@ -1,0 +1,16 @@
+name: zkm-v5-studio
+services:
+  mysql:
+    image: mysql:8.4.13
+    environment:
+      MYSQL_DATABASE: zkm_v5_studio
+      MYSQL_USER: zkm_v5_app
+      MYSQL_PASSWORD: ${ZKM_V5_DB_PASSWORD:?set a new app password}
+      MYSQL_ROOT_PASSWORD: ${ZKM_V5_DB_ROOT_PASSWORD:?set a new root password}
+    ports:
+      - "127.0.0.1:13385:3306"
+    volumes:
+      - studio_db:/var/lib/mysql
+volumes:
+  studio_db:
+    name: zkm_v5_studio_v1_db

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>0km 독립 실행 검증</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5ee;color:#192d2b;font:16px/1.7 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:6vw 5vw}small{letter-spacing:.18em;color:#826341}h1{font-size:clamp(2rem,5vw,4rem);line-height:1.2;margin:.3em 0}h2{margin-top:3rem}a{color:#255a52}figure{margin:1.5rem 0 3rem}img{width:100%;display:block;border-radius:12px;border:1px solid #dedbd2}figcaption{margin-top:.6em}.mobile{max-width:390px}nav{display:flex;flex-wrap:wrap;gap:1rem}p,figcaption{word-break:keep-all}
+</style><main>
+<small>0KM STUDY ATLAS &nbsp; / &nbsp; 2026.12.03</small>
+<h1>독립 실행 검증</h1>
+<p>v5.2의 마지막 독립 커밋 cc47e56에서 이어 작업했다. 아래 이미지는 로컬 Chrome에서 직접 조작한 화면이다. 이미지를 누르면 원본 크기로 열린다.</p>
+<nav><a href="http://127.0.0.1:18388/">독립 홈 열기</a><a href="#boarding">탑승 과정</a><a href="#account">회원가입과 복구</a></nav>
+<figure><a href="home.png"><img src="home.png" alt="비행 영상을 재생하는 독립 홈"></a><figcaption>홈 영상의 재생 시간이 실제로 증가하는지 확인했다.</figcaption></figure>
+<figure><a href="spaces.png"><img src="spaces.png" alt="공간 아틀라스"></a><figcaption>공간 아틀라스에 한강 카페와 다른 공부 공간이 표시된다. 독립 DB에는 공간 4개, 랜드마크 6개, 노선 20개가 있다.</figcaption></figure>
+<figure><a href="flight.png"><img src="flight.png" alt="시간별 목적지 추천"></a><figcaption>노선 조회를 한 번 실패시킨 뒤 다시 불러오기를 눌러 목적지 목록이 돌아오는 것을 확인했다.</figcaption></figure>
+<h2 id="boarding">기체에서 좌석까지</h2>
+<p>개발 서버에서 비회원 미리보기를 열고 단면과 좌석표를 차례로 선택했다. 각 장면의 카메라 상태와 오류 표시 여부를 확인했다.</p>
+<figure><a href="aircraft.png"><img src="aircraft.png" alt="전체 기체"></a><figcaption>01 &nbsp; 전체 기체</figcaption></figure>
+<figure><a href="cutaway.png"><img src="cutaway.png" alt="객실 단면"></a><figcaption>02 &nbsp; 상부 단면과 좌석 배치</figcaption></figure>
+<figure><a href="seat.png"><img src="seat.png" alt="03A 좌석"></a><figcaption>03 &nbsp; 03A 창가 좌석의 1인칭 시점</figcaption></figure>
+<h2 id="account">회원가입과 복구</h2>
+<p>별도 검증 DB에서 모바일 크기로 가입하고 복구 코드 발급, 내 기록의 프로필, 로그아웃을 확인했다. 서버에서도 가입 이메일 조회, 코드 교체, 이전 세션 종료와 새 비밀번호 로그인을 확인했다. 개인 복구 코드는 캡처에 포함하지 않았다.</p>
+<figure class="mobile"><a href="login-mobile.png"><img src="login-mobile.png" alt="390픽셀 로그인 화면"></a></figure>
+<p>이번 검증은 독립 실행과 주요 화면 회귀를 대상으로 했다. 기존 전체 비행 녹화와 제작 자료는 <a href="../../tests/evidence/v52/index.html">v5.2 기록</a>에 보존했다.</p>
+</main></html>

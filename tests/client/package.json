@@ -1,0 +1,23 @@
+{
+  "name": "zerokm-client-checks",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "explore": "node browser.cjs",
+    "live": "node live.cjs",
+    "journey": "node journey.cjs",
+    "ticket-focus": "node ticket-focus.cjs",
+    "spaces": "node spaces.cjs",
+    "booth": "node booth.cjs",
+    "fps": "node fps.cjs",
+    "camera-v51": "node camera-v51.cjs",
+    "room-v51": "node room-v51.cjs",
+    "lifecycle-v51": "node lifecycle-v51.cjs",
+    "boarding-v52": "node boarding-v52.cjs",
+    "boarding-cycles": "node boarding-v52-cycle.cjs",
+    "boarding-final": "node boarding-final-v52.cjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}

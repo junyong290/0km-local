@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "0km.media.v1",
+  "status": "EXAMPLE_NOT_RUNTIME_READY",
+  "note": "실제 Kling 파일 미제공. null은 확인 전 값이며 가짜 URL이나 길이로 채우지 않는다.",
+  "selectedTheme": "sunset",
+  "defaultCruiseView": null,
+  "autoCycleViews": false,
+  "startPolicy": "BOARD_AND_START_ATOMIC",
+  "timelinePolicy": "DEPARTURE_AND_LANDING_INSIDE_ROUTE_DURATION",
+  "scenes": {
+    "departure": {
+      "status": "MISSING_USER_ASSET",
+      "orderedClips": [],
+      "containsHangar": null,
+      "durationMs": null
+    },
+    "cruise": {
+      "status": "MISSING_USER_ASSET",
+      "views": [],
+      "loopBoundaryReviewed": false
+    },
+    "landing": {
+      "status": "MISSING_USER_ASSET",
+      "sources": [],
+      "durationMs": null
+    },
+    "cabinSky": {
+      "status": "TO_BE_PRODUCED",
+      "sources": [],
+      "mustExcludeExternalAircraft": true
+    }
+  },
+  "allowedViewKeys": [
+    "front_oblique",
+    "rear",
+    "side",
+    "custom"
+  ],
+  "themes": {
+    "sunset": {
+      "enabledWhenAssetsValidated": true
+    },
+    "day": {
+      "enabled": false
+    },
+    "night": {
+      "enabled": false
+    }
+  },
+  "assetRecordContract": {
+    "id": "string",
+    "role": "DEPARTURE|CRUISE|LANDING|CABIN_SKY",
+    "path": null,
+    "mimeType": null,
+    "codec": null,
+    "width": null,
+    "height": null,
+    "fps": null,
+    "durationMs": null,
+    "sha256": null,
+    "hasAudio": null,
+    "posterPath": null,
+    "reviewedAt": null,
+    "source": "USER_KLING_ASSET",
+    "usageRightsConfirmed": false,
+    "loopBoundaryReviewed": false
+  },
+  "internalReferences": [
+    {
+      "path": "assets/aircraft-master.png",
+      "role": "AIRCRAFT_IDENTITY",
+      "deployAsBackground": false
+    },
+    {
+      "path": "assets/ticket-tear-reference.mp4",
+      "role": "UI_REFERENCE_ONLY",
+      "durationMs": 35000,
+      "width": 884,
+      "height": 1920,
+      "fps": 30,
+      "deploy": false
+    }
+  ],
+  "documentVersion": "5.0"
+}

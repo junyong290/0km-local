@@ -1,0 +1,83 @@
+{
+  "assetId": "descent",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/descent.blend",
+  "exportGlb": "/models/descent.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-08T14:03:32.307869+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "2ebc688814db497a79d2ad355386a3c07aa7f342a6d71c8c89de103963191ed1",
+  "bytes": 128252,
+  "triangleCount": 3912,
+  "textureBytes": 0,
+  "bounds": {
+    "min": [
+      -2.64327,
+      0.55193,
+      -1.87633
+    ],
+    "max": [
+      2.44168,
+      4.83369,
+      1.87633
+    ]
+  },
+  "requiredNodes": [
+    "Buckle",
+    "Buckle.001",
+    "Clasp",
+    "Leg loop",
+    "Leg loop.001",
+    "Riser",
+    "Riser.001",
+    "Strap",
+    "Strap.001",
+    "Waist",
+    "Harness",
+    "Silk panel",
+    "Silk panel.001",
+    "Silk panel.002",
+    "Silk panel.003",
+    "Silk panel.004",
+    "Silk panel.005",
+    "Silk panel.006",
+    "Silk panel.007",
+    "Silk panel.008",
+    "Silk panel.009",
+    "Silk panel.010",
+    "Silk panel.011",
+    "Silk panel.012",
+    "Silk panel.013",
+    "Silk panel.014",
+    "Silk panel.015",
+    "Suspension",
+    "Suspension.001",
+    "Suspension.002",
+    "Suspension.003",
+    "Suspension.004",
+    "Suspension.005",
+    "Suspension.006",
+    "Suspension.007",
+    "Suspension.008",
+    "Suspension.009",
+    "Suspension.010",
+    "Suspension.011",
+    "Suspension.012",
+    "Suspension.013",
+    "Suspension.014",
+    "Suspension.015",
+    "Silk",
+    "Descent"
+  ],
+  "animations": [
+    "Drift"
+  ],
+  "materials": [
+    "Champagne clasp",
+    "Webbing",
+    "Apricot silk",
+    "Pearl silk",
+    "Lagoon silk",
+    "Braided cord"
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "assetId": "boarding-pass",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/boarding-pass.blend",
+  "exportGlb": "/models/boarding-pass.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-02T18:40:36.318352+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "0602c10046bc2330190afb63aad9683e4fe15343f3f11d665bdd6a766e356d6f",
+  "bytes": 451676,
+  "triangleCount": 12336,
+  "textureBytes": 13242,
+  "bounds": {
+    "min": [
+      -1.6,
+      -0.625,
+      -0.01079
+    ],
+    "max": [
+      1.6,
+      0.625,
+      0.05078
+    ]
+  },
+  "requiredNodes": [
+    "TearPath",
+    "Ticket_front",
+    "Ticket_Main",
+    "Ticket_Stub"
+  ],
+  "animations": [],
+  "materials": [
+    "Fine paper perforation ink",
+    "Printed archival stock Main",
+    "Printed archival stock Stub"
+  ],
+  "tearSegments": 32,
+  "front": "+Z",
+  "morphTarget": "Curl",
+  "extent": [
+    -1.6,
+    -0.625,
+    1.6,
+    0.625
+  ],
+  "tearStart": [
+    0.75,
+    0.625,
+    0
+  ],
+  "tearEnd": [
+    0.75,
+    -0.625,
+    0
+  ],
+  "physicalThickness": 0.013,
+  "edgeSegments": 64,
+  "edgeFinish": "interlocking cut fibres",
+  "stockTextureMode": "per-half UV; dynamic passenger ink from the active flight",
+  "bendAxis": "paper curls toward +Z; tear progresses top to bottom",
+  "materialNames": [
+    "Printed archival stock Main",
+    "Printed archival stock Stub"
+  ],
+  "visualRevision": "5.2",
+  "previousBlendSha256": "92144aa35423b8a98a5046cda1a7f771f27ef08e36566ea0231ebbc8fe3878ff"
+}

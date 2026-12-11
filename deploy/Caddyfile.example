@@ -1,0 +1,16 @@
+# Serve only the reviewed production build. Keep the API and MySQL on loopback.
+{$STUDIO_HOST} {
+  header {
+    Referrer-Policy "no-referrer"
+    X-Content-Type-Options "nosniff"
+  }
+  @backend path /api/* /ws /ws/*
+  handle @backend {
+    reverse_proxy 127.0.0.1:18387
+  }
+  handle {
+    root * "{$STUDIO_DIST}"
+    encode gzip
+    file_server
+  }
+}

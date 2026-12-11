@@ -1,0 +1,2256 @@
+{
+  "assetId": "cafe-shell",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/cafe-shell.blend",
+  "exportGlb": "/models/cafe-shell.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-02T09:12:20.548926+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "655db5a68f52f36213d48e971cfef44f69096db85f8b5252b97cd87e1b827588",
+  "bytes": 1969472,
+  "triangleCount": 41636,
+  "textureBytes": 140435,
+  "bounds": {
+    "min": [
+      -85.0,
+      -17.0,
+      -41.0
+    ],
+    "max": [
+      85.0,
+      36.0,
+      7.63
+    ]
+  },
+  "requiredNodes": [
+    "CafeSeat_01",
+    "CafeSeat_02",
+    "CafeSeat_03",
+    "CafeSeat_04",
+    "CafeSeat_05",
+    "CafeSeat_06",
+    "CafeSeat_07",
+    "CafeSeat_08",
+    "CafeSeat_09",
+    "CafeSeat_10",
+    "CafeSeat_11",
+    "CafeSeat_12",
+    "CafeSeat_13",
+    "CafeSeat_14",
+    "CafeSeat_15",
+    "CafeSeat_16",
+    "CafeSeat_17",
+    "CafeSeat_18",
+    "CafeSeat_19",
+    "CafeSeat_20",
+    "CafeSeat_21",
+    "CafeSeat_22",
+    "CafeSeat_23",
+    "CafeSeat_24",
+    "CafeSeat_25",
+    "CafeSeat_26",
+    "CafeSeat_27",
+    "CafeSeat_28",
+    "CafeSeat_29",
+    "CafeSeat_30",
+    "Collider_001",
+    "Collider_002",
+    "Collider_003",
+    "Collider_004",
+    "Collider_005",
+    "Collider_006",
+    "Collider_007",
+    "Collider_008",
+    "Collider_009",
+    "Collider_010",
+    "Collider_011",
+    "Collider_012",
+    "Collider_013",
+    "Collider_014",
+    "Collider_015",
+    "Collider_016",
+    "Collider_017",
+    "Collider_018",
+    "Collider_019",
+    "Collider_020",
+    "Collider_021",
+    "Collider_022",
+    "Collider_023",
+    "Collider_024",
+    "Collider_025",
+    "Collider_026",
+    "Collider_027",
+    "Collider_028",
+    "Collider_029",
+    "Collider_030",
+    "Collider_031",
+    "Collider_032",
+    "Collider_033",
+    "Collider_034",
+    "Collider_035",
+    "Collider_036",
+    "Collider_037",
+    "Editorial_camera",
+    "InteractAnchor_01",
+    "InteractAnchor_02",
+    "InteractAnchor_03",
+    "InteractAnchor_04",
+    "InteractAnchor_05",
+    "InteractAnchor_06",
+    "InteractAnchor_07",
+    "InteractAnchor_08",
+    "InteractAnchor_09",
+    "InteractAnchor_10",
+    "InteractAnchor_11",
+    "InteractAnchor_12",
+    "InteractAnchor_13",
+    "InteractAnchor_14",
+    "InteractAnchor_15",
+    "InteractAnchor_16",
+    "InteractAnchor_17",
+    "InteractAnchor_18",
+    "InteractAnchor_19",
+    "InteractAnchor_20",
+    "InteractAnchor_21",
+    "InteractAnchor_22",
+    "InteractAnchor_23",
+    "InteractAnchor_24",
+    "InteractAnchor_25",
+    "InteractAnchor_26",
+    "InteractAnchor_27",
+    "InteractAnchor_28",
+    "InteractAnchor_29",
+    "InteractAnchor_30",
+    "Interior_and_landscape",
+    "LookTarget_01",
+    "LookTarget_02",
+    "LookTarget_03",
+    "LookTarget_04",
+    "LookTarget_05",
+    "LookTarget_06",
+    "LookTarget_07",
+    "LookTarget_08",
+    "LookTarget_09",
+    "LookTarget_10",
+    "LookTarget_11",
+    "LookTarget_12",
+    "LookTarget_13",
+    "LookTarget_14",
+    "LookTarget_15",
+    "LookTarget_16",
+    "LookTarget_17",
+    "LookTarget_18",
+    "LookTarget_19",
+    "LookTarget_20",
+    "LookTarget_21",
+    "LookTarget_22",
+    "LookTarget_23",
+    "LookTarget_24",
+    "LookTarget_25",
+    "LookTarget_26",
+    "LookTarget_27",
+    "LookTarget_28",
+    "LookTarget_29",
+    "LookTarget_30",
+    "NavMesh",
+    "SitAnchor_01",
+    "SitAnchor_02",
+    "SitAnchor_03",
+    "SitAnchor_04",
+    "SitAnchor_05",
+    "SitAnchor_06",
+    "SitAnchor_07",
+    "SitAnchor_08",
+    "SitAnchor_09",
+    "SitAnchor_10",
+    "SitAnchor_11",
+    "SitAnchor_12",
+    "SitAnchor_13",
+    "SitAnchor_14",
+    "SitAnchor_15",
+    "SitAnchor_16",
+    "SitAnchor_17",
+    "SitAnchor_18",
+    "SitAnchor_19",
+    "SitAnchor_20",
+    "SitAnchor_21",
+    "SitAnchor_22",
+    "SitAnchor_23",
+    "SitAnchor_24",
+    "SitAnchor_25",
+    "SitAnchor_26",
+    "SitAnchor_27",
+    "SitAnchor_28",
+    "SitAnchor_29",
+    "SitAnchor_30",
+    "Spawn_Entry",
+    "StudyCamera_01",
+    "StudyCamera_02",
+    "StudyCamera_03",
+    "StudyCamera_04",
+    "StudyCamera_05",
+    "StudyCamera_06",
+    "StudyCamera_07",
+    "StudyCamera_08",
+    "StudyCamera_09",
+    "StudyCamera_10",
+    "StudyCamera_11",
+    "StudyCamera_12",
+    "StudyCamera_13",
+    "StudyCamera_14",
+    "StudyCamera_15",
+    "StudyCamera_16",
+    "StudyCamera_17",
+    "StudyCamera_18",
+    "StudyCamera_19",
+    "StudyCamera_20",
+    "StudyCamera_21",
+    "StudyCamera_22",
+    "StudyCamera_23",
+    "StudyCamera_24",
+    "StudyCamera_25",
+    "StudyCamera_26",
+    "StudyCamera_27",
+    "StudyCamera_28",
+    "StudyCamera_29",
+    "StudyCamera_30"
+  ],
+  "animations": [],
+  "materials": [
+    "Seat upholstery",
+    "Quarter-sawn timber",
+    "Honed limestone",
+    "Limewash",
+    "Patinated graphite",
+    "Ivory paper",
+    "Satin brass",
+    "Warm opal glass",
+    "Painted horizon",
+    "Young olive leaf",
+    "Olive leaf"
+  ],
+  "slug": "cafe-shell",
+  "assetVersion": "1.0.0",
+  "layoutVersion": "1.0.0",
+  "templateVersion": "1.0.0",
+  "template": "cafe-shell",
+  "coordinateSystem": "gltf-Y-up-metres",
+  "spawn": [
+    -10.6,
+    0.0,
+    6.28
+  ],
+  "walkBounds": {
+    "minX": -11.18,
+    "maxX": 11.18,
+    "minZ": -7.23,
+    "maxZ": 7.23
+  },
+  "colliders": [
+    {
+      "node": "Collider_001",
+      "minX": -9.19,
+      "maxX": -8.61,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_002",
+      "minX": -7.5991,
+      "maxX": -7.0191,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_003",
+      "minX": -6.0082,
+      "maxX": -5.4282,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_004",
+      "minX": -4.4173,
+      "maxX": -3.8373,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_005",
+      "minX": -2.8264,
+      "maxX": -2.2464,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_006",
+      "minX": -1.2354,
+      "maxX": -0.6555,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_007",
+      "minX": 0.3554,
+      "maxX": 0.9354,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_008",
+      "minX": 1.9464,
+      "maxX": 2.5264,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_009",
+      "minX": 3.5373,
+      "maxX": 4.1173,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_010",
+      "minX": 5.1282,
+      "maxX": 5.7082,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_011",
+      "minX": 6.7191,
+      "maxX": 7.2991,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_012",
+      "minX": 8.31,
+      "maxX": 8.89,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_013",
+      "minX": -9.34,
+      "maxX": -0.26,
+      "minZ": -6.885,
+      "maxZ": -6.035
+    },
+    {
+      "node": "Collider_014",
+      "minX": -0.14,
+      "maxX": 8.94,
+      "minZ": -6.885,
+      "maxZ": -6.035
+    },
+    {
+      "node": "Collider_015",
+      "minX": -7.9,
+      "maxX": -1.7,
+      "minZ": -2.07,
+      "maxZ": -0.77
+    },
+    {
+      "node": "Collider_016",
+      "minX": -7.09,
+      "maxX": -6.51,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_017",
+      "minX": -5.09,
+      "maxX": -4.51,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_018",
+      "minX": -3.09,
+      "maxX": -2.51,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_019",
+      "minX": -7.09,
+      "maxX": -6.51,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_020",
+      "minX": -5.09,
+      "maxX": -4.51,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_021",
+      "minX": -3.09,
+      "maxX": -2.51,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_022",
+      "minX": 1.1,
+      "maxX": 7.3,
+      "minZ": -2.07,
+      "maxZ": -0.77
+    },
+    {
+      "node": "Collider_023",
+      "minX": 1.91,
+      "maxX": 2.49,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_024",
+      "minX": 3.91,
+      "maxX": 4.49,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_025",
+      "minX": 5.91,
+      "maxX": 6.49,
+      "minZ": -0.67,
+      "maxZ": -0.11
+    },
+    {
+      "node": "Collider_026",
+      "minX": 1.91,
+      "maxX": 2.49,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_027",
+      "minX": 3.91,
+      "maxX": 4.49,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_028",
+      "minX": 5.91,
+      "maxX": 6.49,
+      "minZ": -2.73,
+      "maxZ": -2.17
+    },
+    {
+      "node": "Collider_029",
+      "minX": -7.04,
+      "maxX": -5.96,
+      "minZ": 3.46,
+      "maxZ": 4.54
+    },
+    {
+      "node": "Collider_030",
+      "minX": -6.79,
+      "maxX": -6.21,
+      "minZ": 4.63,
+      "maxZ": 5.19
+    },
+    {
+      "node": "Collider_031",
+      "minX": -6.79,
+      "maxX": -6.21,
+      "minZ": 2.81,
+      "maxZ": 3.37
+    },
+    {
+      "node": "Collider_032",
+      "minX": -0.54,
+      "maxX": 0.54,
+      "minZ": 3.46,
+      "maxZ": 4.54
+    },
+    {
+      "node": "Collider_033",
+      "minX": -0.29,
+      "maxX": 0.29,
+      "minZ": 4.63,
+      "maxZ": 5.19
+    },
+    {
+      "node": "Collider_034",
+      "minX": -0.29,
+      "maxX": 0.29,
+      "minZ": 2.81,
+      "maxZ": 3.37
+    },
+    {
+      "node": "Collider_035",
+      "minX": 5.86,
+      "maxX": 6.94,
+      "minZ": 3.46,
+      "maxZ": 4.54
+    },
+    {
+      "node": "Collider_036",
+      "minX": 6.11,
+      "maxX": 6.69,
+      "minZ": 4.63,
+      "maxZ": 5.19
+    },
+    {
+      "node": "Collider_037",
+      "minX": 6.11,
+      "maxX": 6.69,
+      "minZ": 2.81,
+      "maxZ": 3.37
+    }
+  ],
+  "seats": [
+    {
+      "seatId": "seat_001",
+      "seatNode": "CafeSeat_01",
+      "sitAnchor": "SitAnchor_01",
+      "interactAnchor": "InteractAnchor_01",
+      "studyCamera": "StudyCamera_01",
+      "lookTarget": "LookTarget_01",
+      "exitAnchor": "InteractAnchor_01",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -8.9,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -8.9,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -8.9,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -8.9,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -8.9,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -8.9,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_002",
+      "seatNode": "CafeSeat_02",
+      "sitAnchor": "SitAnchor_02",
+      "interactAnchor": "InteractAnchor_02",
+      "studyCamera": "StudyCamera_02",
+      "lookTarget": "LookTarget_02",
+      "exitAnchor": "InteractAnchor_02",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -7.3090909090909095,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -7.30909,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -7.30909,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -7.30909,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -7.30909,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -7.30909,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_003",
+      "seatNode": "CafeSeat_03",
+      "sitAnchor": "SitAnchor_03",
+      "interactAnchor": "InteractAnchor_03",
+      "studyCamera": "StudyCamera_03",
+      "lookTarget": "LookTarget_03",
+      "exitAnchor": "InteractAnchor_03",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -5.718181818181819,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -5.71818,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -5.71818,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -5.71818,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -5.71818,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -5.71818,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_004",
+      "seatNode": "CafeSeat_04",
+      "sitAnchor": "SitAnchor_04",
+      "interactAnchor": "InteractAnchor_04",
+      "studyCamera": "StudyCamera_04",
+      "lookTarget": "LookTarget_04",
+      "exitAnchor": "InteractAnchor_04",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -4.127272727272728,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.12727,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -4.12727,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -4.12727,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -4.12727,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -4.12727,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_005",
+      "seatNode": "CafeSeat_05",
+      "sitAnchor": "SitAnchor_05",
+      "interactAnchor": "InteractAnchor_05",
+      "studyCamera": "StudyCamera_05",
+      "lookTarget": "LookTarget_05",
+      "exitAnchor": "InteractAnchor_05",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -2.536363636363637,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -2.53636,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -2.53636,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -2.53636,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -2.53636,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -2.53636,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_006",
+      "seatNode": "CafeSeat_06",
+      "sitAnchor": "SitAnchor_06",
+      "interactAnchor": "InteractAnchor_06",
+      "studyCamera": "StudyCamera_06",
+      "lookTarget": "LookTarget_06",
+      "exitAnchor": "InteractAnchor_06",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -0.9454545454545462,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -0.94545,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -0.94545,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -0.94545,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -0.94545,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -0.94545,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_007",
+      "seatNode": "CafeSeat_07",
+      "sitAnchor": "SitAnchor_07",
+      "interactAnchor": "InteractAnchor_07",
+      "studyCamera": "StudyCamera_07",
+      "lookTarget": "LookTarget_07",
+      "exitAnchor": "InteractAnchor_07",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          0.6454545454545446,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        0.64545,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        0.64545,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        0.64545,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        0.64545,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        0.64545,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_008",
+      "seatNode": "CafeSeat_08",
+      "sitAnchor": "SitAnchor_08",
+      "interactAnchor": "InteractAnchor_08",
+      "studyCamera": "StudyCamera_08",
+      "lookTarget": "LookTarget_08",
+      "exitAnchor": "InteractAnchor_08",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          2.2363636363636363,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        2.23636,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        2.23636,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        2.23636,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        2.23636,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        2.23636,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_009",
+      "seatNode": "CafeSeat_09",
+      "sitAnchor": "SitAnchor_09",
+      "interactAnchor": "InteractAnchor_09",
+      "studyCamera": "StudyCamera_09",
+      "lookTarget": "LookTarget_09",
+      "exitAnchor": "InteractAnchor_09",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          3.8272727272727263,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.82727,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        3.82727,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        3.82727,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        3.82727,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        3.82727,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_010",
+      "seatNode": "CafeSeat_10",
+      "sitAnchor": "SitAnchor_10",
+      "interactAnchor": "InteractAnchor_10",
+      "studyCamera": "StudyCamera_10",
+      "lookTarget": "LookTarget_10",
+      "exitAnchor": "InteractAnchor_10",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          5.418181818181818,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        5.41818,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        5.41818,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        5.41818,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        5.41818,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        5.41818,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_011",
+      "seatNode": "CafeSeat_11",
+      "sitAnchor": "SitAnchor_11",
+      "interactAnchor": "InteractAnchor_11",
+      "studyCamera": "StudyCamera_11",
+      "lookTarget": "LookTarget_11",
+      "exitAnchor": "InteractAnchor_11",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          7.009090909090908,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        7.00909,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        7.00909,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        7.00909,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        7.00909,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        7.00909,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_012",
+      "seatNode": "CafeSeat_12",
+      "sitAnchor": "SitAnchor_12",
+      "interactAnchor": "InteractAnchor_12",
+      "studyCamera": "StudyCamera_12",
+      "lookTarget": "LookTarget_12",
+      "exitAnchor": "InteractAnchor_12",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          8.6,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        8.6,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        8.6,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        8.6,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        8.6,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        8.6,
+        1.04,
+        -10.11
+      ]
+    },
+    {
+      "seatId": "seat_013",
+      "seatNode": "CafeSeat_13",
+      "sitAnchor": "SitAnchor_13",
+      "interactAnchor": "InteractAnchor_13",
+      "studyCamera": "StudyCamera_13",
+      "lookTarget": "LookTarget_13",
+      "exitAnchor": "InteractAnchor_13",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          -6.8,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.8,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        -6.8,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        -6.8,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        -6.8,
+        0.0,
+        0.5
+      ],
+      "look": [
+        -6.8,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_014",
+      "seatNode": "CafeSeat_14",
+      "sitAnchor": "SitAnchor_14",
+      "interactAnchor": "InteractAnchor_14",
+      "studyCamera": "StudyCamera_14",
+      "lookTarget": "LookTarget_14",
+      "exitAnchor": "InteractAnchor_14",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          -4.8,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.8,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        -4.8,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        -4.8,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        -4.8,
+        0.0,
+        0.5
+      ],
+      "look": [
+        -4.8,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_015",
+      "seatNode": "CafeSeat_15",
+      "sitAnchor": "SitAnchor_15",
+      "interactAnchor": "InteractAnchor_15",
+      "studyCamera": "StudyCamera_15",
+      "lookTarget": "LookTarget_15",
+      "exitAnchor": "InteractAnchor_15",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          -2.8,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -2.8,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        -2.8,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        -2.8,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        -2.8,
+        0.0,
+        0.5
+      ],
+      "look": [
+        -2.8,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_016",
+      "seatNode": "CafeSeat_16",
+      "sitAnchor": "SitAnchor_16",
+      "interactAnchor": "InteractAnchor_16",
+      "studyCamera": "StudyCamera_16",
+      "lookTarget": "LookTarget_16",
+      "exitAnchor": "InteractAnchor_16",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          -6.8,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.8,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        -6.8,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        -6.8,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        -6.8,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        -6.8,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_017",
+      "seatNode": "CafeSeat_17",
+      "sitAnchor": "SitAnchor_17",
+      "interactAnchor": "InteractAnchor_17",
+      "studyCamera": "StudyCamera_17",
+      "lookTarget": "LookTarget_17",
+      "exitAnchor": "InteractAnchor_17",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          -4.8,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.8,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        -4.8,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        -4.8,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        -4.8,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        -4.8,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_018",
+      "seatNode": "CafeSeat_18",
+      "sitAnchor": "SitAnchor_18",
+      "interactAnchor": "InteractAnchor_18",
+      "studyCamera": "StudyCamera_18",
+      "lookTarget": "LookTarget_18",
+      "exitAnchor": "InteractAnchor_18",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          -2.8,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -2.8,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        -2.8,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        -2.8,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        -2.8,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        -2.8,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_019",
+      "seatNode": "CafeSeat_19",
+      "sitAnchor": "SitAnchor_19",
+      "interactAnchor": "InteractAnchor_19",
+      "studyCamera": "StudyCamera_19",
+      "lookTarget": "LookTarget_19",
+      "exitAnchor": "InteractAnchor_19",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          2.2,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        2.2,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        2.2,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        2.2,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        2.2,
+        0.0,
+        0.5
+      ],
+      "look": [
+        2.2,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_020",
+      "seatNode": "CafeSeat_20",
+      "sitAnchor": "SitAnchor_20",
+      "interactAnchor": "InteractAnchor_20",
+      "studyCamera": "StudyCamera_20",
+      "lookTarget": "LookTarget_20",
+      "exitAnchor": "InteractAnchor_20",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          4.2,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        4.2,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        4.2,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        4.2,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        4.2,
+        0.0,
+        0.5
+      ],
+      "look": [
+        4.2,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_021",
+      "seatNode": "CafeSeat_21",
+      "sitAnchor": "SitAnchor_21",
+      "interactAnchor": "InteractAnchor_21",
+      "studyCamera": "StudyCamera_21",
+      "lookTarget": "LookTarget_21",
+      "exitAnchor": "InteractAnchor_21",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.5000000000000001
+        ],
+        [
+          6.2,
+          0,
+          0.5000000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        6.2,
+        0.52,
+        -0.39
+      ],
+      "camera": [
+        6.2,
+        1.21,
+        -0.375
+      ],
+      "interact": [
+        6.2,
+        0.0,
+        0.5
+      ],
+      "exit": [
+        6.2,
+        0.0,
+        0.5
+      ],
+      "look": [
+        6.2,
+        1.04,
+        -4.99
+      ]
+    },
+    {
+      "seatId": "seat_022",
+      "seatNode": "CafeSeat_22",
+      "sitAnchor": "SitAnchor_22",
+      "interactAnchor": "InteractAnchor_22",
+      "studyCamera": "StudyCamera_22",
+      "lookTarget": "LookTarget_22",
+      "exitAnchor": "InteractAnchor_22",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          2.2,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        2.2,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        2.2,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        2.2,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        2.2,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        2.2,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_023",
+      "seatNode": "CafeSeat_23",
+      "sitAnchor": "SitAnchor_23",
+      "interactAnchor": "InteractAnchor_23",
+      "studyCamera": "StudyCamera_23",
+      "lookTarget": "LookTarget_23",
+      "exitAnchor": "InteractAnchor_23",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          4.2,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        4.2,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        4.2,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        4.2,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        4.2,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        4.2,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_024",
+      "seatNode": "CafeSeat_24",
+      "sitAnchor": "SitAnchor_24",
+      "interactAnchor": "InteractAnchor_24",
+      "studyCamera": "StudyCamera_24",
+      "lookTarget": "LookTarget_24",
+      "exitAnchor": "InteractAnchor_24",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.3400000000000003
+        ],
+        [
+          6.2,
+          0,
+          -3.3400000000000003
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        6.2,
+        0.52,
+        -2.45
+      ],
+      "camera": [
+        6.2,
+        1.21,
+        -2.465
+      ],
+      "interact": [
+        6.2,
+        0.0,
+        -3.34
+      ],
+      "exit": [
+        6.2,
+        0.0,
+        -3.34
+      ],
+      "look": [
+        6.2,
+        1.04,
+        2.15
+      ]
+    },
+    {
+      "seatId": "seat_025",
+      "seatNode": "CafeSeat_25",
+      "sitAnchor": "SitAnchor_25",
+      "interactAnchor": "InteractAnchor_25",
+      "studyCamera": "StudyCamera_25",
+      "lookTarget": "LookTarget_25",
+      "exitAnchor": "InteractAnchor_25",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.8
+        ],
+        [
+          -6.5,
+          0,
+          5.8
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.5,
+        0.52,
+        4.91
+      ],
+      "camera": [
+        -6.5,
+        1.21,
+        4.925
+      ],
+      "interact": [
+        -6.5,
+        0.0,
+        5.8
+      ],
+      "exit": [
+        -6.5,
+        0.0,
+        5.8
+      ],
+      "look": [
+        -6.5,
+        1.04,
+        0.31
+      ]
+    },
+    {
+      "seatId": "seat_026",
+      "seatNode": "CafeSeat_26",
+      "sitAnchor": "SitAnchor_26",
+      "interactAnchor": "InteractAnchor_26",
+      "studyCamera": "StudyCamera_26",
+      "lookTarget": "LookTarget_26",
+      "exitAnchor": "InteractAnchor_26",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          2.1999999999999997
+        ],
+        [
+          -6.5,
+          0,
+          2.1999999999999997
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.5,
+        0.52,
+        3.09
+      ],
+      "camera": [
+        -6.5,
+        1.21,
+        3.075
+      ],
+      "interact": [
+        -6.5,
+        0.0,
+        2.2
+      ],
+      "exit": [
+        -6.5,
+        0.0,
+        2.2
+      ],
+      "look": [
+        -6.5,
+        1.04,
+        7.69
+      ]
+    },
+    {
+      "seatId": "seat_027",
+      "seatNode": "CafeSeat_27",
+      "sitAnchor": "SitAnchor_27",
+      "interactAnchor": "InteractAnchor_27",
+      "studyCamera": "StudyCamera_27",
+      "lookTarget": "LookTarget_27",
+      "exitAnchor": "InteractAnchor_27",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.8
+        ],
+        [
+          0,
+          0,
+          5.8
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        0.0,
+        0.52,
+        4.91
+      ],
+      "camera": [
+        0.0,
+        1.21,
+        4.925
+      ],
+      "interact": [
+        0.0,
+        0.0,
+        5.8
+      ],
+      "exit": [
+        0.0,
+        0.0,
+        5.8
+      ],
+      "look": [
+        0.0,
+        1.04,
+        0.31
+      ]
+    },
+    {
+      "seatId": "seat_028",
+      "seatNode": "CafeSeat_28",
+      "sitAnchor": "SitAnchor_28",
+      "interactAnchor": "InteractAnchor_28",
+      "studyCamera": "StudyCamera_28",
+      "lookTarget": "LookTarget_28",
+      "exitAnchor": "InteractAnchor_28",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          2.1999999999999997
+        ],
+        [
+          0,
+          0,
+          2.1999999999999997
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        0.0,
+        0.52,
+        3.09
+      ],
+      "camera": [
+        0.0,
+        1.21,
+        3.075
+      ],
+      "interact": [
+        0.0,
+        0.0,
+        2.2
+      ],
+      "exit": [
+        0.0,
+        0.0,
+        2.2
+      ],
+      "look": [
+        0.0,
+        1.04,
+        7.69
+      ]
+    },
+    {
+      "seatId": "seat_029",
+      "seatNode": "CafeSeat_29",
+      "sitAnchor": "SitAnchor_29",
+      "interactAnchor": "InteractAnchor_29",
+      "studyCamera": "StudyCamera_29",
+      "lookTarget": "LookTarget_29",
+      "exitAnchor": "InteractAnchor_29",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.8
+        ],
+        [
+          6.4,
+          0,
+          5.8
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        6.4,
+        0.52,
+        4.91
+      ],
+      "camera": [
+        6.4,
+        1.21,
+        4.925
+      ],
+      "interact": [
+        6.4,
+        0.0,
+        5.8
+      ],
+      "exit": [
+        6.4,
+        0.0,
+        5.8
+      ],
+      "look": [
+        6.4,
+        1.04,
+        0.31
+      ]
+    },
+    {
+      "seatId": "seat_030",
+      "seatNode": "CafeSeat_30",
+      "sitAnchor": "SitAnchor_30",
+      "interactAnchor": "InteractAnchor_30",
+      "studyCamera": "StudyCamera_30",
+      "lookTarget": "LookTarget_30",
+      "exitAnchor": "InteractAnchor_30",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          2.1999999999999997
+        ],
+        [
+          6.4,
+          0,
+          2.1999999999999997
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        6.4,
+        0.52,
+        3.09
+      ],
+      "camera": [
+        6.4,
+        1.21,
+        3.075
+      ],
+      "interact": [
+        6.4,
+        0.0,
+        2.2
+      ],
+      "exit": [
+        6.4,
+        0.0,
+        2.2
+      ],
+      "look": [
+        6.4,
+        1.04,
+        7.69
+      ]
+    }
+  ],
+  "sourceLink": "StudySpace.primaryLandmarkId resolved by catalog API",
+  "navMeshNode": "NavMesh",
+  "navMeshTriangles": 1190,
+  "navigationClearance": 0.18
+}

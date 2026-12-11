@@ -1,0 +1,244 @@
+.room-atelier{display:inline-flex;align-items:center;justify-content:center;color:inherit;min-width:42px;min-height:40px;font-size:13px}
+.room {
+  position: relative;
+  height: 100dvh;
+  min-height: 300px;
+  background: #3b3e38;
+  color: #faf7ec;
+  overflow: hidden;
+}
+.viewport,
+.map-stage {
+  position: absolute;
+  inset: 0;
+}
+.viewport canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.viewport canvas:active {
+  cursor: grabbing;
+}
+.room.room-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+.room:fullscreen {
+  width: 100%;
+  height: 100dvh;
+}
+.room .hud-br {
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+.joystick {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .joystick {
+    position: absolute;
+    z-index: 2;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: 124px;
+    width: 90px;
+    height: 90px;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+    border-radius: 50%;
+    background: #17231e68;
+    border: 1px solid #fff5;
+  }
+  .joystick span {
+    width: 36px;
+    height: 36px;
+    display: block;
+    border-radius: 50%;
+    background: #f7f4e6b0;
+    border: 1px solid #fff9;
+    transform: translate(var(--stick-x, 0px), var(--stick-y, 0px));
+    pointer-events: none;
+  }
+}
+.map-stage {
+  display: grid;
+  place-items: center;
+  background: #55574a;
+}
+.map-stage svg {
+  max-width: 90%;
+  max-height: 85%;
+  width: 100%;
+}
+.hud,
+.room-panel,
+.room-note {
+  position: absolute;
+  z-index: 2;
+  border: 1px solid #ffffff35;
+  background: rgba(25, 29, 25, 0.79);
+  backdrop-filter: blur(12px);
+  border-radius: 15px;
+  box-shadow: 0 3px 18px #0002;
+}
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+}
+.hud button,
+.room-panel button {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+}
+.hud button:hover,
+.room-panel button:hover {
+  background: #ffffff20;
+}
+.hud-tl {
+  top: 18px;
+  left: 18px;
+  padding-right: 17px;
+}
+.hud small {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #d7d1b9;
+}
+.hud h1 {
+  margin: 2px 0;
+  font-size: 17px;
+  letter-spacing: -0.04em;
+}
+.hud-tr {
+  top: 18px;
+  right: 18px;
+}
+.hud-bl {
+  bottom: 18px;
+  left: 18px;
+  font-size: 13px;
+  min-height: 52px;
+  padding: 7px 13px;
+}
+.hud-br {
+  bottom: 18px;
+  right: 18px;
+}
+.room-note {
+  left: 18px;
+  top: 90px;
+  padding: 8px 13px;
+  font-size: 12px;
+  max-width: min(78%, 430px);
+  display: flex;
+  align-items: center;
+}
+.room-note button {
+  display: grid;
+  place-items: center;
+  min-height: 32px;
+}
+.room-panel {
+  right: 18px;
+  top: 84px;
+  min-width: 260px;
+  max-width: calc(100vw - 36px);
+  max-height: 65vh;
+  overflow: auto;
+  padding: 16px;
+}
+.room-panel h2 {
+  font-size: 18px;
+}
+.room-panel p {
+  font-size: 12px;
+  color: #e4dfd0;
+}
+.seat-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+.room-panel .seat-grid button {
+  color: #292820;
+  min-width: 36px;
+}
+.room-panel .seat-grid button:disabled {
+  color: #6c7066;
+  text-decoration: line-through;
+}
+.room-panel .chat-form input {
+  width: 180px;
+}
+.room-loading {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  text-align: center;
+  color: #ebe9de;
+}
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+.messages {
+  max-height: 46vh;
+  overflow: auto;
+}
+@media (pointer: coarse), (max-width: 768px) {
+  .hud {
+    border-radius: 11px;
+  }
+  .hud-tl,
+  .hud-tr {
+    top: 8px;
+  }
+  .hud-tl,
+  .hud-bl {
+    left: 8px;
+  }
+  .hud-tr,
+  .hud-br {
+    right: 8px;
+  }
+  .hud-bl {
+    bottom: 64px;
+    max-width: 95%;
+    min-height: 44px;
+  }
+  .hud-br {
+    bottom: 8px;
+  }
+  .hud-tr {
+    gap: 0;
+  }
+  .hud-tr button {
+    font-size: 12px;
+  }
+  .hud-tl {
+    padding: 3px 8px 3px 2px;
+  }
+  .hud h1 {
+    font-size: 15px;
+  }
+  .room-panel {
+    right: 8px;
+    top: 69px;
+  }
+  .room-note {
+    top: 68px;
+    left: 8px;
+  }
+  .hud-bl .clock {
+    font-size: 12px;
+  }
+}

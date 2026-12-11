@@ -1,0 +1,111 @@
+{
+  "version": "5.2",
+  "source": "Original procedural synthesis by 0km, scripts/build-ambience.py; no field recordings or user audio",
+  "usage": "Project-owned; local and web distribution permitted",
+  "tracks": [
+    {
+      "id": "engine",
+      "file": "/audio/engine.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.12,
+      "pcmPeak": 0.41815185546875,
+      "pcmBoundaryStep": 0.014892578125,
+      "sha256": "1f67482f024518dceec4702629288d9c47761b30500c43b793b28a06eeadc028"
+    },
+    {
+      "id": "rain",
+      "file": "/audio/rain.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.12,
+      "pcmPeak": 0.564422607421875,
+      "pcmBoundaryStep": 0.133575439453125,
+      "sha256": "a674923210120613b0c07480a1e49871efcf691b789473567d3dfd345d086790"
+    },
+    {
+      "id": "wind",
+      "file": "/audio/wind.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.12,
+      "pcmPeak": 0.70147705078125,
+      "pcmBoundaryStep": 0.002105712890625,
+      "sha256": "36bd99f1d2273dcc2bd6ba6882230b3a96cbea0d9538e707d354cb77c326675b"
+    },
+    {
+      "id": "water",
+      "file": "/audio/water.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.12,
+      "pcmPeak": 0.686798095703125,
+      "pcmBoundaryStep": 0.082763671875,
+      "sha256": "b99aa975099d5209b1461bcf2db70a1a25bdcff13659004fb5bd559ee1342179"
+    },
+    {
+      "id": "waves",
+      "file": "/audio/waves.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.10635,
+      "pcmPeak": 0.709991455078125,
+      "pcmBoundaryStep": 0.02398681640625,
+      "sha256": "b930c9342df9f2fc0ccb1efc77dbbfaa9b06edcbc95d1fae2bb8b3ffd1156dfc"
+    },
+    {
+      "id": "forest",
+      "file": "/audio/forest.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.09823,
+      "pcmPeak": 0.709991455078125,
+      "pcmBoundaryStep": 0.00531005859375,
+      "sha256": "24375807c398eed1b699f6d67c598eb06bb7576e371b39e63fa69ec5a94e63e3"
+    },
+    {
+      "id": "white",
+      "file": "/audio/white.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.12,
+      "pcmPeak": 0.20941162109375,
+      "pcmBoundaryStep": 0.2413330078125,
+      "sha256": "547a442aeae7c0ee72e775da31406f4f815bd135dd1a828eb95d582d995ffc16"
+    },
+    {
+      "id": "typing",
+      "file": "/audio/typing.ogg",
+      "sampleRate": 24000,
+      "channels": 1,
+      "durationSeconds": 16,
+      "loopStart": 0,
+      "loopEnd": 16,
+      "pcmRms": 0.02605,
+      "pcmPeak": 0.709991455078125,
+      "pcmBoundaryStep": 0.0,
+      "sha256": "2bb5c3e42a84002401e73b0d64fe5ad3cf507e682d4924030d653c847b8eabc9"
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+:root {
+  --ivory: #faf6ec;
+  --ink: #181918;
+  --champagne: var(--apricot);
+  --glass: rgba(20, 23, 26, 0.78);
+  --rim: 1px solid #fff3d83b;
+  --shadow: 0 10px 32px #090e1729;
+}
+body {
+  font-kerning: normal;
+  word-break: keep-all;
+}
+body :is(h1, h2, h3) {
+  text-wrap: balance;
+  letter-spacing: -0.038em;
+}
+body :is(time, output, .air-player, .boarding-bar, .plane-seats, .tear-count) {
+  font-variant-numeric: tabular-nums;
+}
+.landing-hero .landing-copy h1 {
+  font-size: clamp(36px, 4.65vw, 76px);
+  line-height: 1.16;
+  font-weight: 540;
+  letter-spacing: -0.055em;
+  margin: 20px 0;
+}
+.landing-hero .landing-copy h1 em {
+  color: var(--ivory);
+  font-style: normal;
+  font-weight: 320;
+}
+.departure-label {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  color: #fff1d9;
+  letter-spacing: 0.22em;
+  font: 600 11px/1.5 system-ui;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 8px #15110c;
+}
+.departure-label i {
+  width: 44px;
+  height: 1px;
+  background: var(--champagne);
+}
+.landing-hero .landing-links a,
+.boarding-actions button.stage-primary,
+.boarding-actions button.stage-secondary {
+  border-radius: 9px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.landing-hero a.landing-primary,
+.boarding-actions button.stage-primary {
+  background: var(--ivory);
+  color: var(--ink);
+  border: 1px solid #ffe9c8;
+}
+.landing-hero a.landing-primary:hover,
+.boarding-actions button.stage-primary:hover {
+  background: var(--champagne);
+}
+.air-player :is(.air-id, .air-clock, .air-data, .air-tools, .air-settings, .air-show, .air-message),
+.boarding-viewport .seat-look-tools .front-view,
+.boarding-viewport .personal summary,
+.boarding-viewport .personal > div,
+.boarding-viewport .seat-pin {
+  color: var(--ivory);
+  background: var(--glass);
+  backdrop-filter: blur(18px) saturate(115%);
+  border: var(--rim);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.air-player .air-line i {
+  background: var(--champagne);
+}
+.air-player .air-clock {
+  display: grid;
+  gap: 4px;
+  min-width: 142px;
+  padding: 12px 15px;
+}
+.air-clock .arrival-detail {
+  display: flex;
+  gap: 9px;
+  font-size: 11px;
+  color: #f3e0be;
+}
+.air-player .air-data strong,
+.air-player .air-clock strong {
+  font-weight: 520;
+  letter-spacing: -0.018em;
+}
+.boarding-viewport .seat-pin {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  line-height: 1.45;
+  z-index: 6;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+.boarding-viewport .seat-pin b {
+  font-size: 16px;
+  color: var(--champagne);
+}
+.journey-prep .boarding-viewport .seat-pin {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  background: rgba(20, 23, 26, 0.92);
+  border: var(--rim);
+  border-radius: 12px;
+  color: var(--ivory);
+}
+.journey-prep .boarding-viewport .seat-pin small {
+  position: static;
+  inset: auto;
+  transform: none;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: 11px;
+  color: #ddd6cb;
+}
+.boarding-viewport .personal {
+  position: relative;
+  font-size: 13px;
+}
+.boarding-viewport .personal summary {
+  cursor: pointer;
+  padding: 0 13px;
+  line-height: 42px;
+  list-style: revert;
+}
+.boarding-viewport .personal > div {
+  max-height: min(300px, 43svh);
+  overflow: auto;
+  position: absolute;
+  right: 0;
+  top: 50px;
+  width: 204px;
+  padding: 6px;
+}
+.boarding-viewport .personal button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 8px 12px;
+}
+.boarding-viewport .personal button span {
+  font-size: 11px;
+  color: #ccc;
+}
+.boarding-viewport .personal button[aria-pressed='true'] span {
+  color: var(--champagne);
+}
+.boarding-viewport .personal button:hover {
+  background: #ffffff17;
+}
+.cabin-zone {
+  padding: 9px 0 4px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.air-player .boarding-viewport .seat-look-tools {
+  top: 110px;
+}
+@media (max-width: 700px) {
+  .air-player .air-clock {
+    min-width: 0;
+    padding: 7px 9px;
+  }
+  .air-clock .arrival-detail {
+    display: grid;
+    gap: 1px;
+    font-size: 10px;
+  }
+  .boarding-viewport .seat-look-tools {
+    right: 9px;
+    top: 80px;
+    gap: 3px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .air-player .boarding-viewport .seat-look-tools {
+    top: 127px;
+  }
+  .landing-hero .landing-copy h1 {
+    font-size: clamp(32px, 9vw, 46px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: #171a1c;
+  }
+}
+.landing-hero .landing-links a,
+.boarding-actions button.stage-primary {
+  padding-inline: 18px;
+}
+.boarding-dock :is(.boarding-caption, .boarding-actions),
+.boarding-bar .boarding-route {
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  border: var(--rim);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+:where(button, a, summary):focus-visible {
+  outline: 3px solid #bc812e;
+  outline-offset: 3px;
+}
+
+.boarding-bar .boarding-route,
+.boarding-bar .boarding-route small {
+  color: var(--ivory);
+}
+.boarding-viewport .cabin-zoom {
+  position: absolute;
+  right: 18px;
+  top: 76px;
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--ivory);
+  background: var(--glass);
+  border: var(--rim);
+  border-radius: 9px;
+  cursor: pointer;
+  z-index: 2;
+}
+@media (max-width: 600px) {
+  .boarding-viewport .cabin-zoom {
+    top: 86px;
+    right: 12px;
+  }
+}

@@ -1,0 +1,47 @@
+package kr.zerokm.studio;
+
+import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.socket.*;
+import org.springframework.web.socket.config.annotation.*;
+import org.springframework.web.socket.handler.TextWebSocketHandler;
+
+// Send only invalidations, after commit. HTTP still checks membership, returns
+// the caller's own view and recovers missed updates after sleep/disconnection.
+@Configuration
+@EnableWebSocket
+class StudySignals extends TextWebSocketHandler implements WebSocketConfigurer {
+  private final Store store;
+  private final ConcurrentHashMap<WebSocketSession,String> peers=new ConcurrentHashMap<>();
+  StudySignals(Store store){this.store=store;}
+
+  @Override public void registerWebSocketHandlers(WebSocketHandlerRegistry registry){
+    registry.addHandler(this,"/ws/study/*")
+        .setAllowedOriginPatterns("http://127.0.0.1:[*]","http://localhost:[*]");
+  }
+  @Override public void afterConnectionEstablished(WebSocketSession session) throws IOException {
+    String path=session.getUri().getPath(),room=path.substring(path.lastIndexOf('/')+1);
+    if(session.getPrincipal()==null || store.first(StudyFlights.RIDER,room,session.getPrincipal().getName())==null){
+      session.close(CloseStatus.POLICY_VIOLATION);
+      return;
+    }
+    synchronized(session){
+      peers.put(session,room);
+      session.sendMessage(new TextMessage("joined"));
+    }
+  }
+  @Override public void afterConnectionClosed(WebSocketSession session,CloseStatus status){peers.remove(session);}
+  void changed(String room){
+    peers.forEach((session,id)->{
+      if(!room.equals(id))return;
+      try{
+        synchronized(session){
+          if(store.first(StudyFlights.RIDER,id,session.getPrincipal().getName())==null)
+            session.close(CloseStatus.POLICY_VIOLATION);
+          else if(session.isOpen())session.sendMessage(new TextMessage("refresh"));
+        }
+      }catch(IOException|IllegalStateException e){peers.remove(session);}
+    });
+  }
+}

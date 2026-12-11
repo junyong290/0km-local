@@ -1,0 +1,811 @@
+{
+  "airports": {
+    "ICN": {
+      "iata": "ICN",
+      "icao": "RKSI",
+      "name": "Incheon International Airport",
+      "latitude": 37.469101,
+      "longitude": 126.450996,
+      "elevationFt": 23,
+      "timeZone": "Asia/Seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "city": {
+        "name": "인천",
+        "slug": "incheon",
+        "geonamesId": 1843564,
+        "latitude": 37.45646,
+        "longitude": 126.70515,
+        "sourceUrl": "https://www.geonames.org/1843564/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RKSI/"
+    },
+    "FUK": {
+      "iata": "FUK",
+      "icao": "RJFF",
+      "name": "Fukuoka Airport",
+      "latitude": 33.585899353027344,
+      "longitude": 130.4510040283203,
+      "elevationFt": 32,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "후쿠오카",
+        "slug": "fukuoka",
+        "geonamesId": 1863967,
+        "latitude": 33.6,
+        "longitude": 130.41667,
+        "sourceUrl": "https://www.geonames.org/1863967/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RJFF/"
+    },
+    "KIX": {
+      "iata": "KIX",
+      "icao": "RJBB",
+      "name": "Kansai International Airport",
+      "latitude": 34.427299,
+      "longitude": 135.244003,
+      "elevationFt": 26,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "오사카",
+        "slug": "osaka",
+        "geonamesId": 1853909,
+        "latitude": 34.69379,
+        "longitude": 135.50107,
+        "sourceUrl": "https://www.geonames.org/1853909/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RJBB/"
+    },
+    "NRT": {
+      "iata": "NRT",
+      "icao": "RJAA",
+      "name": "Narita International Airport",
+      "latitude": 35.76858,
+      "longitude": 140.388714,
+      "elevationFt": 141,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "도쿄",
+        "slug": "tokyo",
+        "geonamesId": 1850147,
+        "latitude": 35.6895,
+        "longitude": 139.69171,
+        "sourceUrl": "https://www.geonames.org/1850147/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RJAA/"
+    },
+    "HND": {
+      "iata": "HND",
+      "icao": "RJTT",
+      "name": "Tokyo Haneda International Airport",
+      "latitude": 35.549678,
+      "longitude": 139.786958,
+      "elevationFt": 35,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "도쿄",
+        "slug": "tokyo",
+        "geonamesId": 1850147,
+        "latitude": 35.6895,
+        "longitude": 139.69171,
+        "sourceUrl": "https://www.geonames.org/1850147/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RJTT/"
+    },
+    "DLC": {
+      "iata": "DLC",
+      "icao": "ZYTL",
+      "name": "Dalian Zhoushuizi International Airport",
+      "latitude": 38.965719,
+      "longitude": 121.538477,
+      "elevationFt": 107,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "다롄",
+        "slug": "dalian",
+        "geonamesId": 1814087,
+        "latitude": 38.91222,
+        "longitude": 121.60222,
+        "sourceUrl": "https://www.geonames.org/1814087/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZYTL/"
+    },
+    "PVG": {
+      "iata": "PVG",
+      "icao": "ZSPD",
+      "name": "Shanghai Pudong International Airport",
+      "latitude": 31.1434,
+      "longitude": 121.805,
+      "elevationFt": 13,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "상하이",
+        "slug": "shanghai",
+        "geonamesId": 1796236,
+        "latitude": 31.22222,
+        "longitude": 121.45806,
+        "sourceUrl": "https://www.geonames.org/1796236/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZSPD/"
+    },
+    "TPE": {
+      "iata": "TPE",
+      "icao": "RCTP",
+      "name": "Taiwan Taoyuan International Airport",
+      "latitude": 25.0777,
+      "longitude": 121.233002,
+      "elevationFt": 106,
+      "timeZone": "Asia/Taipei",
+      "countryCode": "TW",
+      "countryName": "대만",
+      "city": {
+        "name": "타이베이",
+        "slug": "taipei",
+        "geonamesId": 1668341,
+        "latitude": 25.05306,
+        "longitude": 121.52639,
+        "sourceUrl": "https://www.geonames.org/1668341/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RCTP/"
+    },
+    "HKG": {
+      "iata": "HKG",
+      "icao": "VHHH",
+      "name": "Hong Kong International Airport",
+      "latitude": 22.31184,
+      "longitude": 113.914862,
+      "elevationFt": 28,
+      "timeZone": "Asia/Hong_Kong",
+      "countryCode": "HK",
+      "countryName": "홍콩",
+      "city": {
+        "name": "홍콩",
+        "slug": "hong-kong",
+        "geonamesId": 1819729,
+        "latitude": 22.27832,
+        "longitude": 114.17469,
+        "sourceUrl": "https://www.geonames.org/1819729/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/VHHH/"
+    },
+    "MNL": {
+      "iata": "MNL",
+      "icao": "RPLL",
+      "name": "Ninoy Aquino International Airport",
+      "latitude": 14.5086,
+      "longitude": 121.019997,
+      "elevationFt": 75,
+      "timeZone": "Asia/Manila",
+      "countryCode": "PH",
+      "countryName": "필리핀",
+      "city": {
+        "name": "마닐라",
+        "slug": "manila",
+        "geonamesId": 1701668,
+        "latitude": 14.6042,
+        "longitude": 120.9822,
+        "sourceUrl": "https://www.geonames.org/1701668/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RPLL/"
+    },
+    "CRK": {
+      "iata": "CRK",
+      "icao": "RPLC",
+      "name": "Clark International Airport / Clark Air Base",
+      "latitude": 15.186,
+      "longitude": 120.559998,
+      "elevationFt": 484,
+      "timeZone": "Asia/Manila",
+      "countryCode": "PH",
+      "countryName": "필리핀",
+      "city": {
+        "name": "앙헬레스",
+        "slug": "angeles",
+        "geonamesId": 1730737,
+        "latitude": 15.15,
+        "longitude": 120.58333,
+        "sourceUrl": "https://www.geonames.org/1730737/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RPLC/"
+    },
+    "SGN": {
+      "iata": "SGN",
+      "icao": "VVTS",
+      "name": "Tan Son Nhat International Airport",
+      "latitude": 10.8188,
+      "longitude": 106.652,
+      "elevationFt": 33,
+      "timeZone": "Asia/Ho_Chi_Minh",
+      "countryCode": "VN",
+      "countryName": "베트남",
+      "city": {
+        "name": "호찌민",
+        "slug": "ho-chi-minh-city",
+        "geonamesId": 1566083,
+        "latitude": 10.82302,
+        "longitude": 106.62965,
+        "sourceUrl": "https://www.geonames.org/1566083/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/VVTS/"
+    },
+    "SIN": {
+      "iata": "SIN",
+      "icao": "WSSS",
+      "name": "Singapore Changi Airport",
+      "latitude": 1.35019,
+      "longitude": 103.994003,
+      "elevationFt": 22,
+      "timeZone": "Asia/Singapore",
+      "countryCode": "SG",
+      "countryName": "싱가포르",
+      "city": {
+        "name": "싱가포르",
+        "slug": "singapore",
+        "geonamesId": 1880252,
+        "latitude": 1.28967,
+        "longitude": 103.85007,
+        "sourceUrl": "https://www.geonames.org/1880252/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/WSSS/"
+    },
+    "BKK": {
+      "iata": "BKK",
+      "icao": "VTBS",
+      "name": "Suvarnabhumi Airport",
+      "latitude": 13.6811,
+      "longitude": 100.747002,
+      "elevationFt": 5,
+      "timeZone": "Asia/Bangkok",
+      "countryCode": "TH",
+      "countryName": "태국",
+      "city": {
+        "name": "방콕",
+        "slug": "bangkok",
+        "geonamesId": 1609350,
+        "latitude": 13.75398,
+        "longitude": 100.50144,
+        "sourceUrl": "https://www.geonames.org/1609350/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/VTBS/"
+    },
+    "CGK": {
+      "iata": "CGK",
+      "icao": "WIII",
+      "name": "Soekarno-Hatta International Airport",
+      "latitude": -6.12557,
+      "longitude": 106.655998,
+      "elevationFt": 34,
+      "timeZone": "Asia/Jakarta",
+      "countryCode": "ID",
+      "countryName": "인도네시아",
+      "city": {
+        "name": "자카르타",
+        "slug": "jakarta",
+        "geonamesId": 1642911,
+        "latitude": -6.21462,
+        "longitude": 106.84513,
+        "sourceUrl": "https://www.geonames.org/1642911/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/WIII/"
+    },
+    "LHR": {
+      "iata": "LHR",
+      "icao": "EGLL",
+      "name": "London Heathrow Airport",
+      "latitude": 51.470748,
+      "longitude": -0.459909,
+      "elevationFt": 83,
+      "timeZone": "Europe/London",
+      "countryCode": "GB",
+      "countryName": "영국",
+      "city": {
+        "name": "런던",
+        "slug": "london",
+        "geonamesId": 2643743,
+        "latitude": 51.50853,
+        "longitude": -0.12574,
+        "sourceUrl": "https://www.geonames.org/2643743/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/EGLL/"
+    },
+    "BCN": {
+      "iata": "BCN",
+      "icao": "LEBL",
+      "name": "Josep Tarradellas Barcelona-El Prat Airport",
+      "latitude": 41.2971,
+      "longitude": 2.07846,
+      "elevationFt": 12,
+      "timeZone": "Europe/Madrid",
+      "countryCode": "ES",
+      "countryName": "스페인",
+      "city": {
+        "name": "바르셀로나",
+        "slug": "barcelona",
+        "geonamesId": 3128760,
+        "latitude": 41.38879,
+        "longitude": 2.15899,
+        "sourceUrl": "https://www.geonames.org/3128760/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LEBL/"
+    },
+    "JFK": {
+      "iata": "JFK",
+      "icao": "KJFK",
+      "name": "John F. Kennedy International Airport",
+      "latitude": 40.639447,
+      "longitude": -73.779317,
+      "elevationFt": 13,
+      "timeZone": "America/New_York",
+      "countryCode": "US",
+      "countryName": "미국",
+      "city": {
+        "name": "뉴욕",
+        "slug": "new-york",
+        "geonamesId": 5128581,
+        "latitude": 40.71427,
+        "longitude": -74.00597,
+        "sourceUrl": "https://www.geonames.org/5128581/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/KJFK/"
+    },
+    "LAX": {
+      "iata": "LAX",
+      "icao": "KLAX",
+      "name": "Los Angeles International Airport",
+      "latitude": 33.942501,
+      "longitude": -118.407997,
+      "elevationFt": 125,
+      "timeZone": "America/Los_Angeles",
+      "countryCode": "US",
+      "countryName": "미국",
+      "city": {
+        "name": "로스앤젤레스",
+        "slug": "los-angeles",
+        "geonamesId": 5368361,
+        "latitude": 34.05223,
+        "longitude": -118.24368,
+        "sourceUrl": "https://www.geonames.org/5368361/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/KLAX/"
+    },
+    "SFO": {
+      "iata": "SFO",
+      "icao": "KSFO",
+      "name": "San Francisco International Airport",
+      "latitude": 37.619806,
+      "longitude": -122.374821,
+      "elevationFt": 13,
+      "timeZone": "America/Los_Angeles",
+      "countryCode": "US",
+      "countryName": "미국",
+      "city": {
+        "name": "샌프란시스코",
+        "slug": "san-francisco",
+        "geonamesId": 5391959,
+        "latitude": 37.77493,
+        "longitude": -122.41942,
+        "sourceUrl": "https://www.geonames.org/5391959/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/KSFO/"
+    },
+    "HAN": {
+      "iata": "HAN",
+      "icao": "VVNB",
+      "name": "Noi Bai International Airport",
+      "latitude": 21.221201,
+      "longitude": 105.806999,
+      "elevationFt": 39,
+      "timeZone": "Asia/Bangkok",
+      "countryCode": "VN",
+      "countryName": "베트남",
+      "city": {
+        "name": "하노이",
+        "slug": "hanoi",
+        "geonamesId": 1581130,
+        "latitude": 21.0245,
+        "longitude": 105.84117,
+        "sourceUrl": "https://www.geonames.org/1581130/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/VVNB/"
+    },
+    "HKT": {
+      "iata": "HKT",
+      "icao": "VTSP",
+      "name": "Phuket International Airport",
+      "latitude": 8.113257,
+      "longitude": 98.3174,
+      "elevationFt": 82,
+      "timeZone": "Asia/Bangkok",
+      "countryCode": "TH",
+      "countryName": "태국",
+      "city": {
+        "name": "푸껫",
+        "slug": "phuket",
+        "geonamesId": 1151254,
+        "latitude": 7.89059,
+        "longitude": 98.3981,
+        "sourceUrl": "https://www.geonames.org/1151254/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/VTSP/"
+    },
+    "KTI": {
+      "iata": "KTI",
+      "icao": "VDTI",
+      "name": "Techo International Airport",
+      "latitude": 11.359987,
+      "longitude": 104.921272,
+      "elevationFt": 20,
+      "timeZone": "Asia/Phnom_Penh",
+      "countryCode": "KH",
+      "countryName": "캄보디아",
+      "city": {
+        "name": "프놈펜",
+        "slug": "phnom-penh",
+        "geonamesId": 1821306,
+        "latitude": 11.56245,
+        "longitude": 104.91601,
+        "sourceUrl": "https://www.geonames.org/1821306/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/KH-0002/"
+    },
+    "PEK": {
+      "iata": "PEK",
+      "icao": "ZBAA",
+      "name": "Beijing Capital International Airport",
+      "latitude": 40.077349,
+      "longitude": 116.596702,
+      "elevationFt": 116,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "베이징",
+        "slug": "beijing",
+        "geonamesId": 1816670,
+        "latitude": 39.9075,
+        "longitude": 116.39723,
+        "sourceUrl": "https://www.geonames.org/1816670/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZBAA/"
+    },
+    "CAN": {
+      "iata": "CAN",
+      "icao": "ZGGG",
+      "name": "Guangzhou Baiyun International Airport",
+      "latitude": 23.392401,
+      "longitude": 113.299004,
+      "elevationFt": 50,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "광저우",
+        "slug": "guangzhou",
+        "geonamesId": 1809858,
+        "latitude": 23.11667,
+        "longitude": 113.25,
+        "sourceUrl": "https://www.geonames.org/1809858/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZGGG/"
+    },
+    "TSN": {
+      "iata": "TSN",
+      "icao": "ZBTJ",
+      "name": "Tianjin Binhai International Airport",
+      "latitude": 39.124401092499994,
+      "longitude": 117.346000671,
+      "elevationFt": 10,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "톈진",
+        "slug": "tianjin",
+        "geonamesId": 1792947,
+        "latitude": 39.14222,
+        "longitude": 117.17667,
+        "sourceUrl": "https://www.geonames.org/1792947/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZBTJ/"
+    },
+    "NKG": {
+      "iata": "NKG",
+      "icao": "ZSNJ",
+      "name": "Nanjing Lukou International Airport",
+      "latitude": 31.735032,
+      "longitude": 118.865949,
+      "elevationFt": 49,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "난징",
+        "slug": "nanjing",
+        "geonamesId": 1799962,
+        "latitude": 32.06167,
+        "longitude": 118.77778,
+        "sourceUrl": "https://www.geonames.org/1799962/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZSNJ/"
+    },
+    "HGH": {
+      "iata": "HGH",
+      "icao": "ZSHC",
+      "name": "Hangzhou Xiaoshan International Airport",
+      "latitude": 30.23609,
+      "longitude": 120.428865,
+      "elevationFt": 23,
+      "timeZone": "Asia/Shanghai",
+      "countryCode": "CN",
+      "countryName": "중국",
+      "city": {
+        "name": "항저우",
+        "slug": "hangzhou",
+        "geonamesId": 1808926,
+        "latitude": 30.29365,
+        "longitude": 120.16142,
+        "sourceUrl": "https://www.geonames.org/1808926/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ZSHC/"
+    },
+    "OKA": {
+      "iata": "OKA",
+      "icao": "ROAH",
+      "name": "Naha International Airport",
+      "latitude": 26.192437,
+      "longitude": 127.639804,
+      "elevationFt": 12,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "오키나와 나하",
+        "slug": "naha",
+        "geonamesId": 1856035,
+        "latitude": 26.213,
+        "longitude": 127.67851,
+        "sourceUrl": "https://www.geonames.org/1856035/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/ROAH/"
+    },
+    "NGO": {
+      "iata": "NGO",
+      "icao": "RJGG",
+      "name": "Chubu Centrair International Airport",
+      "latitude": 34.858398,
+      "longitude": 136.804993,
+      "elevationFt": 15,
+      "timeZone": "Asia/Tokyo",
+      "countryCode": "JP",
+      "countryName": "일본",
+      "city": {
+        "name": "나고야",
+        "slug": "nagoya",
+        "geonamesId": 1856057,
+        "latitude": 35.18147,
+        "longitude": 136.90641,
+        "sourceUrl": "https://www.geonames.org/1856057/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RJGG/"
+    },
+    "FRA": {
+      "iata": "FRA",
+      "icao": "EDDF",
+      "name": "Frankfurt Main Airport",
+      "latitude": 50.026706,
+      "longitude": 8.55835,
+      "elevationFt": 364,
+      "timeZone": "Europe/Berlin",
+      "countryCode": "DE",
+      "countryName": "독일",
+      "city": {
+        "name": "프랑크푸르트",
+        "slug": "frankfurt",
+        "geonamesId": 2925533,
+        "latitude": 50.11552,
+        "longitude": 8.68417,
+        "sourceUrl": "https://www.geonames.org/2925533/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/EDDF/"
+    },
+    "CDG": {
+      "iata": "CDG",
+      "icao": "LFPG",
+      "name": "Charles de Gaulle International Airport",
+      "latitude": 49.00896,
+      "longitude": 2.554117,
+      "elevationFt": 392,
+      "timeZone": "Europe/Paris",
+      "countryCode": "FR",
+      "countryName": "프랑스",
+      "city": {
+        "name": "파리",
+        "slug": "paris",
+        "geonamesId": 2988507,
+        "latitude": 48.85341,
+        "longitude": 2.3488,
+        "sourceUrl": "https://www.geonames.org/2988507/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LFPG/"
+    },
+    "FCO": {
+      "iata": "FCO",
+      "icao": "LIRF",
+      "name": "Rome–Fiumicino Leonardo da Vinci International Airport",
+      "latitude": 41.804532,
+      "longitude": 12.251998,
+      "elevationFt": 13,
+      "timeZone": "Europe/Rome",
+      "countryCode": "IT",
+      "countryName": "이탈리아",
+      "city": {
+        "name": "로마",
+        "slug": "rome",
+        "geonamesId": 3169070,
+        "latitude": 41.89193,
+        "longitude": 12.51133,
+        "sourceUrl": "https://www.geonames.org/3169070/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LIRF/"
+    },
+    "IST": {
+      "iata": "IST",
+      "icao": "LTFM",
+      "name": "İstanbul Airport",
+      "latitude": 41.274874,
+      "longitude": 28.732136,
+      "elevationFt": 325,
+      "timeZone": "Europe/Istanbul",
+      "countryCode": "TR",
+      "countryName": "튀르키예",
+      "city": {
+        "name": "이스탄불",
+        "slug": "istanbul",
+        "geonamesId": 745044,
+        "latitude": 41.01384,
+        "longitude": 28.94966,
+        "sourceUrl": "https://www.geonames.org/745044/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LTFM/"
+    },
+    "PRG": {
+      "iata": "PRG",
+      "icao": "LKPR",
+      "name": "Václav Havel Airport Prague",
+      "latitude": 50.100874,
+      "longitude": 14.259911,
+      "elevationFt": 1247,
+      "timeZone": "Europe/Prague",
+      "countryCode": "CZ",
+      "countryName": "체코",
+      "city": {
+        "name": "프라하",
+        "slug": "prague",
+        "geonamesId": 3067696,
+        "latitude": 50.08804,
+        "longitude": 14.42076,
+        "sourceUrl": "https://www.geonames.org/3067696/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LKPR/"
+    },
+    "MXP": {
+      "iata": "MXP",
+      "icao": "LIMC",
+      "name": "Milan Malpensa International Airport",
+      "latitude": 45.6306,
+      "longitude": 8.72811,
+      "elevationFt": 768,
+      "timeZone": "Europe/Rome",
+      "countryCode": "IT",
+      "countryName": "이탈리아",
+      "city": {
+        "name": "밀라노",
+        "slug": "milan",
+        "geonamesId": 3173435,
+        "latitude": 45.46427,
+        "longitude": 9.18951,
+        "sourceUrl": "https://www.geonames.org/3173435/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/LIMC/"
+    },
+    "GMP": {
+      "iata": "GMP",
+      "icao": "RKSS",
+      "name": "Seoul Gimpo International Airport",
+      "latitude": 37.5583,
+      "longitude": 126.791,
+      "elevationFt": 59,
+      "timeZone": "Asia/Seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "city": {
+        "name": "서울",
+        "slug": "seoul",
+        "geonamesId": 1835848,
+        "latitude": 37.566,
+        "longitude": 126.9784,
+        "sourceUrl": "https://www.geonames.org/1835848/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RKSS/"
+    },
+    "CJU": {
+      "iata": "CJU",
+      "icao": "RKPC",
+      "name": "Jeju International Airport",
+      "latitude": 33.512058,
+      "longitude": 126.492548,
+      "elevationFt": 118,
+      "timeZone": "Asia/Seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "city": {
+        "name": "제주",
+        "slug": "jeju",
+        "geonamesId": 1846266,
+        "latitude": 33.50972,
+        "longitude": 126.52194,
+        "sourceUrl": "https://www.geonames.org/1846266/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RKPC/"
+    },
+    "PUS": {
+      "iata": "PUS",
+      "icao": "RKPK",
+      "name": "Gimhae International Airport",
+      "latitude": 35.179501,
+      "longitude": 128.938004,
+      "elevationFt": 6,
+      "timeZone": "Asia/Seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "city": {
+        "name": "부산",
+        "slug": "busan",
+        "geonamesId": 1838524,
+        "latitude": 35.10168,
+        "longitude": 129.03004,
+        "sourceUrl": "https://www.geonames.org/1838524/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RKPK/"
+    },
+    "USN": {
+      "iata": "USN",
+      "icao": "RKPU",
+      "name": "Ulsan Airport",
+      "latitude": 35.59349823,
+      "longitude": 129.352005005,
+      "elevationFt": 45,
+      "timeZone": "Asia/Seoul",
+      "countryCode": "KR",
+      "countryName": "대한민국",
+      "city": {
+        "name": "울산",
+        "slug": "ulsan",
+        "geonamesId": 1833747,
+        "latitude": 35.53917,
+        "longitude": 129.31239,
+        "sourceUrl": "https://www.geonames.org/1833747/"
+      },
+      "sourceUrl": "https://ourairports.com/airports/RKPU/"
+    }
+  },
+  "airportSource": "https://github.com/davidmegginson/ourairports-data",
+  "airportLicense": "Public domain",
+  "airportCsvSha256": "8668bf306136f876632932c2d111bfdad26d4f386b201a75eeafef2f9c684e67",
+  "citySource": "https://download.geonames.org/export/dump/cities15000.zip",
+  "cityLicense": "GeoNames CC BY 4.0",
+  "cityZipSha256": "5603948370fac70d775f116301f5eae1d83c1e67ad4b43e98db77b7e2a55d2bb",
+  "verifiedOn": "2026-12-08"
+}

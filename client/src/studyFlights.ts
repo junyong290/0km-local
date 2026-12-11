@@ -1,0 +1,71 @@
+import { api, ApiError, errorText } from './api'
+import type { FlightRoute } from './components/destinations'
+
+export type Passenger = {
+  nickname: string; avatar: string; seat?: string; readyMs?: number; seen: number
+  journeyState?: string; mine: boolean; host: boolean
+}
+export type Party = {
+  id: string; name: string; zone: string; departure: number; arrival: number; revision: number
+  phase: 'SCHEDULED' | 'FLYING' | 'ARRIVED' | 'CANCELLED'; cutoff: number; serverMs: number
+  route: FlightRoute; count: number; capacity: number; host: boolean; people?: Passenger[]
+  mine?: { seat?: string; ticket?: string; readyMs?: number; journeyId?: string }
+  journeyState?: string; focusedSeconds?: number
+  inviteToken?: string; inviteImage?: string; shareUrl?: string
+}
+export const path = (id: string) => '/study-flights/' + encodeURIComponent(id)
+export const change = (room: Party, action: string, extra = {}) =>
+  api<Party>(path(room.id) + '/' + action, 'POST', { revision: room.revision, ...extra })
+export const dateText = (ms: number, zone: string) => new Intl.DateTimeFormat('ko-KR', {
+  timeZone: zone, year:'numeric', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit'
+}).format(ms) + ' · ' + zone
+export const phaseText = {SCHEDULED:'탑승 대기', FLYING:'비행 중', ARRIVED:'도착', CANCELLED:'취소됨'}
+export function explain(e: unknown) {
+  const messages: Record<string,string> = {
+    INVALID_DEPARTURE:'앞으로 1년 안의 출발 시간을 골라 주세요. 서머타임 전환으로 중복되거나 없는 시각은 선택할 수 없어요.',
+    INVITE_INVALID:'이 초대 주소는 유효하지 않아요. 이미 참여했다면 로그인하고, 새로 참여하려면 방장에게 최신 초대를 받아 주세요.',
+    ROOM_CANCELLED:'방장이 취소한 비행이에요.',
+    ALREADY_LEFT:'이미 중도 종료한 비행입니다. 내 기록에서 집중 요약을 확인하세요.',
+    ALREADY_DEPARTED:'이미 출발했고 늦은 탑승 시간도 지났어요.',
+    INVITE_EXPIRED:'비행이 끝나 초대가 만료되었어요.',
+    HOST_ONLY:'방장만 변경할 수 있어요.',
+    INVITE_CLOSED:'이미 출발했거나 참여 시간이 지났어요. 대기실에서 일정을 확인해 주세요.',
+    STUDY_FOCUS_CONFLICT:'진행 중이거나 쉬고 있는 집중이 있어요. 내 기록에서 직접 종료한 뒤 탑승해 주세요.',
+    ACTIVE_JOURNEY_EXISTS:'진행 중인 비행을 마친 후에 탑승해 주세요.',
+    ROOM_LEAVE_REQUIRED:'현재 공간에서 퇴장한 뒤 탑승해 주세요.',
+    VERSION_CONFLICT:'일정이 바뀌었습니다. 대기실에서 새 출발 시각을 확인해 주세요.',
+    ACCEPT_REQUIRED:'먼저 초대에 참여해 주세요.',
+    ROOM_FULL:'정원이 찼습니다.',
+  }
+  return (e instanceof ApiError && messages[e.code]) || errorText(e)
+}
+
+// The server supplies the only approved public origin, shared with OG tags.
+export function inviteUrl(room:Party) {
+  try {
+    const u=new URL(room.shareUrl || '')
+    const host=u.hostname.toLowerCase()
+    if(u.protocol!=='https:' || u.username || u.password || u.hash || u.search ||
+      !room.inviteToken || !/^[a-f0-9]{64}$/.test(room.inviteToken) || u.pathname!=='/api/v1/study-invites/'+room.inviteToken ||
+      !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(host) || /\.(local|lan|localhost|internal|test|invalid|example|home|arpa)$/.test(host)) return ''
+    return u.href
+  } catch {return ''}
+}
+
+export function calendar(r: Party) {
+  const stamp=(n:number)=>new Date(n).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z/,'Z')
+  const safe=r.name.replace(/([\\,;])/g,'\\$1').replace(/[\r\n]/g,' ')
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//0km//Study Flights//KO','BEGIN:VEVENT',
+    'UID:'+r.id+'@0km','SEQUENCE:'+r.revision,'DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(r.departure),'DTEND:'+stamp(r.arrival),
+    'SUMMARY:0km · '+safe+' · '+r.route.origin+' → '+r.route.arrivalAirport,
+    ...(inviteUrl(r)?['URL:'+new URL('/#'+path(r.id),inviteUrl(r)).href]:[]),'BEGIN:VALARM','TRIGGER:-PT10M','ACTION:DISPLAY','DESCRIPTION:0km 탑승 준비',
+    'END:VALARM','END:VEVENT','END:VCALENDAR','']
+  const fold=(line:string)=>{
+    let result='',size=0
+    for(const c of line){const n=new TextEncoder().encode(c).length;if(size+n>75){result+='\r\n ';size=1}result+=c;size+=n}
+    return result
+  }
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')],{type:'text/calendar;charset=utf-8'}))
+  a.download='0km-'+r.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}

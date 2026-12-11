@@ -1,0 +1,343 @@
+{
+  "sha256": "7c6bb18c971c26c268f17b0fceffe560ded290914fa5f77c0b95b643c38465d3",
+  "bytes": 14413160,
+  "triangles": 323285,
+  "seats": 72,
+  "sharedSeatMeshes": 5,
+  "windows": 30,
+  "unobstructedLocalRays": 150,
+  "legacyDecalHeightRange": [
+    1.6201599867010117,
+    2.050240059027672
+  ],
+  "paneStations": [
+    -8.2925,
+    -6.6125,
+    -4.9325,
+    -3.545,
+    -2.425,
+    -1.305,
+    -0.185,
+    0.935,
+    2.055,
+    3.175,
+    4.295,
+    5.415,
+    6.535,
+    7.655,
+    8.775
+  ],
+  "legacyDecalCentres": [
+    -16.6544,
+    -15.9936,
+    -14.672,
+    -14.0112,
+    -13.3504,
+    -12.6896,
+    -12.0288,
+    -11.368,
+    -10.7072,
+    -9.8972,
+    -9.0282,
+    -8.1593,
+    -7.2904,
+    -6.4214,
+    -5.5525,
+    -4.6835,
+    -3.8146,
+    -2.9456,
+    -0.3387,
+    0.5302,
+    1.3992,
+    2.2681,
+    3.137,
+    4.006,
+    4.875,
+    5.7439,
+    6.6129,
+    7.4818,
+    8.3508,
+    9.2197,
+    10.0887,
+    10.8528,
+    12.1744,
+    12.8352,
+    13.496
+  ],
+  "clearRaysThroughBothSkins": 270,
+  "solidSkinChecks": 120,
+  "sealedEndPanelRays": 76,
+  "maxCentreErrorMm": 0.00049,
+  "maxRimGapMm": 0.00106,
+  "alignment": [
+    {
+      "seat": "01A",
+      "side": -1,
+      "station": -8.2925,
+      "centreErrorMm": 0.00049,
+      "rimGapMm": 0.00081,
+      "glazingDepthMm": 336.02
+    },
+    {
+      "seat": "01B",
+      "side": -1,
+      "station": -6.6125,
+      "centreErrorMm": 0.00024,
+      "rimGapMm": 0.00071,
+      "glazingDepthMm": 337.01
+    },
+    {
+      "seat": "01C",
+      "side": -1,
+      "station": -4.9325,
+      "centreErrorMm": 0.00024,
+      "rimGapMm": 0.00062,
+      "glazingDepthMm": 336.69
+    },
+    {
+      "seat": "02A",
+      "side": -1,
+      "station": -3.545,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.00044,
+      "glazingDepthMm": 335.49
+    },
+    {
+      "seat": "02C",
+      "side": -1,
+      "station": -2.425,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.0004,
+      "glazingDepthMm": 333.93
+    },
+    {
+      "seat": "03A",
+      "side": -1,
+      "station": -1.305,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.00033,
+      "glazingDepthMm": 331.91
+    },
+    {
+      "seat": "04A",
+      "side": -1,
+      "station": -0.185,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.0003,
+      "glazingDepthMm": 329.47
+    },
+    {
+      "seat": "05A",
+      "side": -1,
+      "station": 0.935,
+      "centreErrorMm": 4e-05,
+      "rimGapMm": 0.00031,
+      "glazingDepthMm": 326.66
+    },
+    {
+      "seat": "06A",
+      "side": -1,
+      "station": 2.055,
+      "centreErrorMm": 7e-05,
+      "rimGapMm": 0.00035,
+      "glazingDepthMm": 323.55
+    },
+    {
+      "seat": "07A",
+      "side": -1,
+      "station": 3.175,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.00045,
+      "glazingDepthMm": 320.17
+    },
+    {
+      "seat": "08A",
+      "side": -1,
+      "station": 4.295,
+      "centreErrorMm": 0.0,
+      "rimGapMm": 0.0006,
+      "glazingDepthMm": 316.59
+    },
+    {
+      "seat": "09A",
+      "side": -1,
+      "station": 5.415,
+      "centreErrorMm": 0.00024,
+      "rimGapMm": 0.00065,
+      "glazingDepthMm": 312.85
+    },
+    {
+      "seat": "10A",
+      "side": -1,
+      "station": 6.535,
+      "centreErrorMm": 6e-05,
+      "rimGapMm": 0.0007,
+      "glazingDepthMm": 309.01
+    },
+    {
+      "seat": "11A",
+      "side": -1,
+      "station": 7.655,
+      "centreErrorMm": 0.00024,
+      "rimGapMm": 0.00078,
+      "glazingDepthMm": 305.11
+    },
+    {
+      "seat": "12A",
+      "side": -1,
+      "station": 8.775,
+      "centreErrorMm": 0.00048,
+      "rimGapMm": 0.00106,
+      "glazingDepthMm": 301.22
+    },
+    {
+      "seat": "01F",
+      "side": 1,
+      "station": -8.2925,
+      "centreErrorMm": 0.00048,
+      "rimGapMm": 0.0008,
+      "glazingDepthMm": 336.02
+    },
+    {
+      "seat": "01E",
+      "side": 1,
+      "station": -6.6125,
+      "centreErrorMm": 0.00025,
+      "rimGapMm": 0.00074,
+      "glazingDepthMm": 337.01
+    },
+    {
+      "seat": "01D",
+      "side": 1,
+      "station": -4.9325,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.00063,
+      "glazingDepthMm": 336.69
+    },
+    {
+      "seat": "02F",
+      "side": 1,
+      "station": -3.545,
+      "centreErrorMm": 0.00013,
+      "rimGapMm": 0.00043,
+      "glazingDepthMm": 335.49
+    },
+    {
+      "seat": "03E",
+      "side": 1,
+      "station": -2.425,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.00037,
+      "glazingDepthMm": 333.93
+    },
+    {
+      "seat": "03F",
+      "side": 1,
+      "station": -1.305,
+      "centreErrorMm": 7e-05,
+      "rimGapMm": 0.00033,
+      "glazingDepthMm": 331.91
+    },
+    {
+      "seat": "04F",
+      "side": 1,
+      "station": -0.185,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.0003,
+      "glazingDepthMm": 329.47
+    },
+    {
+      "seat": "05F",
+      "side": 1,
+      "station": 0.935,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.00031,
+      "glazingDepthMm": 326.66
+    },
+    {
+      "seat": "06F",
+      "side": 1,
+      "station": 2.055,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.00037,
+      "glazingDepthMm": 323.55
+    },
+    {
+      "seat": "07F",
+      "side": 1,
+      "station": 3.175,
+      "centreErrorMm": 0.00012,
+      "rimGapMm": 0.00044,
+      "glazingDepthMm": 320.17
+    },
+    {
+      "seat": "08F",
+      "side": 1,
+      "station": 4.295,
+      "centreErrorMm": 0.0,
+      "rimGapMm": 0.00054,
+      "glazingDepthMm": 316.59
+    },
+    {
+      "seat": "09F",
+      "side": 1,
+      "station": 5.415,
+      "centreErrorMm": 0.00025,
+      "rimGapMm": 0.00067,
+      "glazingDepthMm": 312.85
+    },
+    {
+      "seat": "10F",
+      "side": 1,
+      "station": 6.535,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.00074,
+      "glazingDepthMm": 309.01
+    },
+    {
+      "seat": "11F",
+      "side": 1,
+      "station": 7.655,
+      "centreErrorMm": 0.00048,
+      "rimGapMm": 0.00078,
+      "glazingDepthMm": 305.11
+    },
+    {
+      "seat": "12F",
+      "side": 1,
+      "station": 8.775,
+      "centreErrorMm": 3e-05,
+      "rimGapMm": 0.00103,
+      "glazingDepthMm": 301.22
+    }
+  ],
+  "sharedRevealPoints": 27729,
+  "matchingRevealColours": true,
+  "normalCopiesWithDifference": 1,
+  "maxRevealNormalAngleDegrees": 0.072699,
+  "checkedSeatColourCorners": 56742,
+  "darkenedSeatColourCorners": 0,
+  "exteriorSignatures": {
+    "Airframe_Belly": "706e664236de45239b354bf5e97e80a3ba1cf876d51a0782706204f4742f6c30",
+    "Airframe_CutEdge": "54ee8be0a7c0fc46ccc7dfc89024aa2345a4e955b26ee16a14aff047f63f8521",
+    "Airframe_HullDecals": "a5657f7bc84c3dd9ac0d3bea6e37d00a57a0dbc4a3974ec0a395ce22c03539f7",
+    "Airframe_NoseTailAndSills": "e9fd95a32a4c3320f23b45250fd340a1df6d38b91bdc79339d841dc37a7ba208",
+    "Airframe_OpeningCrown": "7a6eff707eec42f2917f3e272aa80ca91512c421101ca58420af4814b52ac919",
+    "Airframe_WingsEnginesAndTail": "a52d257ca293324b92afdb9b155ec3e773751de9f3f1fe01d037f7f521bbbc62",
+    "Daylight \u2022 wing inspection panels": "98723f20a5fd6bd1415c54952d656b6774b5973048e508412df27f4406eae0f8"
+  },
+  "images": [
+    "satin",
+    "polymer-rough",
+    "placards",
+    "slate-weave",
+    "twill",
+    "cloth-rough",
+    "nappa",
+    "hide-rough",
+    "veneer",
+    "teak",
+    "walnut-rough",
+    "standby"
+  ]
+}

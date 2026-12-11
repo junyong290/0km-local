@@ -1,0 +1,513 @@
+.air-player {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: min(76svh, 820px);
+  min-height: 405px;
+  overflow: hidden;
+  border-radius: 18px;
+  color: #faf9f4;
+  background: #232329;
+  /* Reuse the Korean UI face already shaped for boarding. Keep the fixed
+     viewport independent of the document when instruments first appear. */
+  font: 500 14px/1.4 var(--font-ui, sans-serif);
+}
+.flight-edge .air-player{contain:layout}
+.air-player .flight-film video,
+.air-player > .model-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 0;
+}
+.air-player .flight-film video {
+  object-position: 50% 50%;
+}
+.air-filled::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  background:
+    linear-gradient(#23232983, #23232996),
+    var(--flight-backdrop) center / cover;
+  filter: blur(11px);
+  pointer-events: none;
+}
+.air-player:fullscreen,
+.air-player.air-immersive {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+}
+.air-player.air-immersive {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+.air-id,
+.air-clock,
+.air-data,
+.air-nav,
+.air-show,
+.air-mode,
+.air-message {
+  position: absolute;
+  z-index: 2;
+}
+.air-id,
+.air-clock,
+.air-data,
+.air-tools,
+.air-map,
+.air-settings,
+.air-show,
+.air-message {
+  background: rgba(18, 28, 34, 0.86);
+  border: 1px solid #e4e3d535;
+  box-shadow: 0 4px 18px #23232915;
+  color: #fff;
+}
+.air-id,
+.air-clock {
+  top: max(16px, env(safe-area-inset-top));
+}
+.air-id,
+.air-data {
+  left: max(16px, env(safe-area-inset-left));
+}
+.air-clock,
+.air-nav {
+  right: max(16px, env(safe-area-inset-right));
+}
+.air-nav,
+.air-data {
+  bottom: max(16px, env(safe-area-inset-bottom));
+}
+.air-id {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 9px 14px;
+  border-radius: 30px;
+}
+.air-brand {
+  font:
+    italic 700 22px/1 Georgia,
+    serif;
+  letter-spacing: -1.9px;
+}
+.air-idtext {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.air-idtext span {
+  opacity: 0.65;
+}
+.air-idtext b {
+  margin-left: 3px;
+}
+.air-phase {
+  border-left: 1px solid #ffffff38;
+  padding-left: 11px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.air-phase i {
+  background: #b7d6a6;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+}
+.air-clock {
+  padding: 10px 13px;
+  border-radius: 10px;
+  min-width: 116px;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 5px 9px;
+  align-items: center;
+}
+.air-clock span,
+.air-data small,
+.air-map p {
+  font-size: 11px;
+  color: #d2dcd9;
+}
+.air-clock strong {
+  font-size: 13px;
+  color: white;
+}
+.air-line {
+  height: 2px;
+  grid-column: 1/-1;
+  background: #8da3ad55;
+}
+.air-line i {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  background: #e7d397;
+}
+.air-data {
+  display: grid;
+  gap: 5px;
+  padding: 8px 12px;
+  border-radius: 10px;
+}
+.air-data > div {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+}
+.air-data small {
+  letter-spacing: 0.035em;
+}
+.air-data > div > span {
+  font-size: 11px;
+  color: #cbd3d1;
+}
+.air-data strong {
+  font-size: 16px;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.air-player button {
+  font: inherit;
+  cursor: pointer;
+}
+.air-nav button,
+.air-data button,
+.air-show,
+.air-message button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.air-player button:focus-visible,
+.air-player select:focus-visible {
+  outline: 2px solid var(--apricot);
+  outline-offset: 2px;
+}
+.air-data button {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid #fff3;
+  color: #eef1ea;
+  padding-left: 10px;
+  font-size: 12px;
+}
+.air-nav {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 7px;
+}
+.air-tools {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 24px;
+  padding: 1px 5px;
+}
+.air-tools button,
+.air-show {
+  color: #fff;
+  border: 0;
+  background: transparent;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+}
+.air-tools button:hover,
+.air-tools button[aria-expanded="true"] {
+  background: #ffffff26;
+}
+.air-show {
+  left: max(16px, env(safe-area-inset-left));
+  top: calc(max(16px, env(safe-area-inset-top)) + 47px);
+  width: 30px;
+  height: 30px;
+  background: #232329ae;
+}
+.air-map,
+.air-settings {
+  border-radius: 12px;
+  width: 230px;
+  padding: 11px 13px;
+}
+.air-map p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 6px;
+}
+.air-map svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.air-map text {
+  font: 9px system-ui;
+  fill: #f2f2eb;
+}
+.air-settings {
+  display: grid;
+  gap: 8px;
+}
+.air-settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: #e2e7e2;
+  font-size: 12px;
+}
+.air-settings select,
+.air-settings button,
+.air-message button {
+  color: white;
+  background: var(--graphite);
+  border: 1px solid #ffffff34;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+.air-settings input {
+  width: 110px;
+  accent-color: var(--apricot);
+}
+.air-mode {
+  top: 63px;
+  right: 16px;
+  background: var(--graphite);
+  color: white;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.air-message {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 85%;
+  padding: 14px 18px;
+  border-radius: 12px;
+  text-align: center;
+}
+.air-message p {
+  margin: 0 0 9px;
+}
+.air-message button + button {
+  margin-left: 6px;
+}
+@media (max-width: 650px) {
+  .air-player {
+    height: 70svh;
+    min-height: 390px;
+    border-radius: 12px;
+  }
+  .air-id {
+    left: 9px;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .air-idtext b {
+    display: none;
+  }
+  .air-clock {
+    right: 9px;
+    min-width: 72px;
+    padding: 7px 8px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .air-clock strong {
+    font-size: 12px;
+  }
+  .air-phase {
+    padding-left: 6px;
+  }
+  .air-show {
+    left: 9px;
+  }
+  .air-data {
+    left: 9px;
+    bottom: 10px;
+    padding: 6px 8px;
+  }
+  .air-data > div > span {
+    display: none;
+  }
+  .air-data button {
+    border: 0;
+    padding: 0;
+  }
+  .air-data small {
+    font-size: 9px;
+  }
+  .air-tools button {
+    width: 34px;
+    height: 36px;
+  }
+  .air-nav {
+    right: 9px;
+    bottom: 10px;
+  }
+}
+
+/* A single persistent fullscreen owner survives ticket, scheduled wait and playback. */
+html:has(#content>div:not([inert]) .flight-edge),body:has(#content>div:not([inert]) .flight-edge){overflow:hidden;overscroll-behavior:none}
+body:has(#content>div:not([inert]) .flight-edge) :is(.topbar,.footer){display:none}
+.air-settings .air-wardrobe{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #ffffff42;border-radius:22px;background:#232329db;color:#f3f0ea;text-decoration:none}
+.air-settings .air-wardrobe:is(:hover,:focus-visible){border-color:#ffb08a;color:#ffb08a}
+.wrap.journey-studio:is(.flight-edge,:fullscreen){
+  position:fixed!important;inset:0!important;z-index:1000;width:100%!important;height:100vh!important;
+  height:100dvh!important;max-width:none!important;max-height:none!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:#232329;overflow:hidden;isolation:isolate
+}
+.journey-studio:is(.flight-edge,:fullscreen) :is(.air-player,.journey-prep){
+  width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;border:0!important;border-radius:0!important
+}
+.journey-studio.flight-edge .boarding-handoff{position:absolute!important;inset:0;z-index:25}
+.journey-studio .boarding-handoff.is-ready{animation-duration:.29s}
+.journey-studio .journey-prep[data-stage=ticket]{will-change:opacity}
+@media(prefers-reduced-motion:no-preference){
+  .air-player :is(.air-id,.air-clock,.air-data,.air-nav,.air-atlas,.air-show){
+    animation:boarding-confirm .16s ease-out
+  }
+}
+.journey-studio .boarding-handoff,.departing .journey-prep{will-change:opacity}
+.departing .journey-prep>:not(:first-child){visibility:hidden}
+.flight-edge .air-mix-panel,.ticket-mix .sound-mix{overflow:auto;max-height:min(65dvh,520px);overscroll-behavior:contain}
+.ticket-mix{position:relative;font-size:12px}
+.ticket-mix summary,.departure-wait summary{cursor:pointer;padding:8px}
+.ticket-mix .sound-mix{position:absolute;right:0;bottom:100%;background:#232329fa;border-radius:16px;z-index:12}
+.journey-prep .tear-track{width:72px!important;-webkit-touch-callout:none}
+.journey-prep .tear-track i{left:36px;right:auto}
+.journey-prep .tear-track small{left:19px}
+.tear-edge{position:absolute;inset:22px 0;pointer-events:none;will-change:transform}
+.tear-edge::after{content:"";position:absolute;left:32px;top:-4px;width:8px;height:8px;background:#ffb08a;box-shadow:0 0 0 4px #23232955;border-radius:50%}
+/* Keep short approvals invisible. On a slow connection, acknowledge the tear
+   without playing ahead of the server or inventing a departure percentage. */
+.boarding-pending{
+  position:absolute;z-index:110;bottom:max(28px,env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:24px;
+  background:#232329db;color:#fff7ea;font-size:14px;white-space:nowrap;
+  pointer-events:none;animation:boarding-confirm .18s .45s backwards
+}
+.boarding-pending::before{
+  content:"";display:inline-block;width:7px;height:7px;border-radius:50%;
+  margin-right:9px;background:#ffb08a;animation:boarding-confirm .75s ease-in-out infinite alternate
+}
+@keyframes boarding-confirm{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.boarding-pending::before{animation:none}}
+.departure-wait{height:100%;display:grid;place-items:center;overflow:auto;background:radial-gradient(ellipse at 34% 110%,#b76d50,#45404b 54%,#232329);background-size:cover;background-position:center;color:#f3f0ea;padding:calc(20px + env(safe-area-inset-top)) 14px}
+.departure-wait>div,.air-player .unlock-flight{
+  color:#f3f0ea;background:#232329cb;border:1px solid #ffffff40;backdrop-filter:blur(16px);
+  border-radius:20px;padding:18px;box-shadow:0 8px 30px #0002
+}
+.departure-wait h1{font-size:clamp(23px,4vw,42px);color:inherit;margin:.35em 0}
+.departure-wait :is(strong,small,a){color:#ffb08a}
+.departure-wait button{margin-right:12px;color:inherit;border:1px solid #ffffff45;background:#ffffff10;border-radius:20px;padding:8px 14px}
+.air-player .unlock-flight{position:absolute;z-index:7;left:50%;transform:translateX(-50%);padding:9px 16px;font-size:13px;text-align:center}
+.air-player .unlock-flight{bottom:calc(102px + env(safe-area-inset-bottom))}
+@media(max-width:850px){
+ .ticket-mix .sound-mix{position:fixed;right:12px;bottom:24%;max-width:90vw}
+}
+
+/* On narrow group flights the room name remains available in the passenger menu. */
+@media(max-width:700px){
+  .air-player:has(.sf-companions) .air-id{max-width:calc(100% - 155px);flex-wrap:wrap}
+  .air-player:has(.sf-companions) .air-id>.air-phase+span{display:none}
+  .air-player:has(.sf-companions) .air-clock .arrival-detail{display:none}
+  .air-player:has(.sf-companions) .air-clock:has(details[open]){z-index:15}
+}
+@media (max-height: 480px) {
+  .air-player {
+    min-height: 0;
+    height: 78svh;
+  }
+  .air-player:fullscreen,
+  .air-player.air-immersive {
+    height: 100dvh;
+  }
+  .air-settings {
+    grid-template-columns: 1fr 1fr;
+    width: 330px;
+  }
+  .air-settings label {
+    display: grid;
+  }
+}
+
+.air-atlas {
+  position: absolute;
+  left: clamp(10px, 2vw, 24px);
+  bottom: 90px;
+  z-index: 3;
+}
+.air-mix-panel,
+.air-arrived {
+  position: absolute;
+  right: clamp(12px, 2vw, 26px);
+  bottom: 82px;
+  z-index: 7;
+  padding: 14px;
+  background: var(--glass-dark, #232329ed);
+  color: #fff;
+  border-radius: 14px;
+  max-height: 65%;
+  overflow: auto;
+}
+.air-arrived {
+  top: 82px;
+  bottom: auto;
+  font-size: 13px;
+}
+.air-arrived button {
+  color: inherit;
+  background: none;
+  border: 1px solid #fff6;
+  border-radius: 5px;
+}
+@media (max-width: 620px) {
+  .air-atlas {
+    bottom: 88px;
+    left: 8px;
+  }
+  .air-data small {
+    font-size: 9px;
+  }
+  .air-mix-panel {
+    bottom: 65px;
+  }
+  .air-atlas:has(.route-expanded) {
+    z-index: 6;
+  }
+}
+
+.air-mobile-instruments {
+  display: none;
+}
+.air-player .air-tools .air-exit,.air-player .air-tools .air-switch{width:auto;padding:0 10px;font-size:12px;white-space:nowrap}
+.air-seat-note{max-width:17rem;background:#232329d9;border-radius:12px;padding:7px 11px;color:#fff}
+@media(max-width:760px){
+  .air-player .air-data{bottom:61px}
+  .air-player .air-atlas{bottom:131px}
+  .air-player .air-seat-note{max-width:44vw;margin-bottom:43px}
+}
+@media (max-width: 620px) {
+  .air-mobile-instruments {
+    display: block;
+    color: var(--cloud);
+  }
+}

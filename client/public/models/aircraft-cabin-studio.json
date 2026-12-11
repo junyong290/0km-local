@@ -1,0 +1,4253 @@
+{
+  "assetId": "aircraft-cabin-studio",
+  "version": "6.0.0",
+  "sourceBlend": "assets/blender/aircraft-cabin-studio.blend",
+  "exportGlb": "/models/aircraft-cabin-studio.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-10T19:01:16.787037+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "7c6bb18c971c26c268f17b0fceffe560ded290914fa5f77c0b95b643c38465d3",
+  "bytes": 14413160,
+  "triangleCount": 323285,
+  "textureBytes": 767936,
+  "bounds": {
+    "min": [
+      -20.56672,
+      -3.14634,
+      -23.464
+    ],
+    "max": [
+      20.56672,
+      13.1192,
+      25.17127
+    ]
+  },
+  "requiredNodes": [
+    "Airframe_Belly",
+    "Airframe_CutEdge",
+    "Airframe_HullDecals",
+    "Airframe_NoseTailAndSills",
+    "Airframe_OpeningCrown",
+    "Airframe_WingsEnginesAndTail",
+    "AtelierWindowTrim",
+    "Closed leaf",
+    "Exit lettering",
+    "ExitCamera",
+    "ExitInteraction",
+    "Grip",
+    "Illuminated sign",
+    "Latch",
+    "Latch recess",
+    "Porthole",
+    "Rim",
+    "Rubber",
+    "Seal",
+    "Sill",
+    "Surround",
+    "Tip",
+    "AtlasExit",
+    "Board_01A",
+    "Board_01B",
+    "Board_01C",
+    "Board_01D",
+    "Board_01E",
+    "Board_01F",
+    "Board_02A",
+    "Board_02B",
+    "Board_02C",
+    "Board_02D",
+    "Board_02E",
+    "Board_02F",
+    "Board_03A",
+    "Board_03B",
+    "Board_03C",
+    "Board_03D",
+    "Board_03E",
+    "Board_03F",
+    "Board_04A",
+    "Board_04B",
+    "Board_04C",
+    "Board_04D",
+    "Board_04E",
+    "Board_04F",
+    "Board_05A",
+    "Board_05B",
+    "Board_05C",
+    "Board_05D",
+    "Board_05E",
+    "Board_05F",
+    "Board_06A",
+    "Board_06B",
+    "Board_06C",
+    "Board_06D",
+    "Board_06E",
+    "Board_06F",
+    "Board_07A",
+    "Board_07B",
+    "Board_07C",
+    "Board_07D",
+    "Board_07E",
+    "Board_07F",
+    "Board_08A",
+    "Board_08B",
+    "Board_08C",
+    "Board_08D",
+    "Board_08E",
+    "Board_08F",
+    "Board_09A",
+    "Board_09B",
+    "Board_09C",
+    "Board_09D",
+    "Board_09E",
+    "Board_09F",
+    "Board_10A",
+    "Board_10B",
+    "Board_10C",
+    "Board_10D",
+    "Board_10E",
+    "Board_10F",
+    "Board_11A",
+    "Board_11B",
+    "Board_11C",
+    "Board_11D",
+    "Board_11E",
+    "Board_11F",
+    "Board_12A",
+    "Board_12B",
+    "Board_12C",
+    "Board_12D",
+    "Board_12E",
+    "Board_12F",
+    "Cabin_overview",
+    "CabinBlankLiners",
+    "CabinClosed_Bulkheads",
+    "CabinService_01",
+    "CabinService_04",
+    "CabinService_07",
+    "CabinService_10",
+    "CabinService_13",
+    "CabinClosed_Ceiling",
+    "CabinGaskets",
+    "CabinWindowReveals",
+    "CameraAnchor_01A",
+    "CameraAnchor_01B",
+    "CameraAnchor_01C",
+    "CameraAnchor_01D",
+    "CameraAnchor_01E",
+    "CameraAnchor_01F",
+    "CameraAnchor_02A",
+    "CameraAnchor_02B",
+    "CameraAnchor_02C",
+    "CameraAnchor_02D",
+    "CameraAnchor_02E",
+    "CameraAnchor_02F",
+    "CameraAnchor_03A",
+    "CameraAnchor_03B",
+    "CameraAnchor_03C",
+    "CameraAnchor_03D",
+    "CameraAnchor_03E",
+    "CameraAnchor_03F",
+    "CameraAnchor_04A",
+    "CameraAnchor_04B",
+    "CameraAnchor_04C",
+    "CameraAnchor_04D",
+    "CameraAnchor_04E",
+    "CameraAnchor_04F",
+    "CameraAnchor_05A",
+    "CameraAnchor_05B",
+    "CameraAnchor_05C",
+    "CameraAnchor_05D",
+    "CameraAnchor_05E",
+    "CameraAnchor_05F",
+    "CameraAnchor_06A",
+    "CameraAnchor_06B",
+    "CameraAnchor_06C",
+    "CameraAnchor_06D",
+    "CameraAnchor_06E",
+    "CameraAnchor_06F",
+    "CameraAnchor_07A",
+    "CameraAnchor_07B",
+    "CameraAnchor_07C",
+    "CameraAnchor_07D",
+    "CameraAnchor_07E",
+    "CameraAnchor_07F",
+    "CameraAnchor_08A",
+    "CameraAnchor_08B",
+    "CameraAnchor_08C",
+    "CameraAnchor_08D",
+    "CameraAnchor_08E",
+    "CameraAnchor_08F",
+    "CameraAnchor_09A",
+    "CameraAnchor_09B",
+    "CameraAnchor_09C",
+    "CameraAnchor_09D",
+    "CameraAnchor_09E",
+    "CameraAnchor_09F",
+    "CameraAnchor_10A",
+    "CameraAnchor_10B",
+    "CameraAnchor_10C",
+    "CameraAnchor_10D",
+    "CameraAnchor_10E",
+    "CameraAnchor_10F",
+    "CameraAnchor_11A",
+    "CameraAnchor_11B",
+    "CameraAnchor_11C",
+    "CameraAnchor_11D",
+    "CameraAnchor_11E",
+    "CameraAnchor_11F",
+    "CameraAnchor_12A",
+    "CameraAnchor_12B",
+    "CameraAnchor_12C",
+    "CameraAnchor_12D",
+    "CameraAnchor_12E",
+    "CameraAnchor_12F",
+    "Cutaway_floor_windows_and_luggage_bins",
+    "Daylight • moulded window liners",
+    "Daylight • wing inspection panels",
+    "EyeApproach_01A",
+    "EyeApproach_01B",
+    "EyeApproach_01C",
+    "EyeApproach_01D",
+    "EyeApproach_01E",
+    "EyeApproach_01F",
+    "EyeApproach_02A",
+    "EyeApproach_02B",
+    "EyeApproach_02C",
+    "EyeApproach_02D",
+    "EyeApproach_02E",
+    "EyeApproach_02F",
+    "EyeApproach_03A",
+    "EyeApproach_03B",
+    "EyeApproach_03C",
+    "EyeApproach_03D",
+    "EyeApproach_03E",
+    "EyeApproach_03F",
+    "EyeApproach_04A",
+    "EyeApproach_04B",
+    "EyeApproach_04C",
+    "EyeApproach_04D",
+    "EyeApproach_04E",
+    "EyeApproach_04F",
+    "EyeApproach_05A",
+    "EyeApproach_05B",
+    "EyeApproach_05C",
+    "EyeApproach_05D",
+    "EyeApproach_05E",
+    "EyeApproach_05F",
+    "EyeApproach_06A",
+    "EyeApproach_06B",
+    "EyeApproach_06C",
+    "EyeApproach_06D",
+    "EyeApproach_06E",
+    "EyeApproach_06F",
+    "EyeApproach_07A",
+    "EyeApproach_07B",
+    "EyeApproach_07C",
+    "EyeApproach_07D",
+    "EyeApproach_07E",
+    "EyeApproach_07F",
+    "EyeApproach_08A",
+    "EyeApproach_08B",
+    "EyeApproach_08C",
+    "EyeApproach_08D",
+    "EyeApproach_08E",
+    "EyeApproach_08F",
+    "EyeApproach_09A",
+    "EyeApproach_09B",
+    "EyeApproach_09C",
+    "EyeApproach_09D",
+    "EyeApproach_09E",
+    "EyeApproach_09F",
+    "EyeApproach_10A",
+    "EyeApproach_10B",
+    "EyeApproach_10C",
+    "EyeApproach_10D",
+    "EyeApproach_10E",
+    "EyeApproach_10F",
+    "EyeApproach_11A",
+    "EyeApproach_11B",
+    "EyeApproach_11C",
+    "EyeApproach_11D",
+    "EyeApproach_11E",
+    "EyeApproach_11F",
+    "EyeApproach_12A",
+    "EyeApproach_12B",
+    "EyeApproach_12C",
+    "EyeApproach_12D",
+    "EyeApproach_12E",
+    "EyeApproach_12F",
+    "FollowCameraBounds",
+    "FollowPivot_01A",
+    "FollowPivot_01B",
+    "FollowPivot_01C",
+    "FollowPivot_01D",
+    "FollowPivot_01E",
+    "FollowPivot_01F",
+    "FollowPivot_02A",
+    "FollowPivot_02B",
+    "FollowPivot_02C",
+    "FollowPivot_02D",
+    "FollowPivot_02E",
+    "FollowPivot_02F",
+    "FollowPivot_03A",
+    "FollowPivot_03B",
+    "FollowPivot_03C",
+    "FollowPivot_03D",
+    "FollowPivot_03E",
+    "FollowPivot_03F",
+    "FollowPivot_04A",
+    "FollowPivot_04B",
+    "FollowPivot_04C",
+    "FollowPivot_04D",
+    "FollowPivot_04E",
+    "FollowPivot_04F",
+    "FollowPivot_05A",
+    "FollowPivot_05B",
+    "FollowPivot_05C",
+    "FollowPivot_05D",
+    "FollowPivot_05E",
+    "FollowPivot_05F",
+    "FollowPivot_06A",
+    "FollowPivot_06B",
+    "FollowPivot_06C",
+    "FollowPivot_06D",
+    "FollowPivot_06E",
+    "FollowPivot_06F",
+    "FollowPivot_07A",
+    "FollowPivot_07B",
+    "FollowPivot_07C",
+    "FollowPivot_07D",
+    "FollowPivot_07E",
+    "FollowPivot_07F",
+    "FollowPivot_08A",
+    "FollowPivot_08B",
+    "FollowPivot_08C",
+    "FollowPivot_08D",
+    "FollowPivot_08E",
+    "FollowPivot_08F",
+    "FollowPivot_09A",
+    "FollowPivot_09B",
+    "FollowPivot_09C",
+    "FollowPivot_09D",
+    "FollowPivot_09E",
+    "FollowPivot_09F",
+    "FollowPivot_10A",
+    "FollowPivot_10B",
+    "FollowPivot_10C",
+    "FollowPivot_10D",
+    "FollowPivot_10E",
+    "FollowPivot_10F",
+    "FollowPivot_11A",
+    "FollowPivot_11B",
+    "FollowPivot_11C",
+    "FollowPivot_11D",
+    "FollowPivot_11E",
+    "FollowPivot_11F",
+    "FollowPivot_12A",
+    "FollowPivot_12B",
+    "FollowPivot_12C",
+    "FollowPivot_12D",
+    "FollowPivot_12E",
+    "FollowPivot_12F",
+    "GalleyCasesAndFloor",
+    "Bolster_01A",
+    "Finish_01A",
+    "Tailoring_01A",
+    "Seat_01A",
+    "Bolster_01B",
+    "Finish_01B",
+    "Tailoring_01B",
+    "Seat_01B",
+    "Bolster_01C",
+    "Finish_01C",
+    "Tailoring_01C",
+    "Seat_01C",
+    "Bolster_01D",
+    "Finish_01D",
+    "Tailoring_01D",
+    "Seat_01D",
+    "Bolster_01E",
+    "Finish_01E",
+    "Tailoring_01E",
+    "Seat_01E",
+    "Bolster_01F",
+    "Finish_01F",
+    "Tailoring_01F",
+    "Seat_01F",
+    "Bolster_02A",
+    "Finish_02A",
+    "Tailoring_02A",
+    "Seat_02A",
+    "Bolster_02B",
+    "Finish_02B",
+    "Tailoring_02B",
+    "Seat_02B",
+    "Bolster_02C",
+    "Finish_02C",
+    "Tailoring_02C",
+    "Seat_02C",
+    "Bolster_02D",
+    "Finish_02D",
+    "Tailoring_02D",
+    "Seat_02D",
+    "Bolster_02E",
+    "Finish_02E",
+    "Tailoring_02E",
+    "Seat_02E",
+    "Bolster_02F",
+    "Finish_02F",
+    "Tailoring_02F",
+    "Seat_02F",
+    "Bolster_03A",
+    "Finish_03A",
+    "Tailoring_03A",
+    "Seat_03A",
+    "Bolster_03B",
+    "Finish_03B",
+    "Tailoring_03B",
+    "Seat_03B",
+    "Bolster_03C",
+    "Finish_03C",
+    "Tailoring_03C",
+    "Seat_03C",
+    "Bolster_03D",
+    "Finish_03D",
+    "Tailoring_03D",
+    "Seat_03D",
+    "Bolster_03E",
+    "Finish_03E",
+    "Tailoring_03E",
+    "Seat_03E",
+    "Bolster_03F",
+    "Finish_03F",
+    "Tailoring_03F",
+    "Seat_03F",
+    "Bolster_04A",
+    "Finish_04A",
+    "Tailoring_04A",
+    "Seat_04A",
+    "Bolster_04B",
+    "Finish_04B",
+    "Tailoring_04B",
+    "Seat_04B",
+    "Bolster_04C",
+    "Finish_04C",
+    "Tailoring_04C",
+    "Seat_04C",
+    "Bolster_04D",
+    "Finish_04D",
+    "Tailoring_04D",
+    "Seat_04D",
+    "Bolster_04E",
+    "Finish_04E",
+    "Tailoring_04E",
+    "Seat_04E",
+    "Bolster_04F",
+    "Finish_04F",
+    "Tailoring_04F",
+    "Seat_04F",
+    "Bolster_05A",
+    "Finish_05A",
+    "Tailoring_05A",
+    "Seat_05A",
+    "Bolster_05B",
+    "Finish_05B",
+    "Tailoring_05B",
+    "Seat_05B",
+    "Bolster_05C",
+    "Finish_05C",
+    "Tailoring_05C",
+    "Seat_05C",
+    "Bolster_05D",
+    "Finish_05D",
+    "Tailoring_05D",
+    "Seat_05D",
+    "Bolster_05E",
+    "Finish_05E",
+    "Tailoring_05E",
+    "Seat_05E",
+    "Bolster_05F",
+    "Finish_05F",
+    "Tailoring_05F",
+    "Seat_05F",
+    "Bolster_06A",
+    "Finish_06A",
+    "Tailoring_06A",
+    "Seat_06A",
+    "Bolster_06B",
+    "Finish_06B",
+    "Tailoring_06B",
+    "Seat_06B",
+    "Bolster_06C",
+    "Finish_06C",
+    "Tailoring_06C",
+    "Seat_06C",
+    "Bolster_06D",
+    "Finish_06D",
+    "Tailoring_06D",
+    "Seat_06D",
+    "Bolster_06E",
+    "Finish_06E",
+    "Tailoring_06E",
+    "Seat_06E",
+    "Bolster_06F",
+    "Finish_06F",
+    "Tailoring_06F",
+    "Seat_06F",
+    "Bolster_07A",
+    "Finish_07A",
+    "Tailoring_07A",
+    "Seat_07A",
+    "Bolster_07B",
+    "Finish_07B",
+    "Tailoring_07B",
+    "Seat_07B",
+    "Bolster_07C",
+    "Finish_07C",
+    "Tailoring_07C",
+    "Seat_07C",
+    "Bolster_07D",
+    "Finish_07D",
+    "Tailoring_07D",
+    "Seat_07D",
+    "Bolster_07E",
+    "Finish_07E",
+    "Tailoring_07E",
+    "Seat_07E",
+    "Bolster_07F",
+    "Finish_07F",
+    "Tailoring_07F",
+    "Seat_07F",
+    "Bolster_08A",
+    "Finish_08A",
+    "Tailoring_08A",
+    "Seat_08A",
+    "Bolster_08B",
+    "Finish_08B",
+    "Tailoring_08B",
+    "Seat_08B",
+    "Bolster_08C",
+    "Finish_08C",
+    "Tailoring_08C",
+    "Seat_08C",
+    "Bolster_08D",
+    "Finish_08D",
+    "Tailoring_08D",
+    "Seat_08D",
+    "Bolster_08E",
+    "Finish_08E",
+    "Tailoring_08E",
+    "Seat_08E",
+    "Bolster_08F",
+    "Finish_08F",
+    "Tailoring_08F",
+    "Seat_08F",
+    "Bolster_09A",
+    "Finish_09A",
+    "Tailoring_09A",
+    "Seat_09A",
+    "Bolster_09B",
+    "Finish_09B",
+    "Tailoring_09B",
+    "Seat_09B",
+    "Bolster_09C",
+    "Finish_09C",
+    "Tailoring_09C",
+    "Seat_09C",
+    "Bolster_09D",
+    "Finish_09D",
+    "Tailoring_09D",
+    "Seat_09D",
+    "Bolster_09E",
+    "Finish_09E",
+    "Tailoring_09E",
+    "Seat_09E",
+    "Bolster_09F",
+    "Finish_09F",
+    "Tailoring_09F",
+    "Seat_09F",
+    "Bolster_10A",
+    "Finish_10A",
+    "Tailoring_10A",
+    "Seat_10A",
+    "Bolster_10B",
+    "Finish_10B",
+    "Tailoring_10B",
+    "Seat_10B",
+    "Bolster_10C",
+    "Finish_10C",
+    "Tailoring_10C",
+    "Seat_10C",
+    "Bolster_10D",
+    "Finish_10D",
+    "Tailoring_10D",
+    "Seat_10D",
+    "Bolster_10E",
+    "Finish_10E",
+    "Tailoring_10E",
+    "Seat_10E",
+    "Bolster_10F",
+    "Finish_10F",
+    "Tailoring_10F",
+    "Seat_10F",
+    "Bolster_11A",
+    "Finish_11A",
+    "Tailoring_11A",
+    "Seat_11A",
+    "Bolster_11B",
+    "Finish_11B",
+    "Tailoring_11B",
+    "Seat_11B",
+    "Bolster_11C",
+    "Finish_11C",
+    "Tailoring_11C",
+    "Seat_11C",
+    "Bolster_11D",
+    "Finish_11D",
+    "Tailoring_11D",
+    "Seat_11D",
+    "Bolster_11E",
+    "Finish_11E",
+    "Tailoring_11E",
+    "Seat_11E",
+    "Bolster_11F",
+    "Finish_11F",
+    "Tailoring_11F",
+    "Seat_11F",
+    "Bolster_12A",
+    "Finish_12A",
+    "Tailoring_12A",
+    "Seat_12A",
+    "Bolster_12B",
+    "Finish_12B",
+    "Tailoring_12B",
+    "Seat_12B",
+    "Bolster_12C",
+    "Finish_12C",
+    "Tailoring_12C",
+    "Seat_12C",
+    "Bolster_12D",
+    "Finish_12D",
+    "Tailoring_12D",
+    "Seat_12D",
+    "Bolster_12E",
+    "Finish_12E",
+    "Tailoring_12E",
+    "Seat_12E",
+    "Bolster_12F",
+    "Finish_12F",
+    "Tailoring_12F",
+    "Seat_12F",
+    "SeatedContact_01A",
+    "SeatedContact_01B",
+    "SeatedContact_01C",
+    "SeatedContact_01D",
+    "SeatedContact_01E",
+    "SeatedContact_01F",
+    "SeatedContact_02A",
+    "SeatedContact_02B",
+    "SeatedContact_02C",
+    "SeatedContact_02D",
+    "SeatedContact_02E",
+    "SeatedContact_02F",
+    "SeatedContact_03A",
+    "SeatedContact_03B",
+    "SeatedContact_03C",
+    "SeatedContact_03D",
+    "SeatedContact_03E",
+    "SeatedContact_03F",
+    "SeatedContact_04A",
+    "SeatedContact_04B",
+    "SeatedContact_04C",
+    "SeatedContact_04D",
+    "SeatedContact_04E",
+    "SeatedContact_04F",
+    "SeatedContact_05A",
+    "SeatedContact_05B",
+    "SeatedContact_05C",
+    "SeatedContact_05D",
+    "SeatedContact_05E",
+    "SeatedContact_05F",
+    "SeatedContact_06A",
+    "SeatedContact_06B",
+    "SeatedContact_06C",
+    "SeatedContact_06D",
+    "SeatedContact_06E",
+    "SeatedContact_06F",
+    "SeatedContact_07A",
+    "SeatedContact_07B",
+    "SeatedContact_07C",
+    "SeatedContact_07D",
+    "SeatedContact_07E",
+    "SeatedContact_07F",
+    "SeatedContact_08A",
+    "SeatedContact_08B",
+    "SeatedContact_08C",
+    "SeatedContact_08D",
+    "SeatedContact_08E",
+    "SeatedContact_08F",
+    "SeatedContact_09A",
+    "SeatedContact_09B",
+    "SeatedContact_09C",
+    "SeatedContact_09D",
+    "SeatedContact_09E",
+    "SeatedContact_09F",
+    "SeatedContact_10A",
+    "SeatedContact_10B",
+    "SeatedContact_10C",
+    "SeatedContact_10D",
+    "SeatedContact_10E",
+    "SeatedContact_10F",
+    "SeatedContact_11A",
+    "SeatedContact_11B",
+    "SeatedContact_11C",
+    "SeatedContact_11D",
+    "SeatedContact_11E",
+    "SeatedContact_11F",
+    "SeatedContact_12A",
+    "SeatedContact_12B",
+    "SeatedContact_12C",
+    "SeatedContact_12D",
+    "SeatedContact_12E",
+    "SeatedContact_12F",
+    "Suite bulkhead and window reveals",
+    "WalkerBounds",
+    "WindowReturn"
+  ],
+  "animations": [],
+  "materials": [
+    "Underside silver grey",
+    "Honeycomb core seal",
+    "Graphite pearl sweep",
+    "Polished leading edges",
+    "Recessed panel joints",
+    "Obsidian flight deck laminate",
+    "Window silicone and structural pillars",
+    "Black pearl vertical stabilizer",
+    "Pearl mica enamel",
+    "Turbofan acoustic liner",
+    "Turbofan titanium",
+    "Taegeuk blue",
+    "Taegeuk vermilion",
+    "Cabin | satin moulding",
+    "Cabin | brushed alloy",
+    "Porcelain",
+    "Brushed aluminium",
+    "Exit enamel",
+    "Gasket",
+    "Sky glass",
+    "Ivory cabin canopy",
+    "Cabin door aluminium",
+    "Galley curtain fabric",
+    "Passenger service fascia",
+    "Recessed warm reading lights",
+    "Cabin | seat directory",
+    "Cabin | opal cove",
+    "Cabin | outer anti-glare pane",
+    "Cabin carpet marl",
+    "Cabin | diagonal twill",
+    "Cabin | clear protective pane",
+    "Flush wing panel joints",
+    "Galley draw fronts",
+    "Galley composite",
+    "Galley latch",
+    "Cabin | fine nappa",
+    "Cabin | quarter-cut walnut",
+    "Cabin | sleeping display"
+  ],
+  "seats": [
+    {
+      "seatId": "01A",
+      "seatNode": "Seat_01A",
+      "cameraNode": "CameraAnchor_01A",
+      "camera": [
+        -1.46,
+        1.22,
+        -8.3075
+      ],
+      "look": [
+        -2.14,
+        1.005,
+        -9.272499999999999
+      ],
+      "cameraApproach": [
+        [
+          -1.46,
+          4.65,
+          -8.532499999999999
+        ],
+        [
+          -1.46,
+          2.8,
+          -8.5025
+        ],
+        [
+          -1.46,
+          1.57,
+          -8.462499999999999
+        ],
+        [
+          -1.46,
+          1.22,
+          -8.3075
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01A",
+      "windowZ": -8.272499999999999,
+      "cabinClass": "First",
+      "physicalRow": 1,
+      "aisleZ": -9.0925
+    },
+    {
+      "seatId": "01B",
+      "seatNode": "Seat_01B",
+      "cameraNode": "CameraAnchor_01B",
+      "camera": [
+        -1.46,
+        1.22,
+        -6.6274999999999995
+      ],
+      "look": [
+        -2.14,
+        1.005,
+        -7.592499999999999
+      ],
+      "cameraApproach": [
+        [
+          -1.46,
+          4.65,
+          -6.852499999999999
+        ],
+        [
+          -1.46,
+          2.8,
+          -6.8225
+        ],
+        [
+          -1.46,
+          1.57,
+          -6.7825
+        ],
+        [
+          -1.46,
+          1.22,
+          -6.6274999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01B",
+      "windowZ": -6.592499999999999,
+      "cabinClass": "First",
+      "physicalRow": 2,
+      "aisleZ": -7.4125
+    },
+    {
+      "seatId": "01C",
+      "seatNode": "Seat_01C",
+      "cameraNode": "CameraAnchor_01C",
+      "camera": [
+        -1.46,
+        1.22,
+        -4.9475
+      ],
+      "look": [
+        -2.14,
+        1.005,
+        -5.9125
+      ],
+      "cameraApproach": [
+        [
+          -1.46,
+          4.65,
+          -5.172499999999999
+        ],
+        [
+          -1.46,
+          2.8,
+          -5.1425
+        ],
+        [
+          -1.46,
+          1.57,
+          -5.1025
+        ],
+        [
+          -1.46,
+          1.22,
+          -4.9475
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01C",
+      "windowZ": -4.9125,
+      "cabinClass": "First",
+      "physicalRow": 3,
+      "aisleZ": -5.7325
+    },
+    {
+      "seatId": "01D",
+      "seatNode": "Seat_01D",
+      "cameraNode": "CameraAnchor_01D",
+      "camera": [
+        1.46,
+        1.22,
+        -4.9475
+      ],
+      "look": [
+        2.14,
+        1.005,
+        -5.9125
+      ],
+      "cameraApproach": [
+        [
+          1.46,
+          4.65,
+          -5.172499999999999
+        ],
+        [
+          1.46,
+          2.8,
+          -5.1425
+        ],
+        [
+          1.46,
+          1.57,
+          -5.1025
+        ],
+        [
+          1.46,
+          1.22,
+          -4.9475
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01D",
+      "windowZ": -4.9125,
+      "cabinClass": "First",
+      "physicalRow": 3,
+      "aisleZ": -5.7325
+    },
+    {
+      "seatId": "01E",
+      "seatNode": "Seat_01E",
+      "cameraNode": "CameraAnchor_01E",
+      "camera": [
+        1.46,
+        1.22,
+        -6.6274999999999995
+      ],
+      "look": [
+        2.14,
+        1.005,
+        -7.592499999999999
+      ],
+      "cameraApproach": [
+        [
+          1.46,
+          4.65,
+          -6.852499999999999
+        ],
+        [
+          1.46,
+          2.8,
+          -6.8225
+        ],
+        [
+          1.46,
+          1.57,
+          -6.7825
+        ],
+        [
+          1.46,
+          1.22,
+          -6.6274999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01E",
+      "windowZ": -6.592499999999999,
+      "cabinClass": "First",
+      "physicalRow": 2,
+      "aisleZ": -7.4125
+    },
+    {
+      "seatId": "01F",
+      "seatNode": "Seat_01F",
+      "cameraNode": "CameraAnchor_01F",
+      "camera": [
+        1.46,
+        1.22,
+        -8.3075
+      ],
+      "look": [
+        2.14,
+        1.005,
+        -9.272499999999999
+      ],
+      "cameraApproach": [
+        [
+          1.46,
+          4.65,
+          -8.532499999999999
+        ],
+        [
+          1.46,
+          2.8,
+          -8.5025
+        ],
+        [
+          1.46,
+          1.57,
+          -8.462499999999999
+        ],
+        [
+          1.46,
+          1.22,
+          -8.3075
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_01F",
+      "windowZ": -8.272499999999999,
+      "cabinClass": "First",
+      "physicalRow": 1,
+      "aisleZ": -9.0925
+    },
+    {
+      "seatId": "02A",
+      "seatNode": "Seat_02A",
+      "cameraNode": "CameraAnchor_02A",
+      "camera": [
+        -1.92,
+        1.22,
+        -3.5599999999999996
+      ],
+      "look": [
+        -2.6,
+        1.005,
+        -4.5249999999999995
+      ],
+      "cameraApproach": [
+        [
+          -1.92,
+          4.65,
+          -3.7849999999999993
+        ],
+        [
+          -1.92,
+          2.8,
+          -3.7549999999999994
+        ],
+        [
+          -1.92,
+          1.57,
+          -3.7149999999999994
+        ],
+        [
+          -1.92,
+          1.22,
+          -3.5599999999999996
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02A",
+      "windowZ": -3.5249999999999995,
+      "cabinClass": "Business",
+      "physicalRow": 4,
+      "aisleZ": -4.195
+    },
+    {
+      "seatId": "02B",
+      "seatNode": "Seat_02B",
+      "cameraNode": "CameraAnchor_02B",
+      "camera": [
+        -0.88,
+        1.22,
+        -3.5599999999999996
+      ],
+      "look": [
+        -0.79,
+        1.005,
+        -4.5249999999999995
+      ],
+      "cameraApproach": [
+        [
+          -0.88,
+          4.65,
+          -3.7849999999999993
+        ],
+        [
+          -0.88,
+          2.8,
+          -3.7549999999999994
+        ],
+        [
+          -0.88,
+          1.57,
+          -3.7149999999999994
+        ],
+        [
+          -0.88,
+          1.22,
+          -3.5599999999999996
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02B",
+      "windowZ": -3.5249999999999995,
+      "cabinClass": "Business",
+      "physicalRow": 4,
+      "aisleZ": -4.195
+    },
+    {
+      "seatId": "02C",
+      "seatNode": "Seat_02C",
+      "cameraNode": "CameraAnchor_02C",
+      "camera": [
+        -1.92,
+        1.22,
+        -2.4399999999999995
+      ],
+      "look": [
+        -2.6,
+        1.005,
+        -3.4049999999999994
+      ],
+      "cameraApproach": [
+        [
+          -1.92,
+          4.65,
+          -2.664999999999999
+        ],
+        [
+          -1.92,
+          2.8,
+          -2.6349999999999993
+        ],
+        [
+          -1.92,
+          1.57,
+          -2.5949999999999993
+        ],
+        [
+          -1.92,
+          1.22,
+          -2.4399999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02C",
+      "windowZ": -2.4049999999999994,
+      "cabinClass": "Business",
+      "physicalRow": 5,
+      "aisleZ": -3.075
+    },
+    {
+      "seatId": "02D",
+      "seatNode": "Seat_02D",
+      "cameraNode": "CameraAnchor_02D",
+      "camera": [
+        -0.88,
+        1.22,
+        -2.4399999999999995
+      ],
+      "look": [
+        -0.79,
+        1.005,
+        -3.4049999999999994
+      ],
+      "cameraApproach": [
+        [
+          -0.88,
+          4.65,
+          -2.664999999999999
+        ],
+        [
+          -0.88,
+          2.8,
+          -2.6349999999999993
+        ],
+        [
+          -0.88,
+          1.57,
+          -2.5949999999999993
+        ],
+        [
+          -0.88,
+          1.22,
+          -2.4399999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02D",
+      "windowZ": -2.4049999999999994,
+      "cabinClass": "Business",
+      "physicalRow": 5,
+      "aisleZ": -3.075
+    },
+    {
+      "seatId": "02E",
+      "seatNode": "Seat_02E",
+      "cameraNode": "CameraAnchor_02E",
+      "camera": [
+        0.88,
+        1.22,
+        -3.5599999999999996
+      ],
+      "look": [
+        0.79,
+        1.005,
+        -4.5249999999999995
+      ],
+      "cameraApproach": [
+        [
+          0.88,
+          4.65,
+          -3.7849999999999993
+        ],
+        [
+          0.88,
+          2.8,
+          -3.7549999999999994
+        ],
+        [
+          0.88,
+          1.57,
+          -3.7149999999999994
+        ],
+        [
+          0.88,
+          1.22,
+          -3.5599999999999996
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02E",
+      "windowZ": -3.5249999999999995,
+      "cabinClass": "Business",
+      "physicalRow": 4,
+      "aisleZ": -4.195
+    },
+    {
+      "seatId": "02F",
+      "seatNode": "Seat_02F",
+      "cameraNode": "CameraAnchor_02F",
+      "camera": [
+        1.92,
+        1.22,
+        -3.5599999999999996
+      ],
+      "look": [
+        2.6,
+        1.005,
+        -4.5249999999999995
+      ],
+      "cameraApproach": [
+        [
+          1.92,
+          4.65,
+          -3.7849999999999993
+        ],
+        [
+          1.92,
+          2.8,
+          -3.7549999999999994
+        ],
+        [
+          1.92,
+          1.57,
+          -3.7149999999999994
+        ],
+        [
+          1.92,
+          1.22,
+          -3.5599999999999996
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_02F",
+      "windowZ": -3.5249999999999995,
+      "cabinClass": "Business",
+      "physicalRow": 4,
+      "aisleZ": -4.195
+    },
+    {
+      "seatId": "03A",
+      "seatNode": "Seat_03A",
+      "cameraNode": "CameraAnchor_03A",
+      "camera": [
+        -1.92,
+        1.22,
+        -1.3199999999999992
+      ],
+      "look": [
+        -2.6,
+        1.005,
+        -2.2849999999999993
+      ],
+      "cameraApproach": [
+        [
+          -1.92,
+          4.65,
+          -1.5449999999999993
+        ],
+        [
+          -1.92,
+          2.8,
+          -1.5149999999999992
+        ],
+        [
+          -1.92,
+          1.57,
+          -1.4749999999999992
+        ],
+        [
+          -1.92,
+          1.22,
+          -1.3199999999999992
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03A",
+      "windowZ": -1.2849999999999993,
+      "cabinClass": "Business",
+      "physicalRow": 6,
+      "aisleZ": -1.955
+    },
+    {
+      "seatId": "03B",
+      "seatNode": "Seat_03B",
+      "cameraNode": "CameraAnchor_03B",
+      "camera": [
+        0.88,
+        1.22,
+        -2.4399999999999995
+      ],
+      "look": [
+        0.79,
+        1.005,
+        -3.4049999999999994
+      ],
+      "cameraApproach": [
+        [
+          0.88,
+          4.65,
+          -2.664999999999999
+        ],
+        [
+          0.88,
+          2.8,
+          -2.6349999999999993
+        ],
+        [
+          0.88,
+          1.57,
+          -2.5949999999999993
+        ],
+        [
+          0.88,
+          1.22,
+          -2.4399999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03B",
+      "windowZ": -2.4049999999999994,
+      "cabinClass": "Business",
+      "physicalRow": 5,
+      "aisleZ": -3.075
+    },
+    {
+      "seatId": "03C",
+      "seatNode": "Seat_03C",
+      "cameraNode": "CameraAnchor_03C",
+      "camera": [
+        -0.88,
+        1.22,
+        -1.3199999999999992
+      ],
+      "look": [
+        -0.79,
+        1.005,
+        -2.2849999999999993
+      ],
+      "cameraApproach": [
+        [
+          -0.88,
+          4.65,
+          -1.5449999999999993
+        ],
+        [
+          -0.88,
+          2.8,
+          -1.5149999999999992
+        ],
+        [
+          -0.88,
+          1.57,
+          -1.4749999999999992
+        ],
+        [
+          -0.88,
+          1.22,
+          -1.3199999999999992
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03C",
+      "windowZ": -1.2849999999999993,
+      "cabinClass": "Business",
+      "physicalRow": 6,
+      "aisleZ": -1.955
+    },
+    {
+      "seatId": "03D",
+      "seatNode": "Seat_03D",
+      "cameraNode": "CameraAnchor_03D",
+      "camera": [
+        0.88,
+        1.22,
+        -1.3199999999999992
+      ],
+      "look": [
+        0.79,
+        1.005,
+        -2.2849999999999993
+      ],
+      "cameraApproach": [
+        [
+          0.88,
+          4.65,
+          -1.5449999999999993
+        ],
+        [
+          0.88,
+          2.8,
+          -1.5149999999999992
+        ],
+        [
+          0.88,
+          1.57,
+          -1.4749999999999992
+        ],
+        [
+          0.88,
+          1.22,
+          -1.3199999999999992
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03D",
+      "windowZ": -1.2849999999999993,
+      "cabinClass": "Business",
+      "physicalRow": 6,
+      "aisleZ": -1.955
+    },
+    {
+      "seatId": "03E",
+      "seatNode": "Seat_03E",
+      "cameraNode": "CameraAnchor_03E",
+      "camera": [
+        1.92,
+        1.22,
+        -2.4399999999999995
+      ],
+      "look": [
+        2.6,
+        1.005,
+        -3.4049999999999994
+      ],
+      "cameraApproach": [
+        [
+          1.92,
+          4.65,
+          -2.664999999999999
+        ],
+        [
+          1.92,
+          2.8,
+          -2.6349999999999993
+        ],
+        [
+          1.92,
+          1.57,
+          -2.5949999999999993
+        ],
+        [
+          1.92,
+          1.22,
+          -2.4399999999999995
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03E",
+      "windowZ": -2.4049999999999994,
+      "cabinClass": "Business",
+      "physicalRow": 5,
+      "aisleZ": -3.075
+    },
+    {
+      "seatId": "03F",
+      "seatNode": "Seat_03F",
+      "cameraNode": "CameraAnchor_03F",
+      "camera": [
+        1.92,
+        1.22,
+        -1.3199999999999992
+      ],
+      "look": [
+        2.6,
+        1.005,
+        -2.2849999999999993
+      ],
+      "cameraApproach": [
+        [
+          1.92,
+          4.65,
+          -1.5449999999999993
+        ],
+        [
+          1.92,
+          2.8,
+          -1.5149999999999992
+        ],
+        [
+          1.92,
+          1.57,
+          -1.4749999999999992
+        ],
+        [
+          1.92,
+          1.22,
+          -1.3199999999999992
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_03F",
+      "windowZ": -1.2849999999999993,
+      "cabinClass": "Business",
+      "physicalRow": 6,
+      "aisleZ": -1.955
+    },
+    {
+      "seatId": "04A",
+      "seatNode": "Seat_04A",
+      "cameraNode": "CameraAnchor_04A",
+      "camera": [
+        -1.95,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          -1.95,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          -1.95,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          -1.95,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04A",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "04B",
+      "seatNode": "Seat_04B",
+      "cameraNode": "CameraAnchor_04B",
+      "camera": [
+        -1.31,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          -1.31,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          -1.31,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          -1.31,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04B",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "04C",
+      "seatNode": "Seat_04C",
+      "cameraNode": "CameraAnchor_04C",
+      "camera": [
+        -0.67,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          -0.67,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          -0.67,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          -0.67,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04C",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "04D",
+      "seatNode": "Seat_04D",
+      "cameraNode": "CameraAnchor_04D",
+      "camera": [
+        0.67,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          0.67,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          0.67,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          0.67,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04D",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "04E",
+      "seatNode": "Seat_04E",
+      "cameraNode": "CameraAnchor_04E",
+      "camera": [
+        1.31,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        1.22,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          1.31,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          1.31,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          1.31,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04E",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "04F",
+      "seatNode": "Seat_04F",
+      "cameraNode": "CameraAnchor_04F",
+      "camera": [
+        1.95,
+        1.22,
+        -0.19999999999999904
+      ],
+      "look": [
+        2.63,
+        1.005,
+        -1.1649999999999991
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          -0.42499999999999905
+        ],
+        [
+          1.95,
+          2.8,
+          -0.394999999999999
+        ],
+        [
+          1.95,
+          1.57,
+          -0.35499999999999904
+        ],
+        [
+          1.95,
+          1.22,
+          -0.19999999999999904
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_04F",
+      "windowZ": -0.16499999999999904,
+      "cabinClass": "Economy",
+      "physicalRow": 7,
+      "aisleZ": -0.835
+    },
+    {
+      "seatId": "05A",
+      "seatNode": "Seat_05A",
+      "cameraNode": "CameraAnchor_05A",
+      "camera": [
+        -1.95,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          -1.95,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          -1.95,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          -1.95,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05A",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "05B",
+      "seatNode": "Seat_05B",
+      "cameraNode": "CameraAnchor_05B",
+      "camera": [
+        -1.31,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          -1.31,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          -1.31,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          -1.31,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05B",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "05C",
+      "seatNode": "Seat_05C",
+      "cameraNode": "CameraAnchor_05C",
+      "camera": [
+        -0.67,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          -0.67,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          -0.67,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          -0.67,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05C",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "05D",
+      "seatNode": "Seat_05D",
+      "cameraNode": "CameraAnchor_05D",
+      "camera": [
+        0.67,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          0.67,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          0.67,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          0.67,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05D",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "05E",
+      "seatNode": "Seat_05E",
+      "cameraNode": "CameraAnchor_05E",
+      "camera": [
+        1.31,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        1.22,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          1.31,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          1.31,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          1.31,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05E",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "05F",
+      "seatNode": "Seat_05F",
+      "cameraNode": "CameraAnchor_05F",
+      "camera": [
+        1.95,
+        1.22,
+        0.920000000000001
+      ],
+      "look": [
+        2.63,
+        1.005,
+        -0.04499999999999893
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          0.6950000000000011
+        ],
+        [
+          1.95,
+          2.8,
+          0.7250000000000011
+        ],
+        [
+          1.95,
+          1.57,
+          0.765000000000001
+        ],
+        [
+          1.95,
+          1.22,
+          0.920000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_05F",
+      "windowZ": 0.9550000000000011,
+      "cabinClass": "Economy",
+      "physicalRow": 8,
+      "aisleZ": 0.285
+    },
+    {
+      "seatId": "06A",
+      "seatNode": "Seat_06A",
+      "cameraNode": "CameraAnchor_06A",
+      "camera": [
+        -1.95,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          -1.95,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          -1.95,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          -1.95,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06A",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "06B",
+      "seatNode": "Seat_06B",
+      "cameraNode": "CameraAnchor_06B",
+      "camera": [
+        -1.31,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          -1.31,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          -1.31,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          -1.31,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06B",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "06C",
+      "seatNode": "Seat_06C",
+      "cameraNode": "CameraAnchor_06C",
+      "camera": [
+        -0.67,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          -0.67,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          -0.67,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          -0.67,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06C",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "06D",
+      "seatNode": "Seat_06D",
+      "cameraNode": "CameraAnchor_06D",
+      "camera": [
+        0.67,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          0.67,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          0.67,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          0.67,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06D",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "06E",
+      "seatNode": "Seat_06E",
+      "cameraNode": "CameraAnchor_06E",
+      "camera": [
+        1.31,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        1.22,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          1.31,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          1.31,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          1.31,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06E",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "06F",
+      "seatNode": "Seat_06F",
+      "cameraNode": "CameraAnchor_06F",
+      "camera": [
+        1.95,
+        1.22,
+        2.040000000000001
+      ],
+      "look": [
+        2.63,
+        1.005,
+        1.075000000000001
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          1.815000000000001
+        ],
+        [
+          1.95,
+          2.8,
+          1.845000000000001
+        ],
+        [
+          1.95,
+          1.57,
+          1.8850000000000011
+        ],
+        [
+          1.95,
+          1.22,
+          2.040000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_06F",
+      "windowZ": 2.075000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 9,
+      "aisleZ": 1.405
+    },
+    {
+      "seatId": "07A",
+      "seatNode": "Seat_07A",
+      "cameraNode": "CameraAnchor_07A",
+      "camera": [
+        -1.95,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          -1.95,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          -1.95,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          -1.95,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07A",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "07B",
+      "seatNode": "Seat_07B",
+      "cameraNode": "CameraAnchor_07B",
+      "camera": [
+        -1.31,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          -1.31,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          -1.31,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          -1.31,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07B",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "07C",
+      "seatNode": "Seat_07C",
+      "cameraNode": "CameraAnchor_07C",
+      "camera": [
+        -0.67,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          -0.67,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          -0.67,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          -0.67,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07C",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "07D",
+      "seatNode": "Seat_07D",
+      "cameraNode": "CameraAnchor_07D",
+      "camera": [
+        0.67,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          0.67,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          0.67,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          0.67,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07D",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "07E",
+      "seatNode": "Seat_07E",
+      "cameraNode": "CameraAnchor_07E",
+      "camera": [
+        1.31,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        1.22,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          1.31,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          1.31,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          1.31,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07E",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "07F",
+      "seatNode": "Seat_07F",
+      "cameraNode": "CameraAnchor_07F",
+      "camera": [
+        1.95,
+        1.22,
+        3.160000000000002
+      ],
+      "look": [
+        2.63,
+        1.005,
+        2.195000000000002
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          2.9350000000000023
+        ],
+        [
+          1.95,
+          2.8,
+          2.965000000000002
+        ],
+        [
+          1.95,
+          1.57,
+          3.005000000000002
+        ],
+        [
+          1.95,
+          1.22,
+          3.160000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_07F",
+      "windowZ": 3.195000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 10,
+      "aisleZ": 2.525
+    },
+    {
+      "seatId": "08A",
+      "seatNode": "Seat_08A",
+      "cameraNode": "CameraAnchor_08A",
+      "camera": [
+        -1.95,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          -1.95,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          -1.95,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          -1.95,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08A",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "08B",
+      "seatNode": "Seat_08B",
+      "cameraNode": "CameraAnchor_08B",
+      "camera": [
+        -1.31,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          -1.31,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          -1.31,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          -1.31,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08B",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "08C",
+      "seatNode": "Seat_08C",
+      "cameraNode": "CameraAnchor_08C",
+      "camera": [
+        -0.67,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          -0.67,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          -0.67,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          -0.67,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08C",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "08D",
+      "seatNode": "Seat_08D",
+      "cameraNode": "CameraAnchor_08D",
+      "camera": [
+        0.67,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          0.67,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          0.67,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          0.67,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08D",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "08E",
+      "seatNode": "Seat_08E",
+      "cameraNode": "CameraAnchor_08E",
+      "camera": [
+        1.31,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        1.22,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          1.31,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          1.31,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          1.31,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08E",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "08F",
+      "seatNode": "Seat_08F",
+      "cameraNode": "CameraAnchor_08F",
+      "camera": [
+        1.95,
+        1.22,
+        4.280000000000001
+      ],
+      "look": [
+        2.63,
+        1.005,
+        3.3150000000000013
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          4.0550000000000015
+        ],
+        [
+          1.95,
+          2.8,
+          4.085000000000001
+        ],
+        [
+          1.95,
+          1.57,
+          4.125000000000001
+        ],
+        [
+          1.95,
+          1.22,
+          4.280000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_08F",
+      "windowZ": 4.315000000000001,
+      "cabinClass": "Economy",
+      "physicalRow": 11,
+      "aisleZ": 3.645
+    },
+    {
+      "seatId": "09A",
+      "seatNode": "Seat_09A",
+      "cameraNode": "CameraAnchor_09A",
+      "camera": [
+        -1.95,
+        1.22,
+        5.4
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          -1.95,
+          2.8,
+          5.205
+        ],
+        [
+          -1.95,
+          1.57,
+          5.245
+        ],
+        [
+          -1.95,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09A",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "09B",
+      "seatNode": "Seat_09B",
+      "cameraNode": "CameraAnchor_09B",
+      "camera": [
+        -1.31,
+        1.22,
+        5.4
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          -1.31,
+          2.8,
+          5.205
+        ],
+        [
+          -1.31,
+          1.57,
+          5.245
+        ],
+        [
+          -1.31,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09B",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "09C",
+      "seatNode": "Seat_09C",
+      "cameraNode": "CameraAnchor_09C",
+      "camera": [
+        -0.67,
+        1.22,
+        5.4
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          -0.67,
+          2.8,
+          5.205
+        ],
+        [
+          -0.67,
+          1.57,
+          5.245
+        ],
+        [
+          -0.67,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09C",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "09D",
+      "seatNode": "Seat_09D",
+      "cameraNode": "CameraAnchor_09D",
+      "camera": [
+        0.67,
+        1.22,
+        5.4
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          0.67,
+          2.8,
+          5.205
+        ],
+        [
+          0.67,
+          1.57,
+          5.245
+        ],
+        [
+          0.67,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09D",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "09E",
+      "seatNode": "Seat_09E",
+      "cameraNode": "CameraAnchor_09E",
+      "camera": [
+        1.31,
+        1.22,
+        5.4
+      ],
+      "look": [
+        1.22,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          1.31,
+          2.8,
+          5.205
+        ],
+        [
+          1.31,
+          1.57,
+          5.245
+        ],
+        [
+          1.31,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09E",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "09F",
+      "seatNode": "Seat_09F",
+      "cameraNode": "CameraAnchor_09F",
+      "camera": [
+        1.95,
+        1.22,
+        5.4
+      ],
+      "look": [
+        2.63,
+        1.005,
+        4.4350000000000005
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          5.175000000000001
+        ],
+        [
+          1.95,
+          2.8,
+          5.205
+        ],
+        [
+          1.95,
+          1.57,
+          5.245
+        ],
+        [
+          1.95,
+          1.22,
+          5.4
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_09F",
+      "windowZ": 5.4350000000000005,
+      "cabinClass": "Economy",
+      "physicalRow": 12,
+      "aisleZ": 4.765
+    },
+    {
+      "seatId": "10A",
+      "seatNode": "Seat_10A",
+      "cameraNode": "CameraAnchor_10A",
+      "camera": [
+        -1.95,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          -1.95,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          -1.95,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          -1.95,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10A",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "10B",
+      "seatNode": "Seat_10B",
+      "cameraNode": "CameraAnchor_10B",
+      "camera": [
+        -1.31,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          -1.31,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          -1.31,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          -1.31,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10B",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "10C",
+      "seatNode": "Seat_10C",
+      "cameraNode": "CameraAnchor_10C",
+      "camera": [
+        -0.67,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          -0.67,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          -0.67,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          -0.67,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10C",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "10D",
+      "seatNode": "Seat_10D",
+      "cameraNode": "CameraAnchor_10D",
+      "camera": [
+        0.67,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          0.67,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          0.67,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          0.67,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10D",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "10E",
+      "seatNode": "Seat_10E",
+      "cameraNode": "CameraAnchor_10E",
+      "camera": [
+        1.31,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        1.22,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          1.31,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          1.31,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          1.31,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10E",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "10F",
+      "seatNode": "Seat_10F",
+      "cameraNode": "CameraAnchor_10F",
+      "camera": [
+        1.95,
+        1.22,
+        6.520000000000001
+      ],
+      "look": [
+        2.63,
+        1.005,
+        5.5550000000000015
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          6.295000000000002
+        ],
+        [
+          1.95,
+          2.8,
+          6.325000000000001
+        ],
+        [
+          1.95,
+          1.57,
+          6.365000000000001
+        ],
+        [
+          1.95,
+          1.22,
+          6.520000000000001
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_10F",
+      "windowZ": 6.5550000000000015,
+      "cabinClass": "Economy",
+      "physicalRow": 13,
+      "aisleZ": 5.885
+    },
+    {
+      "seatId": "11A",
+      "seatNode": "Seat_11A",
+      "cameraNode": "CameraAnchor_11A",
+      "camera": [
+        -1.95,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          -1.95,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          -1.95,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          -1.95,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11A",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "11B",
+      "seatNode": "Seat_11B",
+      "cameraNode": "CameraAnchor_11B",
+      "camera": [
+        -1.31,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          -1.31,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          -1.31,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          -1.31,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11B",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "11C",
+      "seatNode": "Seat_11C",
+      "cameraNode": "CameraAnchor_11C",
+      "camera": [
+        -0.67,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          -0.67,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          -0.67,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          -0.67,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11C",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "11D",
+      "seatNode": "Seat_11D",
+      "cameraNode": "CameraAnchor_11D",
+      "camera": [
+        0.67,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          0.67,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          0.67,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          0.67,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11D",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "11E",
+      "seatNode": "Seat_11E",
+      "cameraNode": "CameraAnchor_11E",
+      "camera": [
+        1.31,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        1.22,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          1.31,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          1.31,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          1.31,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11E",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "11F",
+      "seatNode": "Seat_11F",
+      "cameraNode": "CameraAnchor_11F",
+      "camera": [
+        1.95,
+        1.22,
+        7.640000000000002
+      ],
+      "look": [
+        2.63,
+        1.005,
+        6.6750000000000025
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          7.415000000000003
+        ],
+        [
+          1.95,
+          2.8,
+          7.445000000000002
+        ],
+        [
+          1.95,
+          1.57,
+          7.485000000000002
+        ],
+        [
+          1.95,
+          1.22,
+          7.640000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_11F",
+      "windowZ": 7.6750000000000025,
+      "cabinClass": "Economy",
+      "physicalRow": 14,
+      "aisleZ": 7.005
+    },
+    {
+      "seatId": "12A",
+      "seatNode": "Seat_12A",
+      "cameraNode": "CameraAnchor_12A",
+      "camera": [
+        -1.95,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        -2.63,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          -1.95,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          -1.95,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          -1.95,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          -1.95,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12A",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    },
+    {
+      "seatId": "12B",
+      "seatNode": "Seat_12B",
+      "cameraNode": "CameraAnchor_12B",
+      "camera": [
+        -1.31,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        -1.22,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          -1.31,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          -1.31,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          -1.31,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          -1.31,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12B",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    },
+    {
+      "seatId": "12C",
+      "seatNode": "Seat_12C",
+      "cameraNode": "CameraAnchor_12C",
+      "camera": [
+        -0.67,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        -0.5800000000000001,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          -0.67,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          -0.67,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          -0.67,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          -0.67,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12C",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    },
+    {
+      "seatId": "12D",
+      "seatNode": "Seat_12D",
+      "cameraNode": "CameraAnchor_12D",
+      "camera": [
+        0.67,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        0.5800000000000001,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          0.67,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          0.67,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          0.67,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          0.67,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12D",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    },
+    {
+      "seatId": "12E",
+      "seatNode": "Seat_12E",
+      "cameraNode": "CameraAnchor_12E",
+      "camera": [
+        1.31,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        1.22,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          1.31,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          1.31,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          1.31,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          1.31,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12E",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    },
+    {
+      "seatId": "12F",
+      "seatNode": "Seat_12F",
+      "cameraNode": "CameraAnchor_12F",
+      "camera": [
+        1.95,
+        1.22,
+        8.760000000000002
+      ],
+      "look": [
+        2.63,
+        1.005,
+        7.795000000000002
+      ],
+      "cameraApproach": [
+        [
+          1.95,
+          4.65,
+          8.535000000000002
+        ],
+        [
+          1.95,
+          2.8,
+          8.565000000000001
+        ],
+        [
+          1.95,
+          1.57,
+          8.605000000000002
+        ],
+        [
+          1.95,
+          1.22,
+          8.760000000000002
+        ]
+      ],
+      "cameraApproachNode": "EyeApproach_12F",
+      "windowZ": 8.795000000000002,
+      "cabinClass": "Economy",
+      "physicalRow": 15,
+      "aisleZ": 8.125
+    }
+  ],
+  "rows": 12,
+  "orientation": "gltf Y-up; front is -Z",
+  "visualRevision": "7.6.0",
+  "baselineBlendSha256": "4690303200bc9eeb5ad80b1235fd1ff24658ae0c150b1fa216a654e6eaaa20b6",
+  "seatedOnlyNodes": [
+    "CabinClosed_Ceiling",
+    "CabinClosed_Bulkheads"
+  ],
+  "cinematic": {
+    "canopyNodes": [
+      "Airframe_OpeningCrown"
+    ],
+    "cutRimNodes": [
+      "Airframe_CutEdge"
+    ],
+    "seatedOnlyNodes": [
+      "CabinClosed_Ceiling",
+      "CabinClosed_Bulkheads",
+      "AtlasExit"
+    ],
+    "seatedHideNodes": [],
+    "overviewDirection": [
+      1,
+      5.2,
+      0.065
+    ],
+    "forward": [
+      0,
+      0,
+      -1
+    ],
+    "metresPerUnit": 1,
+    "cutEndsZ": [
+      -14.009,
+      13.337
+    ],
+    "cutHeight": 1.5384,
+    "silhouetteNodes": [
+      "Airframe_NoseTailAndSills",
+      "Airframe_Belly",
+      "Airframe_WingsEnginesAndTail"
+    ],
+    "fullViewDirection": [
+      1.28,
+      -0.36,
+      -1.02
+    ]
+  },
+  "previousBlendSha256": "5aaa40925d467b0b910bf7382f846e3235d27cfdd3f5bd9f9b62ff592984a892",
+  "layoutVersion": "suite-1",
+  "physicalRows": [
+    [
+      "01A",
+      "01F"
+    ],
+    [
+      "01B",
+      "01E"
+    ],
+    [
+      "01C",
+      "01D"
+    ],
+    [
+      "02A",
+      "02B",
+      "02E",
+      "02F"
+    ],
+    [
+      "02C",
+      "02D",
+      "03B",
+      "03E"
+    ],
+    [
+      "03A",
+      "03C",
+      "03D",
+      "03F"
+    ],
+    [
+      "04A",
+      "04B",
+      "04C",
+      "04D",
+      "04E",
+      "04F"
+    ],
+    [
+      "05A",
+      "05B",
+      "05C",
+      "05D",
+      "05E",
+      "05F"
+    ],
+    [
+      "06A",
+      "06B",
+      "06C",
+      "06D",
+      "06E",
+      "06F"
+    ],
+    [
+      "07A",
+      "07B",
+      "07C",
+      "07D",
+      "07E",
+      "07F"
+    ],
+    [
+      "08A",
+      "08B",
+      "08C",
+      "08D",
+      "08E",
+      "08F"
+    ],
+    [
+      "09A",
+      "09B",
+      "09C",
+      "09D",
+      "09E",
+      "09F"
+    ],
+    [
+      "10A",
+      "10B",
+      "10C",
+      "10D",
+      "10E",
+      "10F"
+    ],
+    [
+      "11A",
+      "11B",
+      "11C",
+      "11D",
+      "11E",
+      "11F"
+    ],
+    [
+      "12A",
+      "12B",
+      "12C",
+      "12D",
+      "12E",
+      "12F"
+    ]
+  ],
+  "assetVersion": "7.6.0",
+  "cabinDesign": {
+    "windowCentreY": 1.175,
+    "windowOffsetZ": -0.02,
+    "glazingX": 2.459,
+    "aperture": [
+      0.436,
+      0.54
+    ],
+    "cushionCrown": 0.538,
+    "centreCeiling": 2.558,
+    "bookingLayoutVersion": "6.0.0",
+    "independentDeskRows": [
+      1,
+      4,
+      7
+    ],
+    "screenFromEyeZ": {
+      "First": -1.17,
+      "Business": -0.7388,
+      "Economy": -0.7388
+    },
+    "screenSize": {
+      "First": [
+        0.59,
+        0.31
+      ],
+      "Business": [
+        0.484,
+        0.228
+      ],
+      "Economy": [
+        0.414,
+        0.228
+      ]
+    },
+    "pilot": false,
+    "seatOcclusion": {
+      "radius": 0.1,
+      "rays": 12,
+      "linearFloor": 0.84,
+      "meshes": [
+        {
+          "mesh": "Business recliner -1",
+          "sampledCorners": 3174,
+          "darkenedCorners": 2590,
+          "minLinearGain": 0.84
+        },
+        {
+          "mesh": "Business recliner 1",
+          "sampledCorners": 3174,
+          "darkenedCorners": 2592,
+          "minLinearGain": 0.84
+        },
+        {
+          "mesh": "Economy twill 1",
+          "sampledCorners": 2610,
+          "darkenedCorners": 2024,
+          "minLinearGain": 0.84
+        },
+        {
+          "mesh": "First suite -1",
+          "sampledCorners": 2782,
+          "darkenedCorners": 2227,
+          "minLinearGain": 0.84
+        },
+        {
+          "mesh": "First suite 1",
+          "sampledCorners": 2782,
+          "darkenedCorners": 2227,
+          "minLinearGain": 0.84
+        }
+      ]
+    },
+    "outerClear": [
+      0.5,
+      0.59
+    ],
+    "skinCut": [
+      0.528,
+      0.616
+    ],
+    "windows": [
+      {
+        "side": -1,
+        "station": -8.2925,
+        "samples": 92,
+        "minDepth": 0.341039,
+        "maxDepth": 0.368992
+      },
+      {
+        "side": -1,
+        "station": -6.6125,
+        "samples": 92,
+        "minDepth": 0.342056,
+        "maxDepth": 0.369969
+      },
+      {
+        "side": -1,
+        "station": -4.9325,
+        "samples": 93,
+        "minDepth": 0.341582,
+        "maxDepth": 0.3698
+      },
+      {
+        "side": -1,
+        "station": -3.545,
+        "samples": 92,
+        "minDepth": 0.340213,
+        "maxDepth": 0.36876
+      },
+      {
+        "side": -1,
+        "station": -2.425,
+        "samples": 92,
+        "minDepth": 0.338531,
+        "maxDepth": 0.367325
+      },
+      {
+        "side": -1,
+        "station": -1.305,
+        "samples": 92,
+        "minDepth": 0.336401,
+        "maxDepth": 0.365411
+      },
+      {
+        "side": -1,
+        "station": -0.185,
+        "samples": 92,
+        "minDepth": 0.333866,
+        "maxDepth": 0.363064
+      },
+      {
+        "side": -1,
+        "station": 0.935,
+        "samples": 92,
+        "minDepth": 0.330993,
+        "maxDepth": 0.360334
+      },
+      {
+        "side": -1,
+        "station": 2.055,
+        "samples": 92,
+        "minDepth": 0.327826,
+        "maxDepth": 0.357271
+      },
+      {
+        "side": -1,
+        "station": 3.175,
+        "samples": 92,
+        "minDepth": 0.324428,
+        "maxDepth": 0.353921
+      },
+      {
+        "side": -1,
+        "station": 4.295,
+        "samples": 92,
+        "minDepth": 0.320847,
+        "maxDepth": 0.350337
+      },
+      {
+        "side": -1,
+        "station": 5.415,
+        "samples": 92,
+        "minDepth": 0.317141,
+        "maxDepth": 0.346564
+      },
+      {
+        "side": -1,
+        "station": 6.535,
+        "samples": 96,
+        "minDepth": 0.313364,
+        "maxDepth": 0.342654
+      },
+      {
+        "side": -1,
+        "station": 7.655,
+        "samples": 92,
+        "minDepth": 0.309572,
+        "maxDepth": 0.338653
+      },
+      {
+        "side": -1,
+        "station": 8.775,
+        "samples": 95,
+        "minDepth": 0.305823,
+        "maxDepth": 0.334612
+      },
+      {
+        "side": 1,
+        "station": -8.2925,
+        "samples": 93,
+        "minDepth": 0.34104,
+        "maxDepth": 0.368993
+      },
+      {
+        "side": 1,
+        "station": -6.6125,
+        "samples": 92,
+        "minDepth": 0.342056,
+        "maxDepth": 0.369969
+      },
+      {
+        "side": 1,
+        "station": -4.9325,
+        "samples": 93,
+        "minDepth": 0.341582,
+        "maxDepth": 0.369801
+      },
+      {
+        "side": 1,
+        "station": -3.545,
+        "samples": 92,
+        "minDepth": 0.340213,
+        "maxDepth": 0.36876
+      },
+      {
+        "side": 1,
+        "station": -2.425,
+        "samples": 92,
+        "minDepth": 0.338531,
+        "maxDepth": 0.367325
+      },
+      {
+        "side": 1,
+        "station": -1.305,
+        "samples": 92,
+        "minDepth": 0.336401,
+        "maxDepth": 0.365411
+      },
+      {
+        "side": 1,
+        "station": -0.185,
+        "samples": 92,
+        "minDepth": 0.333867,
+        "maxDepth": 0.363064
+      },
+      {
+        "side": 1,
+        "station": 0.935,
+        "samples": 92,
+        "minDepth": 0.330993,
+        "maxDepth": 0.360334
+      },
+      {
+        "side": 1,
+        "station": 2.055,
+        "samples": 92,
+        "minDepth": 0.327826,
+        "maxDepth": 0.357271
+      },
+      {
+        "side": 1,
+        "station": 3.175,
+        "samples": 90,
+        "minDepth": 0.324428,
+        "maxDepth": 0.353921
+      },
+      {
+        "side": 1,
+        "station": 4.295,
+        "samples": 92,
+        "minDepth": 0.320847,
+        "maxDepth": 0.350337
+      },
+      {
+        "side": 1,
+        "station": 5.415,
+        "samples": 92,
+        "minDepth": 0.317141,
+        "maxDepth": 0.346564
+      },
+      {
+        "side": 1,
+        "station": 6.535,
+        "samples": 94,
+        "minDepth": 0.313364,
+        "maxDepth": 0.342653
+      },
+      {
+        "side": 1,
+        "station": 7.655,
+        "samples": 93,
+        "minDepth": 0.309572,
+        "maxDepth": 0.338653
+      },
+      {
+        "side": 1,
+        "station": 8.775,
+        "samples": 94,
+        "minDepth": 0.305822,
+        "maxDepth": 0.334613
+      }
+    ],
+    "physicalWindows": true
+  },
+  "parentAsset": {
+    "assetVersion": "7.5.0",
+    "sha256": "37c27e9e9ba09fab2e84a6ee50fe2310f8a01bea618f77cd53afe12fbcb43c99",
+    "blendSha256": "cd0e525b9c2441aaf9e07cde7dd60cc39be8329c4e5ed3b9f4ca38401c4f8f5e"
+  },
+  "aisle": {
+    "minZ": -9.14,
+    "maxZ": 8.57,
+    "halfWidth": 0.075,
+    "cameraHalfWidth": 0.29
+  },
+  "movementVersion": "1.0",
+  "exit": {
+    "anchor": "ExitInteraction",
+    "camera": "ExitCamera",
+    "reach": 1.58
+  },
+  "wingFinish": "Retained leading edges and eight control hinge runs. Removed inspection lattice.",
+  "wingRootMetres": 2.635
+}

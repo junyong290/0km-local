@@ -1,0 +1,7 @@
+UNCHANGED 6 records: catalog.json
+yeouido-hangang-park POI105 37.526841 126.934569
+gwangalli-beach METADATA000926 35.153702 129.117996
+eiffel-tower Q243 48.858296 2.294479
+louvre-museum Q19675 48.861111 2.335833
+n-seoul-tower sha256:8a3caa19ce0b7efc41b428eecdddaef45fb58eb8f5ad18b0bee05e05b1862afa#tr=82 37.551123 126.987868
+lotte-world-tower KOP021278 37.5125 127.1025

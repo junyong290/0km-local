@@ -1,0 +1,7 @@
+{
+  "name": "0km-studio-load-client",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {"ws":"8.23.1"}
+}

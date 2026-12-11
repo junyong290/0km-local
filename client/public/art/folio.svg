@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+<defs>
+ <linearGradient id="desk" x2="1" y2=".6"><stop stop-color="#483941"/><stop offset="1" stop-color="#d59875"/></linearGradient>
+ <linearGradient id="hide" x2="1" y2="1"><stop stop-color="#494451"/><stop offset=".55" stop-color="#292731"/><stop offset="1" stop-color="#16141d"/></linearGradient>
+ <linearGradient id="paper" x2=".4" y2="1"><stop stop-color="#fff8eb"/><stop offset="1" stop-color="#e7b897"/></linearGradient>
+ <filter id="shade" x="-35%" y="-45%" width="180%" height="200%"><feDropShadow dx="8" dy="18" stdDeviation="13" flood-opacity=".48"/></filter>
+ <pattern id="lines" width="6" height="22" patternUnits="userSpaceOnUse"><path d="M0 1h6" stroke="#885947" opacity=".32"/></pattern>
+ <pattern id="bar" width="16" height="40" patternUnits="userSpaceOnUse"><path d="M0 0v40m4 0V0m10 0v40" stroke="#392a25" stroke-width="2"/><path d="M9 0v40" stroke="#392a25" stroke-width="4"/></pattern>
+</defs>
+<path fill="url(#desk)" d="M0 0h900v420H0z"/>
+<g transform="translate(530 12) rotate(18)" filter="url(#shade)"><rect width="520" height="510" rx="18" fill="url(#paper)"/><rect x="34" y="52" width="450" height="430" fill="url(#lines)"/><path d="M56 0v510" stroke="#bf8269"/></g>
+<g transform="translate(343 114) rotate(-27)" filter="url(#shade)">
+ <rect width="548" height="176" rx="14" fill="url(#paper)"/><path d="M0 14Q0 0 14 0H534Q548 0 548 14V35H0Z" fill="#ffb08a"/>
+ <text x="23" y="24" font-family="Arial" font-weight="bold" font-size="14" letter-spacing="4">0km   /   BOARDING PASS</text>
+ <path d="M404 0v176M24 98H378" stroke="#835745" stroke-dasharray="5 5"/><rect x="424" y="62" width="104" height="72" fill="url(#bar)"/>
+ <text x="270" y="88" font-size="36" fill="#33272b">✈</text>
+</g>
+<g transform="translate(293 64) rotate(-13 160 200)" filter="url(#shade)">
+ <rect width="317" height="430" rx="21" fill="url(#hide)"/><rect x="10" y="10" width="297" height="410" rx="16" fill="none" stroke="#b89882" stroke-dasharray="3 4"/>
+ <path d="M25 3v422" stroke="#16141f" stroke-width="6" opacity=".55"/>
+ <g fill="#ffcca3" text-anchor="middle"><text x="167" y="104" font-size="62" font-family="Georgia" font-style="italic" font-weight="bold">0km</text><text x="169" y="139" font-family="Arial" font-size="14" letter-spacing="5">STUDY ATLAS</text></g>
+ <g fill="none" stroke="#ffcca3" stroke-width="2" transform="translate(167 244)"><circle r="54"/><ellipse rx="24" ry="54"/><path d="M-54 0H54M-46-28H46M-46 28H46"/><ellipse rx="82" ry="18" transform="rotate(-34)"/></g>
+</g></svg>

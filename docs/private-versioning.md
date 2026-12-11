@@ -1,0 +1,15 @@
+# 0km(로컬) 개인 버전 관리
+
+실행 원본은 로컬 codex/independent-studio다. 개발 이력에는 재배포를 확인하지 않은 동영상과 차임, 과거 수집 페이지의 세션 매개변수와 제삼자 지도 키, 로컬 경로 및 검증 캡처가 있다. 개발 이력 전체를 원격에 보내지 않는다. 원본은 로컬에 보존한다.
+
+개인 GitHub main에는 private-publish의 독립된 이력만 올린다. 각 커밋에 로컬 기준 커밋 ID가 있다. 회원 DB, 비밀 설정, 테스트 증거, 사용 제한 영상·음원과 그 포스터, 내부 경로가 포함될 수 있는 Blender 원본은 로컬에서 별도로 안전하게 백업한다. 웹 GLB와 제작 스크립트, 자체 합성 OGG는 포함한다. 수집 HTML에서는 일시적 세션 파라미터와 지도 키를 제거하고 배포 사본의 검증 해시를 맞춘다. 원본 증빙은 로컬에 남긴다.
+
+새 PC에서는 개인 백업에서 assets/blender, assets/source-media, client/public/media의 원본 영상·포스터, client/public/audio/cabin-chime.mp3를 같은 경로에 복원한다. 로컬 설정과 MySQL은 별도 준비한다. 비밀 설정을 Git에 추가하지 않는다. 개인 GitHub만으로는 원본 비행 영상과 차임이 재생되지 않는다.
+
+## 변경할 때마다
+
+1. 독립 개발 폴더에서 수정하고 실제 웹과 분리된 검증 환경에서 확인한다. 변경 파일과 개인 자료 여부를 검토한 뒤 명시한 파일만 커밋한다.
+2. gh repo view junyong290/0km-local --json visibility,nameWithOwner 및 git remote get-url --push personal로 소유자, 비공개 상태와 대상을 확인한다. 원격 main이 직전 private-publish와 다르면 중단하고 차이를 확인한다.
+3. node scripts/private-snapshot.cjs 로 후보 트리를 만든다. git ls-tree -rl TREE 및 git diff private-publish TREE로 새 파일, 실제 내용, 대용량 바이너리, 권리와 비밀정보를 검토한다. 첫 게시 때는 부모가 없다. 자동 검사는 전체 안전을 보장하지 않는다.
+4. node scripts/private-snapshot.cjs TREE "구체적인 커밋 메시지" 로 검토한 트리만 로컬 게시 브랜치에 커밋한다. 실패한 전송은 같은 커밋으로 재시도한다.
+5. git -c push.followTags=false push personal refs/heads/private-publish:refs/heads/main 으로 보내고 git ls-remote personal refs/heads/main 으로 비교한다. 강제 푸시, 전체 브랜치 전송, 팀원 저장소 변경은 하지 않는다.

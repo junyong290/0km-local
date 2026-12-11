@@ -1,0 +1,73 @@
+/* The palette applies to chrome only. Images, cabin finishes, swatches,
+   semantic warnings and partner buttons keep their authored colours. */
+html:root{
+  --graphite:#232329;--cloud:#F3F0EA;--apricot:#FFB08A;
+  --ink:var(--graphite);--paper:var(--cloud);--panel:#faf8f5;--forest:var(--graphite);
+  --ivory:var(--cloud);--champagne:var(--apricot);--gold:var(--apricot);
+  --muted:#59585e;--border:#d3cfcb;--copper:#86452e;--focus:#984824;
+  --radius:16px;--atlas-radius:20px;--glass:rgb(35 35 41 / .78);
+  --paper-glass:linear-gradient(132deg,#ffffff8a,transparent 55%,#f3f0ea45),#fffaf5a6;
+  --paper-edge:1px solid #23232926;
+  --paper-depth:inset 0 1px #fff,0 8px 28px #2323290c;
+  --atlas-shadow:var(--paper-depth);
+  --hud-surface:linear-gradient(132deg,#ffffff13,transparent 58%),var(--glass);
+  --hud-line:#f3f0ea50;--hud-depth:inset 0 1px #ffffff46,0 4px 15px #17151921;
+  --action:linear-gradient(145deg,#ffffff24,transparent 56%),var(--apricot);
+  accent-color:var(--focus)
+}
+html body,html body:has(main .wrap:not(.is-flying)){
+  color:var(--ink);background:radial-gradient(ellipse at 84% 6%,#ffb08a19,transparent 38rem),var(--cloud)
+}
+:is(.wrap,.atelier,dialog,.topbar,.footer) svg.lucide:not([style]){stroke-width:1.75}
+body .wrap .page-head>h1,body .destination-picker header h1{
+  font-size:clamp(2rem,3.5vw,3.6rem);font-weight:650;letter-spacing:-.049em;line-height:1.16
+}
+body :is(.page-head,.surface,.form-card,.sf-sheet) p{line-height:1.65}
+html body .mainnav a.active{border-bottom-color:var(--apricot);box-shadow:inset 0 -1px var(--apricot)}
+html body #content :is(.btn.dark,.sf-primary,.sf-start-link,.landing-primary,.destination-sample,
+  .stage-primary,.class-strip button[aria-pressed=true],.presets button[aria-pressed=true],
+  .filters button.selected,.filters .selected,.journal-nav .selected,.plane-seats button.selected){
+  background:var(--action);color:var(--graphite);border:1px solid #612b171f;
+  box-shadow:inset 0 1px #ffffff7a,0 3px 9px #23232912;text-shadow:none
+}
+html body #content :is(.btn.dark,.sf-primary,.landing-primary,.destination-sample,.stage-primary):hover{
+  background:#ffc4a8;color:var(--graphite)
+}
+html body :is(button,summary,a,input,textarea,select,[tabindex]):focus-visible{
+  outline:3px solid var(--apricot);box-shadow:0 0 0 2px var(--graphite),0 0 0 5px var(--graphite)
+}
+.motion-pref{display:flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:500;cursor:pointer}
+.motion-pref input{width:18px;height:18px;margin:0}
+.footer:has(.motion-pref){flex-wrap:wrap}
+body .wrap .atlas-banner{
+  display:flex;position:relative;isolation:isolate;flex-direction:column;
+  align-items:flex-start;justify-content:center;gap:13px;padding:clamp(22px,3.3vw,48px);
+  min-height:clamp(206px,19vw,282px);overflow:hidden;border-radius:var(--atlas-radius);
+  margin:0 0 24px;color:var(--cloud);background:var(--graphite);box-shadow:var(--paper-depth)
+}
+.atlas-banner::before,.atlas-banner::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.atlas-banner::before{left:23%;background:var(--art) center 49%/cover no-repeat}
+.atlas-banner::after{background:linear-gradient(90deg,#232329 6%,#232329fa 24%,#23232999 45%,transparent 76%)}
+.salon-art{--art:url('/models/hangang-sunset.jpg')}
+.journal-art{--art:url('/art/folio.svg')}
+.departure-art{--art:url('/models/gwangalli-ocean.jpg')}
+html body .wrap .atlas-banner :is(small,.eyebrow){width:auto;color:var(--apricot);font-size:11px;letter-spacing:.16em;margin:0}
+html body .wrap .atlas-banner h1{color:inherit;margin:0}
+html body .wrap .atlas-banner p{max-width:25ch;color:inherit;margin:0;font-size:15px}
+.journal-thumb,.trip-stamp{width:72px;height:50px;object-fit:cover;border-radius:9px;margin-right:12px;vertical-align:middle}
+.trip-stamp{display:inline-grid;place-items:center;background:var(--cloud);border:1px dashed var(--copper);color:var(--copper);font-weight:740}
+html .route-chooser .destination-board button:hover{background:#ffb08a25}
+@media(max-width:620px){
+  .atlas-banner::before{left:0;background-position:60% center}
+  .atlas-banner::after{background:linear-gradient(90deg,#232329ed,#232329ad 53%,#23232933)}
+  body .wrap .atlas-banner{min-height:206px;padding:22px}
+}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  html:root{--paper-glass:#fff;--paper-edge:1px solid #59585e;--hud-surface:var(--graphite);--hud-filter:none}
+}
+@supports not (backdrop-filter:blur(1px)){html:root{--hud-surface:#232329fa;--paper-glass:#fffaf6}}
+
+.banner-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+html .destination-picker .together-link{display:inline-flex;align-items:center;padding:0 16px;min-height:44px;background:var(--glass);color:var(--cloud);border:1px solid var(--hud-line);border-radius:25px}
+html body .wrap .departure-art::before{background-position:center 57%}
+@media(max-width:620px){.banner-links{font-size:13px}.banner-links>*{padding-inline:12px!important}}

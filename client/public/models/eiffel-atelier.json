@@ -1,0 +1,3762 @@
+{
+  "assetId": "eiffel-atelier",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/eiffel-atelier.blend",
+  "exportGlb": "/models/eiffel-atelier.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-02T18:32:53.759274+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "230740434e93bc06e477e395b6ac4372bb98daad91503290a33f05a8cd6cb2c6",
+  "bytes": 3490400,
+  "triangleCount": 52094,
+  "textureBytes": 691675,
+  "bounds": {
+    "min": [
+      -85.0,
+      -23.9,
+      -41.0
+    ],
+    "max": [
+      85.0,
+      27.5,
+      7.63
+    ]
+  },
+  "requiredNodes": [
+    "Architectural millwork and table settings",
+    "CafeSeat_01",
+    "CafeSeat_02",
+    "CafeSeat_03",
+    "CafeSeat_04",
+    "CafeSeat_05",
+    "CafeSeat_06",
+    "CafeSeat_07",
+    "CafeSeat_08",
+    "CafeSeat_09",
+    "CafeSeat_10",
+    "CafeSeat_11",
+    "CafeSeat_12",
+    "CafeSeat_13",
+    "CafeSeat_14",
+    "CafeSeat_15",
+    "CafeSeat_16",
+    "CafeSeat_17",
+    "CafeSeat_18",
+    "CafeSeat_19",
+    "CafeSeat_20",
+    "CafeSeat_21",
+    "CafeSeat_22",
+    "CafeSeat_23",
+    "CafeSeat_24",
+    "CafeSeat_25",
+    "CafeSeat_26",
+    "CafeSeat_27",
+    "CafeSeat_28",
+    "CafeSeat_29",
+    "CafeSeat_30",
+    "Collider_001",
+    "Collider_002",
+    "Collider_003",
+    "Collider_004",
+    "Collider_005",
+    "Collider_006",
+    "Collider_007",
+    "Collider_008",
+    "Collider_009",
+    "Collider_010",
+    "Collider_011",
+    "Collider_012",
+    "Collider_013",
+    "Collider_014",
+    "Collider_015",
+    "Collider_016",
+    "Collider_017",
+    "Collider_018",
+    "Collider_019",
+    "Collider_020",
+    "Collider_021",
+    "Collider_022",
+    "Collider_023",
+    "Collider_024",
+    "Collider_025",
+    "Collider_026",
+    "Collider_027",
+    "Collider_028",
+    "Collider_029",
+    "Collider_030",
+    "Collider_031",
+    "Collider_032",
+    "Collider_033",
+    "Collider_034",
+    "Collider_035",
+    "Collider_036",
+    "Collider_037",
+    "Collider_038",
+    "Collider_039",
+    "Collider_040",
+    "Collider_041",
+    "Collider_042",
+    "Editorial_camera",
+    "InteractAnchor_01",
+    "InteractAnchor_02",
+    "InteractAnchor_03",
+    "InteractAnchor_04",
+    "InteractAnchor_05",
+    "InteractAnchor_06",
+    "InteractAnchor_07",
+    "InteractAnchor_08",
+    "InteractAnchor_09",
+    "InteractAnchor_10",
+    "InteractAnchor_11",
+    "InteractAnchor_12",
+    "InteractAnchor_13",
+    "InteractAnchor_14",
+    "InteractAnchor_15",
+    "InteractAnchor_16",
+    "InteractAnchor_17",
+    "InteractAnchor_18",
+    "InteractAnchor_19",
+    "InteractAnchor_20",
+    "InteractAnchor_21",
+    "InteractAnchor_22",
+    "InteractAnchor_23",
+    "InteractAnchor_24",
+    "InteractAnchor_25",
+    "InteractAnchor_26",
+    "InteractAnchor_27",
+    "InteractAnchor_28",
+    "InteractAnchor_29",
+    "InteractAnchor_30",
+    "Interior_and_landscape",
+    "LookTarget_01",
+    "LookTarget_02",
+    "LookTarget_03",
+    "LookTarget_04",
+    "LookTarget_05",
+    "LookTarget_06",
+    "LookTarget_07",
+    "LookTarget_08",
+    "LookTarget_09",
+    "LookTarget_10",
+    "LookTarget_11",
+    "LookTarget_12",
+    "LookTarget_13",
+    "LookTarget_14",
+    "LookTarget_15",
+    "LookTarget_16",
+    "LookTarget_17",
+    "LookTarget_18",
+    "LookTarget_19",
+    "LookTarget_20",
+    "LookTarget_21",
+    "LookTarget_22",
+    "LookTarget_23",
+    "LookTarget_24",
+    "LookTarget_25",
+    "LookTarget_26",
+    "LookTarget_27",
+    "LookTarget_28",
+    "LookTarget_29",
+    "LookTarget_30",
+    "NavMesh",
+    "Pose_FootL_01",
+    "Pose_FootL_02",
+    "Pose_FootL_03",
+    "Pose_FootL_04",
+    "Pose_FootL_05",
+    "Pose_FootL_06",
+    "Pose_FootL_07",
+    "Pose_FootL_08",
+    "Pose_FootL_09",
+    "Pose_FootL_10",
+    "Pose_FootL_11",
+    "Pose_FootL_12",
+    "Pose_FootL_13",
+    "Pose_FootL_14",
+    "Pose_FootL_15",
+    "Pose_FootL_16",
+    "Pose_FootL_17",
+    "Pose_FootL_18",
+    "Pose_FootL_19",
+    "Pose_FootL_20",
+    "Pose_FootL_21",
+    "Pose_FootL_22",
+    "Pose_FootL_23",
+    "Pose_FootL_24",
+    "Pose_FootL_25",
+    "Pose_FootL_26",
+    "Pose_FootL_27",
+    "Pose_FootL_28",
+    "Pose_FootL_29",
+    "Pose_FootL_30",
+    "Pose_FootR_01",
+    "Pose_FootR_02",
+    "Pose_FootR_03",
+    "Pose_FootR_04",
+    "Pose_FootR_05",
+    "Pose_FootR_06",
+    "Pose_FootR_07",
+    "Pose_FootR_08",
+    "Pose_FootR_09",
+    "Pose_FootR_10",
+    "Pose_FootR_11",
+    "Pose_FootR_12",
+    "Pose_FootR_13",
+    "Pose_FootR_14",
+    "Pose_FootR_15",
+    "Pose_FootR_16",
+    "Pose_FootR_17",
+    "Pose_FootR_18",
+    "Pose_FootR_19",
+    "Pose_FootR_20",
+    "Pose_FootR_21",
+    "Pose_FootR_22",
+    "Pose_FootR_23",
+    "Pose_FootR_24",
+    "Pose_FootR_25",
+    "Pose_FootR_26",
+    "Pose_FootR_27",
+    "Pose_FootR_28",
+    "Pose_FootR_29",
+    "Pose_FootR_30",
+    "Pose_HandL_01",
+    "Pose_HandL_02",
+    "Pose_HandL_03",
+    "Pose_HandL_04",
+    "Pose_HandL_05",
+    "Pose_HandL_06",
+    "Pose_HandL_07",
+    "Pose_HandL_08",
+    "Pose_HandL_09",
+    "Pose_HandL_10",
+    "Pose_HandL_11",
+    "Pose_HandL_12",
+    "Pose_HandL_13",
+    "Pose_HandL_14",
+    "Pose_HandL_15",
+    "Pose_HandL_16",
+    "Pose_HandL_17",
+    "Pose_HandL_18",
+    "Pose_HandL_19",
+    "Pose_HandL_20",
+    "Pose_HandL_21",
+    "Pose_HandL_22",
+    "Pose_HandL_23",
+    "Pose_HandL_24",
+    "Pose_HandL_25",
+    "Pose_HandL_26",
+    "Pose_HandL_27",
+    "Pose_HandL_28",
+    "Pose_HandL_29",
+    "Pose_HandL_30",
+    "Pose_HandR_01",
+    "Pose_HandR_02",
+    "Pose_HandR_03",
+    "Pose_HandR_04",
+    "Pose_HandR_05",
+    "Pose_HandR_06",
+    "Pose_HandR_07",
+    "Pose_HandR_08",
+    "Pose_HandR_09",
+    "Pose_HandR_10",
+    "Pose_HandR_11",
+    "Pose_HandR_12",
+    "Pose_HandR_13",
+    "Pose_HandR_14",
+    "Pose_HandR_15",
+    "Pose_HandR_16",
+    "Pose_HandR_17",
+    "Pose_HandR_18",
+    "Pose_HandR_19",
+    "Pose_HandR_20",
+    "Pose_HandR_21",
+    "Pose_HandR_22",
+    "Pose_HandR_23",
+    "Pose_HandR_24",
+    "Pose_HandR_25",
+    "Pose_HandR_26",
+    "Pose_HandR_27",
+    "Pose_HandR_28",
+    "Pose_HandR_29",
+    "Pose_HandR_30",
+    "Pose_Pelvis_01",
+    "Pose_Pelvis_02",
+    "Pose_Pelvis_03",
+    "Pose_Pelvis_04",
+    "Pose_Pelvis_05",
+    "Pose_Pelvis_06",
+    "Pose_Pelvis_07",
+    "Pose_Pelvis_08",
+    "Pose_Pelvis_09",
+    "Pose_Pelvis_10",
+    "Pose_Pelvis_11",
+    "Pose_Pelvis_12",
+    "Pose_Pelvis_13",
+    "Pose_Pelvis_14",
+    "Pose_Pelvis_15",
+    "Pose_Pelvis_16",
+    "Pose_Pelvis_17",
+    "Pose_Pelvis_18",
+    "Pose_Pelvis_19",
+    "Pose_Pelvis_20",
+    "Pose_Pelvis_21",
+    "Pose_Pelvis_22",
+    "Pose_Pelvis_23",
+    "Pose_Pelvis_24",
+    "Pose_Pelvis_25",
+    "Pose_Pelvis_26",
+    "Pose_Pelvis_27",
+    "Pose_Pelvis_28",
+    "Pose_Pelvis_29",
+    "Pose_Pelvis_30",
+    "Room_GroundingDetails",
+    "Room_ShadowReceiver_Floor",
+    "SitAnchor_01",
+    "SitAnchor_02",
+    "SitAnchor_03",
+    "SitAnchor_04",
+    "SitAnchor_05",
+    "SitAnchor_06",
+    "SitAnchor_07",
+    "SitAnchor_08",
+    "SitAnchor_09",
+    "SitAnchor_10",
+    "SitAnchor_11",
+    "SitAnchor_12",
+    "SitAnchor_13",
+    "SitAnchor_14",
+    "SitAnchor_15",
+    "SitAnchor_16",
+    "SitAnchor_17",
+    "SitAnchor_18",
+    "SitAnchor_19",
+    "SitAnchor_20",
+    "SitAnchor_21",
+    "SitAnchor_22",
+    "SitAnchor_23",
+    "SitAnchor_24",
+    "SitAnchor_25",
+    "SitAnchor_26",
+    "SitAnchor_27",
+    "SitAnchor_28",
+    "SitAnchor_29",
+    "SitAnchor_30",
+    "Spawn_Entry",
+    "StudyCamera_01",
+    "StudyCamera_02",
+    "StudyCamera_03",
+    "StudyCamera_04",
+    "StudyCamera_05",
+    "StudyCamera_06",
+    "StudyCamera_07",
+    "StudyCamera_08",
+    "StudyCamera_09",
+    "StudyCamera_10",
+    "StudyCamera_11",
+    "StudyCamera_12",
+    "StudyCamera_13",
+    "StudyCamera_14",
+    "StudyCamera_15",
+    "StudyCamera_16",
+    "StudyCamera_17",
+    "StudyCamera_18",
+    "StudyCamera_19",
+    "StudyCamera_20",
+    "StudyCamera_21",
+    "StudyCamera_22",
+    "StudyCamera_23",
+    "StudyCamera_24",
+    "StudyCamera_25",
+    "StudyCamera_26",
+    "StudyCamera_27",
+    "StudyCamera_28",
+    "StudyCamera_29",
+    "StudyCamera_30"
+  ],
+  "animations": [],
+  "materials": [
+    "Porcelaine celadon",
+    "Espresso glaze",
+    "Book linen binding",
+    "Deckle book edges",
+    "Burnished brass detail",
+    "Paper lampshade",
+    "Quarter-sawn timber",
+    "Tactile upholstery moss",
+    "Blackened steel",
+    "Honed limestone",
+    "Limewash",
+    "Patinated graphite",
+    "Ivory paper",
+    "Seat upholstery",
+    "Satin brass",
+    "Warm opal glass",
+    "Commissioned landscape study paris",
+    "Tower bronze",
+    "Young olive leaf",
+    "Olive leaf",
+    "Compressed felt furniture pads",
+    "Smoked bronze skirting",
+    "Baked contact shadows on eiffel-atelier"
+  ],
+  "slug": "eiffel-atelier",
+  "assetVersion": "1.0.0",
+  "layoutVersion": "1.0.0",
+  "templateVersion": "1.0.0",
+  "template": "cafe-shell",
+  "coordinateSystem": "gltf-Y-up-metres",
+  "spawn": [
+    -10.6,
+    0.0,
+    6.28
+  ],
+  "walkBounds": {
+    "minX": -11.18,
+    "maxX": 11.18,
+    "minZ": -7.23,
+    "maxZ": 7.23
+  },
+  "fixtureBounds": [
+    {"minX":-10.01,"maxX":-9.59,"minZ":6.29,"maxZ":6.71},
+    {"minX":10.23,"maxX":10.77,"minZ":-6.17,"maxZ":-5.63},
+    {"minX":10.13,"maxX":10.67,"minZ":4.93,"maxZ":5.47},
+    {"minX":9.51,"maxX":9.89,"minZ":-3.99,"maxZ":-3.61},
+    {"minX":-8.34,"maxX":-5.66,"minZ":6.84,"maxZ":7.55},
+    {"minX":-4.34,"maxX":-1.66,"minZ":6.84,"maxZ":7.55},
+    {"minX":-0.34,"maxX":2.34,"minZ":6.84,"maxZ":7.55},
+    {"minX":3.66,"maxX":6.34,"minZ":6.84,"maxZ":7.55},
+    {"minX":7.36,"maxX":10.04,"minZ":6.84,"maxZ":7.55}
+  ],
+  "colliders": [
+    {
+      "node": "Collider_001",
+      "minX": -9.19,
+      "maxX": -8.61,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_002",
+      "minX": -6.69,
+      "maxX": -6.11,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_003",
+      "minX": -4.19,
+      "maxX": -3.61,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_004",
+      "minX": -1.69,
+      "maxX": -1.11,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_005",
+      "minX": 0.81,
+      "maxX": 1.39,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_006",
+      "minX": 3.31,
+      "maxX": 3.89,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_007",
+      "minX": 5.81,
+      "maxX": 6.39,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_008",
+      "minX": 8.31,
+      "maxX": 8.89,
+      "minZ": -5.79,
+      "maxZ": -5.23
+    },
+    {
+      "node": "Collider_009",
+      "minX": -9.34,
+      "maxX": -0.26,
+      "minZ": -6.885,
+      "maxZ": -6.035
+    },
+    {
+      "node": "Collider_010",
+      "minX": -0.14,
+      "maxX": 8.94,
+      "minZ": -6.885,
+      "maxZ": -6.035
+    },
+    {
+      "node": "Collider_011",
+      "minX": -6.725,
+      "maxX": -4.275,
+      "minZ": -2.27,
+      "maxZ": -1.13
+    },
+    {
+      "node": "Collider_012",
+      "minX": -6.44,
+      "maxX": -5.86,
+      "minZ": -1.0,
+      "maxZ": -0.44
+    },
+    {
+      "node": "Collider_013",
+      "minX": -5.14,
+      "maxX": -4.56,
+      "minZ": -1.0,
+      "maxZ": -0.44
+    },
+    {
+      "node": "Collider_014",
+      "minX": -6.44,
+      "maxX": -5.86,
+      "minZ": -2.96,
+      "maxZ": -2.4
+    },
+    {
+      "node": "Collider_015",
+      "minX": -5.14,
+      "maxX": -4.56,
+      "minZ": -2.96,
+      "maxZ": -2.4
+    },
+    {
+      "node": "Collider_016",
+      "minX": 3.275,
+      "maxX": 5.725,
+      "minZ": -2.27,
+      "maxZ": -1.13
+    },
+    {
+      "node": "Collider_017",
+      "minX": 3.56,
+      "maxX": 4.14,
+      "minZ": -1.0,
+      "maxZ": -0.44
+    },
+    {
+      "node": "Collider_018",
+      "minX": 4.86,
+      "maxX": 5.44,
+      "minZ": -1.0,
+      "maxZ": -0.44
+    },
+    {
+      "node": "Collider_019",
+      "minX": 3.56,
+      "maxX": 4.14,
+      "minZ": -2.96,
+      "maxZ": -2.4
+    },
+    {
+      "node": "Collider_020",
+      "minX": 4.86,
+      "maxX": 5.44,
+      "minZ": -2.96,
+      "maxZ": -2.4
+    },
+    {
+      "node": "Collider_021",
+      "minX": -6.725,
+      "maxX": -4.275,
+      "minZ": 1.98,
+      "maxZ": 3.12
+    },
+    {
+      "node": "Collider_022",
+      "minX": -6.44,
+      "maxX": -5.86,
+      "minZ": 3.25,
+      "maxZ": 3.81
+    },
+    {
+      "node": "Collider_023",
+      "minX": -5.14,
+      "maxX": -4.56,
+      "minZ": 3.25,
+      "maxZ": 3.81
+    },
+    {
+      "node": "Collider_024",
+      "minX": -6.44,
+      "maxX": -5.86,
+      "minZ": 1.29,
+      "maxZ": 1.85
+    },
+    {
+      "node": "Collider_025",
+      "minX": -5.14,
+      "maxX": -4.56,
+      "minZ": 1.29,
+      "maxZ": 1.85
+    },
+    {
+      "node": "Collider_026",
+      "minX": 3.275,
+      "maxX": 5.725,
+      "minZ": 1.98,
+      "maxZ": 3.12
+    },
+    {
+      "node": "Collider_027",
+      "minX": 3.56,
+      "maxX": 4.14,
+      "minZ": 3.25,
+      "maxZ": 3.81
+    },
+    {
+      "node": "Collider_028",
+      "minX": 4.86,
+      "maxX": 5.44,
+      "minZ": 3.25,
+      "maxZ": 3.81
+    },
+    {
+      "node": "Collider_029",
+      "minX": 3.56,
+      "maxX": 4.14,
+      "minZ": 1.29,
+      "maxZ": 1.85
+    },
+    {
+      "node": "Collider_030",
+      "minX": 4.86,
+      "maxX": 5.44,
+      "minZ": 1.29,
+      "maxZ": 1.85
+    },
+    {
+      "node": "Collider_031",
+      "minX": -8.69,
+      "maxX": -7.31,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_032",
+      "minX": -8.29,
+      "maxX": -7.71,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    },
+    {
+      "node": "Collider_033",
+      "minX": -5.49,
+      "maxX": -4.11,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_034",
+      "minX": -5.09,
+      "maxX": -4.51,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    },
+    {
+      "node": "Collider_035",
+      "minX": -2.29,
+      "maxX": -0.91,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_036",
+      "minX": -1.89,
+      "maxX": -1.31,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    },
+    {
+      "node": "Collider_037",
+      "minX": 0.91,
+      "maxX": 2.29,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_038",
+      "minX": 1.31,
+      "maxX": 1.89,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    },
+    {
+      "node": "Collider_039",
+      "minX": 4.11,
+      "maxX": 5.49,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_040",
+      "minX": 4.51,
+      "maxX": 5.09,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    },
+    {
+      "node": "Collider_041",
+      "minX": 7.31,
+      "maxX": 8.69,
+      "minZ": 6.38,
+      "maxZ": 7.02
+    },
+    {
+      "node": "Collider_042",
+      "minX": 7.71,
+      "maxX": 8.29,
+      "minZ": 5.7,
+      "maxZ": 6.26
+    }
+  ],
+  "seats": [
+    {
+      "seatId": "seat_001",
+      "seatNode": "CafeSeat_01",
+      "sitAnchor": "SitAnchor_01",
+      "interactAnchor": "InteractAnchor_01",
+      "studyCamera": "StudyCamera_01",
+      "lookTarget": "LookTarget_01",
+      "exitAnchor": "InteractAnchor_01",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -8.9,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -8.9,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -8.9,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -8.9,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -8.9,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -8.9,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -8.9,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          -9.054,
+          0.0,
+          -5.927
+        ],
+        [
+          -8.746,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        -8.9,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          -9.099,
+          0.8,
+          -6.002
+        ],
+        [
+          -8.701,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_01",
+        "Pose_FootL_01",
+        "Pose_FootR_01",
+        "Pose_HandL_01",
+        "Pose_HandR_01"
+      ]
+    },
+    {
+      "seatId": "seat_002",
+      "seatNode": "CafeSeat_02",
+      "sitAnchor": "SitAnchor_02",
+      "interactAnchor": "InteractAnchor_02",
+      "studyCamera": "StudyCamera_02",
+      "lookTarget": "LookTarget_02",
+      "exitAnchor": "InteractAnchor_02",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -6.4,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.4,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -6.4,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -6.4,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -6.4,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -6.4,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -6.4,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          -6.554,
+          0.0,
+          -5.927
+        ],
+        [
+          -6.246,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        -6.4,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          -6.599,
+          0.8,
+          -6.002
+        ],
+        [
+          -6.201,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_02",
+        "Pose_FootL_02",
+        "Pose_FootR_02",
+        "Pose_HandL_02",
+        "Pose_HandR_02"
+      ]
+    },
+    {
+      "seatId": "seat_003",
+      "seatNode": "CafeSeat_03",
+      "sitAnchor": "SitAnchor_03",
+      "interactAnchor": "InteractAnchor_03",
+      "studyCamera": "StudyCamera_03",
+      "lookTarget": "LookTarget_03",
+      "exitAnchor": "InteractAnchor_03",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -3.9000000000000004,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -3.9,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -3.9,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -3.9,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -3.9,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -3.9,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -3.9,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          -4.054,
+          0.0,
+          -5.927
+        ],
+        [
+          -3.746,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        -3.9,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          -4.099,
+          0.8,
+          -6.002
+        ],
+        [
+          -3.701,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_03",
+        "Pose_FootL_03",
+        "Pose_FootR_03",
+        "Pose_HandL_03",
+        "Pose_HandR_03"
+      ]
+    },
+    {
+      "seatId": "seat_004",
+      "seatNode": "CafeSeat_04",
+      "sitAnchor": "SitAnchor_04",
+      "interactAnchor": "InteractAnchor_04",
+      "studyCamera": "StudyCamera_04",
+      "lookTarget": "LookTarget_04",
+      "exitAnchor": "InteractAnchor_04",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          -1.4000000000000004,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -1.4,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        -1.4,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        -1.4,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        -1.4,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        -1.4,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -1.4,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          -1.554,
+          0.0,
+          -5.927
+        ],
+        [
+          -1.246,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        -1.4,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          -1.599,
+          0.8,
+          -6.002
+        ],
+        [
+          -1.201,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_04",
+        "Pose_FootL_04",
+        "Pose_FootR_04",
+        "Pose_HandL_04",
+        "Pose_HandR_04"
+      ]
+    },
+    {
+      "seatId": "seat_005",
+      "seatNode": "CafeSeat_05",
+      "sitAnchor": "SitAnchor_05",
+      "interactAnchor": "InteractAnchor_05",
+      "studyCamera": "StudyCamera_05",
+      "lookTarget": "LookTarget_05",
+      "exitAnchor": "InteractAnchor_05",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          1.0999999999999996,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        1.1,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        1.1,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        1.1,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        1.1,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        1.1,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        1.1,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          0.946,
+          0.0,
+          -5.927
+        ],
+        [
+          1.254,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        1.1,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          0.901,
+          0.8,
+          -6.002
+        ],
+        [
+          1.299,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_05",
+        "Pose_FootL_05",
+        "Pose_FootR_05",
+        "Pose_HandL_05",
+        "Pose_HandR_05"
+      ]
+    },
+    {
+      "seatId": "seat_006",
+      "seatNode": "CafeSeat_06",
+      "sitAnchor": "SitAnchor_06",
+      "interactAnchor": "InteractAnchor_06",
+      "studyCamera": "StudyCamera_06",
+      "lookTarget": "LookTarget_06",
+      "exitAnchor": "InteractAnchor_06",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          3.5999999999999996,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.6,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        3.6,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        3.6,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        3.6,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        3.6,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        3.6,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          3.446,
+          0.0,
+          -5.927
+        ],
+        [
+          3.754,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        3.6,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          3.401,
+          0.8,
+          -6.002
+        ],
+        [
+          3.799,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_06",
+        "Pose_FootL_06",
+        "Pose_FootR_06",
+        "Pose_HandL_06",
+        "Pose_HandR_06"
+      ]
+    },
+    {
+      "seatId": "seat_007",
+      "seatNode": "CafeSeat_07",
+      "sitAnchor": "SitAnchor_07",
+      "interactAnchor": "InteractAnchor_07",
+      "studyCamera": "StudyCamera_07",
+      "lookTarget": "LookTarget_07",
+      "exitAnchor": "InteractAnchor_07",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          6.1,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        6.1,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        6.1,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        6.1,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        6.1,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        6.1,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        6.1,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          5.946,
+          0.0,
+          -5.927
+        ],
+        [
+          6.254,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        6.1,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          5.901,
+          0.8,
+          -6.002
+        ],
+        [
+          6.299,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_07",
+        "Pose_FootL_07",
+        "Pose_FootR_07",
+        "Pose_HandL_07",
+        "Pose_HandR_07"
+      ]
+    },
+    {
+      "seatId": "seat_008",
+      "seatNode": "CafeSeat_08",
+      "sitAnchor": "SitAnchor_08",
+      "interactAnchor": "InteractAnchor_08",
+      "studyCamera": "StudyCamera_08",
+      "lookTarget": "LookTarget_08",
+      "exitAnchor": "InteractAnchor_08",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -4.62
+        ],
+        [
+          8.6,
+          0,
+          -4.62
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        8.6,
+        0.52,
+        -5.51
+      ],
+      "camera": [
+        8.6,
+        1.21,
+        -5.495
+      ],
+      "interact": [
+        8.6,
+        0.0,
+        -4.62
+      ],
+      "exit": [
+        8.6,
+        0.0,
+        -4.62
+      ],
+      "look": [
+        8.6,
+        1.04,
+        -10.11
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        8.6,
+        0,
+        -5.51
+      ],
+      "footContacts": [
+        [
+          8.446,
+          0.0,
+          -5.927
+        ],
+        [
+          8.754,
+          0.0,
+          -5.927
+        ]
+      ],
+      "pelvisContact": [
+        8.6,
+        0.52,
+        -5.51
+      ],
+      "handContacts": [
+        [
+          8.401,
+          0.8,
+          -6.002
+        ],
+        [
+          8.799,
+          0.8,
+          -6.002
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_08",
+        "Pose_FootL_08",
+        "Pose_FootR_08",
+        "Pose_HandL_08",
+        "Pose_HandR_08"
+      ]
+    },
+    {
+      "seatId": "seat_009",
+      "seatNode": "CafeSeat_09",
+      "sitAnchor": "SitAnchor_09",
+      "interactAnchor": "InteractAnchor_09",
+      "studyCamera": "StudyCamera_09",
+      "lookTarget": "LookTarget_09",
+      "exitAnchor": "InteractAnchor_09",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.17000000000000004
+        ],
+        [
+          -6.15,
+          0,
+          0.17000000000000004
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.15,
+        0.52,
+        -0.72
+      ],
+      "camera": [
+        -6.15,
+        1.21,
+        -0.705
+      ],
+      "interact": [
+        -6.15,
+        0.0,
+        0.17
+      ],
+      "exit": [
+        -6.15,
+        0.0,
+        0.17
+      ],
+      "look": [
+        -6.15,
+        1.04,
+        -5.32
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -6.15,
+        0,
+        -0.72
+      ],
+      "footContacts": [
+        [
+          -6.304,
+          0.0,
+          -1.137
+        ],
+        [
+          -5.996,
+          0.0,
+          -1.137
+        ]
+      ],
+      "pelvisContact": [
+        -6.15,
+        0.52,
+        -0.72
+      ],
+      "handContacts": [
+        [
+          -6.349,
+          0.8,
+          -1.212
+        ],
+        [
+          -5.951,
+          0.8,
+          -1.212
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_09",
+        "Pose_FootL_09",
+        "Pose_FootR_09",
+        "Pose_HandL_09",
+        "Pose_HandR_09"
+      ]
+    },
+    {
+      "seatId": "seat_010",
+      "seatNode": "CafeSeat_10",
+      "sitAnchor": "SitAnchor_10",
+      "interactAnchor": "InteractAnchor_10",
+      "studyCamera": "StudyCamera_10",
+      "lookTarget": "LookTarget_10",
+      "exitAnchor": "InteractAnchor_10",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.17000000000000004
+        ],
+        [
+          -4.85,
+          0,
+          0.17000000000000004
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.85,
+        0.52,
+        -0.72
+      ],
+      "camera": [
+        -4.85,
+        1.21,
+        -0.705
+      ],
+      "interact": [
+        -4.85,
+        0.0,
+        0.17
+      ],
+      "exit": [
+        -4.85,
+        0.0,
+        0.17
+      ],
+      "look": [
+        -4.85,
+        1.04,
+        -5.32
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -4.85,
+        0,
+        -0.72
+      ],
+      "footContacts": [
+        [
+          -5.004,
+          0.0,
+          -1.137
+        ],
+        [
+          -4.696,
+          0.0,
+          -1.137
+        ]
+      ],
+      "pelvisContact": [
+        -4.85,
+        0.52,
+        -0.72
+      ],
+      "handContacts": [
+        [
+          -5.049,
+          0.8,
+          -1.212
+        ],
+        [
+          -4.651,
+          0.8,
+          -1.212
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_10",
+        "Pose_FootL_10",
+        "Pose_FootR_10",
+        "Pose_HandL_10",
+        "Pose_HandR_10"
+      ]
+    },
+    {
+      "seatId": "seat_011",
+      "seatNode": "CafeSeat_11",
+      "sitAnchor": "SitAnchor_11",
+      "interactAnchor": "InteractAnchor_11",
+      "studyCamera": "StudyCamera_11",
+      "lookTarget": "LookTarget_11",
+      "exitAnchor": "InteractAnchor_11",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.57
+        ],
+        [
+          -6.15,
+          0,
+          -3.57
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.15,
+        0.52,
+        -2.68
+      ],
+      "camera": [
+        -6.15,
+        1.21,
+        -2.695
+      ],
+      "interact": [
+        -6.15,
+        0.0,
+        -3.57
+      ],
+      "exit": [
+        -6.15,
+        0.0,
+        -3.57
+      ],
+      "look": [
+        -6.15,
+        1.04,
+        1.92
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -6.15,
+        0,
+        -2.68
+      ],
+      "footContacts": [
+        [
+          -6.304,
+          0.0,
+          -2.263
+        ],
+        [
+          -5.996,
+          0.0,
+          -2.263
+        ]
+      ],
+      "pelvisContact": [
+        -6.15,
+        0.52,
+        -2.68
+      ],
+      "handContacts": [
+        [
+          -6.349,
+          0.8,
+          -2.188
+        ],
+        [
+          -5.951,
+          0.8,
+          -2.188
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_11",
+        "Pose_FootL_11",
+        "Pose_FootR_11",
+        "Pose_HandL_11",
+        "Pose_HandR_11"
+      ]
+    },
+    {
+      "seatId": "seat_012",
+      "seatNode": "CafeSeat_12",
+      "sitAnchor": "SitAnchor_12",
+      "interactAnchor": "InteractAnchor_12",
+      "studyCamera": "StudyCamera_12",
+      "lookTarget": "LookTarget_12",
+      "exitAnchor": "InteractAnchor_12",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.57
+        ],
+        [
+          -4.85,
+          0,
+          -3.57
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.85,
+        0.52,
+        -2.68
+      ],
+      "camera": [
+        -4.85,
+        1.21,
+        -2.695
+      ],
+      "interact": [
+        -4.85,
+        0.0,
+        -3.57
+      ],
+      "exit": [
+        -4.85,
+        0.0,
+        -3.57
+      ],
+      "look": [
+        -4.85,
+        1.04,
+        1.92
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -4.85,
+        0,
+        -2.68
+      ],
+      "footContacts": [
+        [
+          -5.004,
+          0.0,
+          -2.263
+        ],
+        [
+          -4.696,
+          0.0,
+          -2.263
+        ]
+      ],
+      "pelvisContact": [
+        -4.85,
+        0.52,
+        -2.68
+      ],
+      "handContacts": [
+        [
+          -5.049,
+          0.8,
+          -2.188
+        ],
+        [
+          -4.651,
+          0.8,
+          -2.188
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_12",
+        "Pose_FootL_12",
+        "Pose_FootR_12",
+        "Pose_HandL_12",
+        "Pose_HandR_12"
+      ]
+    },
+    {
+      "seatId": "seat_013",
+      "seatNode": "CafeSeat_13",
+      "sitAnchor": "SitAnchor_13",
+      "interactAnchor": "InteractAnchor_13",
+      "studyCamera": "StudyCamera_13",
+      "lookTarget": "LookTarget_13",
+      "exitAnchor": "InteractAnchor_13",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.17000000000000004
+        ],
+        [
+          3.85,
+          0,
+          0.17000000000000004
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.85,
+        0.52,
+        -0.72
+      ],
+      "camera": [
+        3.85,
+        1.21,
+        -0.705
+      ],
+      "interact": [
+        3.85,
+        0.0,
+        0.17
+      ],
+      "exit": [
+        3.85,
+        0.0,
+        0.17
+      ],
+      "look": [
+        3.85,
+        1.04,
+        -5.32
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        3.85,
+        0,
+        -0.72
+      ],
+      "footContacts": [
+        [
+          3.696,
+          0.0,
+          -1.137
+        ],
+        [
+          4.004,
+          0.0,
+          -1.137
+        ]
+      ],
+      "pelvisContact": [
+        3.85,
+        0.52,
+        -0.72
+      ],
+      "handContacts": [
+        [
+          3.651,
+          0.8,
+          -1.212
+        ],
+        [
+          4.049,
+          0.8,
+          -1.212
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_13",
+        "Pose_FootL_13",
+        "Pose_FootR_13",
+        "Pose_HandL_13",
+        "Pose_HandR_13"
+      ]
+    },
+    {
+      "seatId": "seat_014",
+      "seatNode": "CafeSeat_14",
+      "sitAnchor": "SitAnchor_14",
+      "interactAnchor": "InteractAnchor_14",
+      "studyCamera": "StudyCamera_14",
+      "lookTarget": "LookTarget_14",
+      "exitAnchor": "InteractAnchor_14",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.17000000000000004
+        ],
+        [
+          5.15,
+          0,
+          0.17000000000000004
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        5.15,
+        0.52,
+        -0.72
+      ],
+      "camera": [
+        5.15,
+        1.21,
+        -0.705
+      ],
+      "interact": [
+        5.15,
+        0.0,
+        0.17
+      ],
+      "exit": [
+        5.15,
+        0.0,
+        0.17
+      ],
+      "look": [
+        5.15,
+        1.04,
+        -5.32
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        5.15,
+        0,
+        -0.72
+      ],
+      "footContacts": [
+        [
+          4.996,
+          0.0,
+          -1.137
+        ],
+        [
+          5.304,
+          0.0,
+          -1.137
+        ]
+      ],
+      "pelvisContact": [
+        5.15,
+        0.52,
+        -0.72
+      ],
+      "handContacts": [
+        [
+          4.951,
+          0.8,
+          -1.212
+        ],
+        [
+          5.349,
+          0.8,
+          -1.212
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_14",
+        "Pose_FootL_14",
+        "Pose_FootR_14",
+        "Pose_HandL_14",
+        "Pose_HandR_14"
+      ]
+    },
+    {
+      "seatId": "seat_015",
+      "seatNode": "CafeSeat_15",
+      "sitAnchor": "SitAnchor_15",
+      "interactAnchor": "InteractAnchor_15",
+      "studyCamera": "StudyCamera_15",
+      "lookTarget": "LookTarget_15",
+      "exitAnchor": "InteractAnchor_15",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.57
+        ],
+        [
+          3.85,
+          0,
+          -3.57
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.85,
+        0.52,
+        -2.68
+      ],
+      "camera": [
+        3.85,
+        1.21,
+        -2.695
+      ],
+      "interact": [
+        3.85,
+        0.0,
+        -3.57
+      ],
+      "exit": [
+        3.85,
+        0.0,
+        -3.57
+      ],
+      "look": [
+        3.85,
+        1.04,
+        1.92
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        3.85,
+        0,
+        -2.68
+      ],
+      "footContacts": [
+        [
+          3.696,
+          0.0,
+          -2.263
+        ],
+        [
+          4.004,
+          0.0,
+          -2.263
+        ]
+      ],
+      "pelvisContact": [
+        3.85,
+        0.52,
+        -2.68
+      ],
+      "handContacts": [
+        [
+          3.651,
+          0.8,
+          -2.188
+        ],
+        [
+          4.049,
+          0.8,
+          -2.188
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_15",
+        "Pose_FootL_15",
+        "Pose_FootR_15",
+        "Pose_HandL_15",
+        "Pose_HandR_15"
+      ]
+    },
+    {
+      "seatId": "seat_016",
+      "seatNode": "CafeSeat_16",
+      "sitAnchor": "SitAnchor_16",
+      "interactAnchor": "InteractAnchor_16",
+      "studyCamera": "StudyCamera_16",
+      "lookTarget": "LookTarget_16",
+      "exitAnchor": "InteractAnchor_16",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          -3.57
+        ],
+        [
+          5.15,
+          0,
+          -3.57
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        5.15,
+        0.52,
+        -2.68
+      ],
+      "camera": [
+        5.15,
+        1.21,
+        -2.695
+      ],
+      "interact": [
+        5.15,
+        0.0,
+        -3.57
+      ],
+      "exit": [
+        5.15,
+        0.0,
+        -3.57
+      ],
+      "look": [
+        5.15,
+        1.04,
+        1.92
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        5.15,
+        0,
+        -2.68
+      ],
+      "footContacts": [
+        [
+          4.996,
+          0.0,
+          -2.263
+        ],
+        [
+          5.304,
+          0.0,
+          -2.263
+        ]
+      ],
+      "pelvisContact": [
+        5.15,
+        0.52,
+        -2.68
+      ],
+      "handContacts": [
+        [
+          4.951,
+          0.8,
+          -2.188
+        ],
+        [
+          5.349,
+          0.8,
+          -2.188
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_16",
+        "Pose_FootL_16",
+        "Pose_FootR_16",
+        "Pose_HandL_16",
+        "Pose_HandR_16"
+      ]
+    },
+    {
+      "seatId": "seat_017",
+      "seatNode": "CafeSeat_17",
+      "sitAnchor": "SitAnchor_17",
+      "interactAnchor": "InteractAnchor_17",
+      "studyCamera": "StudyCamera_17",
+      "lookTarget": "LookTarget_17",
+      "exitAnchor": "InteractAnchor_17",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          4.42
+        ],
+        [
+          -6.15,
+          0,
+          4.42
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.15,
+        0.52,
+        3.53
+      ],
+      "camera": [
+        -6.15,
+        1.21,
+        3.545
+      ],
+      "interact": [
+        -6.15,
+        0.0,
+        4.42
+      ],
+      "exit": [
+        -6.15,
+        0.0,
+        4.42
+      ],
+      "look": [
+        -6.15,
+        1.04,
+        -1.07
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -6.15,
+        0,
+        3.53
+      ],
+      "footContacts": [
+        [
+          -6.304,
+          0.0,
+          3.113
+        ],
+        [
+          -5.996,
+          0.0,
+          3.113
+        ]
+      ],
+      "pelvisContact": [
+        -6.15,
+        0.52,
+        3.53
+      ],
+      "handContacts": [
+        [
+          -6.349,
+          0.8,
+          3.038
+        ],
+        [
+          -5.951,
+          0.8,
+          3.038
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_17",
+        "Pose_FootL_17",
+        "Pose_FootR_17",
+        "Pose_HandL_17",
+        "Pose_HandR_17"
+      ]
+    },
+    {
+      "seatId": "seat_018",
+      "seatNode": "CafeSeat_18",
+      "sitAnchor": "SitAnchor_18",
+      "interactAnchor": "InteractAnchor_18",
+      "studyCamera": "StudyCamera_18",
+      "lookTarget": "LookTarget_18",
+      "exitAnchor": "InteractAnchor_18",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          4.42
+        ],
+        [
+          -4.85,
+          0,
+          4.42
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.85,
+        0.52,
+        3.53
+      ],
+      "camera": [
+        -4.85,
+        1.21,
+        3.545
+      ],
+      "interact": [
+        -4.85,
+        0.0,
+        4.42
+      ],
+      "exit": [
+        -4.85,
+        0.0,
+        4.42
+      ],
+      "look": [
+        -4.85,
+        1.04,
+        -1.07
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -4.85,
+        0,
+        3.53
+      ],
+      "footContacts": [
+        [
+          -5.004,
+          0.0,
+          3.113
+        ],
+        [
+          -4.696,
+          0.0,
+          3.113
+        ]
+      ],
+      "pelvisContact": [
+        -4.85,
+        0.52,
+        3.53
+      ],
+      "handContacts": [
+        [
+          -5.049,
+          0.8,
+          3.038
+        ],
+        [
+          -4.651,
+          0.8,
+          3.038
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_18",
+        "Pose_FootL_18",
+        "Pose_FootR_18",
+        "Pose_HandL_18",
+        "Pose_HandR_18"
+      ]
+    },
+    {
+      "seatId": "seat_019",
+      "seatNode": "CafeSeat_19",
+      "sitAnchor": "SitAnchor_19",
+      "interactAnchor": "InteractAnchor_19",
+      "studyCamera": "StudyCamera_19",
+      "lookTarget": "LookTarget_19",
+      "exitAnchor": "InteractAnchor_19",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.6799999999999998
+        ],
+        [
+          -6.15,
+          0,
+          0.6799999999999998
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -6.15,
+        0.52,
+        1.57
+      ],
+      "camera": [
+        -6.15,
+        1.21,
+        1.555
+      ],
+      "interact": [
+        -6.15,
+        0.0,
+        0.68
+      ],
+      "exit": [
+        -6.15,
+        0.0,
+        0.68
+      ],
+      "look": [
+        -6.15,
+        1.04,
+        6.17
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -6.15,
+        0,
+        1.57
+      ],
+      "footContacts": [
+        [
+          -6.304,
+          0.0,
+          1.987
+        ],
+        [
+          -5.996,
+          0.0,
+          1.987
+        ]
+      ],
+      "pelvisContact": [
+        -6.15,
+        0.52,
+        1.57
+      ],
+      "handContacts": [
+        [
+          -6.349,
+          0.8,
+          2.062
+        ],
+        [
+          -5.951,
+          0.8,
+          2.062
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_19",
+        "Pose_FootL_19",
+        "Pose_FootR_19",
+        "Pose_HandL_19",
+        "Pose_HandR_19"
+      ]
+    },
+    {
+      "seatId": "seat_020",
+      "seatNode": "CafeSeat_20",
+      "sitAnchor": "SitAnchor_20",
+      "interactAnchor": "InteractAnchor_20",
+      "studyCamera": "StudyCamera_20",
+      "lookTarget": "LookTarget_20",
+      "exitAnchor": "InteractAnchor_20",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.6799999999999998
+        ],
+        [
+          -4.85,
+          0,
+          0.6799999999999998
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.85,
+        0.52,
+        1.57
+      ],
+      "camera": [
+        -4.85,
+        1.21,
+        1.555
+      ],
+      "interact": [
+        -4.85,
+        0.0,
+        0.68
+      ],
+      "exit": [
+        -4.85,
+        0.0,
+        0.68
+      ],
+      "look": [
+        -4.85,
+        1.04,
+        6.17
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -4.85,
+        0,
+        1.57
+      ],
+      "footContacts": [
+        [
+          -5.004,
+          0.0,
+          1.987
+        ],
+        [
+          -4.696,
+          0.0,
+          1.987
+        ]
+      ],
+      "pelvisContact": [
+        -4.85,
+        0.52,
+        1.57
+      ],
+      "handContacts": [
+        [
+          -5.049,
+          0.8,
+          2.062
+        ],
+        [
+          -4.651,
+          0.8,
+          2.062
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_20",
+        "Pose_FootL_20",
+        "Pose_FootR_20",
+        "Pose_HandL_20",
+        "Pose_HandR_20"
+      ]
+    },
+    {
+      "seatId": "seat_021",
+      "seatNode": "CafeSeat_21",
+      "sitAnchor": "SitAnchor_21",
+      "interactAnchor": "InteractAnchor_21",
+      "studyCamera": "StudyCamera_21",
+      "lookTarget": "LookTarget_21",
+      "exitAnchor": "InteractAnchor_21",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          4.42
+        ],
+        [
+          3.85,
+          0,
+          4.42
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.85,
+        0.52,
+        3.53
+      ],
+      "camera": [
+        3.85,
+        1.21,
+        3.545
+      ],
+      "interact": [
+        3.85,
+        0.0,
+        4.42
+      ],
+      "exit": [
+        3.85,
+        0.0,
+        4.42
+      ],
+      "look": [
+        3.85,
+        1.04,
+        -1.07
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        3.85,
+        0,
+        3.53
+      ],
+      "footContacts": [
+        [
+          3.696,
+          0.0,
+          3.113
+        ],
+        [
+          4.004,
+          0.0,
+          3.113
+        ]
+      ],
+      "pelvisContact": [
+        3.85,
+        0.52,
+        3.53
+      ],
+      "handContacts": [
+        [
+          3.651,
+          0.8,
+          3.038
+        ],
+        [
+          4.049,
+          0.8,
+          3.038
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_21",
+        "Pose_FootL_21",
+        "Pose_FootR_21",
+        "Pose_HandL_21",
+        "Pose_HandR_21"
+      ]
+    },
+    {
+      "seatId": "seat_022",
+      "seatNode": "CafeSeat_22",
+      "sitAnchor": "SitAnchor_22",
+      "interactAnchor": "InteractAnchor_22",
+      "studyCamera": "StudyCamera_22",
+      "lookTarget": "LookTarget_22",
+      "exitAnchor": "InteractAnchor_22",
+      "yaw": 0,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          4.42
+        ],
+        [
+          5.15,
+          0,
+          4.42
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        5.15,
+        0.52,
+        3.53
+      ],
+      "camera": [
+        5.15,
+        1.21,
+        3.545
+      ],
+      "interact": [
+        5.15,
+        0.0,
+        4.42
+      ],
+      "exit": [
+        5.15,
+        0.0,
+        4.42
+      ],
+      "look": [
+        5.15,
+        1.04,
+        -1.07
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        5.15,
+        0,
+        3.53
+      ],
+      "footContacts": [
+        [
+          4.996,
+          0.0,
+          3.113
+        ],
+        [
+          5.304,
+          0.0,
+          3.113
+        ]
+      ],
+      "pelvisContact": [
+        5.15,
+        0.52,
+        3.53
+      ],
+      "handContacts": [
+        [
+          4.951,
+          0.8,
+          3.038
+        ],
+        [
+          5.349,
+          0.8,
+          3.038
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_22",
+        "Pose_FootL_22",
+        "Pose_FootR_22",
+        "Pose_HandL_22",
+        "Pose_HandR_22"
+      ]
+    },
+    {
+      "seatId": "seat_023",
+      "seatNode": "CafeSeat_23",
+      "sitAnchor": "SitAnchor_23",
+      "interactAnchor": "InteractAnchor_23",
+      "studyCamera": "StudyCamera_23",
+      "lookTarget": "LookTarget_23",
+      "exitAnchor": "InteractAnchor_23",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.6799999999999998
+        ],
+        [
+          3.85,
+          0,
+          0.6799999999999998
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        3.85,
+        0.52,
+        1.57
+      ],
+      "camera": [
+        3.85,
+        1.21,
+        1.555
+      ],
+      "interact": [
+        3.85,
+        0.0,
+        0.68
+      ],
+      "exit": [
+        3.85,
+        0.0,
+        0.68
+      ],
+      "look": [
+        3.85,
+        1.04,
+        6.17
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        3.85,
+        0,
+        1.57
+      ],
+      "footContacts": [
+        [
+          3.696,
+          0.0,
+          1.987
+        ],
+        [
+          4.004,
+          0.0,
+          1.987
+        ]
+      ],
+      "pelvisContact": [
+        3.85,
+        0.52,
+        1.57
+      ],
+      "handContacts": [
+        [
+          3.651,
+          0.8,
+          2.062
+        ],
+        [
+          4.049,
+          0.8,
+          2.062
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_23",
+        "Pose_FootL_23",
+        "Pose_FootR_23",
+        "Pose_HandL_23",
+        "Pose_HandR_23"
+      ]
+    },
+    {
+      "seatId": "seat_024",
+      "seatNode": "CafeSeat_24",
+      "sitAnchor": "SitAnchor_24",
+      "interactAnchor": "InteractAnchor_24",
+      "studyCamera": "StudyCamera_24",
+      "lookTarget": "LookTarget_24",
+      "exitAnchor": "InteractAnchor_24",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          0.6799999999999998
+        ],
+        [
+          5.15,
+          0,
+          0.6799999999999998
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        5.15,
+        0.52,
+        1.57
+      ],
+      "camera": [
+        5.15,
+        1.21,
+        1.555
+      ],
+      "interact": [
+        5.15,
+        0.0,
+        0.68
+      ],
+      "exit": [
+        5.15,
+        0.0,
+        0.68
+      ],
+      "look": [
+        5.15,
+        1.04,
+        6.17
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        5.15,
+        0,
+        1.57
+      ],
+      "footContacts": [
+        [
+          4.996,
+          0.0,
+          1.987
+        ],
+        [
+          5.304,
+          0.0,
+          1.987
+        ]
+      ],
+      "pelvisContact": [
+        5.15,
+        0.52,
+        1.57
+      ],
+      "handContacts": [
+        [
+          4.951,
+          0.8,
+          2.062
+        ],
+        [
+          5.349,
+          0.8,
+          2.062
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_24",
+        "Pose_FootL_24",
+        "Pose_FootR_24",
+        "Pose_HandL_24",
+        "Pose_HandR_24"
+      ]
+    },
+    {
+      "seatId": "seat_025",
+      "seatNode": "CafeSeat_25",
+      "sitAnchor": "SitAnchor_25",
+      "interactAnchor": "InteractAnchor_25",
+      "studyCamera": "StudyCamera_25",
+      "lookTarget": "LookTarget_25",
+      "exitAnchor": "InteractAnchor_25",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          -8,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -8.0,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        -8.0,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        -8.0,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        -8.0,
+        0.0,
+        5.09
+      ],
+      "look": [
+        -8.0,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -8.0,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          -8.154,
+          0.0,
+          6.397
+        ],
+        [
+          -7.846,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        -8.0,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          -8.199,
+          0.8,
+          6.472
+        ],
+        [
+          -7.801,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_25",
+        "Pose_FootL_25",
+        "Pose_FootR_25",
+        "Pose_HandL_25",
+        "Pose_HandR_25"
+      ]
+    },
+    {
+      "seatId": "seat_026",
+      "seatNode": "CafeSeat_26",
+      "sitAnchor": "SitAnchor_26",
+      "interactAnchor": "InteractAnchor_26",
+      "studyCamera": "StudyCamera_26",
+      "lookTarget": "LookTarget_26",
+      "exitAnchor": "InteractAnchor_26",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          -4.8,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -4.8,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        -4.8,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        -4.8,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        -4.8,
+        0.0,
+        5.09
+      ],
+      "look": [
+        -4.8,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -4.8,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          -4.954,
+          0.0,
+          6.397
+        ],
+        [
+          -4.646,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        -4.8,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          -4.999,
+          0.8,
+          6.472
+        ],
+        [
+          -4.601,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_26",
+        "Pose_FootL_26",
+        "Pose_FootR_26",
+        "Pose_HandL_26",
+        "Pose_HandR_26"
+      ]
+    },
+    {
+      "seatId": "seat_027",
+      "seatNode": "CafeSeat_27",
+      "sitAnchor": "SitAnchor_27",
+      "interactAnchor": "InteractAnchor_27",
+      "studyCamera": "StudyCamera_27",
+      "lookTarget": "LookTarget_27",
+      "exitAnchor": "InteractAnchor_27",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          -1.6,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        -1.6,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        -1.6,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        -1.6,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        -1.6,
+        0.0,
+        5.09
+      ],
+      "look": [
+        -1.6,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        -1.6,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          -1.754,
+          0.0,
+          6.397
+        ],
+        [
+          -1.446,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        -1.6,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          -1.799,
+          0.8,
+          6.472
+        ],
+        [
+          -1.401,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_27",
+        "Pose_FootL_27",
+        "Pose_FootR_27",
+        "Pose_HandL_27",
+        "Pose_HandR_27"
+      ]
+    },
+    {
+      "seatId": "seat_028",
+      "seatNode": "CafeSeat_28",
+      "sitAnchor": "SitAnchor_28",
+      "interactAnchor": "InteractAnchor_28",
+      "studyCamera": "StudyCamera_28",
+      "lookTarget": "LookTarget_28",
+      "exitAnchor": "InteractAnchor_28",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          1.6,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        1.6,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        1.6,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        1.6,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        1.6,
+        0.0,
+        5.09
+      ],
+      "look": [
+        1.6,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        1.6,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          1.446,
+          0.0,
+          6.397
+        ],
+        [
+          1.754,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        1.6,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          1.401,
+          0.8,
+          6.472
+        ],
+        [
+          1.799,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_28",
+        "Pose_FootL_28",
+        "Pose_FootR_28",
+        "Pose_HandL_28",
+        "Pose_HandR_28"
+      ]
+    },
+    {
+      "seatId": "seat_029",
+      "seatNode": "CafeSeat_29",
+      "sitAnchor": "SitAnchor_29",
+      "interactAnchor": "InteractAnchor_29",
+      "studyCamera": "StudyCamera_29",
+      "lookTarget": "LookTarget_29",
+      "exitAnchor": "InteractAnchor_29",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          4.8,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        4.8,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        4.8,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        4.8,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        4.8,
+        0.0,
+        5.09
+      ],
+      "look": [
+        4.8,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        4.8,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          4.646,
+          0.0,
+          6.397
+        ],
+        [
+          4.954,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        4.8,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          4.601,
+          0.8,
+          6.472
+        ],
+        [
+          4.999,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_29",
+        "Pose_FootL_29",
+        "Pose_FootR_29",
+        "Pose_HandL_29",
+        "Pose_HandR_29"
+      ]
+    },
+    {
+      "seatId": "seat_030",
+      "seatNode": "CafeSeat_30",
+      "sitAnchor": "SitAnchor_30",
+      "interactAnchor": "InteractAnchor_30",
+      "studyCamera": "StudyCamera_30",
+      "lookTarget": "LookTarget_30",
+      "exitAnchor": "InteractAnchor_30",
+      "yaw": 3.141592653589793,
+      "approachPath": [
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          6.28
+        ],
+        [
+          -10.6,
+          0,
+          5.090000000000001
+        ],
+        [
+          8,
+          0,
+          5.090000000000001
+        ]
+      ],
+      "enabled": true,
+      "sit": [
+        8.0,
+        0.52,
+        5.98
+      ],
+      "camera": [
+        8.0,
+        1.21,
+        5.965
+      ],
+      "interact": [
+        8.0,
+        0.0,
+        5.09
+      ],
+      "exit": [
+        8.0,
+        0.0,
+        5.09
+      ],
+      "look": [
+        8.0,
+        1.04,
+        10.58
+      ],
+      "seatPoseType": "CHAIR",
+      "poseRoot": [
+        8.0,
+        0,
+        5.98
+      ],
+      "footContacts": [
+        [
+          7.846,
+          0.0,
+          6.397
+        ],
+        [
+          8.154,
+          0.0,
+          6.397
+        ]
+      ],
+      "pelvisContact": [
+        8.0,
+        0.52,
+        5.98
+      ],
+      "handContacts": [
+        [
+          7.801,
+          0.8,
+          6.472
+        ],
+        [
+          8.199,
+          0.8,
+          6.472
+        ]
+      ],
+      "contactNodes": [
+        "Pose_Pelvis_30",
+        "Pose_FootL_30",
+        "Pose_FootR_30",
+        "Pose_HandL_30",
+        "Pose_HandR_30"
+      ]
+    }
+  ],
+  "sourceLink": "StudySpace.primaryLandmarkId resolved by catalog API",
+  "spaceId": "711a4eff-98ad-31e7-929d-e07660799362",
+  "cityId": "91c43022-5d14-360b-b429-fdd29dd6ec5f",
+  "primaryLandmarkId": "6d25fca2-3831-3d38-b1b3-03273cf4762f",
+  "previewAsset": "/models/eiffel-atelier.jpg",
+  "dependencies": [
+    "cafe-shell@1.0.0",
+    "avatar-base@1.0.0"
+  ],
+  "ambientAudio": null,
+  "navMeshNode": "NavMesh",
+  "navMeshTriangles": 1626,
+  "navigationClearance": 0.18,
+  "visualRevision": "5.2",
+  "baselineBlendSha256": "47f99f09bf0eb55f665c242c1d1b65122d37456a94fafd7a9888885c5e6bba0b",
+  "shadow": {
+    "receiveNodes": [
+      "Room_ShadowReceiver_Floor"
+    ],
+    "staticOcclusion": "packed floor texture baked from the exact furniture layout",
+    "floorY": 0,
+    "sunOffset": [
+      5.5,
+      10.0,
+      -5.5
+    ],
+    "localShadowRadius": 7.8,
+    "bias": -0.00025,
+    "normalBias": 0.018
+  },
+  "poseTypes": {
+    "CHAIR": 30
+  },
+  "previousBlendSha256": "ce031c63df25802c2e53e8cea233aa45a504e00907ba7d41876b11083590e586"
+}

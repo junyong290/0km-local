@@ -1,0 +1,160 @@
+{
+  "assetId": "avatar-base",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/avatar-base.blend",
+  "exportGlb": "/models/avatar-base.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-02T19:25:37.722341+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "ec77538f9388731d145810438269d30e46f9b7e7695d8f2da50f9d313b2e5446",
+  "bytes": 428952,
+  "triangleCount": 4228,
+  "textureBytes": 0,
+  "bounds": {
+    "min": [
+      -0.32795,
+      0.0,
+      -0.215
+    ],
+    "max": [
+      0.32795,
+      1.852,
+      0.164
+    ]
+  },
+  "requiredNodes": [
+    "Avatar_portrait",
+    "HandL",
+    "ForearmL",
+    "ArmL",
+    "HandR",
+    "ForearmR",
+    "ArmR",
+    "Head",
+    "Spine",
+    "FootL",
+    "ShinL",
+    "ThighL",
+    "FootR",
+    "ShinR",
+    "ThighR",
+    "Hip",
+    "Avatar_body",
+    "Study_rig"
+  ],
+  "animations": [
+    "Align",
+    "Idle",
+    "SitDown",
+    "SquatDown",
+    "SquatStudy",
+    "SquatUp",
+    "StandUp",
+    "Study",
+    "ToiletSitDown",
+    "ToiletStandUp",
+    "ToiletStudy",
+    "Walk"
+  ],
+  "materials": [
+    "Avatar pigment"
+  ],
+  "clips": {
+    "Idle": {
+      "seconds": 2.0,
+      "mode": "idle",
+      "poseType": null,
+      "loop": true
+    },
+    "Walk": {
+      "seconds": 1.0,
+      "mode": "walk",
+      "poseType": null,
+      "loop": true
+    },
+    "Align": {
+      "seconds": 0.333333,
+      "mode": "align",
+      "poseType": null,
+      "loop": false
+    },
+    "SitDown": {
+      "seconds": 0.916667,
+      "mode": "in",
+      "poseType": "CHAIR",
+      "loop": false
+    },
+    "Study": {
+      "seconds": 2.0,
+      "mode": "rest",
+      "poseType": "CHAIR",
+      "loop": true
+    },
+    "StandUp": {
+      "seconds": 0.916667,
+      "mode": "out",
+      "poseType": "CHAIR",
+      "loop": false
+    },
+    "ToiletSitDown": {
+      "seconds": 1.0,
+      "mode": "in",
+      "poseType": "TOILET_SEATED",
+      "loop": false
+    },
+    "ToiletStudy": {
+      "seconds": 2.0,
+      "mode": "rest",
+      "poseType": "TOILET_SEATED",
+      "loop": true
+    },
+    "ToiletStandUp": {
+      "seconds": 1.0,
+      "mode": "out",
+      "poseType": "TOILET_SEATED",
+      "loop": false
+    },
+    "SquatDown": {
+      "seconds": 1.25,
+      "mode": "in",
+      "poseType": "SQUAT",
+      "loop": false
+    },
+    "SquatStudy": {
+      "seconds": 2.0,
+      "mode": "rest",
+      "poseType": "SQUAT",
+      "loop": true
+    },
+    "SquatUp": {
+      "seconds": 1.25,
+      "mode": "out",
+      "poseType": "SQUAT",
+      "loop": false
+    }
+  },
+  "forward": [
+    0,
+    0,
+    -1
+  ],
+  "feetOrigin": [
+    0,
+    0,
+    0
+  ],
+  "rootMotion": "in-place; world position is owned by the application",
+  "contactBones": {
+    "pelvis": "Hip",
+    "soles": [
+      "FootL",
+      "FootR"
+    ],
+    "hands": [
+      "HandL",
+      "HandR"
+    ]
+  },
+  "visualRevision": "5.2",
+  "previousBlendSha256": "5616ccca43d6280d370b0ce7d96172417208dcf95cf4391479d2f46e79f4b991"
+}

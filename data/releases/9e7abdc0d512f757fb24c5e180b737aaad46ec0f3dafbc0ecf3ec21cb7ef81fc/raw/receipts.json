@@ -1,0 +1,77 @@
+{
+  "seoul-121.zip": {
+    "retrievedAt": "2026-12-02T09:13:30.908785+00:00",
+    "sha256": "fda69cd2ee3812103931cfd0ef1a0146336f06a23b6e1c2e4f9e0653620262ac",
+    "sourceUrl": "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?useCache=false",
+    "method": "POST",
+    "parameters": {
+      "infId": "OA-21285",
+      "seqNo": "",
+      "seq": "24",
+      "infSeq": "2"
+    }
+  },
+  "busan.html": {
+    "retrievedAt": "2026-12-02T09:13:30.988869+00:00",
+    "sha256": "0dc235cf635d82e08367929b927386b75fdae5e6636cfa030697faeb90e09e8c",
+    "sourceUrl": "https://www.visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA000926&lng=ko",
+    "method": "GET",
+    "parameters": null
+  },
+  "standard.html": {
+    "retrievedAt": "2026-12-02T09:13:32.201923+00:00",
+    "sha256": "8a3caa19ce0b7efc41b428eecdddaef45fb58eb8f5ad18b0bee05e05b1862afa",
+    "sourceUrl": "https://www.data.go.kr/data/15021141/standard.do",
+    "method": "GET",
+    "parameters": null
+  },
+  "lotte.html": {
+    "retrievedAt": "2026-12-02T09:13:31.808681+00:00",
+    "sha256": "c8fd9621df17f7a097802b31b147588e69a23135ff8a30c9f7db075a7a64d503",
+    "sourceUrl": "https://korean.visitseoul.net/attractions/%EB%A1%AF%EB%8D%B0%EC%9B%94%EB%93%9C%ED%83%80%EC%9B%8C/KOP021278",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q243.json": {
+    "retrievedAt": "2026-12-02T09:13:33.949274+00:00",
+    "sha256": "5b0a2164d2ebde050e28673ad1bcdb77981f88fff992dad0a2fb1e05fea15a87",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q243.json",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q19675.json": {
+    "retrievedAt": "2026-12-02T09:13:34.404274+00:00",
+    "sha256": "9f6e1c1bfb41b0df1be7fecac7fa7d60e42184bafd475b870511ed7f217ac3b7",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q19675.json",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q494895.json": {
+    "retrievedAt": "2026-12-02T09:13:35.249413+00:00",
+    "sha256": "924c620682bfa27bc4a5507f8244f6a2bbd3908c9b18d4ebf0ddef53dce63187",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q494895.json",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q259463.json": {
+    "retrievedAt": "2026-12-02T09:13:35.488897+00:00",
+    "sha256": "e150c1ff54f55481915b05479009aed64233b1222ccc410e5d06b53a72b5485c",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q259463.json",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q2409554.json": {
+    "retrievedAt": "2026-12-02T09:13:36.110841+00:00",
+    "sha256": "744305a070a80930be4dc643285d73aea178728e28ee983683477980d4153c7c",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q2409554.json",
+    "method": "GET",
+    "parameters": null
+  },
+  "Q161741.json": {
+    "retrievedAt": "2026-12-02T09:13:36.684039+00:00",
+    "sha256": "61a0a68810d127f74c949ab459646ac97c56cfe415c6d8d6b019ec705d5ae4a8",
+    "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q161741.json",
+    "method": "GET",
+    "parameters": null
+  }
+}

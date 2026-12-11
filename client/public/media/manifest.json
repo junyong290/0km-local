@@ -1,0 +1,379 @@
+{
+  "schemaVersion": "0km.media.v1",
+  "selectedTheme": "sunset",
+  "autoCycleViews": false,
+  "startPolicy": "BOARD_AND_START_ATOMIC",
+  "scenes": {
+    "departure": {
+      "status": "LOCAL_PREVIEW",
+      "sources": [
+        "departure"
+      ],
+      "durationMs": 19274,
+      "containsHangar": true,
+      "loop": false,
+      "orderedClips": [
+        "departure"
+      ]
+    },
+    "cruise": {
+      "status": "LOCAL_PREVIEW",
+      "durationMs": 63874,
+      "loop": true,
+      "defaultView": "original",
+      "sources": [
+        "cruise"
+      ],
+      "views": [
+        {
+          "id": "cruise",
+          "role": "CRUISE",
+          "path": "/media/cruise.mp4",
+          "sourceFilename": "상공영상.mp4",
+          "mimeType": "video/mp4",
+          "codec": "avc1",
+          "width": 3840,
+          "height": 2160,
+          "fps": 30,
+          "durationMs": 63874,
+          "sha256": "8bb252b17ebaa9358fe8db461bea5592099f41b2520c0cd39dbe5f6d4be5ddd0",
+          "hasAudio": true,
+          "posterPath": "/media/cruise.jpg",
+          "source": "USER_SUPPLIED",
+          "usageRightsConfirmed": false,
+          "reviewedAt": "2026-12-02T07:49:06.678285+00:00",
+          "tracks": [
+            {
+              "role": "soun",
+              "codec": "mp4a",
+              "durationMs": 63832
+            },
+            {
+              "role": "vide",
+              "codec": "avc1",
+              "durationMs": 63874
+            }
+          ],
+          "status": "LOCAL_PREVIEW",
+          "review": "사용자 원본 전체 길이 재생. 영상 자체에 포함된 카메라 컷을 보존합니다.",
+          "audioMeasurement": {
+            "role": "cruise",
+            "channels": 2,
+            "hz": 48000,
+            "rmsDbFS": -32.66,
+            "peakDbFS": -11.33,
+            "fullScaleSamples": 0
+          },
+          "archivePath": "assets/source-media/cruise-original.mp4",
+          "label": "상공 영상 · 원본 전체",
+          "loop": true,
+          "viewKey": "original",
+          "deliveryAssetId": "cruise-web"
+        }
+      ],
+      "autoCycle": false
+    },
+    "landing": {
+      "status": "LOCAL_PREVIEW",
+      "sources": [
+        "landing"
+      ],
+      "durationMs": 14051,
+      "loop": false
+    },
+    "cabinSky": {
+      "status": "READY",
+      "sources": [
+        {
+          "id": "cabin-sky",
+          "path": "/media/cabin-sky.jpg",
+          "role": "CABIN_SKY",
+          "source": "ORIGINAL_PROCEDURAL_ART",
+          "mimeType": "image/jpeg",
+          "sha256": "8f7fcea70ba99ba878a22e87e37ffccdd6d5213cbbc8468f59ff1be7bbb9bb41",
+          "usageRightsConfirmed": true,
+          "mustExcludeExternalAircraft": true,
+          "status": "READY"
+        }
+      ],
+      "mustExcludeExternalAircraft": true
+    },
+    "intro": {
+      "status": "LOCAL_PREVIEW",
+      "sources": [
+        "intro-flight"
+      ],
+      "durationMs": 8000
+    }
+  },
+  "assets": [
+    {
+      "id": "departure",
+      "role": "DEPARTURE",
+      "path": "/media/departure.mp4",
+      "sourceFilename": "이륙영상.mp4",
+      "mimeType": "video/mp4",
+      "codec": "avc1",
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "durationMs": 19274,
+      "sha256": "344b3b829b77b1612e2e3aa1d2accdc93661ff31fa5c4ab41703fe3919e18856",
+      "hasAudio": true,
+      "posterPath": "/media/departure.jpg",
+      "source": "USER_SUPPLIED",
+      "usageRightsConfirmed": false,
+      "reviewedAt": "2026-12-02T07:48:21.628229+00:00",
+      "tracks": [
+        {
+          "role": "soun",
+          "codec": "mp4a",
+          "durationMs": 19249
+        },
+        {
+          "role": "vide",
+          "codec": "avc1",
+          "durationMs": 19274
+        }
+      ],
+      "status": "LOCAL_PREVIEW",
+      "review": "Decoder and sample frames verified; public release rights require confirmation.",
+      "audioMeasurement": {
+        "role": "departure",
+        "channels": 2,
+        "hz": 48000,
+        "rmsDbFS": -20.41,
+        "peakDbFS": -1.21,
+        "fullScaleSamples": 0
+      },
+      "deliveryAssetId": "departure-web"
+    },
+    {
+      "id": "cruise",
+      "role": "CRUISE",
+      "path": "/media/cruise.mp4",
+      "sourceFilename": "상공영상.mp4",
+      "mimeType": "video/mp4",
+      "codec": "avc1",
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "durationMs": 63874,
+      "sha256": "8bb252b17ebaa9358fe8db461bea5592099f41b2520c0cd39dbe5f6d4be5ddd0",
+      "hasAudio": true,
+      "posterPath": "/media/cruise.jpg",
+      "source": "USER_SUPPLIED",
+      "usageRightsConfirmed": false,
+      "reviewedAt": "2026-12-02T07:49:06.678285+00:00",
+      "tracks": [
+        {
+          "role": "soun",
+          "codec": "mp4a",
+          "durationMs": 63832
+        },
+        {
+          "role": "vide",
+          "codec": "avc1",
+          "durationMs": 63874
+        }
+      ],
+      "status": "LOCAL_PREVIEW",
+      "review": "사용자 원본 전체 길이 재생. 영상 자체에 포함된 카메라 컷을 보존합니다.",
+      "audioMeasurement": {
+        "role": "cruise",
+        "channels": 2,
+        "hz": 48000,
+        "rmsDbFS": -32.66,
+        "peakDbFS": -11.33,
+        "fullScaleSamples": 0
+      },
+      "archivePath": "assets/source-media/cruise-original.mp4",
+      "label": "상공 영상 · 원본 전체",
+      "loop": true,
+      "viewKey": "original",
+      "deliveryAssetId": "cruise-web"
+    },
+    {
+      "id": "landing",
+      "role": "LANDING",
+      "path": "/media/landing.mp4",
+      "sourceFilename": "착륙영상.mp4",
+      "mimeType": "video/mp4",
+      "codec": "avc1",
+      "width": 3840,
+      "height": 2160,
+      "fps": 30,
+      "durationMs": 14051,
+      "sha256": "f41d9af1548ad1ac204ae45c15c482266c8acbc705ce71fe31c1fc80a1661c54",
+      "hasAudio": true,
+      "posterPath": "/media/landing.jpg",
+      "source": "USER_SUPPLIED",
+      "usageRightsConfirmed": false,
+      "reviewedAt": "2026-12-02T07:49:27.951162+00:00",
+      "tracks": [
+        {
+          "role": "soun",
+          "codec": "mp4a",
+          "durationMs": 14025
+        },
+        {
+          "role": "vide",
+          "codec": "avc1",
+          "durationMs": 14051
+        }
+      ],
+      "status": "LOCAL_PREVIEW",
+      "review": "Decoder and sample frames verified; public release rights require confirmation.",
+      "audioMeasurement": {
+        "role": "landing",
+        "channels": 2,
+        "hz": 48000,
+        "rmsDbFS": -19.14,
+        "peakDbFS": -3.96,
+        "fullScaleSamples": 0
+      },
+      "deliveryAssetId": "landing-web"
+    },
+    {
+      "id": "cruise-fixed",
+      "role": "CRUISE",
+      "path": null,
+      "posterPath": null,
+      "width": 1280,
+      "height": 720,
+      "frames": 276,
+      "fps": 30,
+      "durationMs": 9200,
+      "sha256": "d27e7d8dd097d1545b01fe7e9a386dcb9b3b14e5a13e91c6a187d34f1b4efeb7",
+      "hasAudio": false,
+      "mimeType": "video/mp4",
+      "codec": "avc1",
+      "viewKey": "side",
+      "loop": true,
+      "loopBoundaryReviewed": true,
+      "source": "USER_SUPPLIED_DERIVATIVE",
+      "parentId": "cruise",
+      "status": "ARCHIVED",
+      "usageRightsConfirmed": false,
+      "edit": "Frames 61 through 360 of the side view; 24-frame cyclic dissolve; original montage and audio retained in archive.",
+      "reviewedAt": "2026-12-02T08:35:18.119668+00:00",
+      "review": "v5의 9.2초 편집본. 원본 컴포지션과 길이를 보존하기 위해 v5.1 여행 선택에서 제외.",
+      "archivePath": "assets/source-media/v5/cruise-fixed.mp4"
+    },
+    {
+      "id": "cabin-sky",
+      "path": "/media/cabin-sky.jpg",
+      "role": "CABIN_SKY",
+      "source": "ORIGINAL_PROCEDURAL_ART",
+      "mimeType": "image/jpeg",
+      "sha256": "8f7fcea70ba99ba878a22e87e37ffccdd6d5213cbbc8468f59ff1be7bbb9bb41",
+      "usageRightsConfirmed": true,
+      "mustExcludeExternalAircraft": true,
+      "status": "READY"
+    },
+    {
+      "id": "intro-flight",
+      "role": "LANDING_PAGE_INTRO",
+      "path": "/media/intro-flight.mp4",
+      "posterPath": "/media/intro-flight.jpg",
+      "status": "LOCAL_PREVIEW",
+      "usageRightsConfirmed": false,
+      "parentId": "cruise",
+      "source": "USER_SUPPLIED_DERIVATIVE",
+      "mimeType": "video/mp4",
+      "durationMs": 8000,
+      "width": 1600,
+      "height": 900,
+      "fps": 30,
+      "hasAudio": true,
+      "sha256": "29ab40e34cae177490ae2d5332bb248498059a19e47cb1d76d35de138078b367",
+      "edit": "Original cruise 4.000 to 12.000 seconds. Hero only."
+    },
+    {
+      "id": "cruise-web",
+      "role": "CRUISE_DELIVERY",
+      "parentId": "cruise",
+      "path": "/media/cruise-web.mp4",
+      "posterPath": "/media/cruise.jpg",
+      "width": 1280,
+      "height": 720,
+      "durationMs": 63874,
+      "frames": 1917,
+      "sha256": "5411d1156a1ffab0708ed51fb72935506b6e4e38c16a619c6fb0b6a3b0a77aba",
+      "source": "USER_SUPPLIED_DERIVATIVE",
+      "status": "LOCAL_PREVIEW",
+      "usageRightsConfirmed": false,
+      "hasAudio": true,
+      "codec": "avc1",
+      "edit": "Complete source with 1280 × 720 spatial downsampling. Original audio packets copied. No cut, speed change, or added transition."
+    },
+    {
+      "id": "departure-web",
+      "role": "DEPARTURE_DELIVERY",
+      "parentId": "departure",
+      "path": "/media/departure-web.mp4",
+      "posterPath": "/media/departure.jpg",
+      "status": "LOCAL_PREVIEW",
+      "usageRightsConfirmed": false,
+      "source": "USER_SUPPLIED_DERIVATIVE",
+      "width": 1280,
+      "height": 720,
+      "sha256": "936160ec4c619dfa20e16183eaa44fee2a41cd011534aa64e01ecc627064f59a",
+      "frames": 580,
+      "durationMs": 19274,
+      "hasAudio": true,
+      "codec": "avc1",
+      "edit": "Full source video timeline and copied audio; reduced spatial resolution."
+    },
+    {
+      "id": "landing-web",
+      "role": "LANDING_DELIVERY",
+      "parentId": "landing",
+      "path": "/media/landing-web.mp4",
+      "posterPath": "/media/landing.jpg",
+      "status": "LOCAL_PREVIEW",
+      "usageRightsConfirmed": false,
+      "source": "USER_SUPPLIED_DERIVATIVE",
+      "width": 1280,
+      "height": 720,
+      "sha256": "7e9b40316749d6f940e0793c0039b4423b17977b0f3fd156c753735d42b714f8",
+      "frames": 423,
+      "durationMs": 14051,
+      "hasAudio": true,
+      "codec": "avc1",
+      "edit": "Full source video timeline and copied audio; reduced spatial resolution."
+    },
+    {
+      "id": "daylight-airfield",
+      "role": "CABIN_TEXTURE",
+      "path": "/media/daylight-airfield.jpg",
+      "status": "READY",
+      "usageRightsConfirmed": true,
+      "source": "AI_GENERATED",
+      "sha256": "20650b40cc932ea10070568308f86919d6ea5edbacccd413400d5f79986cfdc1",
+      "edit": "Generated specifically for the 0km simulator. Illustrative scenery, not a photograph of an actual route."
+    },
+    {
+      "id": "daylight-cruise",
+      "role": "CABIN_TEXTURE",
+      "path": "/media/daylight-cruise.jpg",
+      "status": "READY",
+      "usageRightsConfirmed": true,
+      "source": "AI_GENERATED",
+      "sha256": "4498c59ca0a423deb261e38892f4a2b18687ae7b68a8e6d7a0a3e932e05d5f73",
+      "edit": "Generated specifically for the 0km simulator. Illustrative scenery, not a photograph of an actual route."
+    },
+    {
+      "id": "daylight-walnut",
+      "role": "CABIN_TEXTURE",
+      "path": "/media/daylight-walnut.jpg",
+      "status": "READY",
+      "usageRightsConfirmed": true,
+      "source": "ORIGINAL_PROJECT_TEXTURE",
+      "sha256": "49d2b20b9c8095252e5948302e70fa2fed79c1d42830a4795f1479eda2f84eb0",
+      "edit": "Identical to the original 0km teak material in assets/textures/teak.jpg."
+    }
+  ],
+  "defaultCruiseView": "original",
+  "timelinePolicy": "DEPARTURE_AND_LANDING_INSIDE_ROUTE_DURATION"
+}

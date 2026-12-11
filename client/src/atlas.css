@@ -1,0 +1,90 @@
+/* Shared chrome. The header is fixed, its expanded space is reserved once,
+   and only the chrome changes height. Scroll position never depends on it. */
+:root {
+  --paper: var(--cloud);
+  --ink: var(--graphite);
+  --forest: var(--graphite);
+  --muted: #59585e;
+  --border: #d3cfcb;
+  --panel: #fffdf7;
+  --copper: #86452e;
+  --atlas-radius: 20px;
+  --atlas-shadow: 0 12px 34px #23232908;
+  --atlas-page: min(1400px, calc(100% - 2 * var(--space-page)));
+  --mast: 80px;
+  --mast-small: 60px;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-block-start: calc(var(--mast) + 14px);
+}
+.topbar:not(.at-home) ~ #content { padding-top: var(--mast) }
+.topbar {
+  position: fixed;
+  inset: 0 0 auto;
+  transition: background-color .28s, color .28s, border-color .28s;
+  color: var(--ink);
+}
+.topbar .topinner {
+  height: calc(var(--mast) - 1px);
+  transition: height .3s cubic-bezier(.2,.65,.3,1);
+  width: var(--atlas-page);
+  padding-block: 0;
+}
+.topbar.compact .topinner { height: calc(var(--mast-small) - 1px) }
+.topbar .wordmark {
+  width: fit-content;
+  min-height: 44px;
+  transform-origin: left center;
+  transition: transform .3s ease;
+}
+.topbar.compact .wordmark { transform: scale(.88) }
+.topbar .account-link { min-height: 44px; font-weight: 640; font-size: 14px }
+.topbar .mainnav a { min-height: 44px; font-size: 14px; color: var(--muted) }
+.topbar .mainnav a:is(.active,:hover) { color: var(--forest) }
+.topbar .account-link:is(.active,:hover) { color: var(--forest); border-color: currentColor }
+.topbar.at-home:not(.compact,.menu-open) {
+  color: var(--cloud);
+  background: linear-gradient(#100f1880, #16142512);
+  border-color: #fff8e633;
+}
+.topbar.at-home:not(.compact,.menu-open) :is(.mainnav a,.wordmark,.wordmark small,.account-link,.nav-toggle) {color: inherit; text-shadow: 0 1px 8px #10152266}
+.topbar.at-home:not(.compact,.menu-open) :is(.wordmark i,.account-link,.nav-toggle) { border-color: #fff8e687 }
+.topbar.at-home:not(.compact,.menu-open) .account-link { background: #14171822 }
+.topbar.at-home:not(.compact,.menu-open) .mainnav a:hover { border-color: currentColor }
+/* Keep the original cabin canvas and its mobile edge-to-edge rules. */
+body .wrap:not(.narrow):where(:not(:has(.journey-prep))),body .footer { width: var(--atlas-page) }
+body :is(.surface,.form-card,.sf-sheet,.detail-panel) {
+  background-color: var(--panel);
+  border-color: var(--border);
+  border-radius: var(--atlas-radius);
+  box-shadow: var(--atlas-shadow);
+}
+body :is(.page-head,.form-card,.sf-page,.atlas-head) > h1 {
+  font-size: clamp(2rem,3.6vw,3.65rem);
+  letter-spacing: -.054em;
+  line-height: 1.16;
+  font-weight: 650;
+}
+body :is(.page-head,.form-card,.sf-page) :is(.eyebrow,.sf-label) {color: var(--copper)}
+body :is(.surface,.form-card,.sf-sheet) :is(input:not([type=checkbox],[type=radio],[type=range]),textarea,select) {
+  min-height: 46px;
+  border-radius: 11px;
+  border-color: var(--border);
+  color: var(--ink);
+  background-color: #fff;
+  font-size: 16px;
+}
+body :is(.surface,.form-card,.page-head) .btn { min-height: 46px; border-radius: 30px }
+body :is(.surface,.form-card,.page-head) .btn.dark { background:var(--action); color:var(--graphite) }
+body .notice {overflow-wrap:anywhere;line-height:1.55}
+body .journal-nav { flex-wrap:wrap; overflow:visible }
+@media(max-width:800px) {
+  :root { --mast: 68px; --mast-small: 56px; --space-page: clamp(16px,4vw,24px) }
+  .topbar .topinner { grid-template-columns: auto 1fr auto; gap:8px }
+  .topbar .topinner .nav-toggle { grid-column:2; justify-self:end }
+  .topbar .topinner .account-link { grid-column:3; padding-inline:12px }
+  .topbar .topinner .mainnav.open { overflow:visible; max-width:100% }
+}
+@media(prefers-reduced-motion:reduce) {
+  .topbar,.topbar .topinner,.topbar .wordmark {transition:none}
+}

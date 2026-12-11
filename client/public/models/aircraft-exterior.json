@@ -1,0 +1,55 @@
+{
+  "assetId": "aircraft-exterior",
+  "version": "1.0.0",
+  "sourceBlend": "assets/blender/aircraft-exterior.blend",
+  "exportGlb": "/models/aircraft-exterior.glb",
+  "authoringTool": "Blender 5.2.3 LTS",
+  "exportedAt": "2026-12-02T17:57:56.286465+00:00",
+  "license": "Original geometry, artwork and materials authored for 0km.",
+  "sha256": "5022a4d5fff736962861e14813621a53eb163bc57f61329feb36b8c38c39964b",
+  "bytes": 1839968,
+  "triangleCount": 49710,
+  "textureBytes": 0,
+  "bounds": {
+    "min": [
+      -18.36314,
+      -3.6128,
+      -18.7
+    ],
+    "max": [
+      18.36314,
+      10.91,
+      20.22435
+    ]
+  },
+  "requiredNodes": [
+    "Aircraft_portrait",
+    "Exterior_Lower",
+    "Exterior_Upper",
+    "Wings_nacelles_fin_and_trim"
+  ],
+  "animations": [],
+  "materials": [
+    "Underside silver grey",
+    "Pearl mica enamel",
+    "Graphite pearl sweep",
+    "Polished leading edges",
+    "Smoked flight deck glazing",
+    "Recessed panel joints",
+    "Obsidian flight deck laminate",
+    "Window silicone and structural pillars",
+    "Turbofan acoustic liner",
+    "Turbofan titanium",
+    "Black pearl vertical stabilizer",
+    "Taegeuk blue",
+    "Taegeuk vermilion"
+  ],
+  "visualRevision": "5.2",
+  "baselineBlendSha256": "4b13f20f155a0003313fc152e3343009a21ec7ce9c39c961535d7d6c2a5812d0",
+  "overviewDirection": [
+    1.28,
+    -0.36,
+    -1.02
+  ],
+  "previousBlendSha256": "baba13e96ee0ad4a5af0d8f8b8fb612519734f5171cdbf0b5fc78f65e5282fc3"
+}
