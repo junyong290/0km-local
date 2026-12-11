@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Public installed-app identity only. No user tokens, passwords, or service-account keys. -->
+  <Import Project="../../.build/publisher/PawPost.Publisher.props" Condition="Exists('../../.build/publisher/PawPost.Publisher.props')" />
+  <Import Project="../../.build/publisher/PawPost.Installed.props" Condition="Exists('../../.build/publisher/PawPost.Installed.props')" />
+  <ItemGroup Condition="'$(PawPostGoogleDesktopParameter)' != ''"><AssemblyMetadata Include="PawPost.GoogleDesktopClientParameter" Value="$(PawPostGoogleDesktopParameter)" /></ItemGroup>
+  <Target Name="ValidateInstalledClientIdentity" BeforeTargets="CoreCompile" Condition="'$(PawPostGoogleDesktopParameter)' != ''">
+    <Error Condition="'$(PawPostGoogleDesktopParameterClientId)' != '$(PawPostGoogleClientId)' Or '$(PawPostGoogleClientId)' == ''" Text="Publisher ID changed. Prepare its matching Desktop installed-app identity before building. User tokens are never allowed." />
+  </Target>
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../PawPost.Core/PawPost.Core.csproj" /></ItemGroup>
+  <ItemGroup Condition="'$(PawPostGoogleClientId)' != ''">
+    <AssemblyMetadata Include="PawPost.GoogleDesktopClientId" Value="$(PawPostGoogleClientId)" />
+  </ItemGroup>
+</Project>

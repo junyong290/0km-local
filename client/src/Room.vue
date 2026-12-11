@@ -849,6 +849,7 @@ function releaseStick(e: PointerEvent) {
     </div>
     <div v-if="loading" class="room-loading" role="status">공간을 여는 중…</div>
     <div v-if="hud" class="hud hud-tl">
+      <a v-if="!preview && store.me" href="0kmmate://open" class="room-atelier" @click.stop>호두에게 맡기기</a>
       <RouterLink v-if="!preview && store.me" class="room-atelier" to="/avatar-studio" @click="stop" aria-label="아바타 스튜디오">옷장</RouterLink>
       <button aria-label="공간 나가기" :disabled="busy" @click="leave">
         <ArrowLeft :size="19" />

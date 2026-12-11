@@ -28,6 +28,11 @@ for(const {f,id} of included.filter(e=>/\/(busan|lotte)\.html$/.test(e.f))){
 }
 const privatePattern=/tskey-[a-z]+-|gh[pousr]_[\w-]{25}|github_pat_[a-z0-9_]{18,}|sk-[a-z0-9_-]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----|AIza[\w-]{30}|AKIA[A-Z0-9]{16}|eyJ[\w-]{20,}\.eyJ[\w-]+\.|xox[baprs]-|jsessionid=[a-z0-9]{12}|(?:client_secret|api_key|password|access_token|VITE_KAKAO_JS_KEY)\s*[:=]\s*["']?[\w-]{18}|[?&](?:serviceKey|access_token)=[\w%.-]{14}|[a-z0-9._+-]{1,64}@(?:gmail|naver|kakao|daum|hotmail|outlook)\.(?:com|net)/i
 const ownedAudio=/^client\/public\/audio\/(engine|forest|rain|typing|water|waves|white|wind)\.ogg$/
+// Matching upstream notices contain public contributor email attribution. Only these exact texts qualify.
+const attributionHashes=new Map([
+  ['mate/licenses/DotNet-Runtime-10.0.14-THIRD-PARTY-NOTICES.txt', '66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54'],
+  ['mate/licenses/Pkcs-10.0.14-THIRD-PARTY-NOTICES.txt', '66f1d4e44973185519bb4aa8a9718eb22fc7af2cc532e3ae9cfc4c127ee7fc54']
+])
 function include(e,b){
  let {f,id,mode}=e
  if(b.length>95e6)errors.push([f,'large'])
@@ -58,7 +63,9 @@ function include(e,b){
   if(!b.equals(Buffer.from(s))){b=Buffer.from(s);id=blob(b)}
  }
  const text=b.toString('latin1')
- if(privatePattern.test(text)||[process.env.USERNAME].some(v=>v&&text.toLowerCase().includes(v.toLowerCase())))errors.push([f,'review'])
+ const knownNotice=attributionHashes.has(f)&&attributionHashes.get(f)===hash(Buffer.from(b.toString("utf8").replace(/\r\n/g,"\n")))
+ const scanned=knownNotice?text.replace(/[a-z0-9._+-]+@(?:gmail|naver|kakao|daum|hotmail|outlook)\.(?:com|net)/gi,"UPSTREAM_ATTRIBUTION"):text
+ if(privatePattern.test(scanned)||[process.env.USERNAME].some(v=>v&&text.toLowerCase().includes(v.toLowerCase())))errors.push([f,'review'])
  output.push(mode+' '+id+'\t'+f+'\0')
 }
 for(let i=0;i<included.length;i+=8){

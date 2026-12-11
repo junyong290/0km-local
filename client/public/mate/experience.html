@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>호두에게 파일 건네기 · 샘플 체험</title><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="character.css">
+<main id="hodu-faithful"><div class="ht-bg"></div><div class="ht-main"><section class="ht-info" aria-label="샘플 파일 체험">
+<nav aria-label="샘플 고르기"><button data-sample="doc">신청서</button><button data-sample="bundle">공부 자료</button><button data-sample="large">큰 영상</button></nav>
+<div data-screen="idle"><h2>파일을 건네 보세요.</h2><p>샘플을 누르거나 호두에게 끌어다 놓으세요.</p><button class="ht-filebutton"><b class="ht-ext">PDF</b><span class="ht-filename"></span> ↗</button></div>
+<div data-screen="busy" hidden><h2 class="ht-busy-title"></h2><p class="ht-busy-desc"></p></div>
+<div data-screen="choice" hidden><h2>어떻게 보낼까요?</h2><button data-action="original">원본 그대로 보내기</button> <button data-action="fill">정보를 채운 사본</button></div>
+<div data-screen="fill" hidden><h2>스터디 신청서</h2><div class="sheet">신청인　김호두<br>소속　　0km 스터디<br>서명　　<i class="ht-hand" hidden>김호두</i><span class="ht-empty">비워 둠</span></div><label><input type="checkbox" class="ht-check-sign"> 샘플 서명 넣기</label><button data-action="copy">작성한 사본 보내기</button> <button data-action="back">뒤로</button></div>
+<div data-screen="packed" hidden><h2 class="ht-packed-title"></h2><p class="ht-packed-desc"></p><b class="ht-packed-name"></b><button data-action="pack-send">보내기</button></div>
+<div data-screen="waiting" hidden><h2>출발 전 <span class="ht-timer">5초</span></h2><div class="ht-spinner"><span></span></div><button data-action="cancel">전송 취소</button></div>
+<div data-screen="done" hidden><h2>체험을 마쳤어요.</h2><b class="ht-done-name"></b><p class="ht-result"></p><button data-action="reset">다시 체험하기</button></div>
+<small>샘플 체험 · 실제 파일과 메일을 사용하지 않아요.</small></section>
+<div class="hf-stage" aria-label="호두 원본 이미지를 살린 입체 움직임">
+ <div class="hf-status" role="status" aria-live="polite">호두가 기다리고 있어요.</div>
+ <div class="hf-shadow" aria-hidden="true"></div>
+ <div class="hf-character">
+  <img class="hf-original" src="hodu-approved.webp" alt="기장 모자, 주황 스카프와 우편 가방을 착용한 원본 호두" draggable="false">
+  <div class="hf-letter" aria-hidden="true" hidden>
+   <span class="hf-page hf-page-back"></span><span class="hf-page hf-page-mid"></span>
+   <span class="hf-page hf-page-front"><b></b><i></i><em></em></span>
+  </div>
+  <img class="hf-mask hf-bag-mask" data-original-copy alt="" draggable="false">
+  <img class="hf-mask hf-mouth-mask" data-original-copy alt="" draggable="false">
+  <div class="hf-zip" aria-hidden="true" hidden><span class="hf-zipper"><i></i></span><b>ZIP</b><small>0km</small></div>
+  <div class="hf-plane" aria-hidden="true" hidden><span class="hf-wing hf-wing-left"></span><span class="hf-wing hf-wing-right"></span><span class="hf-fold"></span></div>
+ </div>
+ <div class="hf-hint">호두 위에서 마우스를 움직이거나 살짝 드래그해 보세요.</div>
+</div>
+
+</div><div class="sr ht-live" aria-live="polite"></div></main><script src="demo-flow.js"></script></html>

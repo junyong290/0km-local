@@ -23,6 +23,7 @@ const router = createRouter({
   },
   routes: [
     { path: '/', component: Landing },
+    { path: '/mate', component: () => import('./Mate.vue') },
     { path: '/explore', component: () => import('./Explore.vue') },
     { path: '/spaces/:slug', component: () => import('./Space.vue') },
     { path: '/rooms/:slug', component: () => import('./Room.vue') },

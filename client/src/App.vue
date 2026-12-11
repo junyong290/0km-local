@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { shallowRef, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Shirt, Menu, X } from 'lucide-vue-next';
+import { startMateSync } from './mateSync';
+import { Mail, Shirt, Menu, X } from 'lucide-vue-next';
 import { Compass, Plane, MessagesSquare, BookOpen, UserRound, Orbit } from 'lucide-vue-next';
 import { useRoute, useRouter } from 'vue-router';
 import { useStudio } from './store';
@@ -9,12 +10,15 @@ import { still,setStill } from './motion';
 import StudyAlerts from './StudyAlerts.vue';
 const store = useStudio(),
   route = useRoute();
+const stopMate = startMateSync(store);
+onBeforeUnmount(stopMate);
 const nav = [
   { to: '/explore', label: '공간 탐색', icon: Compass },
   { to: '/flight', label: '비행', icon: Plane },
   { to: '/community', label: '커뮤니티', icon: MessagesSquare },
   { to: '/journal', label: '내 기록', icon: BookOpen },
   { to: '/avatar-studio', label: '아바타 스튜디오', icon: Shirt },
+  { to: '/mate', label: '0km MATE', icon: Mail },
 ];
 // Keep a live scene mounted only on the short trip through account or wardrobe.
 const router=useRouter()

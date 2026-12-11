@@ -872,6 +872,7 @@ onBeforeUnmount(() => {
           {{phase==='DEPARTURE'?'이륙 중이에요. 순항할 때 통로를 걸을 수 있어요.':'착륙을 위해 좌석에 앉아 주세요.'}}
         </small>
         <div v-if="settings" class="air-settings">
+          <a v-if="!guestRoom" class="air-wardrobe" href="0kmmate://open" @click.stop>호두에게 맡기기</a>
           <RouterLink v-if="cabin && !guestRoom && walk==='aisle'" to="/avatar-studio"
             class="air-wardrobe">아바타 스튜디오</RouterLink>
           <small class="air-mobile-instruments"

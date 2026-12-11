@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MateConnection from "./MateConnection.vue";
 import { reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight, ChevronRight, CircleUserRound, LogOut, Plane, Settings2, Shirt, Tickets } from 'lucide-vue-next'
@@ -80,6 +81,7 @@ async function logout() {
             <p>{{store.me.email}}</p>
             <RouterLink to="/avatar-studio"><Shirt :size="20"/>내 캐릭터 꾸미기 <ArrowRight :size="18"/></RouterLink>
           </div>
+          <MateConnection/>
           <form class="surface" @submit.prevent="save" @input="saved=false">
             <h2>프로필</h2>
             <label>닉네임<input v-model.trim="profile.nickname" required minlength="2" maxlength="20"/></label>

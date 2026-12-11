@@ -1,0 +1,54 @@
+PawPost — Third-party notices
+
+The component licenses and notices listed below apply to their respective components, not to a blanket license of the PawPost application or artwork. Preserve this file and the accompanying Licenses directory when redistributing the application.
+
+Installed runtime components
+
+1. MailKit 4.17.0
+   Copyright (C) 2013-2026 .NET Foundation and Contributors.
+   License: MIT. Exact upstream version text: Licenses/MailKit-4.17.0-LICENSE.txt
+   Source: https://github.com/jstedfast/MailKit/tree/4.17.0
+
+2. MimeKit 4.17.0
+   Copyright (C) 2012-2026 .NET Foundation and Contributors.
+   License: MIT. Exact upstream version text: Licenses/MimeKit-4.17.0-LICENSE.txt
+   Source: https://github.com/jstedfast/MimeKit/tree/4.17.0
+
+3. BouncyCastle.Cryptography 2.6.2
+   Copyright (c) 2000-2025 The Legion of the Bouncy Castle Inc.
+   License: MIT. Unmodified license from the restored package:
+   Licenses/BouncyCastle-2.6.2-LICENSE.txt
+   Source: https://www.nuget.org/packages/BouncyCastle.Cryptography/2.6.2
+
+4. .NET Runtime 10.0.14, Windows x64
+   Copyright (c) .NET Foundation and Contributors.
+   The self-contained application includes the .NET runtime; an external SDK is not required.
+   Unmodified license and notices from the exact restored runtime package:
+   Licenses/DotNet-Runtime-10.0.14-LICENSE.txt
+   Licenses/DotNet-Runtime-10.0.14-THIRD-PARTY-NOTICES.txt
+   Source: https://www.nuget.org/packages/Microsoft.NETCore.App.Runtime.win-x64/10.0.14
+
+5. Windows Desktop / WPF / Windows Forms 10.0.14
+   Copyright (c) .NET Foundation and Contributors.
+   Unmodified Windows Desktop package license:
+   Licenses/WindowsDesktop-10.0.14-LICENSE.txt
+   Exact version upstream third-party notices:
+   Licenses/WPF-10.0.14-THIRD-PARTY-NOTICES.txt
+   Licenses/WindowsForms-10.0.14-THIRD-PARTY-NOTICES.txt
+   Sources: https://www.nuget.org/packages/Microsoft.WindowsDesktop.App.Runtime.win-x64/10.0.14
+            https://github.com/dotnet/wpf/tree/v10.0.14
+            https://github.com/dotnet/winforms/tree/v10.0.14
+
+6. System.Security.Cryptography.Pkcs 10.0.14
+   Copyright (c) .NET Foundation and Contributors.
+   Covered by the .NET Runtime MIT license above. Package third-party notice text is also retained:
+   Licenses/Pkcs-10.0.14-THIRD-PARTY-NOTICES.txt
+   Source: https://www.nuget.org/packages/System.Security.Cryptography.Pkcs/10.0.14
+
+File provenance and SHA-256 checksums are recorded in Licenses/sources.json.
+The original third-party license texts are preserved separately and without abridgment.
+
+Development-only tools
+
+Blender and Pillow were used to author or prepare artwork. Their executable binaries are not shipped in the PawPost installer, and recipients do not need to install them. The original .blend file belongs to the separate source/artwork package, not the installed application's runtime dependency set.
+

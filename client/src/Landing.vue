@@ -199,6 +199,11 @@ onBeforeUnmount(()=>{
         </RouterLink>
       </div>
     </section>
+    <section class="mate-home">
+      <img src="/mate/hodu-approved.webp" loading="lazy" alt="우편 가방을 멘 호두" width="148" height="148">
+      <div><span class="eyebrow">0km MATE</span><h2>호두의 항공 우편</h2><p>파일은 호두에게, 도착은 내 메일로.</p>
+      <RouterLink to="/mate">파일을 건네 보세요 ↗</RouterLink>　<RouterLink :to="{path:'/mate',hash:'#install'}">Windows 앱 다운로드</RouterLink></div>
+    </section>
     <section class="landing-end" aria-label="시작하기">
       <Orbit :size="32" :stroke-width="1.4"/>
       <h2>지금, 어디로 떠날까요?</h2>
@@ -209,3 +214,4 @@ onBeforeUnmount(()=>{
     </section>
   </div>
 </template>
+<style scoped>.mate-home{display:flex;justify-content:center;align-items:center;gap:clamp(12px,4vw,52px);padding:36px 16px;background:#f3f0ea;color:#232329}.mate-home img{object-fit:contain;max-width:29vw}.mate-home a{color:inherit;text-decoration:underline}.mate-home h2{margin:4px 0;font-size:clamp(22px,4vw,40px)}</style>
