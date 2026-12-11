@@ -2,6 +2,11 @@
 param([string]$Python=$env:ZKM_LOAD_PYTHON)
 $ErrorActionPreference='Stop'
 Set-Location $PSScriptRoot
+# Check before starting the API or MySQL. The Node runner also checks during setup and the hold.
+$mem=Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+if(!$mem -or $mem.AvailableMBytes -lt 1800 -or ($mem.CommitLimit-$mem.CommittedBytes) -lt 3GB){
+  throw 'Load test not started: need 1800 MiB available RAM and 3 GiB commit headroom.'
+}
 if(!$Python){
   $bundled='C:/Program Files/Blender Foundation/Blender 5.2/5.2/python/bin/python.exe'
   $Python=if(Test-Path $bundled){$bundled}else{(Get-Command python.exe).Source}

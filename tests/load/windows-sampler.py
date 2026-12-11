@@ -26,4 +26,4 @@ for label,pid in zip(['java','mysqld'],map(int,sys.argv[1:])):
         elapsed=sum((t.dwHighDateTime<<32)+t.dwLowDateTime for t in ts[2:])/10_000_000
         out.append(dict(Id=pid,ProcessName=label,WorkingSet64=cnt.working,PrivateMemorySize64=cnt.private,CPU=elapsed))
     finally:kernel.CloseHandle(h)
-print(json.dumps(dict(freeMiB=round(mem.availPhys/1048576),physicalMemoryLoadPct=mem.load,processes=out)))
+print(json.dumps(dict(freeMiB=round(mem.availPhys/1048576),commitHeadroomMiB=round(mem.availPage/1048576),physicalMemoryLoadPct=mem.load,processes=out)))

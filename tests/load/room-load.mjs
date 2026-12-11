@@ -13,7 +13,8 @@ import WebSocket from 'ws';
 const run=promisify(execFile);
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
 const check=process.env.STUDIO_CHECK==='1';
-const serverPort=check?18389:18387,mysqlPort=check?13388:13386;
+if(!check)throw Error('Use Verify-Capacity.ps1 with the isolated check API and MySQL. Refusing the personal API port.');
+const serverPort=18389,mysqlPort=13388;
 const out=path.join(root,check?'server/.runtime/check/load':process.env.ZKM_LOAD_RELEASE==='v52'?'tests/evidence/v52/load':'tests/evidence/load');
 fs.mkdirSync(out,{recursive:true});
 const api='http://127.0.0.1:'+serverPort;
@@ -58,10 +59,10 @@ function noteError(kind,detail){
   if(errors.length<40){errors.push({kind,detail:String(detail).slice(0,210)});log({kind,detail:String(detail).slice(0,210)});}
 }
 class Histogram{
-  constructor(){this.bins=new Uint32Array(120001);this.n=0;this.max=0;this.sum=0;}
-  add(v){if(!Number.isFinite(v)||v<0)return;this.n++;this.sum+=v;this.max=Math.max(this.max,v);this.bins[Math.min(120000,Math.ceil(v))]++;}
+  constructor(){this.bins=new Uint32Array(120001);this.n=0;this.max=0;this.sum=0;this.negativeSamples=0;}
+  add(v){if(!Number.isFinite(v))return;if(v<0){this.negativeSamples++;return;}this.n++;this.sum+=v;this.max=Math.max(this.max,v);this.bins[Math.min(120000,Math.ceil(v))]++;}
   result(){let p=.95*this.n,sum=0;let p95=null;for(let i=0;i<this.bins.length;i++){sum+=this.bins[i];if(this.n&&sum>=p){p95=i;break;}}
-    return {n:this.n,p95Ms:p95,maxMs:+this.max.toFixed(1),meanMs:this.n?+(this.sum/this.n).toFixed(2):null};}
+    return {n:this.n,negativeSamples:this.negativeSamples,p95Ms:p95,maxMs:+this.max.toFixed(1),meanMs:this.n?+(this.sum/this.n).toFixed(2):null};}
 }
 function measure(name,value){if(!latencies.has(name))latencies.set(name,new Histogram());latencies.get(name).add(value);}
 async function request(p,method,url,body,tag,expect=200){
@@ -271,6 +272,9 @@ try{
   await memSample();
   const guard=()=>{
     if(check && os.freemem()<1024**3)throw Error('Stopped to protect Windows: available RAM below 1 GiB');
+    const last=memory.at(-1);
+    if(!last || !Number.isFinite(last.commitHeadroomMiB) || last.commitHeadroomMiB<2048)
+      throw Error('Missing Windows memory sample or commit headroom below 2 GiB');
   };
   guard();
   const guest=tempPerson();let list=await request(guest,'GET','/spaces',undefined,'catalog');
