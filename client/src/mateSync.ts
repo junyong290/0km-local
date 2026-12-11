@@ -34,7 +34,12 @@ async function sync(s:Studio){
   try{
     const f=s.focus,running=f?.state==='FOCUS'
     const seconds=Math.round((f?.focusedSeconds||0)+(running?Math.max(0,Date.now()-s.focusReceived)/1000:0))
-    const reply=await request('sync',{user,seconds,goal:f?.targetMinutes||0,running,place:s.membership?(s.spaces.find(x=>x.roomId===s.membership?.roomId)?.name||'공부방'):s.journey?'비행':'공부 대기'},v.token)
+    const route=s.journey?.routeSnapshot as {arrivalAirport?:string,name?:string}|undefined
+    const flight=route?.name||route?.arrivalAirport
+    const ends=Number(s.journey?.endsMs)
+    const remaining=Number.isFinite(ends)&&ends>0?Math.max(0,Math.ceil((ends-Date.now())/60000)):null
+    const place=s.membership?(s.spaces.find(x=>x.roomId===s.membership?.roomId)?.name||'공부방'):s.journey?[flight||'비행',remaining===null?'':'도착까지 '+remaining+'분'].filter(Boolean).join(' · '):'공부 대기'
+    const reply=await request('sync',{user,seconds,goal:f?.targetMinutes||0,running,place:place.slice(0,80)},v.token)
     if(s.me?.id!==user||saved(user)?.token!==v.token)return
     connection.value={device:reply.device,last:reply.last,online:true};localStorage.setItem(storage(user),JSON.stringify({...v,device:reply.device,last:reply.last}))
   }catch{if(s.me?.id===user)connection.value={device:v.device,last:v.last,online:false}}

@@ -1,6 +1,8 @@
 # 0km MATE · 호두의 항공 우편
 
-파일은 호두에게, 도착은 내 메일로.
+4.0.0은 호두와 PawPost 발바닥, 공부·근무 위젯, 로컬 문서 보관함을 한 트레이 앱에서 실행한다.
+
+[기능 비교와 문서 작성 사용법](guide.md)
 
 ## Windows에서 사용하기
 
@@ -8,7 +10,7 @@
 
 1. 호두를 오른쪽 클릭해 **공부 · 업무 · 메일 설정**을 연다. Gmail 또는 네이버에 인증하거나, PC에 저장된 **기존 PawPost 내 계정 가져오기**를 선택한다. 인증한 자기 주소만 수신자로 쓴다. Gmail 앱 비밀번호를 사용할 때는 계정에서 2단계 인증과 앱 비밀번호 발급을 먼저 마친다. [Google 계정 도움말](https://support.google.com/accounts/answer/185833?hl=ko)
 2. 탐색기에서 일반 파일을 놓거나 메뉴에서 **파일 선택**을 누른다. 이때의 가방은 로컬 작업이다. 여러 파일은 실제 ZIP으로 만들고 이름 충돌을 구분한다.
-3. PDF 한 개를 고른 뒤 **정보 채운 사본** 또는 **본인 서명 사본**을 누른다. 왼쪽 문서의 기존 텍스트 칸을 누르거나 고정 양식 위에 사각형을 그린다. 문서별로 본인 서명 칸을 지정한다. 작성한 값은 최종 사본에 한글 글꼴로 넣고 선택된 텍스트 필드는 평면화한다. 다른 파일은 원본으로 보낼 수 있다.
+3. PDF 한 개를 고른 뒤 **AI로 서류 작성하기** 또는 **본인 서명 넣기**을 누른다. 앱이 빈 입력란과 표를 분석한다. 프로필을 고르고 칸을 눌러 값을 수정하거나 문서 위에 새 칸을 그린다. 스캔본에는 Windows OCR을 선택한다. 문서별로 본인 서명 칸을 지정한다. 작성한 값은 최종 사본에 한글 글꼴로 넣고 선택된 텍스트 필드는 평면화한다. 다른 파일은 원본으로 보낼 수 있다.
 4. **사본 만들고 검토 → 검토한 사본을 가방에 담기**에서 생성된 실제 PDF를 확인한다. 반복 양식에만 매핑을 저장할 수 있다. 전자서명·암호화·복구가 필요한 문서는 원본 전송을 선택한다.
 5. 받는 주소와 결과물을 확인하고 **내 메일로 보내기**를 누른다. 최소 5초 동안 취소할 수 있다. 종이비행기는 SMTP 서버가 메일을 접수한 뒤 한 번 출발한다. 결과 불명이면 메일함을 확인한다.
 6. 큰 파일은 **PC에 저장**하거나 Drive를 연결한다. Google Cloud의 Drive API와 설치형 데스크톱 OAuth 클라이언트 JSON이 필요하다. 설정에서 JSON을 가져온 후 브라우저에서 자기 계정을 승인한다. 매 전송에 업로드·공유 선택이 필요하고 공유한 자료는 Drive에서 직접 삭제할 때까지 보관된다. [Google Drive 권한](https://developers.google.com/workspace/drive/api/guides/api-specific-auth)
@@ -21,6 +23,14 @@
 
 마이페이지에서 로그인한 뒤 앱의 **PC 연결 → 2분 연결 코드 표시**를 사용한다. 같은 PC의 `http://127.0.0.1:18388` 및 `http://localhost:18388`에서 사용할 수 있다. 앱은 루프백 18469에 바인딩하고 일회용 코드·출처·사용자별 토큰을 확인한다. 웹이 열린 동안 기존 공부 세션의 시간과 장소를 읽는다. 집중 기록을 추가로 생성하지 않는다. 연결 해제는 앱 또는 연결된 웹에서 실행한다.
 
+## 개인 문서 도구
+
+호두를 클릭해 **내 정보**에서 프로필과 사용자 정의 항목을 관리한다. **내 서명**에서는 투명 PNG나 펜 입력을 등록한다. 매 문서의 본인 서명란을 별도로 확인한다. **가방에 보관하기**로 맡긴 파일은 현재 Windows 계정의 DPAPI로 암호화한 사본이다.
+
+**내 정보 → AI 연결**에 본인 OpenAI API 키를 입력한다. 미분류 항목을 분석할 때 앱이 전송할 라벨, 유형, 최대 출력 토큰 수와 예상 비용을 보여 준다. 승인하면 GPT-4.1 mini가 후보 의미를 제안하고 값은 PC에서 채운다. 입력 100만 토큰당 US$0.40, 출력 US$1.60을 기준으로 계산한다. 실제 요금은 계정의 모델 단가에 따른다. [모델과 요금](https://developers.openai.com/api/docs/models/gpt-4.1-mini)
+
+**환경 설정 → 호두**에서 크기, 동작과 위치를 조절한다. 화면 상단 중앙에서 실제 파일로 1초간 대기한 뒤 놓으면 PawPost의 발바닥이 전송 준비 창을 연다. 최종 수신자를 확인하고 보내기를 눌러야 접수한다.
+
 ## 구현 및 빌드
 
 - `desktop/`은 .NET 10 WPF 위젯, 트레이, 파일 가방, 위젯 설정 및 연결 서비스다. `PawPost.Core/`, `PawPost.Cloud/`, `PawPost.Delivery/`는 기존 PawPost 소스에서 재사용했다. SMTP 인증 정보와 Drive 토큰은 별도의 MATE 자격 증명 영역에 저장한다. 앱 설정 및 서류 매핑·서명 이미지는 현재 Windows 계정의 DPAPI로 보호한다.
@@ -28,7 +38,7 @@
 - `setup/make_msi.py`는 WiX 4로 현재 사용자용 MSI를 만든다. .NET과 PDF 도구 런타임을 포함한다. `licenses/`에는 번들 구성 요소의 저작권 고지를 포함한다.
 - 웹 화면과 연결 클라이언트는 기존 `client/src` 안에 있다. `client/public/mate`에는 샘플 체험과 설치 파일 메타데이터가 있다. 서명·계정·DB를 빌드할 필요가 없다. 앱 실행에 별도 환경변수가 필요하지 않다.
 
-빌드 환경은 Windows x64, .NET SDK 10, Python 3.12, WiX 4.0.6이다. Python의 Tcl/Tk와 한글 맑은 고딕이 필요하다. 저장소 루트에서 실행한다.
+빌드 환경은 Windows x64, .NET SDK 10, .NET Framework 4.8 개발자 팩, Windows 10/11 SDK, Python 3.12, WiX 4.0.6이다. Python의 Tcl/Tk와 한글 맑은 고딕이 필요하다. 저장소 루트에서 실행한다.
 
 ```powershell
 py -3.12 -m venv mate/build/venv
@@ -36,7 +46,7 @@ mate/build/venv/Scripts/python.exe -m pip install -r mate/requirements-build.txt
 dotnet tool install wix --version 4.0.6 --tool-path mate/build/wix
 $env:DOTNET_ROLL_FORWARD = 'Major'
 ./mate/build.ps1 -Python ./mate/build/venv/Scripts/python.exe -Wix ./mate/build/wix/wix.exe
-mate/build/venv/Scripts/python.exe mate/tests/test_pdf.py
+mate/build/venv/Scripts/python.exe -m unittest discover -s mate/tests
 dotnet run --project mate/tests/Checks.csproj -c Release
 cd client
 npm.cmd run build

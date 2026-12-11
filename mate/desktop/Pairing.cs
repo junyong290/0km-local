@@ -8,6 +8,7 @@ public sealed class Pairing(MateApp app):IDisposable {
     readonly HttpListener listener=new();string code="";DateTime expires;int tries;DateTimeOffset last;
     string place="";int seconds,goal;bool counting;
     public string? StudyLine=>app.Pref.Token==""?null:last==default||DateTimeOffset.Now-last>TimeSpan.FromSeconds(65)?"웹 동기화 대기":$"집중 {Elapsed/60}분";
+    public bool Focusing=>app.Pref.Token!=""&&counting&&(DateTimeOffset.Now-last).TotalSeconds<=65;
     int Elapsed=>seconds+(counting?(int)Math.Clamp((DateTimeOffset.Now-last).TotalSeconds,0,65):0);
     public string? StudyDetail=>app.Pref.Token==""?null:StudyLine+" · "+place+" · 목표 "+goal+"분 · 남은 시간 "+Math.Max(0,goal-Elapsed/60)+"분";
     public void Start(){try{listener.Prefixes.Add(Local);listener.Start();_=Serve();}catch(HttpListenerException){}}

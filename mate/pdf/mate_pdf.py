@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from analysis import BLOCK
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pymupdf as pdf
@@ -68,7 +69,7 @@ def write_copy(src, dest, mappings, values, signature, signed):
             key = item["key"]
             if key == SIGN and not signed:
                 continue
-            value = values.get(key, "").strip()
+            value = item.get("value", values.get(key, "")).strip()
             if key != SIGN and not value:
                 continue
             page = doc[item["page"]]
@@ -82,9 +83,11 @@ def write_copy(src, dest, mappings, values, signature, signed):
                 # Flatten only the explicitly mapped field. Embed Malgun Gothic for Korean.
                 page.delete_widget(widget)
             if key == SIGN:
+                nearby=page.get_textbox(pdf.Rect(max(0,rect.x0-110),max(0,rect.y0-5),rect.x1,rect.y1+3))
+                if BLOCK.search(nearby):raise ValueError("담당자·기관 서명란에는 삽입할 수 없어요.")
                 page.insert_image(rect, stream=signature, keep_proportion=True, rotate=page.rotation)
             else:
-                for size in (11, 10, 9, 8, 7, 6):
+                for size in range(int(max(6,min(32,item.get("size",11)))),5,-1):
                     if page.insert_textbox(rect, value, fontname="MateKorean", fontfile=str(FONT),
                                            fontsize=size, rotate=page.rotation, lineheight=1.08) >= 0:
                         break
@@ -272,13 +275,25 @@ class Editor:
 
 
 if __name__ == "__main__":
+    import msvcrt
+    from vault import Vault, migrate
+    from workbench import Workbench
     root=tk.Tk()
     try:
-        editor=Editor(root,*sys.argv[1:])
+        mode=sys.argv[1]
+        if mode!="view":
+            ROOT.mkdir(parents=True,exist_ok=True)
+            lock=(ROOT/"document.lock").open("a+b");lock.seek(0)
+            try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
+            except OSError:raise ValueError("먼저 열려 있는 문서 창을 닫아 주세요.")
+            data=migrate(json.loads(protect(PROFILE.read_bytes(),True)) if PROFILE.exists() else {})
+        if mode in ("profiles","signatures","api","templates"):
+            Vault(root,mode,data,save_profile);root.mainloop();sys.exit(0)
+        if mode=="view":editor=Editor(root,*sys.argv[1:])
+        else:editor=Workbench(root,*sys.argv[1:],sys.modules[__name__],data)
         root.mainloop()
-        sys.exit(0 if editor.done or editor.mode=="view" else 2)
+        sys.exit(0 if editor.done or mode=="view" else 2)
     except Exception as error:
         root.withdraw()
-        messagebox.showerror("PDF를 열 수 없어요",str(error)+"\n원본 그대로 보내기를 선택할 수 있어요.")
+        messagebox.showerror("문서 도구",str(error))
         sys.exit(1)
-

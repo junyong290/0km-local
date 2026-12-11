@@ -28,9 +28,24 @@ public sealed class Preferences {
     public int End {get;set;}=1080;
     public int Break {get;set;}=720;
     public string Holidays {get;set;}="";
+    public string Motion {get;set;}="자연스럽게";
+    public bool MouseReaction {get;set;}=true;
+    public bool Petting {get;set;}=true;
+    public bool Sound {get;set;}
+    public bool AlwaysTop {get;set;}=true;
+    public bool ClickThrough {get;set;}=true;
+    public bool HideFullscreen {get;set;}
+    public bool SnapEdges {get;set;}=true;
+    public bool Onboarded {get;set;}
+    public int RestMinutes {get;set;}=60;
+    public string WorkDays {get;set;}="1,2,3,4,5";
+    public string FocusDay {get;set;}="";
+    public bool Pomodoro {get;set;}
+    public int FocusSeconds {get;set;}
     public bool Still {get;set;}
     public string Token {get;set;}="";
     public string WebUser {get;set;}="";
+    public List<StoredFile> Shelf {get;set;}=[];
     public string[] Pending {get;set;}=[];
 }
 public sealed class MateApp : Application {
@@ -43,7 +58,28 @@ public sealed class MateApp : Application {
     public DeliveryCoordinator Delivery=null!;
     public PackagingService Pack=new(Root);
     public Pet Pet=null!;
+    public Shelf Shelf=null!;
     public Bag? Bag;
+    public OverlayWindow Overlay=null!;
+    public DropWindow Paw=null!;
+    public bool WorkflowBusy=>Bag?.Locked==true;
+    public bool Previewing=>false;
+    public static string Asset(string name)=>Path.Combine(AppContext.BaseDirectory,name);
+    public async Task HandleDrop(string[] paths,Point point){
+        await Overlay.Snatch(Path.GetFileName(paths[0]),paths.Length,point);
+        OpenBag(paths,true);
+    }
+    public void Documents(string section){if(WorkflowBusy)return;try{
+        if(docTool is {HasExited:false}){MessageBox.Show("열려 있는 문서 도구를 먼저 닫아 주세요.");return;}
+        docTool=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"pdf","MatePdf.exe")){UseShellExecute=false,ArgumentList={section}});
+    }catch(Exception e){Ui.Error(e);}}
+    System.Diagnostics.Process? docTool;
+    public void History(){var win=new Window();Ui.Style(win,"0km MATE · 보낸 기록",480,480);
+        var p=new StackPanel{Margin=new(20)};win.Content=new ScrollViewer{Content=p};Ui.Text(p,"보낸 기록",24);
+        var items=Jobs.Jobs.Reverse().ToArray();if(items.Length==0)Ui.Text(p,"아직 보낸 우편이 없어요.");
+        foreach(var j in items)Ui.Text(p,string.Join(", ",j.Files.Select(f=>f.Name))+"  ·  "+j.State+"  "+j.Detail);
+        win.ShowDialog();}
+
     public Pairing? Pair;
     Forms.NotifyIcon? tray;
     Mutex? single,legacy;
@@ -67,7 +103,8 @@ public sealed class MateApp : Application {
             var path=Path.Combine(Root,"preferences.bin");
             if(File.Exists(path)) Pref=JsonSerializer.Deserialize<Preferences>(ProtectedData.Unprotect(File.ReadAllBytes(path),null,DataProtectionScope.CurrentUser))??throw new IOException();
             Jobs=new(Root);Mail=new(Jobs,Secrets);Delivery=new(Root,Mail,Jobs,Secrets);Pack.CleanupAbandoned();
-            Pet=new Pet();MainWindow=Pet;Pet.Show();
+            Shelf=new(this);Pet=new Pet();MainWindow=Pet;Pet.Show();
+            Overlay=new();Overlay.Position();Overlay.Show();Paw=new();Paw.Position();Paw.Show();
             Pair=new Pairing(this);Pair.Start();
             wait=ThreadPool.RegisterWaitForSingleObject(open,(_,_)=>Dispatcher.BeginInvoke(()=>Pet.Restore()),null,-1,false);
             var menu=new Forms.ContextMenuStrip();
@@ -80,11 +117,12 @@ public sealed class MateApp : Application {
         var path=Path.Combine(Root,"preferences.bin");var bytes=ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(Pref),null,DataProtectionScope.CurrentUser);
         File.WriteAllBytes(path+".new",bytes);File.Move(path+".new",path,true);
     }
-    public void OpenBag(string[]? paths=null){
+    public void OpenBag(string[]? paths=null,bool quick=false){
         if(Bag==null){Bag=new Bag(this);Bag.Closed+=(_,_)=>Bag=null;}
-        Bag.Show();Bag.Activate();if(paths?.Length>0)Bag.Add(paths);
+        Bag.Show();Bag.Activate();if(paths?.Length>0)Bag.Add(paths,quick);
     }
-    public void Settings(){if(Bag?.Locked==true){Bag.Activate();return;}Bag?.InvalidateApproval();new Settings(this){Owner=Pet}.ShowDialog();Bag?.RefreshPlan();Pet.Refresh();}
+    public void Settings()=>Settings(0);
+    public void Settings(int tab){if(Bag?.Locked==true){Bag.Activate();return;}Bag?.InvalidateApproval();new Settings(this,tab){Owner=Pet}.ShowDialog();Bag?.RefreshPlan();Pet.Refresh();}
     public void ExitApp(){if(Bag?.Locked==true){MessageBox.Show("파일 준비 또는 전송이 끝난 뒤 종료해 주세요.");return;}Pet.RecordPosition();Save();Shutdown();}
     protected override void OnExit(ExitEventArgs e){Pair?.Dispose();wait?.Unregister(null);open?.Dispose();tray?.Dispose();Delivery?.Dispose();if(owner)single?.ReleaseMutex();if(legacyOwner)legacy?.ReleaseMutex();single?.Dispose();legacy?.Dispose();base.OnExit(e);}
 }

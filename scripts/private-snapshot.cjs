@@ -68,8 +68,12 @@ function include(e,b){
  if(privatePattern.test(scanned)||[process.env.USERNAME].some(v=>v&&text.toLowerCase().includes(v.toLowerCase())))errors.push([f,'review'])
  output.push(mode+' '+id+'\t'+f+'\0')
 }
-for(let i=0;i<included.length;i+=8){
- const batch=included.slice(i,i+8)
+// Large Windows installers are individually scanned to keep Git's batch output bounded.
+for(let i=0;i<included.length;){
+ let end=i+1
+ if(!included[i].f.endsWith('.msi'))while(end<included.length&&end<i+8&&!included[end].f.endsWith('.msi'))end++
+ const batch=included.slice(i,end)
+ i=end
  const bytes=run(['cat-file','--batch'],batch.map(e=>e.id).join('\n')+'\n')
  let p=0
  for(const e of batch){

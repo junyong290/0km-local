@@ -1,11 +1,14 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>호두에게 파일 건네기 · 샘플 체험</title><link rel="stylesheet" href="experience.css"><link rel="stylesheet" href="character.css">
 <main id="hodu-faithful"><div class="ht-bg"></div><div class="ht-main"><section class="ht-info" aria-label="샘플 파일 체험">
-<nav aria-label="샘플 고르기"><button data-sample="doc">신청서</button><button data-sample="bundle">공부 자료</button><button data-sample="large">큰 영상</button></nav>
+<nav aria-label="샘플 고르기"><button data-sample="doc">신청서</button><button data-sample="bundle">공부 자료</button><button data-sample="large">큰 영상</button><button data-action="paw">고양이 발</button><button data-action="clock">공부 · 근무</button></nav>
 <div data-screen="idle"><h2>파일을 건네 보세요.</h2><p>샘플을 누르거나 호두에게 끌어다 놓으세요.</p><button class="ht-filebutton"><b class="ht-ext">PDF</b><span class="ht-filename"></span> ↗</button></div>
+<div data-screen="paw" hidden><h2>발바닥에 우편 건네기</h2><p>아래에 샘플 파일을 1초간 누르고 있다가 놓으세요.</p><button class="paw-target">샘플 우편.pdf</button><img class="demo-paw" src="paw.webp" alt="PawPost 고양이 발" hidden></div>
+<div data-screen="clock" hidden><h2>공부 · 근무</h2><p class="clock-read" aria-live="off"></p><button data-action="clock-mode">근무 / 공부 전환</button></div>
+<div data-screen="held" hidden><h2>우편 가방</h2><p>스터디 신청서.pdf · 보관한 파일 1개</p><button data-action="back">파일 열기</button></div>
 <div data-screen="busy" hidden><h2 class="ht-busy-title"></h2><p class="ht-busy-desc"></p></div>
-<div data-screen="choice" hidden><h2>어떻게 보낼까요?</h2><button data-action="original">원본 그대로 보내기</button> <button data-action="fill">정보를 채운 사본</button></div>
-<div data-screen="fill" hidden><h2>스터디 신청서</h2><div class="sheet">신청인　김호두<br>소속　　0km 스터디<br>서명　　<i class="ht-hand" hidden>김호두</i><span class="ht-empty">비워 둠</span></div><label><input type="checkbox" class="ht-check-sign"> 샘플 서명 넣기</label><button data-action="copy">작성한 사본 보내기</button> <button data-action="back">뒤로</button></div>
+<div data-screen="choice" hidden><h2>어떻게 보낼까요?</h2><button data-action="original">원본 그대로 보내기</button> <button data-action="fill">AI로 서류 작성하기</button> <button data-action="hold">가방에 보관하기</button></div>
+<div data-screen="fill" hidden><h2>스터디 신청서</h2><div class="sheet">신청인　<mark>김호두</mark><br>소속　　0km 스터디<br>서명　　<i class="ht-hand" hidden>김호두</i><span class="ht-empty">비워 둠</span></div><label><input type="checkbox" class="ht-check-sign"> 샘플 서명 넣기</label><button data-action="copy">작성한 사본 보내기</button> <button data-action="back">뒤로</button></div>
 <div data-screen="packed" hidden><h2 class="ht-packed-title"></h2><p class="ht-packed-desc"></p><b class="ht-packed-name"></b><button data-action="pack-send">보내기</button></div>
 <div data-screen="waiting" hidden><h2>출발 전 <span class="ht-timer">5초</span></h2><div class="ht-spinner"><span></span></div><button data-action="cancel">전송 취소</button></div>
 <div data-screen="done" hidden><h2>체험을 마쳤어요.</h2><b class="ht-done-name"></b><p class="ht-result"></p><button data-action="reset">다시 체험하기</button></div>

@@ -201,7 +201,7 @@ onBeforeUnmount(()=>{
     </section>
     <section class="mate-home">
       <img src="/mate/hodu-approved.webp" loading="lazy" alt="우편 가방을 멘 호두" width="148" height="148">
-      <div><span class="eyebrow">0km MATE</span><h2>호두의 항공 우편</h2><p>파일은 호두에게, 도착은 내 메일로.</p>
+      <div><span class="eyebrow">0km MATE</span><h2>호두의 항공 우편</h2><p>신청서를 건네면 호두가 작성할 칸을 찾아요. 내 정보로 채우고, 확인한 사본을 한 통의 우편으로 보내세요.</p>
       <RouterLink to="/mate">파일을 건네 보세요 ↗</RouterLink>　<RouterLink :to="{path:'/mate',hash:'#install'}">Windows 앱 다운로드</RouterLink></div>
     </section>
     <section class="landing-end" aria-label="시작하기">
