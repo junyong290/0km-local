@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStudio } from './store';
 import {guestRoom,guestPath} from './guest';
 import { still,setStill } from './motion';
+import ThemeSwitch from './ThemeSwitch.vue';
 import StudyAlerts from './StudyAlerts.vue';
 const store = useStudio(),
   route = useRoute();
@@ -52,9 +53,10 @@ function closeOutside(e: FocusEvent) {
 </script>
 <template>
   <a class="skip" href="#content" @click.prevent="$el.ownerDocument.getElementById('content')?.focus()">본문으로 이동</a>
-  <header v-if="guestRoom" class="topbar">
+  <header v-if="guestRoom" class="topbar guest-header">
     <div class="topinner"><RouterLink :to="guestPath" class="wordmark"><Orbit :size="27"/><b>0km</b></RouterLink>
       <RouterLink :to="guestPath">초대받은 비행</RouterLink>
+      <ThemeSwitch/>
       <button v-if="store.me" @click="store.logout().then(()=>router.replace({path:'/auth',query:{next:route.fullPath}}))">로그아웃</button>
     </div>
   </header>
@@ -102,12 +104,15 @@ function closeOutside(e: FocusEvent) {
           ><component :is="n.icon" :size="18" /><span>{{ n.label }}</span></RouterLink
         >
       </nav>
+      <div class="sky-tools">
+      <ThemeSwitch/>
       <RouterLink
         class="account-link"
         to="/mypage"
         :class="{ active: route.path === '/mypage' }"
-        ><UserRound :size="17" /><span>마이페이지</span></RouterLink
+        aria-label="마이페이지"><UserRound :size="17" /><span>마이페이지</span></RouterLink
       >
+      </div>
     </div>
   </header>
   <StudyAlerts v-if="!guestRoom" />

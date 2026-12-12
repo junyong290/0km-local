@@ -1,0 +1,186 @@
+/* Chrome around photos and 3D uses semantic colours, never a filter on the scene. */
+html:root {--tile:#ffffff94;--subtle:#2323290a;--line:#23232922;--field:#fffdf9}
+html:root[data-theme=dark] {
+  --paper:#141419;--panel:#202026;--ink:#f3f0ea;--forest:var(--ink);--muted:#b6b5bf;
+  --border:#45454e;--copper:#ffbd9d;--focus:#ffb08a;--tile:#ffffff0b;
+  --field:#19191f;--subtle:#ffffff0a;--line:#ffffff26;
+  --paper-edge:1px solid #ffffff20;
+  --paper-glass:linear-gradient(136deg,#ffffff08,transparent 58%,#ffb08a04),#202026e8;
+  --paper-depth:inset 0 1px #ffffff0c,0 12px 34px #0001;
+  --glass:#1d1d26dd;--hud-line:#ffffff3d;--hud-depth:inset 0 1px #ffffff24,0 4px 16px #0002;
+}
+html[data-theme] body,html[data-theme] body:has(main .wrap:not(.is-flying)) {
+  background:radial-gradient(ellipse at 84% 0,#ffb08a0e,transparent 40rem),var(--paper)
+}
+html[data-theme] body .topbar {box-shadow:none;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] body .topbar.compact {background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(6px);box-shadow:var(--paper-depth)}
+html[data-theme] body .topbar.at-home:not(.compact,.menu-open){background:linear-gradient(#100f18a6,#1614250a);border-color:#fff2}
+.topbar .sky-tools {display:flex;justify-self:end;align-items:center;gap:clamp(10px,1.2vw,22px)}
+html body .topbar .sky-tools .account-link {min-width:44px;min-height:44px;justify-content:center;color:inherit;background:var(--tile);box-shadow:none}
+html body .topbar.at-home:not(.compact,.menu-open) .account-link {background:#23232955;border-color:#ffffff60}
+html body .wordmark small,html body .footer span:nth-child(2){color:var(--muted)}
+.topbar .mainnav {transition:transform .28s}
+.topbar.compact .mainnav:not(.open){transform:scale(.965)}
+.guest-header .topinner {display:flex;gap:12px}
+.guest-header .topinner>a:nth-child(2){margin-right:auto}
+html .topbar .topinner {gap:12px}
+@media(min-width:801px) and (max-width:1220px){
+  html body .topbar .mainnav {gap:8px}
+  html body .topbar .mainnav a {font-size:13px;padding-inline:3px}
+  .topinner .wordmark :is(small,i){display:none}
+  html .topbar .topinner {grid-template-columns:auto 1fr auto}
+  .topbar .mainnav {justify-content:center}
+}
+@media(max-width:960px){
+  html body .sky-tools .account-link {width:44px;padding:0}
+  .sky-tools .account-link span {display:none}
+  .topbar .mainnav:not(.open) svg {display:none}
+}
+@media(max-width:800px){
+  html .topbar .topinner {gap:8px}
+  .topinner .sky-tools {grid-column:3;grid-row:1;gap:7px}
+  html body .topbar .topinner .mainnav.open{max-height:calc(100dvh - var(--mast));overflow:auto;background:var(--panel);border-bottom:1px solid var(--line)}
+  .topbar .mainnav.open a {justify-content:start;gap:10px;white-space:normal;font-size:13px}
+  html body .topbar .nav-toggle{color:inherit}
+  .guest-header .topinner {font-size:13px}
+  .guest-header .wordmark svg {display:none}
+  .guest-header .wordmark b {font-size:25px}
+  .guest-header button {padding-inline:2px}
+}
+html body button.theme-switch {
+  position:relative;display:inline-grid;place-items:center;flex:none;cursor:pointer;
+  width:64px;height:44px;min-width:64px;min-height:44px;
+  border:0;border-radius:16px;background:none;box-shadow:none;padding:0;touch-action:manipulation
+}
+.theme-switch>span {
+  display:block;position:relative;width:64px;height:33px;border:1px solid #fff9;border-radius:13px;
+  background:linear-gradient(145deg,#cdc9c2,#eeeae3 56%,#ffd4a7);
+  box-shadow:inset 2px 3px 5px #30252530,0 1px 1px #ffffff63,0 2px 6px #18161c28;
+}
+.theme-switch i {
+  position:absolute;top:1px;left:2px;width:30px;height:29px;border-radius:10px;
+  display:grid;place-items:center;transform:translateX(28px);background:linear-gradient(140deg,#fff,#f0eae2);
+  box-shadow:inset 0 1px 2px white,-2px 2px 4px #473c3830,2px 1px 3px #ffad51,0 0 10px #ffbc7173;
+}
+.theme-switch i::after {content:'';position:absolute;inset:0;border:1px solid #fff7;border-radius:inherit;mask-image:linear-gradient(145deg,#000,transparent 55%)}
+.theme-switch canvas {display:block;width:23px;height:23px;position:static;pointer-events:none}
+.theme-switch[aria-checked=true]>span {background:linear-gradient(140deg,#33466b,#181a24 56%,#292931);border-color:#666775;box-shadow:inset 2px 3px 6px #0008,0 1px #fff2}
+.theme-switch[aria-checked=true] i {transform:translateX(0);background:linear-gradient(140deg,#43434e,#252533);box-shadow:inset 0 1px 1px #ffffff54,2px 3px 5px #0005,-1px 1px 3px #8fcaff,-2px 1px 10px #649df69c}
+.theme-option {display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+html .look-settings fieldset {max-height:min(62dvh,370px);overflow:auto;background:var(--panel);color:var(--ink);border-color:var(--border)}
+html:not([data-still]) .theme-switch i {transition:transform .46s .04s cubic-bezier(.6,0,.15,1),box-shadow .42s,background-color .42s}
+html:not([data-still]) .theme-switch>span {transition:scale .16s,box-shadow .45s}
+.theme-switch:active>span {scale:.94}
+.sky-change::view-transition-old(root),.sky-change::view-transition-new(root) {animation:none;mix-blend-mode:normal}
+.sky-change::view-transition-new(root){animation:sky-fan .64s cubic-bezier(.45,.04,.19,1) both}
+@keyframes sky-fan {from{clip-path:circle(42px at var(--sun-x) var(--sun-y))}to{clip-path:circle(145vmax at var(--sun-x) var(--sun-y))}}
+html.soft-theme :is(body,.topbar,.surface,.sf-sheet,.form-card,.wrap,.atlas-landing,.footer,button,a,input,select):not(.theme-switch){transition:color .28s,background-color .28s,border-color .28s}
+
+/* Reading and action hierarchy. */
+html body .flight-intent {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:30px 0 14px}
+.flight-intent h2 {margin:0;letter-spacing:-.04em;font-size:clamp(20px,2vw,26px)}
+.flight-intent span {font-size:14px;color:var(--muted)}
+html body .destination-picker .destination-plan {margin:16px 0 28px}
+.destination-plan label:has(input[type=search]) {flex:1;min-width:min(200px,100%)}
+html body .destination-picker .filters label {flex:1 1 9rem}
+html body .destination-picker .filters {border-color:var(--line)}
+.destination-board li {position:relative;overflow:hidden}
+.destination-board li::before {content:'';position:absolute;top:24px;left:0;width:4px;height:32px;border-radius:4px;background:var(--apricot)}
+html body .destination-board li .terminal-name{border-top:1px dashed var(--border);color:var(--muted)}
+html body .destination-picker .destination-board button>span:nth-child(2){padding-inline-start:16px;border-left:1px dashed var(--border)}
+html body .salon-search {display:flex;align-items:center;gap:12px;margin:16px 0;padding:0 16px;border:1px solid var(--border);background:var(--field);border-radius:14px;color:var(--muted)}
+html body main#content .salon-search input {background:none;box-shadow:none;min-width:0;flex:1;border:0;padding:0}
+.salon-search span {font-weight:500;font-size:13px;white-space:nowrap}
+html body .surface .body-text {font-size:17px;line-height:1.86;max-width:68ch;overflow-wrap:anywhere}
+html body .post-row {min-height:64px;line-height:1.5;border-color:var(--line);overflow-wrap:anywhere}
+html body .post-row small {font-weight:450;color:var(--muted);font-size:13px}
+html body .surface.focus-summary {position:relative;overflow:hidden;border-inline-start:5px solid var(--apricot)}
+html body .focus-summary .actions {padding:8px 0 8px 24px;border-inline-start:1px dashed var(--border)}
+html body .focus-summary .actions button:first-of-type {background:var(--action);color:var(--graphite);font-weight:650}
+html body .account-grid aside .identity {border-radius:24px;background:linear-gradient(150deg,#232329,#4c4041)}
+html body .account-grid .identity p {overflow-wrap:anywhere}
+html body .account-main>.surface>h2 {border-bottom:1px solid var(--line);padding-bottom:16px}
+html body .atelier .items .item img {height:clamp(96px,9.5vw,148px)}
+html body .atelier .items button.item[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--apricot);border-color:transparent}
+html body .atelier .stage {box-shadow:var(--paper-depth);color:#232329}
+html body .atelier .stage .identity {--muted:#59585e;--copper:#86452e}
+html body .mate-wrap {padding-top:clamp(24px,3vw,48px)}
+.mate-steps>div {border-top:1px solid var(--border);padding-top:8px}
+html body .mate-wrap .mate-install {background:var(--paper-glass);border:var(--paper-edge);color:var(--ink)}
+html body .sf-page .sf-pass {border-top:4px solid var(--apricot)}
+html body .sf-page .sf-pair,.sf-route {font-variant-numeric:tabular-nums}
+html body .explore .hero {border-radius:24px}
+html body .space-card .cardimage {aspect-ratio:1.52}
+html body .space-card .card-body {padding:20px}
+@media(max-width:620px){
+  html body .space-card .card-body {padding:12px}
+  html body .destination-picker .presets {gap:6px}
+  html body .destination-picker .presets button {padding-inline:12px}
+  html body .focus-summary .actions {padding:0;border:0}
+  html body .atelier .slots button {min-height:40px}
+  html body .wrap .atlas-banner {min-height:192px}
+  html body .mate-steps {gap:20px}
+  html body .mate-steps>div {width:100%}
+}
+@media(hover:hover) {
+  .space-card:hover,.destination-board li:hover,.closet .items .item:hover {translate:0 -3px}
+  .post-row:hover {background:var(--subtle)}
+  html body .mainnav a:hover {color:var(--copper)}
+  .chapter-action:hover svg,.landing-links a:hover svg:last-child {transform:translateX(3px)}
+}
+html:not([data-still]) :is(.chapter-action svg,.landing-links svg,.space-card,.destination-board li,.closet .item,.btn,.post-row) {transition:translate .2s,transform .2s,background-color .18s,border-color .18s}
+html:not([data-still]) :is(.btn,.chapter-action,.landing-links a,.stage-primary):active {scale:.98}
+html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio),main .mate-wrap) {animation:arrive .22s ease-out}
+@keyframes arrive {from {opacity:.62}}
+
+/* The bright print of the ticket, literal paints, and the studio cyclorama stay intact. */
+html[data-theme=dark] body :is(.destination-picker,.destination-picker a:not(.together-link),.atelier,.atelier .return,.sf-page,.sf-page .sf-sheet,.account-page,.detail-panel,.form-card,.card-body,.mate-wrap,dialog,.post-row,.surface,.footer,.mainnav.open,.btn.outline,.back,.outline,.account-main,.space-card) {color:var(--ink)}
+html[data-theme=dark] body .wrap.access .form-card {background:#202026f2!important;color:var(--ink);border-color:var(--line)}
+html[data-theme=dark] body :is(.form-card,.sf-sheet,.surface,.detail-panel,.mate-install,.closet,.card-body,.destination-picker,.footer) :is(label,p,small,.link-button,.recovery-links a,.specs,.sf-note,.sf-back) {color:var(--muted)}
+html[data-theme=dark] body :is(.card-en,.eyebrow,.trip-stamp,.sf-label,.sf-sheet .sf-label,.sf-back,.form-card .link-button,.specs svg,.destination-board .airport-code,.card-body h3 svg) {color:var(--copper)}
+html[data-theme=dark] body #content :is(.surface,.form-card,.detail-panel,.destination-plan,.search-line,.sf-sheet,.atelier,.account-main,dialog) :is(input:not([type=checkbox],[type=range],[type=color],[type=radio]),select,textarea) {
+  color:var(--ink);background:var(--field);box-shadow:inset 0 1px 2px #0002;border-color:#56565f
+}
+html[data-theme=dark] body :is(.outline,.actions button,.presets button,.filters button,.btn.outline,.account-main button:not(.dark),.closet button:not(.primary,[aria-pressed=true]),.mate-install a,.mate-install button,.sf-actions button,.sf-tools button,.sf-sheet .sf-actions a,.sf-sheet summary,.sf-personal,.search-button,.trip-stamp,.surface button:not(.btn,.post-row),.atelier .items button.item:not([aria-pressed=true])) {
+  color:var(--ink);background:var(--tile);border-color:var(--border)
+}
+html[data-theme=dark] body .atelier .items button.item[aria-pressed=true]{color:var(--ink)}
+html[data-theme=dark] body :is(.notice,.empty,.check,.sf-note,.detail-bottom>div,.mate-steps,.tabs,.specs,.task-row,.tools,.comment,.plane-row,.sf-sheet hr) {border-color:var(--line)}
+html[data-theme=dark] body :is(.notice,.empty,.detail-bottom>div,.sf-note){background:var(--subtle);color:var(--ink)}
+html[data-theme=dark] body :is(.sf-error,.notice[role=alert],[role=alert]:not(.air-player *)){color:#ffbba8}
+html[data-theme=dark] body .hero-controls button {color:var(--cloud)}
+html[data-theme=dark] body .filters button.selected {color:var(--graphite)}
+html[data-theme=dark] body .sf-sheet .sf-primary,html[data-theme=dark] body .form-card .btn.dark {background:var(--action);color:var(--graphite)}
+html[data-theme=dark] body .destination-picker .atlas-banner small {color:var(--apricot)}
+html[data-theme=dark] body .destination-picker .atlas-banner a.together-link {color:var(--cloud)}
+html[data-theme=dark] body .surface.focus-summary .actions button:first-of-type {color:var(--graphite);background:var(--action)}
+html[data-theme=dark] body .trip-stamp {color:var(--apricot)}
+html[data-theme=dark] body .atelier .items button.item[aria-pressed=true] {background:#ffb08a1a}
+html[data-theme=dark] body .form-card input::placeholder,html[data-theme=dark] body textarea::placeholder {color:#afadb6}
+html[data-theme=dark] body .surface .btn.dark,html[data-theme=dark] body .destination-picker .presets [aria-pressed=true] {color:var(--graphite)}
+html[data-theme=dark] body .mainnav.open a {color:var(--ink)}
+@media(prefers-contrast:more),(prefers-reduced-transparency:reduce){html[data-theme=dark]{--paper-glass:#202026;--hud-surface:#141419}}
+@media(forced-colors:active){.theme-switch span,.theme-switch i{outline:1px solid ButtonText}}
+html[data-still] :is(.mainnav,.topbar,.topinner,.wordmark,.space-card,.closet button,.theme-switch *) {transition:none!important;animation:none!important}
+
+html[data-theme=dark] body .access .form-card .btn.dark {background:var(--apricot)!important;color:var(--graphite)!important}
+html[data-theme=dark] body .access :is(.recovery-links button,.link-button) {color:var(--ink)}
+html[data-theme=dark] body .access .form-card [role=alert]{color:#ffc6b0}
+html[data-theme=dark] body .access .form-card .check input {accent-color:var(--apricot)}
+html[data-theme=dark] body .explore .filters .selected small {color:var(--graphite)}
+html[data-theme=dark] body .account-page .security button {color:var(--ink)}
+html[data-theme=dark] body .surface .btn.outline {color:var(--ink)}
+html body .topinner .mainnav.open {opacity:1}
+html:not([data-still]) .topinner .mainnav.open {animation:menu-entry .18s ease-out}
+@keyframes menu-entry {from {transform:translateY(-6px)}}
+html body .account-grid .identity a {justify-content:flex-start}
+html body .account-grid .identity a+a{margin-top:2px}
+html body .account-grid .surface input {min-width:0}
+@media(max-width:520px){
+  html body .atlas-head {align-items:flex-start;flex-direction:column;gap:16px}
+  html body .atlas-head .atlas-tools {display:flex;flex-direction:row;gap:8px;flex-wrap:wrap}
+  html body .filter-line {flex-wrap:wrap;gap:8px}
+  html body .filter-line .filters button {min-height:42px}
+  html body .explore .collection-count {font-size:13px}
+  html body .account-grid .account-connections {order:3}
+}

@@ -7,7 +7,7 @@
   position:relative;
   isolation:isolate;
   min-height:620px;
-  height:min(86svh,860px);
+  height:100svh;
   display:flex;
   align-items:end;
   color:var(--cloud);
@@ -25,7 +25,7 @@
 .landing-intro {
   width:var(--atlas-page);margin:0 auto;
   display:flex;justify-content:space-between;align-items:end;
-  padding:24px 0 clamp(36px,5vh,64px);
+  padding:24px 0 clamp(46px,8vh,96px);
   gap:18px;
 }
 .atlas-landing .landing-copy h1 {
@@ -50,10 +50,10 @@
 .landing-secondary:hover {background:#201d1a}
 .landing-primary:hover {background:var(--champagne)}
 .landing-links .landing-resume {text-decoration:underline;text-underline-offset:5px}
-@keyframes mark-up {from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 
 
-.flight-chapter,.landing-collection,.together,.landing-end {width:var(--atlas-page);margin:var(--chapter-gap) auto}
+
+.landing-collection,.together,.landing-end {width:var(--atlas-page);margin:var(--chapter-gap) auto}
 .chapter-head {display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(22px,3vw,38px)}
 .chapter-label {color:var(--copper);font-size:11px;line-height:1.45;font-weight:740;letter-spacing:.16em}
 .atlas-landing :is(.chapter-copy,.landing-end) h2 {
@@ -62,17 +62,13 @@
 }
 .chapter-copy p {font-size:clamp(16px,1.15vw,19px);line-height:1.72;color:var(--muted);margin:15px 0 0;text-wrap:pretty}
 .chapter-action {border:1px solid var(--border);color:var(--forest)}
-.chapter-action:hover {background:var(--forest);color:#fff}
-.flight-frame {
-  --inset:0%;
-  aspect-ratio:2.18;position:relative;background:var(--graphite);
-  clip-path:inset(0 var(--inset) round var(--atlas-radius));
-}
+.chapter-action:hover {background:var(--forest);color:var(--paper)}
+
 
 .together {display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);align-items:center;gap:clamp(28px,6vw,96px)}
 .together p {max-width:37ch}
-.together .chapter-action {margin-top:28px;color:#fff;background:var(--forest);border-color:var(--forest)}
-.together .chapter-action:hover {background:var(--graphite)}
+.together .chapter-action {margin-top:28px;color:var(--paper);background:var(--forest);border-color:var(--forest)}
+.together .chapter-action:hover {background:var(--apricot);color:var(--graphite)}
 .invite-art {
   position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1.56;
   background:linear-gradient(160deg,var(--graphite),#edb687);
@@ -113,18 +109,16 @@
 .landing-end .landing-primary {background:var(--forest);color:white}
 .landing-end .landing-secondary {background:transparent;border-color:var(--border);color:var(--forest)}
 .landing-end .landing-links a:hover {background:var(--graphite);color:white}
-@media(prefers-reduced-motion:no-preference) {
-  .atlas-enter {animation:mark-up .48s ease-out both}
-}
+
 @media(max-width:960px) {
   .landing-spaces {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
   .sample-pass {width:82%}
-  .landing-hero {min-height:530px;height:min(72svh,700px)}
+  .landing-hero {min-height:530px;height:90svh}
   .together {grid-template-columns:1fr 1fr}
 }
 @media(max-width:730px) {
   .landing-hero {display:block;min-height:0;height:auto;padding-top:var(--mast);background:var(--graphite)}
-  .landing-visual {z-index:0;position:relative;aspect-ratio:1.6;height:auto}
+  .landing-visual {z-index:0;position:relative;aspect-ratio:1.35;height:auto}
   .landing-visual::after {background:linear-gradient(0deg,var(--graphite) 0%,transparent 30%)}
   .landing-intro {position:relative;display:block;padding:12px 0 30px}
 
@@ -133,7 +127,7 @@
   .landing-copy > p {font-size:15px;margin:13px 0 20px}
   .atlas-landing .landing-links a,.chapter-action {padding:0 14px;gap:7px;font-size:14px}
   .chapter-head {display:grid;justify-items:start;gap:18px}
-  .flight-frame {aspect-ratio:1.42}
+
 
   .together {grid-template-columns:1fr}
   .together .chapter-action {margin-top:18px}
@@ -154,16 +148,143 @@
   .landing-space:hover img {transform:none}
 }
 
-/* One reveal per visit. The copy stays operable even on a slow connection. */
-.landing-hero {background:var(--graphite);color:var(--cloud)}
-.landing-hero:not(.ready) .landing-visual {visibility:hidden}
-.landing-hero.reveal.ready .landing-visual {animation:atlas-curtain 1.14s cubic-bezier(.43,.06,.19,1) both}
-.landing-hero.reveal.ready .landing-links {animation:atlas-settle .62s ease-out .36s backwards}
-@keyframes atlas-curtain {from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
-@keyframes atlas-settle {from{transform:translateY(5px);opacity:.86}}
+
+/* A short window reveal. The page is already laid out and playable underneath. */
+.atlas-landing {overflow:clip;word-break:keep-all}
 .atlas-landing video {opacity:0;transition:opacity .34s;pointer-events:none}
 .atlas-landing video.playing {opacity:1}
-.flight-frame.entered {animation:atlas-story .85s ease-out}
-@keyframes atlas-story {from{clip-path:inset(0 6% round var(--atlas-radius))}}
+.atlas-landing .overture {
+  position:fixed;inset:0;border:0;background:none;color:var(--ink);width:100%;height:100%;z-index:50;
+  display:grid;place-items:center;text-align:center;overflow:hidden;cursor:pointer;
+}
+.overture-title {display:grid;justify-items:center;animation:depart .45s 1.19s both}
+.overture-title::before {
+  content:'';position:absolute;width:112vmin;height:80vmin;top:50%;left:50%;pointer-events:none;
+  background:radial-gradient(closest-side,#ffad8154,transparent);animation:sunrise 1.56s ease-out both;z-index:-1;
+}
+.overture-title b {font:italic 700 38px Georgia;letter-spacing:-3px;display:flex;gap:10px;align-items:center;animation:rise .44s both}
+.overture-title b svg {filter:drop-shadow(0 0 9px #ff9854)}
+.overture-title>span {overflow:hidden;display:block}
+.overture-title>span:first-of-type {margin-top:3.5vh}
+.overture-title i {display:block;font-style:normal;font-weight:670;line-height:1.13;font-size:clamp(39px,7.4vw,127px);letter-spacing:-.068em;animation:title-mask .69s .18s cubic-bezier(.18,.74,.26,1) both}
+.overture-title span+span i {font-weight:400;animation-delay:.32s}
+.overture-title small {font-size:clamp(12px,1.25vw,19px);margin-top:3.5vh;letter-spacing:.08em;animation:rise .48s .52s both}
+.skip-title,.scroll-sign {position:absolute;right:max(var(--space-page),5vw);bottom:6vh;font-size:12px;display:flex;align-items:center;gap:6px}
+.skip-title{animation:depart .22s 1.24s both}
+.scroll-sign {letter-spacing:.22em;font-size:10px;bottom:9vh}
+.first-visit .landing-hero {animation:porthole 1s 1.4s cubic-bezier(.68,0,.19,1) both}
+.first-visit :is(.landing-intro,.scroll-sign),body:has(.first-visit) .topbar {animation:rise .43s 1.98s backwards}
+@keyframes sunrise{from{transform:translate(-62%,-25%);opacity:0}to{transform:translate(-49%,-58%)}}
+@keyframes title-mask{from{transform:translateY(110%)}}
+@keyframes porthole{
+  0%{clip-path:inset(50% 50% round 20vmin)}
+  38%{clip-path:inset(calc(50% - 20vmin) calc(50% - 14vmin) round 12vmin)}
+  100%{clip-path:inset(0 round 0)}
+}
+@keyframes depart{to{opacity:0;transform:translateY(-20px)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.departure-label {display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.15em;font-weight:630}
+.departure-label i {width:42px;height:1px;background:var(--apricot)}
+.atlas-landing h1 em {font-style:normal}
+.atlas-landing [data-pan] {--pan:1;--left:calc(1 - var(--pan))}
+.manifesto {padding:clamp(86px,12vw,210px) 16px;text-align:center}
+.manifesto h2 {margin:.48em 0;font-size:clamp(31px,5vw,82px);line-height:1.15;letter-spacing:-.063em;font-weight:590}
+.manifesto p {font-size:clamp(15px,1.35vw,20px);color:var(--muted);line-height:1.7}
+.manifesto>* {transform:translateY(calc(52px * var(--left)))}
+.manifesto p {transform:translateY(calc(84px * var(--left)))}
+.flight-chapter {position:relative;min-height:clamp(550px,94svh,1050px);display:grid;align-items:end;isolation:isolate}
+.flight-frame {position:absolute;inset:0;z-index:-1;background:var(--graphite);
+  transform:scale(calc(.66 + .34 * var(--pan)));border-radius:calc(60px * var(--left));overflow:hidden}
+.flight-frame::after {content:'';position:absolute;inset:0;background:linear-gradient(25deg,#15131bf2 1%,#16121b91 32%,transparent 72%)}
+.flight-chapter .chapter-copy {color:var(--cloud);width:var(--atlas-page);margin:0 auto clamp(60px,9vh,112px);
+  transform:translateY(calc(80px * var(--left)));opacity:clamp(0,calc(var(--pan)*2.2 - .84),1)}
+.flight-chapter:focus-within {--pan:1!important}
+.flight-chapter .chapter-label {color:var(--apricot)}
+.flight-chapter .chapter-copy p {color:inherit}
+.flight-chapter .chapter-action {color:var(--graphite);background:var(--cloud)}
+.atlas-landing .chapter-copy>.chapter-action {margin-top:26px}
+.window-view {display:block;position:relative;height:clamp(238px,45vw,610px);overflow:hidden;border-radius:24px;margin-bottom:30px;
+  clip-path:inset(0 calc(23% * var(--left)) round 24px)}
+.window-view img,.invite-art img,.landing-space img{width:100%;height:100%;object-fit:cover}
+.window-view img {transform:scale(calc(1.13 - .13 * var(--pan)))}
+.window-view span {position:absolute;bottom:7%;left:5%;color:white;background:#191920ad;display:flex;align-items:center;gap:8px;border-radius:30px;padding:13px 18px}
+.sample-pass {transform:translateY(calc(68px * var(--left))) rotate(calc(-13deg + 10deg * var(--pan)))}
+.crew-story,.journal-story,.mate-home {display:grid;align-items:center;grid-template-columns:1.25fr 1fr;gap:6vw;width:var(--atlas-page);margin:var(--chapter-gap) auto}
+.crew-line {display:flex;justify-content:center;align-items:end;min-height:260px;overflow:hidden;border-radius:26px;background:radial-gradient(ellipse at 50% 85%,#fff4e7,#e4d6c8);padding:8% 2%}
+.crew-line img {width:27%;height:auto;aspect-ratio:.65;object-fit:contain;transform:translateY(calc(var(--left)*42px))}
+.crew-line img:nth-child(2n){transform:translateY(calc(var(--left)*68px - 12px))}
+.journal-story {grid-template-columns:1fr 1.25fr}
+.journal-story img {display:block;width:100%;aspect-ratio:1.9;object-fit:cover;border-radius:24px;transform:translateX(calc(var(--left)*6%))}
+.mate-home {position:relative;isolation:isolate;margin:0 auto;width:100%;padding:clamp(56px,9vw,154px) var(--space-page);color:var(--cloud);background:var(--graphite)}
+.mail-sky {position:relative;display:grid;place-items:center}
+.mail-sky::before {content:'';position:absolute;inset:0;border-radius:50%;border:1px dashed #ffffff69;transform:rotate(-18deg)}
+.mail-sky img {width:65%;aspect-ratio:1;max-height:360px;object-fit:contain;transform:translateY(calc(25px * var(--left)))}
+.mail-sky svg {position:absolute}
+.mail-sky .letter {left:4%;transform:translate(calc(var(--pan)*110px),calc(80px * var(--left))) rotate(-14deg);opacity:calc(1.4 - var(--pan)*2)}
+.mail-sky .plane {right:4%;top:3%;transform:translate(calc(-125px * var(--left)),calc(150px * var(--left))) rotate(-8deg);opacity:calc(var(--pan)*2 - .8);color:var(--apricot)}
+.mate-home .chapter-label {color:var(--apricot)}
+.mate-home .chapter-copy p {color:#dedde0}
+.mate-home .chapter-action {background:var(--apricot);color:var(--graphite);border:none}
+.mate-home .download {display:block;width:fit-content;margin-top:20px;color:inherit;text-decoration:underline;text-underline-offset:4px}
+.landing-end {border:0;padding:12px 0 28px;opacity:calc(1 - var(--left)*.35)}
+@media(max-width:760px){
+  .scroll-sign {display:none}
+  .first-visit .landing-hero {animation-name:mobile-porthole}
+  @keyframes mobile-porthole {
+    0% {clip-path:inset(32% 50% 68% round 20vw)}
+    38% {clip-path:inset(calc(32% - 19vw) 36% calc(68% - 19vw) round 12vw)}
+    100% {clip-path:inset(0 round 0)}
+  }
+  .crew-story,.journal-story,.mate-home {grid-template-columns:1fr;gap:26px}
+  .journal-story img {grid-row:1}
+  .crew-line {min-height:0}
+  .flight-chapter {min-height:76svh}
+  .flight-chapter .chapter-copy {margin-bottom:45px}
+  .flight-chapter p,.manifesto p {font-size:14px}
+  .flight-frame::after {background:linear-gradient(0deg,#15131bf5,#16121b89 54%,transparent)}
+  .mail-sky img {max-height:226px}
+  .window-view {margin-bottom:16px}
+  .mate-home {padding-top:48px}
+  .landing-hero {min-height:86svh;display:flex;flex-direction:column;align-items:stretch;justify-content:center;padding-top:var(--mast)}
+  .landing-visual {position:relative;inset:auto;aspect-ratio:1.75;height:auto;z-index:0;max-height:46svh}
+  .landing-visual img,.landing-visual video {object-fit:contain}
+  .landing-visual::after {background:linear-gradient(var(--graphite),transparent 19%,transparent 74%,var(--graphite))}
+  .landing-intro {margin:0 auto 2vh}
+  .landing-copy .landing-links a {flex:1;padding-inline:9px}
+}
+html[data-still] .atlas-landing [data-pan] {--pan:1!important}
 html[data-still] .atlas-landing * {animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){.atlas-landing *{animation:none!important;transition:none!important}}
+
+/* Timelines are scoped by section. End poses are also the static reading layout. */
+@supports (animation-timeline:view()) and (animation-range:cover 48%) {
+  html:not([data-still]) .atlas-landing [data-pan] {view-timeline:--chapter block;view-timeline-inset:0}
+  .manifesto>* {--pose:copy-in}
+  .manifesto p {--pose:lift-in}
+  .flight-frame {--pose:expand-film;transform-origin:center;contain:paint}
+  .flight-chapter .chapter-copy {--pose:copy-over}
+  .window-view {--pose:open-view}
+  .window-view img {--pose:window-zoom}
+  .sample-pass {--pose:board}
+  .crew-line img {--pose:copy-in}
+  .crew-line img:nth-child(2n) {--pose:lift-in}
+  .journal-story img {--pose:passport}
+  .mail-sky img {--pose:copy-in}
+  .mail-sky .letter {--pose:send-letter}
+  .mail-sky .plane {--pose:send-plane}
+  html:not([data-still]) .atlas-landing :is(.manifesto>*,.flight-frame,.flight-chapter .chapter-copy,.window-view,.window-view img,.sample-pass,.crew-line img,.journal-story img,.mail-sky>*) {
+    animation:var(--pose) auto cubic-bezier(.38,0,.62,1) both;
+    animation-timeline:--chapter;
+    animation-range:cover 0% cover 48%;
+  }
+  html:not([data-still]) .atlas-landing .flight-chapter:focus-within :is(.chapter-copy,.flight-frame){animation:none}
+  @keyframes copy-in {from {transform:translateY(48px)}}
+  @keyframes lift-in {from {transform:translateY(78px)}}
+  @keyframes expand-film {from {transform:scale(.66);clip-path:inset(0 round 56px)}to {transform:scale(1);clip-path:inset(0 round 0)}}
+  @keyframes copy-over {0%,32% {transform:translateY(72px);opacity:0}to {transform:translateY(0);opacity:1}}
+  @keyframes open-view {from {clip-path:inset(0 23% round 24px)}}
+  @keyframes window-zoom {from {transform:scale(1.13)}}
+  @keyframes board {from {transform:translateY(68px) rotate(-13deg)}}
+  @keyframes passport {from {transform:translateX(6%)}}
+  @keyframes send-letter {from {transform:translate(0,80px) rotate(-14deg);opacity:1}70% {opacity:0}}
+  @keyframes send-plane {0%,34% {transform:translate(-125px,150px) rotate(-8deg);opacity:0}}
+}

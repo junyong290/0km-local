@@ -12,7 +12,7 @@ async function link(){
 }
 </script>
 <template>
-<section class="account-link">
+<section class="surface account-connections">
  <span class="eyebrow">SIGN IN</span><h2>계정 연결</h2>
  <template v-if="status">
   <p>이메일 로그인 · {{status.local?'사용 중':'미연결'}}</p>
@@ -29,6 +29,7 @@ async function link(){
 </section>
 </template>
 <style scoped>
-.account-link{padding:24px;background:#fff9;border:1px solid #fff9;border-radius:22px;line-height:1.6}
+.account-connections{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:24px;margin:0;line-height:1.6}
+.account-connections p{margin:8px 0}
 form,label{display:grid;gap:10px}p{font-size:14px}input{min-width:0;width:100%}
 </style>

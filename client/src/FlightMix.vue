@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ThemeSwitch from './ThemeSwitch.vue'
 import { sound, blockedSound, soundNote, toggleSound, preset } from './flightSound'
 import { tracks, emptyMix } from './soundMix'
 function recommend() {
@@ -43,6 +44,7 @@ function recommend() {
       ><button @click="preset(false)">불러오기</button>
     </div>
     <small role="status">{{ soundNote }}</small>
+    <div class="theme-option">화면 테마 <ThemeSwitch/></div>
   </section>
 </template>
 <style scoped>

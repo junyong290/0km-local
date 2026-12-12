@@ -460,7 +460,10 @@ export async function createRoomScene(
       // before the lens touches it. Use the projected width of the SD head.
       // Separate enter/leave thresholds prevent flicker at furniture edges.
       const halfWidth = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
-      const limit = Math.max(.62, Math.min(2.35, .40 / (.85 * halfWidth)));
+      // A wide viewport can still have most of its height covered by hair
+      // when the camera retracts behind a table. Bound both projections.
+      const halfHeight = halfWidth / camera.aspect;
+      const limit = Math.min(2.35, Math.max(.62, .40 / (.85 * halfWidth), .40 / (.61 * halfHeight)));
       closeToHead = range < limit + (closeToHead ? .12 : 0);
     }
     actor.model.visible = !own || (!closeToHead && (!seated || elapsed < 0.55));

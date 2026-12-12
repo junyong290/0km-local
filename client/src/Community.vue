@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { MessagesSquare, Plus, ArrowLeft, ArrowUpRight } from 'lucide-vue-next';
+import { computed, ref, onMounted } from 'vue';
+import { Search, MessagesSquare, Plus, ArrowLeft, ArrowUpRight } from 'lucide-vue-next';
 import { api, errorText } from './api';
 import { useStudio } from './store';
 interface Post {
@@ -31,6 +31,11 @@ const store = useStudio(),
   busy = ref(false),
   editing = ref(''),
   editText = ref('');
+const query = ref('');
+const results = computed(() => {
+  const term = query.value.trim().toLocaleLowerCase();
+  return term ? posts.value.filter(p => [p.title, p.nickname, p.body].some(t => t?.toLocaleLowerCase().includes(term))) : posts.value;
+});
 const own = (r: { userId?: string; authorId?: string }) =>
   !!store.me && (r.userId === store.me.id || r.authorId === store.me.id);
 async function list() {
@@ -115,6 +120,7 @@ onMounted(list);
     <div class="page-head atlas-banner salon-art">
       <span class="eyebrow"><MessagesSquare :size="15" /> COMMUNITY</span>
       <h1>커뮤니티</h1>
+      <p>마음에 든 창가 자리나 오늘의 공부 이야기를 나눠 보세요.</p>
     </div>
     <div v-if="mode === 'list'" class="surface">
       <div class="panel-heading">
@@ -124,7 +130,11 @@ onMounted(list);
           >로그인하고 글쓰기</RouterLink
         >
       </div>
-      <button v-for="p in posts" :key="p.id" class="post-row" @click="open(p.id)">
+      <label class="salon-search"><Search :size="18"/><input type="search" v-model="query" placeholder="제목, 작성자, 본문 검색" aria-label="게시글 검색"/>
+        <span aria-live="polite">{{ results.length }}개</span>
+      </label>
+      <p v-if="posts.length && !results.length" class="empty">검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
+      <button v-for="p in results" :key="p.id" class="post-row" @click="open(p.id)">
         <span
           >{{ p.title }}<small>{{ p.nickname }} {{ p.createdAt?.slice(0, 10) }}</small></span
         ><ArrowUpRight :size="17" />

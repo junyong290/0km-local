@@ -62,7 +62,7 @@ async function save(slug: string) {
 <template>
   <section class="wrap explore">
     <div v-if="publicConcepts.length" class="hero" :style="{ '--hero-color': hero.color }">
-      <img class="hero-img" :src="cover(hero.slug)" :alt="hero.name + ' 창작 공간 이미지'" />
+      <img class="hero-img" fetchpriority="high" decoding="async" :src="cover(hero.slug)" :alt="hero.name + ' 창작 공간 이미지'" />
       <div class="hero-shade"></div>
       <div class="hero-content">
         <span class="hero-location"
@@ -109,11 +109,11 @@ async function save(slug: string) {
         </button>
       </div>
     </div>
-    <div v-if="showSearch" class="search-line">
+    <div v-if="showSearch" class="search-line" @keydown.esc="showSearch=false;query=''">
       <Search :size="17" /><input
         v-model="query"
         placeholder="공간, 랜드마크 또는 도시 검색"
-        aria-label="공간 검색어"
+        aria-label="공간 검색어" type="search"
       /><button
         @click="
           query = '';

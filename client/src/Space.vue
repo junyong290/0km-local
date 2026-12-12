@@ -138,7 +138,7 @@ async function enter(mode = '3d') {
     <RouterLink to="/explore" class="back"><ArrowLeft :size="16" /> 공간 아틀라스</RouterLink>
     <div class="detail-grid">
       <div class="detail-art" :style="{ background: concept.color }">
-        <img :src="cover(concept.slug)" :alt="concept.name + ' 창작 공간 이미지'" /><small
+        <img fetchpriority="high" decoding="async" :src="cover(concept.slug)" :alt="concept.name + ' 창작 공간 이미지'" /><small
           >창작 공간 이미지</small
         >
       </div>

@@ -1,13 +1,32 @@
 <script setup lang="ts">
-import {onBeforeUnmount,onMounted,ref} from 'vue'
+import {onBeforeUnmount,onMounted,ref,watch} from 'vue'
 import {Download,ArrowUpRight,Copy} from 'lucide-vue-next'
+import { night } from './appearance'
 import MateConnection from './MateConnection.vue'
 const release=ref<{url:string,bytes:number,version:string,sha256:string}|null>(null)
 const copied=ref(''), mobile=matchMedia('(pointer:coarse)').matches&&/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
 onMounted(async()=>{try{const r=await fetch('/mate/release.json',{cache:'no-store'});if(!r.ok)return;const v=await r.json();if(!/^\/mate\/[\w.-]+\.msi$/.test(v.url))return;const h=await fetch(v.url,{method:'HEAD'});if(h.ok&&Number(h.headers.get('content-length'))===v.bytes)release.value=v}catch{}})
 const demoFrame=ref<HTMLIFrameElement|null>(null)
 let demoObserver:ResizeObserver|undefined
+function syncTheme(){
+  const doc=demoFrame.value?.contentDocument
+  if (!doc) return
+  doc.documentElement.dataset.theme=night.value?'dark':'light'
+  if(doc.getElementById('atlas-ink'))return
+  const style=doc.createElement('style')
+  style.id='atlas-ink'
+  style.textContent=`
+    [data-theme=dark] .ht-info {background:#202026de;color:#f3f0ea;border-color:#ffffff35}
+    [data-theme=dark] .ht-info small {color:#cbc8cc}
+    [data-theme=dark] .ht-info button {background:#333339;color:#f3f0ea;border-color:#ffffff30}
+    [data-theme=dark] .ht-info nav button[aria-pressed=true]{background:#ffb08a;color:#232329}
+    [data-theme=dark] .ht-info .ht-filebutton {color:#232329;background:#fffaf2}
+  `
+  doc.head.append(style)
+}
+watch(night,syncTheme)
 function fitDemo(){
+  syncTheme()
   demoObserver?.disconnect()
   const frame=demoFrame.value
   const scene=frame?.contentDocument?.getElementById('hodu-faithful')

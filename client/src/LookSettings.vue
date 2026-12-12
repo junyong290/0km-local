@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ThemeSwitch from './ThemeSwitch.vue'
 import { ref, watch } from 'vue';
 import { SlidersHorizontal, X } from 'lucide-vue-next';
 import { useStudio } from './store';
@@ -46,6 +47,7 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
           v-model.number="settings.sensitivity"
           @input="saveLookPreferences"
       /></label>
+      <div class="theme-option">화면 테마 <ThemeSwitch/></div>
     </fieldset>
   </div>
 </template>

@@ -80,6 +80,7 @@ async function logout() {
             <h2>{{store.me.nickname}}</h2>
             <p>{{store.me.email}}</p>
             <RouterLink to="/avatar-studio"><Shirt :size="20"/>내 캐릭터 꾸미기 <ArrowRight :size="18"/></RouterLink>
+            <RouterLink to="/journal"><Tickets :size="20"/>공부와 여행 기록 <ArrowRight :size="18"/></RouterLink>
           </div>
           <MateConnection/>
           <form class="surface" @submit.prevent="save" @input="saved=false">
