@@ -32,6 +32,12 @@ PDF 크기와 쪽 수는 PC에서 읽은 메타데이터를 서버에서 다시 
 
 연결 전 검사는 `node --test mate/service/test.mjs`로 진행한다. 실제 모델 정확도는 정답을 정한 새 가상 양식으로 모호한 칸별 일치 수를 집계하고 사용량과 같이 기록한다. 로컬 분석과 모의 응답은 이 지표에 포함하지 않는다.
 
+## 선택 사항인 메일과 Drive
+
+로컬 PDF 체험과 초대 코드에는 메일이나 Drive 계정이 필요 없다. 메일을 보낼 때만 사용자가 본인의 메일 주소와 해당 서비스의 앱 비밀번호를 설정한다.
+
+Google Drive의 신규 계정 연결에는 배포자가 관리하는 Google Cloud 프로젝트에서 Drive API와 동의 화면을 설정하고 데스크톱 앱용 OAuth 클라이언트를 등록해야 한다. 이 버전에는 배포자용 클라이언트가 설정되어 있지 않다. 배포자가 재빌드할 때만 공개 클라이언트 ID를 `PawPostGoogleClientId` 빌드 속성에 지정한다. 식별자 및 설치 앱 매개변수의 일치 검사 위치는 `mate/PawPost.Cloud/PawPost.Cloud.csproj`다. 서비스 계정 키, 웹 서버 비밀 키, 개인 계정 토큰은 포함하지 않는다. 새 사용자가 개발자용 JSON을 만들 필요는 없다. 브라우저에서 본인 계정으로 연결하고 본인 전용 업로드를 확인한 후에만 실제 연동 완료로 안내한다.
+
 ## 발표용 임시 배포
 
 기존 개인 0km에 설치된 cloudflared가 있을 때 프로젝트 루트에서 `node mate/service/presentation.mjs --publish-for-6h`를 실행한다. 발표자가 별도로 설정한 cloudflared 경로도 CLOUDFLARED로 지정할 수 있다. 임시 HTTPS 주소는 콘솔과 제외 경로인 server/.runtime/mate-demo/address.json에 기록한다. 6시간 뒤 종료되며 PC가 꺼지거나 프로세스를 중단하면 먼저 종료된다. 생성된 주소의 도메인만 MATE_HOST로 지정한다. 기본 DB는 server/.runtime/mate-demo/trial.sqlite다. 운영자 설정이 없으면 로컬 체험용 설치 파일만 다운로드할 수 있고 추가 AI 분석은 거절한다. 공개하는 경로는 전용 소개 페이지, 설치본·해시, 호두 이미지, 인증이 필요한 API로 한정한다. 일반 웹사이트의 회원 DB와 로컬 파일 탐색은 제공하지 않는다.
