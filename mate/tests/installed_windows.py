@@ -18,7 +18,7 @@ from pywinauto import mouse, keyboard
 ctypes.windll.user32.SetProcessDpiAwarenessContext(-4)
 ui=Desktop(backend="uia")
 program=Path(os.environ["LOCALAPPDATA"])/"Programs/0km MATE"
-base=Path(tempfile.mkdtemp(prefix="mate-smoke-"))
+base=Path(tempfile.mkdtemp(prefix="mate-smoke-",dir=os.environ.get("RUNNER_TEMP")))
 env=dict(os.environ, LOCALAPPDATA=str(base/"empty"), OPENAI_API_KEY="")
 home="0km MATE · 호두의 항공 우편"
 edit="0km MATE · 신청서 작성"
@@ -162,11 +162,14 @@ def save(view,dest):
     win.set_focus()
     field.set_focus()
     assert owner(g.GetForegroundWindow())==owner(view)
+    # Direct SetValue changes what UIA reads but can leave the Save As
+    # dialog's internal filename unchanged. Use real input and escape e.g.
+    # '~' in Windows 8.3 paths. The host's RUNNER_TEMP avoids short paths.
+    literal="".join("{"+c+"}" if c in "~+^%(){}" else c for c in str(dest))
     keyboard.send_keys("^a")
-    keyboard.send_keys(str(dest),with_spaces=True,pause=.03,vk_packet=True)
+    keyboard.send_keys(literal,with_spaces=True,pause=.03,vk_packet=True)
     time.sleep(.7)
-
-    assert field.get_value().lower()==str(dest).lower()
+    assert field.get_value().casefold()==str(dest).casefold(), "Wrong filename in Save As"
     btn=win.child_window(auto_id="1",control_type="Button").wrapper_object()
     btn.invoke()
     time.sleep(2)
