@@ -20,7 +20,7 @@ public sealed class Pet : Window {
     [System.Runtime.InteropServices.DllImport("user32.dll")]static extern bool GetWindowRect(IntPtr h,out RECT r);
     struct RECT{public int left,top,right,bottom;}
     public HoduMotion Motion {get;}
-    Point? pressed; Point? lastStroke; double strokeLength; DateTime lastDragLook; bool wasFull; DateTime? goalNotice,workNotice;TimeSpan? lastWork;
+    Point? pressed; Point? lastStroke; double strokeLength;  bool wasFull; DateTime? goalNotice,workNotice;TimeSpan? lastWork;
     readonly DispatcherTimer visibilityMonitor=new(){Interval=TimeSpan.FromSeconds(2)};
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
     [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetShellWindow();
@@ -46,7 +46,7 @@ public sealed class Pet : Window {
         view.MouseLeftButtonDown+=(_,e)=>{pressed=e.GetPosition(view);};
         view.MouseMove+=(_,e)=>{var pos=e.GetPosition(view);
             if(pressed is Point start&&e.LeftButton==MouseButtonState.Pressed&&(pos-start).Length>SystemParameters.MinimumHorizontalDragDistance){
-                pressed=null;DragMove();RecordPosition();if(app.Pref.SnapEdges)Snap();app.Save();return;}
+                pressed=null;DragMove();app.Pref.Anchor="free";RecordPosition();if(app.Pref.SnapEdges)Snap();app.Save();return;}
             if(e.LeftButton!=MouseButtonState.Pressed){
                 var x=pos.X/view.ActualWidth;var y=pos.Y/view.ActualHeight;
                 if(y>.12&&y<.48&&x>.22&&x<.78){if(lastStroke.HasValue)strokeLength+=(pos-lastStroke.Value).Length;lastStroke=pos;
@@ -56,9 +56,15 @@ public sealed class Pet : Window {
         view.MouseLeftButtonUp+=(_,_)=>{if(pressed.HasValue){pressed=null;OpenMenu();}};
         var menu=new ContextMenu();
         void Item(string s,Action f){var i=new MenuItem{Header=s};i.Click+=(_,_)=>f();menu.Items.Add(i);}
-        Item("내 정보",()=>app.Documents("profiles"));Item("내 서명",()=>app.Documents("signatures"));Item("우편 가방",()=>app.Shelf.Show());Item("보낸 기록",app.History);Item("공부 · 근무",()=>app.Settings(2));Item("환경 설정",()=>app.Settings(1));Item("파일 선택…",()=>Ui.Pick(app));Item("공부 · 업무 · 메일 설정",app.Settings);Item("접기 / 펼치기",Fold);Item("크게",()=>Resize(20));Item("작게",()=>Resize(-20));Item("잠깐 숨기기",Hide);Item("종료",app.ExitApp);menu.Background=Ui.Color("#FAF3F0EA");menu.Padding=new(8);menu.FontSize=14;ContextMenu=menu;
-        DragOver+=(_,e)=>{if(e.Data.GetDataPresent(DataFormats.FileDrop)&&(DateTime.UtcNow-lastDragLook).TotalSeconds>2){Motion.Cue("analyze");lastDragLook=DateTime.UtcNow;}e.Effects=e.Data.GetDataPresent(DataFormats.FileDrop)?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;};
-        Drop+=(_,e)=>{if(e.Data.GetData(DataFormats.FileDrop) is string[] files)app.OpenBag(files);else MessageBox.Show("파일을 PC에 저장한 뒤 탐색기에서 놓아 주세요.");};
+        Item("크기 조절",()=>app.Settings(1));Item("위치 변경",()=>app.Settings(1));Item("움직임 설정",()=>app.Settings(1));
+        var top=new MenuItem{Header="항상 위에 표시",IsCheckable=true};menu.Opened+=(_,_)=>top.IsChecked=app.Pref.AlwaysTop;
+        top.Click+=(_,_)=>{app.Pref.AlwaysTop=top.IsChecked;Refresh();app.Save();};menu.Items.Add(top);
+        Item("잠시 숨기기",Hide);Item("프로그램 종료",app.ExitApp);ContextMenu=menu;
+        var glow=new System.Windows.Shapes.Ellipse{Width=19,Height=5,Margin=new(55,64,0,0),HorizontalAlignment=HorizontalAlignment.Left,VerticalAlignment=VerticalAlignment.Top,Fill=Ui.Apricot,Opacity=.65,Visibility=Visibility.Hidden,IsHitTestVisible=false};stage.Children.Add(glow);
+        DragOver+=(_,e)=>{bool valid=e.Data.GetDataPresent(DataFormats.FileDrop,false);glow.Visibility=valid?Visibility.Visible:Visibility.Hidden;
+            if(valid)Motion.Look(Math.Clamp(e.GetPosition(stage).X/100,0,1));e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;};
+        DragLeave+=(_,_)=>glow.Visibility=Visibility.Hidden;
+        Drop+=(_,e)=>{glow.Visibility=Visibility.Hidden;e.Handled=true;if(e.Data.GetData(DataFormats.FileDrop,false) is string[] files&&files.Length>0)app.OpenBag(files,e.GetPosition(stage));};
         dragProbe.Tick+=(_,_)=>Probe();IsVisibleChanged+=(_,_)=>{if(IsVisible)dragProbe.Start();else dragProbe.Stop();};Closed+=(_,_)=>dragProbe.Stop();
         visibilityMonitor.Tick+=(_,_)=>Fullscreen();ContentRendered+=(_,_)=>{Clamp();if(!app.Pref.Onboarded){app.Pref.Onboarded=true;app.Save();Dispatcher.BeginInvoke(()=>app.Settings(4));}};
         IsVisibleChanged+=(_,_)=>Motion.Enable(IsVisible&&!folded);Closed+=(_,_)=>visibilityMonitor.Stop();
@@ -79,14 +85,19 @@ public sealed class Pet : Window {
         var screen=app.Pref.X is int x && app.Pref.Y is int y?Forms.Screen.FromPoint(new(x,y)):Forms.Screen.PrimaryScreen!;
         var a=screen.WorkingArea;var dpi=VisualTreeHelper.GetDpi(this);var w=(int)Math.Ceiling(ActualWidth*dpi.DpiScaleX);var h=(int)Math.Ceiling(ActualHeight*dpi.DpiScaleY);
         int left=Math.Clamp(app.Pref.X??a.Right-w-28,a.Left,Math.Max(a.Left,a.Right-w));int top=Math.Clamp(app.Pref.Y??a.Bottom-h-16,a.Top,Math.Max(a.Top,a.Bottom-h));
+        if(app.Pref.Anchor is "left" or "right"){left=Math.Clamp(app.Pref.Anchor=="left"?a.Left+16:a.Right-w-16,a.Left,Math.Max(a.Left,a.Right-w));top=Math.Max(a.Top,a.Bottom-h-16);}
         SetWindowPos(new WindowInteropHelper(this).Handle,IntPtr.Zero,left,top,0,0,0x15);
     }
     void OpenMenu(){
         var menu=new ContextMenu{Background=Ui.Color("#F7F3F0EA"),Foreground=Ui.Ink,Padding=new(8),MinWidth=154,FontSize=14,PlacementTarget=view,Placement=System.Windows.Controls.Primitives.PlacementMode.Left};
         void Entry(string title,Action action){var item=new MenuItem{Header=title,Padding=new(12,6,12,6)};item.Click+=(_,_)=>action();menu.Items.Add(item);}
-        Entry("내 정보",()=>app.Documents("profiles"));Entry("내 서명",()=>app.Documents("signatures"));Entry("우편 가방",app.Shelf.Show);Entry("보낸 기록",app.History);Entry("공부 · 근무",()=>app.Settings(2));Entry("환경 설정",()=>app.Settings(1));menu.IsOpen=true;
+        Entry("파일 보내기",()=>Ui.Pick(app));Entry("AI 서류 작성",()=>Ui.Pick(app,true));Entry("우편 가방",app.Shelf.Show);Entry("공부·근무",()=>app.Settings(2));Entry("환경 설정",app.Settings);
+        menu.Opened+=(_,_)=>menu.BeginAnimation(OpacityProperty,new DoubleAnimation(.75,1,TimeSpan.FromMilliseconds(120)));
+        var area=Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
+        if(GetWindowRect(new WindowInteropHelper(this).Handle,out var rect)&&rect.left-area.Left<200)menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Right;
+        menu.IsOpen=true;
     }
-    public void Place(bool right){var a=Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
+    public void Place(bool right){app.Pref.Anchor=right?"right":"left";var a=Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
         var dpi=VisualTreeHelper.GetDpi(this);app.Pref.X=right?a.Right-(int)(ActualWidth*dpi.DpiScaleX)-16:a.Left+16;app.Pref.Y=a.Bottom-(int)(ActualHeight*dpi.DpiScaleY)-16;Clamp();RecordPosition();app.Save();}
     void Snap(){var a=Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
         if(GetWindowRect(new WindowInteropHelper(this).Handle,out var r)){if(Math.Abs(r.left-a.Left)<20)app.Pref.X=a.Left;if(Math.Abs(r.right-a.Right)<20)app.Pref.X=a.Right-(r.right-r.left);if(Math.Abs(r.bottom-a.Bottom)<20)app.Pref.Y=a.Bottom-(r.bottom-r.top);if(Math.Abs(r.top-a.Top)<20)app.Pref.Y=a.Top;}Clamp();}
@@ -99,16 +110,16 @@ public sealed class Pet : Window {
         var p=app.Pref;Topmost=p.AlwaysTop;Motion.Enable(IsVisible&&!folded&&paper.Visibility!=Visibility.Visible);if(p.HideFullscreen)visibilityMonitor.Start();else{visibilityMonitor.Stop();if(wasFull){wasFull=false;Show();}}
         var now=DateTime.Now;var remaining=now.Date.AddMinutes(p.End)-now;
         string study=app.Pair?.StudyLine??(p.Focus.HasValue?"집중 "+(int)(DateTimeOffset.Now-p.Focus.Value).TotalMinutes+"분":"공부 대기");
-        if(app.Overlay!=null)app.Overlay.AnimationsEnabled=!p.Still&&p.Motion!="끄기";
         if(p.Mode=="공부"&&p.Focus.HasValue&&Workday.TodayFocus(p,DateTimeOffset.Now)>=p.Goal*60&&goalNotice!=now.Date){goalNotice=now.Date;strip.ToolTip="오늘 집중 목표를 달성했어요!";Motion.Celebrate();}
         if(p.Mode=="업무"&&remaining.TotalSeconds<=0&&lastWork?.TotalSeconds>0&&workNotice!=now.Date){workNotice=now.Date;strip.ToolTip="퇴근 시간이에요.";Motion.Celebrate();}
         lastWork=remaining;
         if(p.Pomodoro&&p.Focus.HasValue){var left=TimeSpan.FromMinutes(25)-(DateTimeOffset.Now-p.Focus.Value);
             if(left.TotalSeconds<=0){p.FocusSeconds=Workday.TodayFocus(p,p.Focus.Value.AddMinutes(25));p.FocusDay=DateTime.Now.ToString("yyyy-MM-dd");p.Focus=null;p.Pomodoro=false;app.Save();Motion.Cue("happy");study="집중 25분 완료";}
             else study="집중 "+left.ToString(@"mm\:ss");}
-        label.Text=folded?"🐾":p.Mode=="일반"?"호두  ·  가방":(p.Mode=="업무"?(remaining.TotalSeconds>0?"퇴근까지 "+remaining.ToString(@"hh\:mm\:ss"):"오늘 업무 종료"):study)+"  ·  가방";
+        strip.Visibility=!folded&&p.Mode=="일반"?Visibility.Collapsed:Visibility.Visible;
+        label.Text=folded?"호두":p.Mode=="일반"?"호두  ·  가방":(p.Mode=="업무"?(remaining.TotalSeconds>0?"퇴근까지 "+remaining.ToString(@"hh\:mm\:ss"):"오늘 업무 종료"):study)+"  ·  가방";
     }
-    public async Task Animate(bool flight,bool zipped=false){
+    public async Task Animate(bool flight,bool zipped=false,Point? origin=null){
         int id=++serial;Motion.Enable(false);paper.Visibility=Visibility.Hidden;if(app.Pref.Still||app.Pref.Motion=="끄기"||!IsVisible||folded)return;
         paper.Width=flight?15:13;paper.Height=flight?12:9;paper.Background=zipped?Ui.Apricot:Brushes.White;
         paper.BorderThickness=new(flight?0:1);paper.Background=flight?Brushes.Transparent:zipped?Ui.Apricot:Brushes.White;
@@ -117,12 +128,13 @@ public sealed class Pet : Window {
             var wings=new Grid();wings.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M0,0 L15,5 5,7 Z"),Fill=Brushes.White});
             wings.Children.Add(new System.Windows.Shapes.Path{Data=Geometry.Parse("M1,12 L15,5 5,7 Z"),Fill=Ui.Apricot});paper.Child=wings;
         }else paper.Child=zipped?zipLine:new TextBlock{Text="≡",FontSize=5,HorizontalAlignment=HorizontalAlignment.Center};paper.Visibility=Visibility.Visible;
+        var from=origin??new Point(8,22);
         var watch=System.Diagnostics.Stopwatch.StartNew();
         while(id==serial&&IsVisible){double t=watch.Elapsed.TotalSeconds;double x,y;
             if(flight){double u=Math.Min(1,t/1.25);x=64-75*u;y=68-55*u-10*Math.Sin(Math.PI*u);if(u>=1)break;}
-            else if(t<.62){double u=t/.62;x=8+40*u;y=22+17*u;}else if(t<1){x=48;y=39;}else if(t<1.7){double u=(t-1)/.7;x=48+16.6*u;y=39+25.5*u-7*Math.Sin(u*Math.PI);}else{double u=Math.Min(1,(t-1.7)/.42);x=64.6;y=64.5+12*u;if(u>=1)break;}
+            else if(t<.62){double u=t/.62;x=from.X+(48-from.X)*u;y=from.Y+(39-from.Y)*u-3*Math.Sin(Math.PI*u);}else if(t<1){x=48;y=39;}else if(t<1.7){double u=(t-1)/.7;x=48+16.6*u;y=39+25.5*u-7*Math.Sin(u*Math.PI);}else{double u=Math.Min(1,(t-1.7)/.42);x=64.6;y=64.5+12*u;if(u>=1)break;}
             tilt.Angle=flight?-Math.Sin(Math.Min(1,t/1.25)*Math.PI):1.5*Math.Sin(t*3);if(zipped&&t>1.5)zipLine.Text="━━ ZIP";move.X=x-6;move.Y=y-4;await Task.Delay(25);
         }
-        if(id==serial){paper.Visibility=Visibility.Hidden;tilt.Angle=0;Motion.Enable(IsVisible&&!folded);if(flight)Motion.Cue("happy");}
+        if(id==serial){paper.Visibility=Visibility.Hidden;tilt.Angle=0;Motion.Enable(IsVisible&&!folded);if(flight){Motion.Cue("happy");if(app.Pref.Sound)System.Media.SystemSounds.Asterisk.Play();}}
     }
 }

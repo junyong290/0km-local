@@ -20,6 +20,8 @@ def png_data(im):
 
 class Vault:
     def __init__(self,root,mode,data,save):
+        from appearance import apply_theme
+        apply_theme(root)
         self.root,self.data,self.save=root,data,save
         root.title("0km MATE · 내 보관함");root.geometry("670x605")
         self.tabs=ttk.Notebook(root);self.tabs.pack(fill="both",expand=True,padx=16,pady=16)
@@ -29,22 +31,22 @@ class Vault:
     def profiles(self,p):
         d=self.data;profiles=d["profiles"];top=ttk.Frame(p);top.pack(fill="x")
         name=tk.StringVar(value=d["active"]);combo=ttk.Combobox(top,textvariable=name,values=list(profiles),state="readonly",width=16);combo.pack(side="left")
-        tree=ttk.Treeview(p,columns=("value",),height=14);tree.heading("#0",text="항목");tree.heading("value",text="저장한 값");tree.column("#0",width=130);tree.pack(fill="both",expand=True,pady=10)
+        tree=ttk.Treeview(p,columns=("value",),height=8);tree.heading("#0",text="항목");tree.heading("value",text="저장한 값");tree.column("#0",width=130);tree.pack(fill="both",expand=True,pady=10)
         reveal=tk.BooleanVar()
         def refresh(*_):
             tree.delete(*tree.get_children());combo["values"]=list(profiles)
             for k,v in profiles.get(name.get(),{}).items():tree.insert("","end",iid=k,text=k,values=(v if reveal.get() else "••••••",))
-        def select(*_):d["active"]=name.get();self.save(d);reveal.set(False);refresh()
+        def select(*_):d["active"]=name.get();self.save(d);reveal.set(False);val.configure(show="•");val.delete(0,"end");refresh()
         combo.bind("<<ComboboxSelected>>",select)
-        def new():
+        def new(duplicate=False):
             n=simpledialog.askstring("새 프로필","프로필 이름 (예: 학교 · SSAFY, 취업, 회사)")
-            if n and n.strip() and n.strip() not in profiles:profiles[n.strip()]={};name.set(n.strip());select()
+            if n and n.strip() and n.strip() not in profiles:profiles[n.strip()]=dict(profiles[name.get()]) if duplicate else {};name.set(n.strip());select()
         def delete():
             if name.get() in profiles and messagebox.askyesno("삭제",name.get()+" 프로필을 삭제할까요?"):
                 del profiles[name.get()]
                 if not profiles:profiles["개인"]={}
                 name.set(next(iter(profiles)));select()
-        for title,fn in [("새 프로필",new),("프로필 삭제",delete)]:ttk.Button(top,text=title,command=fn).pack(side="left",padx=3)
+        for title,fn in [("새 프로필",new),("복제",lambda:new(True)),("프로필 삭제",delete)]:ttk.Button(top,text=title,command=fn).pack(side="left",padx=3)
         key=ttk.Combobox(p,values=[k for k in ALIASES if k!=SIGN]);key.set("이름");key.pack(fill="x")
         val=ttk.Entry(p,show="•");val.pack(fill="x",pady=4)
         def picked(*_):

@@ -4,6 +4,7 @@ namespace Hodu;
 
 // Localized inverse warps keep the portrait's transparent silhouette and painted features.
 public sealed class HoduMotion {
+    static readonly (double,double)[] Eyes=[(.431,.258),(.577,.302)];
     readonly Image image;
     readonly BitmapSource portrait;
     readonly byte[] pixels;
@@ -68,7 +69,7 @@ public sealed class HoduMotion {
         for(int y=1;y<n-1;y++)for(int x=1;x<n-1;x++){
             double u=(double)x/n,v=(double)y/n,dx=0,dy=0;
             if(key=="blink"||key=="look"){
-                foreach(var (cx,cy) in new[]{(.431,.258),(.577,.302)}){
+                foreach(var (cx,cy) in Eyes){
                     double b=Bell(u,v,cx,cy,.040,.039);
                     if(key=="look")dx-=a*.004*b;
                     else if(b>0){
@@ -82,7 +83,7 @@ public sealed class HoduMotion {
                 double b=Math.Clamp((.59-v)/.14,0,1);double rad=a*(pref.Motion=="활발하게"?1.35:1)*(key=="look"?.012:.028)*b;
                 dx+=(v-.48)*rad;dy-=(u-.49)*rad;
             }
-            if(key=="ear")dy-=a*.012*(Bell(u,v,.296,.227,.12,.16)+Bell(u,v,.703,.339,.12,.16));
+            if(key is "ear" or "look")dy-=a*(key=="look"?.003:.012)*(Bell(u,v,.296,.227,.12,.16)+Bell(u,v,.703,.339,.12,.16));
             if(key=="tail")dx+=a*.016*Bell(u,v,.20,.831,.10,.14);
             if(dx==0&&dy==0)continue;
             double sx=Math.Clamp(x+dx*n,0,n-1.001),sy=Math.Clamp(y+dy*n,0,n-1.001);

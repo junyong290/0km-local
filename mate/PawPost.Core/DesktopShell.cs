@@ -4,21 +4,6 @@ using System.Text;
 
 namespace PawPost.Core;
 
-public enum ShellPage { Home, Send, History, Recipients, Mail, Drive, Privacy, Preferences }
-public static class ShellNavigation
-{
-    public static readonly (ShellPage Page,string Label)[] Items =
-    [(ShellPage.Home,"홈"),(ShellPage.Send,"파일 보내기 · 꾸러미"),(ShellPage.History,"전송 기록"),
-     (ShellPage.Recipients,"받는 사람"),(ShellPage.Mail,"메일 설정"),(ShellPage.Drive,"Google Drive · 큰 파일"),
-     (ShellPage.Privacy,"내 계정 · 기록 관리"),(ShellPage.Preferences,"고양이 · 프로그램 설정")];
-}
-public record DesktopPreferences(bool AutoSendOwnMail=false,bool StartAtLogin=false,bool CloseNoticeSeen=false,
-    bool AnimationsEnabled=true,int TriggerWidth=240)
-{
-    // Keep malformed/legacy values within the small existing entry probe, never the whole screen.
-    public int EffectiveTriggerWidth=>TriggerWidth is 160 or 240 or 320?TriggerWidth:240;
-}
-
 /// Local activation carries only a fixed verb, never files, passwords or a send command.
 public sealed class InstanceActivation : IDisposable
 {

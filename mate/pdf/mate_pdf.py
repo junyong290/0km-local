@@ -279,6 +279,8 @@ if __name__ == "__main__":
     from vault import Vault, migrate
     from workbench import Workbench
     root=tk.Tk()
+    from appearance import apply_theme
+    apply_theme(root)
     try:
         mode=sys.argv[1]
         if mode!="view":

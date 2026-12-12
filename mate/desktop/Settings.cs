@@ -3,9 +3,9 @@ namespace Hodu;
 public sealed class Settings:Window {
     readonly MateApp app;readonly TextBlock feedback;readonly TabControl tabs=new();bool busy;
     public Settings(MateApp app,int tab=0){
-        this.app=app;Ui.Style(this,"0km MATE · 설정",680,645);var layout=new DockPanel{Margin=new(18)};Content=layout;
+        this.app=app;Ui.Style(this,"0km MATE · 설정",770,650);var layout=new DockPanel{Margin=new(18)};Content=layout;
         var foot=new StackPanel();DockPanel.SetDock(foot,Dock.Bottom);layout.Children.Add(foot);feedback=Ui.Text(foot,"");Ui.Button(foot,"닫기",Close);
-        tabs.TabStripPlacement=Dock.Left;layout.Children.Add(tabs);MailTab();Appearance();StudyTab();WebTab();Welcome();tabs.SelectedIndex=tab;Closing+=(_,e)=>{if(busy)e.Cancel=true;};
+        tabs.TabStripPlacement=Dock.Left;layout.Children.Add(tabs);MailTab();Appearance();StudyTab();WebTab();Welcome();Home();Documents();Records();var home=tabs.Items[5];tabs.Items.RemoveAt(5);tabs.Items.Insert(0,home);tabs.SelectedIndex=tab==5?0:tab<5?tab+1:tab;Closing+=(_,e)=>{if(busy)e.Cancel=true;};
     }
     StackPanel Page(string name){var p=new StackPanel{Margin=new(15)};tabs.Items.Add(new TabItem{Header=name,Content=new ScrollViewer{Content=p,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});return p;}
     static TextBox Field(Panel p,string title,string value){Ui.Text(p,title,12);var b=new TextBox{Text=value,Padding=new(7),MinWidth=70};p.Children.Add(b);return b;}
@@ -46,8 +46,13 @@ public sealed class Settings:Window {
         Toggle("효과음",v.Sound,x=>v.Sound=x);Toggle("항상 위에 표시",v.AlwaysTop,x=>v.AlwaysTop=x);Toggle("투명 영역 클릭 통과",v.ClickThrough,x=>v.ClickThrough=x);
         Toggle("전체화면에서 자동 숨기기",v.HideFullscreen,x=>v.HideFullscreen=x);Toggle("화면 가장자리 정렬",v.SnapEdges,x=>v.SnapEdges=x);
     }
-    void Welcome(){var p=Page("시작 안내");Ui.Text(p,"호두에게 첫 우편 건네기",23);Ui.Text(p,"파일을 호두에게 놓으면 가방이 열려요. 화면 위쪽 중앙에 1초간 들고 있으면 고양이 발이 받아 줘요.");
-        Ui.Button(p,"파일 골라 체험",()=>{Close();Ui.Pick(app);},true);Ui.Button(p,"내 메일 연결",()=>tabs.SelectedIndex=0);Ui.Button(p,"내 정보 등록",()=>app.Documents("profiles"));Ui.Button(p,"내 서명 등록",()=>app.Documents("signatures"));Ui.Button(p,"사용 시작",Close);}
+    void Home(){var p=Page("홈");Ui.Text(p,"호두의 우편함",27);Ui.Text(p,$"보관한 파일 {app.Pref.Shelf.Count}개   ·   보낸 우편 {app.Jobs.Jobs.Count(j=>j.State==JobState.Sent)}건");
+        Ui.Button(p,"파일 보내기",()=>{Close();Ui.Pick(app);},true);Ui.Button(p,"AI 서류 작성",()=>{Close();Ui.Pick(app,true);});Ui.Text(p,"연결 상태",18);Ui.Text(p,(app.Pref.Account.Connected?"내 메일 연결됨":"내 메일 연결 필요")+"   ·   "+(app.Delivery.Drive.GetConnection().Connected?"Drive 연결됨":"Drive 미연결"));
+        Ui.Text(p,"0km MATE 4.1.0   ·   Windows x64",12);}
+    void Documents(){var p=Page("내 정보 · 서명");Ui.Text(p,"문서에 쓸 내 정보",24);Ui.Text(p,"신청서에 사용할 프로필과 본인 서명을 이 PC에 보관해요.");Ui.Button(p,"프로필 관리",()=>app.Documents("profiles"),true);Ui.Button(p,"서명 관리",()=>app.Documents("signatures"));Ui.Button(p,"저장 양식 관리",()=>app.Documents("templates"));}
+    void Records(){var p=Page("가방 · 기록");Ui.Text(p,"우편 가방과 전송 기록",24);Ui.Button(p,"우편 가방",()=>app.Shelf.Show(),true);Ui.Button(p,"보낸 기록",app.History);}
+    void Welcome(){var p=Page("시작 안내");Ui.Text(p,"호두에게 첫 우편 건네기",23);Ui.Text(p,"탐색기 파일을 호두에게 놓아 보세요. 호두가 가방에 담으면 보낼 방법을 고를 수 있어요.");
+        Ui.Button(p,"연습 우편 건네기",async()=>{Close();await app.Pet.Animate(false);MessageBox.Show("연습 우편을 담았어요. 실제 파일을 보내려면 호두를 클릭하고 파일 보내기를 선택하세요.","첫 우편 체험");},true);Ui.Button(p,"내 메일 연결",()=>tabs.SelectedIndex=1);Ui.Button(p,"내 정보 등록",()=>app.Documents("profiles"));Ui.Button(p,"내 서명 등록",()=>app.Documents("signatures"));Ui.Button(p,"사용 시작",Close);}
     void StudyTab(){
         var p=Page("공부 · 업무");var prefs=app.Pref;Ui.Text(p,"바탕화면 한 줄",22);var mode=new ComboBox{ItemsSource=new[]{"공부","업무","일반"},SelectedItem=prefs.Mode};p.Children.Add(mode);
         var goal=Field(p,"오늘 집중 목표 (분)",prefs.Goal.ToString());

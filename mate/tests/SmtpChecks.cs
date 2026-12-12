@@ -109,60 +109,7 @@ static class Program
             return;
         }
         root=Path.Combine(Path.GetTempPath(),"PawPost-tests-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(root);
-        await Check("Detection width remains bounded, preserves dwell and migrates old preferences",()=>
-        {
-            var old=JsonSerializer.Deserialize<DesktopPreferences>("{\"AutoSendOwnMail\":true}",Disk.Json)!;
-            Assert(old.AutoSendOwnMail&&old.AnimationsEnabled&&old.EffectiveTriggerWidth==240,"legacy settings changed defaults");
-            var session=new CatDragSession();session.SetTriggerWidth(160);session.Observe(true,100,40,0);session.Observe(true,100,40,2);Assert(!session.Activated,"narrow trigger too wide");
-            session.SetTriggerWidth(320);session.Observe(true,150,40,3);Assert(!session.TryDrop(true,150,40,3.9),"width setting skipped dwell");session.Observe(true,150,40,4.1);Assert(session.Activated,"wide trigger missing");
-            session.SetTriggerWidth(99999);Assert(!session.Activated,"changed preference retained ready state");session.Observe(true,170,40,5);session.Observe(true,170,40,7);Assert(!session.Activated,"invalid setting enlarged trigger");return Task.CompletedTask;
-        });
-        await Check("Dwell exact boundary, early release, leave/reenter, non-file cancellation and one accepted drop",()=>
-        {
-            var gate=new DwellGate();gate.Observe(true,true,10);
-            Assert(!gate.Observe(true,true,10.999)&&!gate.Ready,"triggered before one second");
-            Assert(!gate.TryDrop(true,true,10.999),"early release accepted");
-            Assert(gate.Observe(true,true,11)&&gate.Ready,"one-second threshold missed");
-            Assert(gate.TryDrop(true,true,11.01)&&!gate.TryDrop(true,true,11.02),"drop not single use");
-            gate.Reset();gate.Observe(true,true,20);gate.Observe(true,false,20.8);gate.Observe(true,true,20.9);
-            Assert(!gate.Ready&&!gate.Observe(true,true,21.8),"dwell accumulated across leave");
-            Assert(gate.Observe(true,true,21.901),"fresh dwell did not activate");gate.Observe(false,true,22);
-            Assert(!gate.Ready&&!gate.TryDrop(false,true,24),"non-file or canceled drag accepted");return Task.CompletedTask;
-        });
-        await Check("Tracking lags, converges, reverses smoothly and ignores subpixel jitter",()=>
-        {
-            var p=new PawTracking();p.Aim(820,120);p.Step(1.0/60);
-            Assert(p.X>520&&p.X<535,"target snapped instead of easing");
-            for(int i=0;i<60;i++)p.Step(1.0/60);Assert(Math.Abs(p.X-820)<.1,"tracking did not converge");
-            p.Aim(220,62);double before=p.X;p.Step(1.0/60);Assert(p.X<before&&p.X>before-25,"direction reversal jumped");
-            for(int i=0;i<90;i++)p.Step(1.0/60);Assert(Math.Abs(p.X-220)<.1,"left tracking failed");
-            p.Reset();p.Aim(520.2,90.2);for(int i=0;i<60;i++)p.Step(1.0/60);Assert(p.X==520&&p.Y==90,"subpixel jitter moved paw");return Task.CompletedTask;
-        });
-        await Check("Tracking is frame-rate independent, bounded during shaking and safe after a stall",()=>
-        {
-            double At(int fps){var p=new PawTracking();p.Aim(760,160);for(int i=0;i<fps;i++)p.Step(1.0/fps);return p.X;}
-            Assert(Math.Abs(At(30)-At(144))<.0001,"refresh rate changes motion");
-            var p=new PawTracking();for(int i=0;i<500;i++){p.Aim(i%8<4?900:-900,i%11<5?400:-400);double old=p.X;p.Step(1.0/60);Assert(p.X>=120&&p.X<=920&&p.Y>=62&&p.Y<=216&&Math.Abs(p.Angle)<=3.5&&Math.Abs(p.X-old)<50,"unstable rapid tracking");}
-            p.Step(30);Assert(double.IsFinite(p.X)&&double.IsFinite(p.Angle),"stall produced invalid motion");return Task.CompletedTask;
-        });
-        await Check("Small dwell unlocks wide follow; reach hysteresis and return preserve readiness",()=>
-        {
-            var s=new CatDragSession();s.Observe(true,250,50,0);s.Observe(true,250,50,3);Assert(!s.Activated,"outer range woke cat");
-            s.Observe(true,0,50,4);s.Observe(true,0,50,4.999);Assert(!s.Activated,"early activation");Assert(s.Observe(true,0,50,5),"one second missed");
-            s.Observe(true,290,150,5.1);Assert(s.CanDrop,"wide tracking lost activation");
-            s.Observe(true,420,150,5.2);Assert(s.Mode==CatDragMode.Reaching&&!s.CanDrop,"outer range did not reach");
-            s.Observe(true,390,150,5.3);Assert(s.Mode==CatDragMode.Reaching,"boundary flutter");
-            s.Observe(true,370,150,5.4);Assert(s.CanDrop,"return required a fresh dwell");return Task.CompletedTask;
-        });
-        await Check("Outer exit/cancel resets activation; reaching cannot send; wide drop consumed once",()=>
-        {
-            var s=new CatDragSession();s.Observe(true,0,50,0);s.Observe(true,0,50,1);s.Observe(true,430,90,1.1);
-            Assert(!s.TryDrop(true,430,90,1.2),"reach drop accepted");s.Observe(true,461,90,1.3);Assert(!s.Activated,"outer exit remained active");
-            s.Observe(true,0,50,2);Assert(!s.TryDrop(true,0,50,2.9),"exit retained dwell");s.Observe(true,0,50,3);
-            Assert(s.TryDrop(true,290,160,3.1)&&!s.TryDrop(true,290,160,3.2),"wide drop not single use");
-            s.Reset();s.Observe(true,0,50,4);s.Observe(false,0,50,5);Assert(!s.Activated,"cancel activated cat");return Task.CompletedTask;
-        });
-        string file=Path.Combine(root,"고양이 테스트.txt");await File.WriteAllTextAsync(file,"PawPost original data\n한글 첨부파일 확인");var original=await File.ReadAllBytesAsync(file);
+        string file=Path.Combine(root,"호두 테스트.txt");await File.WriteAllTextAsync(file,"PawPost original data\n한글 첨부파일 확인");var original=await File.ReadAllBytesAsync(file);
         await using var server=new TestSmtp();var a=Account(server.Port);
         await Check("Loopback TLS handshake",async()=>{using var c=TestClient();await c.ConnectAsync(a.Host,a.Port,MailKit.Security.SecureSocketOptions.SslOnConnect);await c.DisconnectAsync(true);});
         await Check("SMTP TLS success, original preserved, real MIME attachment, durable journal, duplicate suppression",async()=>

@@ -179,9 +179,9 @@ public sealed class MailService(JobStore store,ISecretStore secrets,Func<SmtpCli
         try
         {
             message.From.Add(MailboxAddress.Parse(j.Account.Sender));message.To.Add(MailboxAddress.Parse(j.Account.Recipient));
-            message.Subject="[0km MATE] "+(j.Files.Count==1?j.Files[0].Name:$"고양이가 가져온 파일 {j.Files.Count}개");
+            message.Subject="[0km MATE] "+(j.Files.Count==1?j.Files[0].Name:$"호두가 가져온 파일 {j.Files.Count}개");
             message.MessageId=j.MessageId;message.Date=j.Created;
-            string body="고양이가 파일을 가져왔어요.\r\n원본 파일은 컴퓨터에 그대로 보관되어 있습니다.\r\n";
+            string body="호두가 파일을 가져왔어요.\r\n원본 파일은 컴퓨터에 그대로 보관되어 있습니다.\r\n";
             if(j.CloudLink is {} link)
             {
                 ValidateLink(link);

@@ -13,21 +13,24 @@ public sealed class Bag : Window {
     readonly TextBlock detail,status;readonly Button send,cancel,preview,save,edit,sign,remove,add,settings;
     readonly CheckBox link=new(){Content="내 Google Drive에 비공개 업로드하고 내 주소에 읽기 링크 보내기",Margin=new(0,8,0,8)};
     PackageDraft? draft;int version;CancellationTokenSource? prepare,grace;bool sending,editing,requiresLink,closed;
+    public bool ClosedAlready=>closed;
     public bool Locked=>sending||editing;
     public Bag(MateApp app){
-        this.app=app;Ui.Style(this,"0km MATE · 호두의 파일 가방",480,650);Content=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};Ui.Text(body,"0km MATE   /   항공 우편",12);Ui.Text(body,"호두의 파일 가방",26);
-        status=Ui.Text(body,"보낼 파일을 선택하거나 호두에게 놓아 주세요.");body.Children.Add(list);
-        var tools=new WrapPanel();body.Children.Add(tools);
+        this.app=app;Ui.Style(this,"0km MATE · 호두의 파일 가방",450,565);Content=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};Ui.Text(body,"호두의 항공 우편",13);Ui.Text(body,"보낼 우편 확인",26);
+        status=Ui.Text(body,"보낼 파일을 선택하거나 호두에게 놓아 주세요.");var fileDetails=new Expander{Header="파일별 작업",IsExpanded=false,Margin=new(0,9,0,9)};
+        var filePanel=new StackPanel();fileDetails.Content=filePanel;filePanel.Children.Add(list);
+        var actions=new WrapPanel();body.Children.Add(actions);
+        var tools=new WrapPanel();filePanel.Children.Add(tools);
         add=Ui.Button(tools,"파일 추가",()=>Ui.Pick(app));remove=Ui.Button(tools,"선택 빼기",()=>{if(list.SelectedIndex>=0){var p=sources[list.SelectedIndex];sources.RemoveAt(list.SelectedIndex);edits.Remove(p);_=Prepare();}});
-        edit=Ui.Button(tools,"AI로 서류 작성하기",()=>_=Edit(false));sign=Ui.Button(tools,"본인 서명 넣기",()=>_=Edit(true));
+        edit=Ui.Button(actions,"AI로 서류 작성하기",()=>_=Edit(false));sign=Ui.Button(tools,"본인 서명 넣기",()=>_=Edit(true));
         Ui.Button(tools,"선택 파일 원본 사용",()=>{if(!Locked&&list.SelectedIndex>=0){edits.Remove(sources[list.SelectedIndex]);_=Prepare();}});
-        Ui.Button(tools,"가방에 보관하기",()=>{_=Hold();});
+        Ui.Button(actions,"가방에 보관하기",()=>{_=Hold();});
         Ui.Button(tools,"선택한 파일만 준비",()=>{int i=list.SelectedIndex;if(Locked||i<0)return;var chosen=sources[i];sources.Clear();sources.Add(chosen);_=Prepare();});
         detail=Ui.Text(body,"");body.Children.Add(link);link.Visibility=Visibility.Collapsed;link.Click+=(_,_)=>{InvalidateApproval();RefreshPlan();};
         var review=new WrapPanel();body.Children.Add(review);preview=Ui.Button(review,"결과물 확인",()=>_=Preview());save=Ui.Button(review,"PC에 저장",()=>_=Export());
-        settings=Ui.Button(review,"메일 · 저장소 설정",app.Settings);
+        settings=Ui.Button(review,"메일 · 저장소 설정",()=>app.Settings(0));body.Children.Add(fileDetails);
         send=Ui.Button(body,"내 메일로 보내기",()=>_=Send(),true);cancel=Ui.Button(body,"전송 취소",()=>{InvalidateApproval();status.Text="전송을 취소했어요.";RefreshPlan();});
-        AllowDrop=true;Drop+=(_,e)=>{if(e.Data.GetData(DataFormats.FileDrop) is string[] f)Add(f);else MessageBox.Show("탐색기에 저장한 일반 파일을 놓아 주세요.");};
+
         Closing+=(_,e)=>{if(Locked){e.Cancel=true;return;}closed=true;InvalidateApproval();prepare?.Cancel();draft?.Dispose();CleanupEdits();};
         list.SelectionChanged+=(_,_)=>{if(send!=null)RefreshPlan();};RefreshPlan();
         if(app.Pref.Pending.Length>0){var pending=app.Pref.Pending.ToArray();var recover=Ui.Button(body,"이전 작업 원본 다시 열기",()=>Add(pending));recover.Click+=(_,_)=>recover.Visibility=Visibility.Collapsed;}
@@ -37,21 +40,26 @@ public sealed class Bag : Window {
     async Task Hold(){if(Locked||draft==null)return;InvalidateApproval();editing=true;RefreshPlan();try{await app.Shelf.Hold(sources.Select(p=>edits.GetValueOrDefault(p,p)).ToArray());app.Pref.Pending=[];app.Save();editing=false;Close();}
         catch(Exception ex){Ui.Error(ex);}finally{editing=false;if(!closed)RefreshPlan();}}
     static string Hash(string p){using var f=File.OpenRead(p);return Convert.ToHexString(SHA256.HashData(f));}
-    public void Add(string[] paths,bool quick=false){
-        if(Locked){MessageBox.Show("현재 작업이 끝난 뒤 추가해 주세요.");return;}
+    void Add(string[] paths)=>_=Receive(paths,null);
+    public async Task<bool> Receive(string[] paths,Point? origin){
+        if(Locked){MessageBox.Show("현재 작업이 끝난 뒤 추가해 주세요.");return false;}
         try{
             foreach(var p in paths){if(!Path.IsPathFullyQualified(p)||!File.Exists(p)||Path.GetExtension(p).ToLowerInvariant() is ".lnk" or ".url" or ".website" ||(File.GetAttributes(p)&(FileAttributes.ReparsePoint|FileAttributes.Directory|FileAttributes.Offline))!=0)throw new UserError("PC에 저장된 일반 파일을 선택해 주세요. 폴더·링크·온라인 전용 파일은 지원하지 않아요.");}
-            if(sources.Count>0&&paths.Any(p=>!sources.Contains(p,StringComparer.OrdinalIgnoreCase))&&MessageBox.Show("현재 가방에 파일을 추가할까요?","호두의 가방",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+            if(sources.Count>0&&paths.Any(p=>!sources.Contains(p,StringComparer.OrdinalIgnoreCase))&&MessageBox.Show("현재 가방에 파일을 추가할까요?","호두의 가방",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return false;
             foreach(var p in paths)if(!sources.Contains(p,StringComparer.OrdinalIgnoreCase))sources.Add(p);
-            if(!quick)_=app.Pet.Animate(false,false);_=Prepare();
-        }catch(Exception e){Ui.Error(e);}
+            var expected=version+1;
+            await Prepare();
+            if(closed||version!=expected||draft==null)return false;
+            if(origin.HasValue)await app.Pet.Animate(false,draft.IsZip,origin);
+            return !closed&&version==expected&&draft!=null;
+        }catch(Exception e){Ui.Error(e);return false;}
     }
     public void InvalidateApproval(){grace?.Cancel();}
     async Task Prepare(){
         int rev=++version;InvalidateApproval();prepare?.Cancel();var tokenSource=new CancellationTokenSource();prepare=tokenSource;var ct=tokenSource.Token;
         draft?.Dispose();draft=null;requiresLink=false;link.IsChecked=false;
         app.Pref.Pending=sources.ToArray();app.Save();var paths=sources.ToArray();var outputs=paths.Select(p=>edits.GetValueOrDefault(p,p)).ToArray();list.ItemsSource=outputs.Select(Path.GetFileName).ToArray();list.SelectedIndex=paths.Length-1;originalHashes.Clear();
-        status.Text=paths.Length>1?"ZIP으로 묶고 있어요…":paths.Length==1?"가방에 담고 있어요…":"가방이 비었어요.";RefreshPlan();
+        status.Text=paths.Length>1?"ZIP 압축 중 · 완료하면 실제 크기를 표시해요…":paths.Length==1?"가방에 담고 있어요…":"가방이 비었어요.";RefreshPlan();
         try{if(paths.Length==0)return;
             var hashes=await Task.Run(()=>paths.ToDictionary(p=>p,Hash,StringComparer.OrdinalIgnoreCase),ct);
             if(rev!=version||closed)return;
@@ -61,7 +69,7 @@ public sealed class Bag : Window {
             draft=fresh;if(fresh.IsZip)fresh.AttachmentName="호두의 우편.zip";
             foreach(var pair in hashes)originalHashes[pair.Key]=pair.Value;
             status.Text=fresh.IsZip?"ZIP 꾸러미를 닫았어요. 보낼 내용을 확인해 주세요.":"파일을 가방에 담았어요. 원본 또는 작성할 PDF를 선택하세요.";
-            if(fresh.IsZip)_=app.Pet.Animate(false,true);RefreshPlan();
+            RefreshPlan();
         }catch(OperationCanceledException){}catch(Exception e){if(!closed&&rev==version)status.Text=MailService.Explain(e);}
         finally{if(prepare==tokenSource)prepare=null;tokenSource.Dispose();}
     }
@@ -71,18 +79,19 @@ public sealed class Bag : Window {
         link.Visibility=large?Visibility.Visible:Visibility.Collapsed;
         detail.Text=draft==null?"":$"{draft.Contents.Count}개 파일 · {draft.AttachmentName}  ·  {Sizes.Format(draft.OriginalBytes)} → {Sizes.Format(draft.PackedBytes)}\n{string.Join("  ·  ",draft.Contents.Select(x=>x.Name))}\n받는 사람  {(a.Connected?a.Sender:"내 메일 연결 필요")}"+
           (large?"\n"+(app.Delivery.Drive.GetConnection().Connected?"Google Drive · 내 계정에만 읽기 공유. 직접 삭제할 때까지 보관됩니다.":"저장소 연결 필요 · 지금 PC에 저장할 수 있어요."):"");
-        send.IsEnabled=ready&&!waiting&&a.Connected&&(!large||(link.IsChecked==true&&app.Delivery.Drive.GetConnection().Connected));
+        send.Content=large?"비공개 링크 보내기":draft?.IsZip==true?"ZIP으로 묶어 보내기":edits.Count>0?"작성한 사본 보내기":"원본 보내기";
+        cancel.Visibility=waiting?Visibility.Visible:Visibility.Collapsed;send.IsEnabled=ready&&!waiting&&a.Connected&&(!large||(link.IsChecked==true&&app.Delivery.Drive.GetConnection().Connected));
         preview.IsEnabled=save.IsEnabled=ready&&!waiting;cancel.IsEnabled=waiting&&!sending;settings.IsEnabled=!Locked;
         bool pdf=list.SelectedIndex<sources.Count&&list.SelectedIndex>=0&&Path.GetExtension(sources[list.SelectedIndex]).Equals(".pdf",StringComparison.OrdinalIgnoreCase);edit.Visibility=sign.Visibility=pdf?Visibility.Visible:Visibility.Collapsed;edit.IsEnabled=sign.IsEnabled=ready&&pdf;add.IsEnabled=remove.IsEnabled=!Locked;link.IsEnabled=!Locked;
     }
-    async Task Edit(bool signed){
+    public async Task Edit(bool signed){
         int i=list.SelectedIndex;if(i<0||Path.GetExtension(sources[i]).ToLowerInvariant()!=".pdf"){MessageBox.Show("목록에서 작성할 PDF 한 개를 선택하세요.");return;}
         InvalidateApproval();var p=sources[i];int rev=version;editing=true;RefreshPlan();var dir=Path.Combine(EditDir,Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);
         var output=Path.Combine(dir,Path.GetFileNameWithoutExtension(p)+(signed?"_서명본":"_작성본")+".pdf");
         try{var before=await Task.Run(()=>Hash(p));app.Pet.Motion.Cue("analyze");var result=await Pdf(signed?"sign":"fill",p,output);if(result==0&&rev==version&&File.Exists(output)){edits[p]=output;editedFrom[p]=before;await Prepare();}}
         catch(Exception ex){Ui.Error(ex);}finally{editing=false;RefreshPlan();}
     }
-    static async Task<int> Pdf(params string[] args){
+    internal static async Task<int> Pdf(params string[] args){
         var start=new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"pdf","MatePdf.exe")){UseShellExecute=false};
         foreach(var arg in args)start.ArgumentList.Add(arg);using var proc=Process.Start(start)??throw new IOException("PDF 도구를 열 수 없어요.");await proc.WaitForExitAsync();return proc.ExitCode;
     }
@@ -114,7 +123,7 @@ public sealed class Bag : Window {
             if(failed!=null&&!useLink&&failed.Files.SingleOrDefault()?.Sha256==d.PayloadSha256){await app.Mail.RetryAsync(failed);sent=failed;}
             else sent=await app.Delivery.SendAsync(d,a,useLink?new(a.Recipient,d.PayloadSha256):null);
             if(sent.State!=JobState.Sent){app.Pet.Motion.Cue("head");status.Text=sent.Detail;return;}
-            status.Text="발송 접수 완료 · "+a.Sender;_=app.Pet.Animate(true);app.Pref.Pending=[];app.Save();draft=null;d.Dispose();sources.Clear();edits.Clear();list.ItemsSource=null;
+            status.Text="발송 접수 완료 · 메일 서버가 우편을 받았어요.";_=app.Pet.Animate(true);app.Pref.Pending=[];app.Save();draft=null;d.Dispose();sources.Clear();edits.Clear();list.ItemsSource=null;
         }catch(OperationCanceledException){}catch(Exception e){status.Text=MailService.Explain(e);}
         finally{sending=false;if(grace==wait)grace=null;wait.Dispose();if(!closed)RefreshPlan();}
     }

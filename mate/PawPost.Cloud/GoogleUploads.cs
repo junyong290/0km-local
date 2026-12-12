@@ -105,7 +105,7 @@ public sealed partial class GoogleDriveService
                         byte[] chunk = new byte[count];
                         file.Position = offset;
                         await file.ReadExactlyAsync(chunk, ct).ConfigureAwait(false);
-                        progress?.Report(new(CloudPhase.Uploading, "고양이가 Drive로 꾸러미를 올리고 있어요", offset, size));
+                        progress?.Report(new(CloudPhase.Uploading, "호두가 Drive로 꾸러미를 올리고 있어요", offset, size));
                         response = await SendAuthorizedAsync(() => ChunkRequest(session, chunk, offset, size), ct, retry: false).ConfigureAwait(false);
                     }
                 }
@@ -134,7 +134,7 @@ public sealed partial class GoogleDriveService
                             throw new UserError("Google Drive가 업로드 진행을 확인하지 못했습니다. 잠시 뒤 재시도해 주세요.");
                         if (next > job.ConfirmedBytes) { stalled = 0; recoveries = 0; }
                         job.ConfirmedBytes = next; SaveCheckpoint(job);
-                        progress?.Report(new(CloudPhase.Uploading, "고양이가 Drive로 꾸러미를 올리고 있어요", next, size));
+                        progress?.Report(new(CloudPhase.Uploading, "호두가 Drive로 꾸러미를 올리고 있어요", next, size));
                         // A 308 with all bytes acknowledged still needs a final completion result.
                         probe = next == size;
                         if (probe && ++stalled > 3) throw new UserError("업로드 완료를 Google Drive에서 확인 중입니다. 잠시 뒤 재시도해 주세요.");

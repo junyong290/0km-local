@@ -68,24 +68,19 @@
  samples.forEach(b=>b.addEventListener('click',()=>{choice=b.dataset.sample;reset()}));sign.addEventListener('change',syncSign);
  q('.ht-info').addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;switch(b.dataset.action){case 'original':send();break;case 'copy':send(true);break;case 'pack-send':send();break;case 'fill':{const id=++serial;busy('신청서의 칸을 찾고 있어요.','표에서 이름, 소속, 본인 서명란을 확인해요.');setTimeout(()=>{if(id===serial){screen('fill');say('본인 서명란을 확인해 주세요.')}},reduced()?60:700);break}
  case 'hold':screen('held');break;
- case 'paw':if(phase!=='waiting'&&phase!=='busy'){reset();choice='doc';screen('paw');say('샘플 파일을 길게 눌러 주세요.')}break;
  case 'clock':if(phase!=='waiting'&&phase!=='busy'){reset();clockStart=Date.now();screen('clock');tickClock()}break;
  case 'clock-mode':workMode=!workMode;tickClock();break;case 'back':screen('choice');say('파일을 가방에 담았어요.');break;case 'cancel':serial++;screen(prior);say('전송을 취소했어요.');break;case 'reset':reset();break}});
  source.addEventListener('pointerdown',e=>{if(phase!=='idle'||e.button!==0)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};blocked=false;source.setPointerCapture(e.pointerId)});
- source.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){source.style.transform='translate('+dx+'px,'+dy+'px) scale(.8)';source.style.zIndex=10;stage.classList.toggle('hf-near',inside(e.clientX,e.clientY))}});
- function release(e){if(!drag||e.pointerId!==drag.id)return;const moved=drag.moved;drag=null;source.style.transform='';stage.classList.remove('hf-near');if(!moved)return;blocked=true;if(e.type==='pointerup'&&inside(e.clientX,e.clientY))accept(point(e))}
+ source.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>6)drag.moved=true;if(drag.moved){source.style.transform='translate('+dx+'px,'+dy+'px) scale(.8)';source.style.zIndex=10;const near=inside(e.clientX,e.clientY);stage.classList.toggle('hf-near',near);if(!reduced()){const at=point(e);turn(near?clamp(at.x*2-1,-1,1):0,near?clamp(at.y*2-1,-1,1):0)}}});
+ function release(e){if(!drag||e.pointerId!==drag.id)return;const moved=drag.moved;drag=null;source.style.transform='';stage.classList.remove('hf-near');turn();if(!moved)return;blocked=true;if(e.type==='pointerup'&&inside(e.clientX,e.clientY))accept(point(e))}
  for(const key of ['pointerup','pointercancel','lostpointercapture'])source.addEventListener(key,release);
  source.addEventListener('click',e=>{if(blocked&&e.detail){blocked=false;return}accept()});
  stage.addEventListener('pointerdown',e=>{if(['busy','waiting'].includes(phase)||e.button!==0)return;orbit={id:e.pointerId,x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId)});
  stage.addEventListener('pointermove',e=>{if(['busy','waiting'].includes(phase)||reduced())return;const r=stage.getBoundingClientRect();let x=clamp((e.clientX-r.left)/r.width*2-1,-1,1),y=clamp((e.clientY-r.top)/r.height*2-1,-1,1);if(orbit){x=clamp((e.clientX-orbit.x)/100,-1,1);y=clamp((e.clientY-orbit.y)/100,-1,1)}if(hoverFrame)cancelAnimationFrame(hoverFrame);hoverFrame=requestAnimationFrame(()=>{turn(x,y);hoverFrame=0})});
  function settle(){orbit=null;if(['busy','waiting'].includes(phase))return;const x=px,y=py,id=serial;tween(350,u=>turn(x*(1-u),y*(1-u)),id)}
  ['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(k=>stage.addEventListener(k,settle));
- let clockStart=0,workMode=false,pawTimer,armed=false;
+ let clockStart=0,workMode=false;
  function tickClock(){if(phase!=='clock')return;const sec=Math.floor((Date.now()-clockStart)/1000);q('.clock-read').textContent=workMode?'예상 근무 수익 '+(sec*4).toLocaleString()+'원 · 초당 4원 (샘플)':'집중 '+Math.floor(sec/60)+'분 '+sec%60+'초 · 목표 25분'}
  setInterval(()=>{if(!document.hidden)tickClock()},1000);
- const target=q('.paw-target'),paw=q('.demo-paw');
- target.onpointerdown=e=>{target.setPointerCapture(e.pointerId);armed=false;pawTimer=setTimeout(()=>{armed=true;paw.hidden=false;say('이제 놓으면 우편을 받아요.')},1000)};
- target.onpointerup=()=>{clearTimeout(pawTimer);paw.hidden=true;if(armed){armed=false;screen('choice');say('고양이 발이 받았어요. 보낼 파일을 확인하세요.')}};
- target.onpointercancel=()=>{clearTimeout(pawTimer);armed=false;paw.hidden=true};
  reset();
 })();

@@ -27,6 +27,8 @@ def ocr(page):
 
 class Workbench:
     def __init__(self,root,mode,src,output,core,data):
+        from appearance import apply_theme
+        apply_theme(root)
         self.root,self.mode,self.src,self.output,self.core=root,mode,src,output,core
         self.data=migrate(data);self.doc=pdf.open(src);core.validate(self.doc)
         self.done=False;self.page=0;self.zoom=1;self.items=[];self.selected=None;self.drag=None;self.photo=None;self.busy=False
@@ -109,7 +111,11 @@ class Workbench:
     def magnify(self,f):self.zoom=max(.5,min(self.zoom*f,3));self.render()
     def refresh(self):
         self.list.delete(0,"end")
-        for i in self.items:self.list.insert("end",f"{i['page']+1}쪽 · {i.get('key') or i.get('label','빈칸')} · {i.get('source','저장')}"+(" · 확인" if i.get("review") else ""))
+        for i in self.items:
+            key=i.get("key")
+            value=i.get("value",self.values().get(key,""))
+            state="서명 확인 필요" if key==SIGN else "확인 필요" if i.get("review") or not key else "채울 값 준비됨" if value else "프로필 값 없음"
+            self.list.insert("end",f"{i['page']+1}쪽 · {key or i.get('label') or '빈칸'} · {state}")
         if self.selected is not None and self.selected<len(self.items):self.list.selection_set(self.selected)
         self.render()
     def choose(self,idx):
@@ -180,7 +186,7 @@ class Workbench:
                     prev=self.data["templates"].get(self.digest,{})
                     self.data["templates"][self.digest]=dict(name=prev.get("name",Path(self.src).stem),maps=safe,profile=self.profile.get(),last=str(date.today()),star=prev.get("star",False));self.core.save_profile(self.data)
                 self.done=True;preview.destroy()
-            ttk.Button(preview,text="검토한 사본을 가방에 담기",command=accept).pack(before=preview.winfo_children()[0],fill="x")
+            ttk.Button(preview,text="검토한 사본을 가방에 담기",style="Accent.TButton",command=accept).pack(before=preview.winfo_children()[0],fill="x")
             self.root.wait_window(preview);view.doc.close()
             if self.done:self.close()
             else:Path(self.output).unlink(missing_ok=True)
