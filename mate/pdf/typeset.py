@@ -97,7 +97,7 @@ def decorate(page,rows,cells=()):
         size=ref.get("size",min(12,max(9,r.height*.48)))
         color=ref.get("color","#232329")
         if sum(bytes.fromhex(color[1:]))>500:color="#232329"
-        center=key==SIGN or (key in ("이름","학번","사번","생년월일","연락처","학과","학교") and row["source"]=="표")
+        center=key==SIGN or (key in ("이름","학번","사번","생년월일","연락처","학과","학교") and row["source"] in ("표","OCR"))
         align="가운데" if center else "왼쪽"
         if peers and row.get("axis")!="below":
             b=ref["box"]

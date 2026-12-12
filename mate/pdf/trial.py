@@ -79,6 +79,7 @@ def apply_result(doc,rows,sent,reply):
             raise ValueError("칸 위치나 항목이 달라 적용하지 않았어요.")
         seen.add(i)
         if a["key"]!="?":changes.append((i,a["key"]))
+    if seen!=set(allowed): raise ValueError("분석된 항목 수가 달라 적용하지 않았어요.")
     for i,key in changes:rows[i].update(key=key,source="0km AI",review=True,confidence=.7)
     return len(changes)
 
@@ -94,15 +95,15 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def request(code, path, body=None):
     base, token=unpack(code)
     req=urllib.request.Request(base+"/mate-ai/v1/"+path,data=None if body is None else json.dumps(body,ensure_ascii=False).encode(),
-        headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"})
+        headers={"User-Agent":"0km-MATE/4.3.2 (Windows x64)","Authorization":"Bearer "+token,"Content-Type":"application/json"})
     try:
         with urllib.request.build_opener(NoRedirect).open(req,timeout=32) as stream:
             return json.loads(stream.read(65536))
     except urllib.error.HTTPError as e:
-        raise ValueError({401:"초대 코드가 만료되었거나 올바르지 않아요.",413:"문서나 항목 수가 체험 한도를 넘었어요.",
+        raise ValueError({403:"AI 연결이 차단됐어요. 최신 버전과 네트워크를 확인하거나 직접 작성하세요.",401:"초대 코드가 만료되었거나 올바르지 않아요.",413:"문서나 항목 수가 체험 한도를 넘었어요.",
             429:"체험 한도가 소진됐어요. 직접 작성과 PC 저장은 계속 사용할 수 있어요.",
             409:"다른 작업이 진행 중이에요. 잠시 후 같은 작업을 확인하세요.",
-            503:"운영자가 AI 연결을 준비 중이에요. 직접 작성과 저장은 가능해요."}.get(e.code,"분석을 완료하지 못했어요. 직접 입력할 수 있어요.")) from None
+            503:"무료 AI를 지금 이용할 수 없어요. 나중에 다시 시도하거나 직접 작성해 저장하세요."}.get(e.code,"분석을 완료하지 못했어요. 직접 입력할 수 있어요.")) from None
     except (OSError,ValueError):
         raise ValueError("서버 응답을 받지 못했어요. 같은 작업을 다시 확인하세요.") from None
 

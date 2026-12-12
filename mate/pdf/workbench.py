@@ -52,7 +52,7 @@ class Workbench:
         self.draft_key=None
         self.problem=""
         head=ttk.Frame(paper)
-        head.pack(fill="x",pady=(0,4))
+        head.pack(before=wrap,fill="x",pady=(0,4))
         ttk.Label(head,text=Path(src).name[:30],font=("Malgun Gothic",11,"bold")).pack(side="left")
         ttk.Label(head,textvariable=self.progress,foreground="#82452C").pack(side="right")
         nav=ttk.Frame(paper);nav.pack(fill="x")
@@ -119,7 +119,7 @@ class Workbench:
         if not self.demo:
             self.ai_button=ttk.Button(extra,text="0km AI로 작성" if self.data.get("trial") else "무료 체험 시작",command=self.remote)
             self.ai_button.pack(fill="x",pady=4)
-            ttk.Label(extra,text="초대 코드로 모호한 칸만 추가 분석해요. 직접 작성과 저장은 제한 없이 가능해요.",wraplength=288).pack(anchor="w",pady=4)
+            ttk.Label(extra,text="초대 코드로 모호한 칸만 Workers AI에 물어봐요. 직접 작성과 저장은 제한 없이 가능해요.",wraplength=288).pack(anchor="w",pady=4)
             ttk.Button(extra,text="체험 연결 해제",command=self.forget).pack(fill="x")
             ttk.Button(extra,text="스캔 페이지 OCR",command=lambda:self.analyze(True)).pack(fill="x",pady=4)
             ttk.Checkbutton(extra,text="이 양식의 칸 위치 기억",variable=self.remember).pack(anchor="w",pady=4)
@@ -129,11 +129,7 @@ class Workbench:
         self.canvas.bind("<Button-1>",self.begin);self.canvas.bind("<ButtonRelease-1>",self.release);self.canvas.bind("<B1-Motion>",self.motion)
         self.canvas.bind("<Configure>",lambda _:self.render());self.canvas.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
         self.signview.bind("<ButtonRelease-1>",lambda _:self.render())
-        self.items=[] if self.demo else trial.recall(self.doc,data["templates"].get(self.digest))
-        if self.items:
-            self.cached=True
-            self.choose(0);self.status.set("저장한 양식의 구조가 일치해 칸 위치를 불러왔어요.")
-        else:self.analyze(False)
+        self.analyze(False)
     def values(self):return self.data["profiles"].get(self.profile.get(),{})
     def available(self):return list(dict.fromkeys([*ALIASES,*self.values()]))
     def close(self):
@@ -163,7 +159,17 @@ class Workbench:
                     errors.append(page.number + 1)
                     return []
             with pdf.open(self.src) as doc:
-                return candidates(doc, local_scan), errors
+                rows=candidates(doc,local_scan)
+                if not scan and not getattr(self,"demo",True) and isinstance(self,Workbench):
+                    prior=trial.recall(doc,self.data["templates"].get(self.digest))
+                    if prior:
+                        # The hash is of the original bytes. Keep newly found native
+                        # or scanned slots missed in older, partial caches.
+                        used=[(v["page"],pdf.Rect(v["rect"])) for v in prior]
+                        fresh=[v for v in rows if not any(v["page"]==n and rect.intersects(pdf.Rect(v["rect"])) for n,rect in used)]
+                        rows=prior+fresh
+                        for item in prior:item["cached"]=True
+                return rows, errors
         def ready(result):
             rows, errors = result
             self.selected=None
@@ -176,6 +182,8 @@ class Workbench:
                 self.status.set(f"작성 후보 {len(rows)}개 · 스캔 {scanned}개. 각 칸을 선택하고 수정 · 확인을 누르세요.")
             if getattr(self,"demo",False):
                 self.status.set("로컬 분석 완료 · 본인 서명 탭에서 예제 서명을 선택할 수 있어요.")
+            elif isinstance(self,Workbench) and not errors and any(r.get("cached") for r in rows):
+                self.status.set("저장한 양식과 문서 구조를 대조해 일치하는 칸을 재사용했어요.")
             elif isinstance(self,Workbench) and not errors and any(not a.get("key") for a in rows):
                 self.tools.select(2);self.status.set("확인이 필요한 칸이 있어요. 직접 선택하거나 체험을 시작하세요.")
             self.refresh()
@@ -227,7 +235,7 @@ class Workbench:
         if not code:return
         try:host,_=trial.unpack(code)
         except ValueError as err:self.status.set(str(err));return
-        if not messagebox.askyesno("0km AI로 작성",host+" 서버를 통해 OpenAI에 아래 항목명과 주변 항목 종류를 보냅니다.\n원본, 입력값과 서명은 보내지 않아요. 항목명에 개인정보가 없는지 확인하세요.\n\n"+
+        if not messagebox.askyesno("0km AI로 작성",host+" 서버에서 아래 항목명과 주변 종류만 분류합니다.\n공식 0km는 Cloudflare Workers AI를 사용해요. 서버에는 쪽 수, 파일 크기와 칸 식별자도 전달해요.\n원본, 입력값과 서명은 보내지 않아요. 항목명에 개인정보가 없는지 확인하세요.\n\n"+
           "\n".join(a["label"]+"   "+", ".join(a["near"]) for a in slots)+"\n\n이 작업을 분석할까요?"):return
         pages=len(self.doc);size=Path(self.src).stat().st_size
         def run():
@@ -241,7 +249,10 @@ class Workbench:
                 self.status.set("처리 중이에요. 같은 버튼으로 상태를 확인하세요.");return
             if reply["state"]!="done":raise ValueError("결과를 확인할 수 없어요. 중복 요청 없이 직접 작성할 수 있어요.")
             count=trial.apply_result(self.doc,self.items,slots,reply["matches"])
-            self.status.set(f"AI 제안 {count}개 · 남은 체험 {reply['left']}회. 항목을 확인하세요.")
+            if count:
+                self.tools.select(0)
+                self.choose(next(i for i,row in enumerate(self.items) if row.get("source")=="0km AI"))
+            self.status.set(f"AI 제안 {count}개 · 남은 체험 {reply['left']}회. 각 칸에서 수정 · 확인을 누르세요.")
             self.refresh()
         self.status.set("0km AI가 항목의 의미를 살펴보고 있어요…");self.job(run,ready)
     def change_profile(self,*_):
@@ -361,7 +372,12 @@ class Workbench:
         start,idx,r=self.drag
         if r is None:return pdf.Rect(min(start.x,end.x),min(start.y,end.y),max(start.x,end.x),max(start.y,end.y))
         dx=end.x-start.x;dy=end.y-start.y
-        if abs(start.x-r.x1)+abs(start.y-r.y1)<16/self.scale:return pdf.Rect(r.x0,r.y0,r.x1+dx,r.y1+dy)
+        rotation=self.doc[self.page].rotation_matrix
+        screen=r*rotation
+        cursor=start*rotation
+        if abs(cursor-screen.br)<16/self.scale:
+            new=screen.br+((end*rotation)-cursor)
+            return pdf.Rect(screen.tl,new)*self.doc[self.page].derotation_matrix
         return r+(dx,dy,dx,dy)
     def motion(self,e):
         if self.drag:

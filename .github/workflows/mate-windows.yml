@@ -1,5 +1,11 @@
 name: MATE clean Windows check
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      online:
+        description: 'Online trial with operator activation of a disposable fingerprint'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -16,21 +22,24 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /client/public/mate/release.json
-            /client/public/mate/0km-MATE-4.3.0-x64.msi
+            /client/public/mate/0km-MATE-4.3.2-x64.msi
             /mate/tests/installed_windows.py
+            /mate/tests/remote_trial.py
+            /mate/tests/korean_ai.py
+            /mate/pdf/*.py
       - name: Check installer and install without developer tools
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $release=Get-Content -Raw client/public/mate/release.json | ConvertFrom-Json
-          if($release.version -ne '4.3.0'){throw 'Unexpected version'}
-          $msi=(Resolve-Path client/public/mate/0km-MATE-4.3.0-x64.msi).Path
+          if($release.version -ne '4.3.2'){throw 'Unexpected version'}
+          $msi=(Resolve-Path client/public/mate/0km-MATE-4.3.2-x64.msi).Path
           if((Get-FileHash $msi).Hash -ne $release.sha256){throw 'MSI hash'}
           $site='https://junyong290.github.io/0km-mate-download/'
           $public=Invoke-RestMethod -Uri ($site+'release.json') -TimeoutSec 25
-          $expected='https://github.com/junyong290/0km-mate-download/releases/download/v4.3.0/0km-MATE-4.3.0-x64.msi'
+          $expected='https://github.com/junyong290/0km-mate-download/releases/download/v4.3.2/0km-MATE-4.3.2-x64.msi'
           if($public.sha256 -ne $release.sha256 -or $public.url -ne $expected){throw 'Unexpected public manifest'}
-          $msi=Join-Path $env:RUNNER_TEMP '0km-MATE-4.3.0-x64.msi'
+          $msi=Join-Path $env:RUNNER_TEMP '0km-MATE-4.3.2-x64.msi'
           Invoke-WebRequest -Uri $expected -OutFile $msi -TimeoutSec 90
           if((Get-FileHash $msi).Hash -ne $release.sha256){throw 'Public installer differs'}
           Write-Output 'PASS independent HTTPS download and SHA-256'
@@ -44,9 +53,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Create disposable synthetic test identity
+        if: inputs.online
+        run: python mate/tests/remote_trial.py prepare
+      - uses: actions/upload-artifact@v4
+        if: inputs.online
+        with:
+          name: mate-fingerprint
+          path: ${{ runner.temp }}/mate-fingerprint.txt
+          retention-days: 1
+          if-no-files-found: error
       - name: Install UI test driver only
         run: python -m pip install --disable-pip-version-check --no-cache-dir pywin32 pywinauto pymupdf pillow
       - name: Start installed Windows app and complete the PDF workflow
         env:
           PYTHONUTF8: '1'
         run: python -u mate/tests/installed_windows.py
+      - name: Verify external classification with a fresh Korean form
+        if: inputs.online
+        env:
+          PYTHONUTF8: '1'
+        run: python -u mate/tests/remote_trial.py verify

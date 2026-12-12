@@ -1,6 +1,6 @@
 # 0km MATE · 호두의 항공 우편
 
-4.3.0은 Windows x64에 설치해서 PDF를 작성하고 PC에 저장하는 동반자 앱이다. 호두 한 마리가 파일을 받는다.
+4.3.2은 Windows x64에 설치해서 PDF를 작성하고 PC에 저장하는 동반자 앱이다. 호두 한 마리가 파일을 받는다.
 
 [처음 사용하는 방법](guide.md) · [설치와 검증](docs/4.3/report.md) · [초대 체험 서버 운영](service/README.md) · [한글 스캔 검사](docs/4.1.1-scans.md)
 

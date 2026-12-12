@@ -141,7 +141,7 @@ for num,case in enumerate(forms,1):
     if stats["wrong"] or stats["placed"]!=len(truth) or stats['error']:print(case,stats,flush=True)
     if args.legacy:
         sheet=Image.new("RGB",(3*768,578),"#F3F0EA")
-        for i,(title,fn) in enumerate([("원본",path),("4.2.0",dest),("4.3.0",folder/"4.3.pdf")]):
+        for i,(title,fn) in enumerate([("원본",path),("4.2.0",dest),("4.3.2",folder/"4.3.pdf")]):
             ImageDraw.Draw(sheet).text((i*768+43,14),title,font=ImageFont.truetype(str(gothic),24),fill="#232329")
             if fn.is_file():
                 with pdf.open(fn) as doc:

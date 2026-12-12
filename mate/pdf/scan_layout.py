@@ -119,8 +119,17 @@ class Layout:
             self.original_gray=self.original_gray.rotate(self.angle,resample=Image.Resampling.BICUBIC,fillcolor=255)
         gray=ImageOps.autocontrast(self.original_gray)
         self.ink = gray.point(lambda p: 255 if p < 152 else 0)
-        self.horizontal = rules(self.ink, max(42, round(34*self.scale)))
-        self.vertical = rules(self.ink.transpose(Image.Transpose.TRANSPOSE), max(35, round(19*self.scale)))
+        # Double resampling makes a thin rule much lighter than the lettering.
+        # Recover the grid separately so the OCR mask does not absorb background noise.
+        def grid(mask):
+            self.horizontal=rules(mask,max(42,round(34*self.scale)))
+            self.vertical=rules(mask.transpose(Image.Transpose.TRANSPOSE),max(35,round(19*self.scale)))
+            return list(self.table_cells()),self.horizontal,self.vertical
+        options=[grid(self.ink)]
+        if self.angle or (self.horizontal and not options[0][0]):
+            options.extend(grid(gray.point(lambda v:255 if v<level else 0)) for level in (172,190))
+        _,self.horizontal,self.vertical=max(options,key=lambda candidate:(
+            sum(r.width>30 and r.height>13 for r in candidate[0]),-len(candidate[1])-len(candidate[2])))
         pen = ImageDraw.Draw(self.ink)
         for y, a, b in self.horizontal:
             pen.rectangle((a-1, y-3, b+1, y+1), fill=0)

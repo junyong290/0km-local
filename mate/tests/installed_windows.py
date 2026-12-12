@@ -26,7 +26,7 @@ preview="0km MATE · 작성한 PDF 미리보기"
 stamp=time.monotonic
 physical=os.environ.get("GITHUB_ACTIONS")=="true"
 
-def wait(fn,seconds=35):
+def wait(fn,seconds=90):
     end=stamp()+seconds
     while stamp()<end:
         try:
@@ -38,8 +38,13 @@ def wait(fn,seconds=35):
 
 def window(title,pid=None):
     def find():
-        h=g.FindWindow(None,title)
-        if h and g.IsWindowVisible(h) and (pid is None or owner(h)==pid):return h
+        found=[]
+        def collect(h,_):
+            if (g.IsWindowVisible(h) and (pid is None or owner(h)==pid)
+                    and g.GetWindowText(h)==title):
+                found.append(h)
+        g.EnumWindows(collect,None)
+        if found:return found[0]
     print("Waiting for",title,flush=True)
     return wait(find)
 

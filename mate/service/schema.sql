@@ -15,3 +15,5 @@ END;
 CREATE TRIGGER IF NOT EXISTS reconcile AFTER UPDATE OF charge ON jobs BEGIN
   UPDATE ledger SET reserved=reserved+NEW.charge-OLD.charge WHERE id=1;
 END;
+CREATE TABLE IF NOT EXISTS pauses(day INTEGER PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS test_models(uid TEXT PRIMARY KEY REFERENCES invites(uid), model TEXT NOT NULL);

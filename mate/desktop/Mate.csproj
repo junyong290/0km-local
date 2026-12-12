@@ -2,7 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType><TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms><Nullable>enable</Nullable>
-    <AssemblyName>0kmMate</AssemblyName><Version>4.3.0</Version><ApplicationIcon>hodu.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyName>0kmMate</AssemblyName><Version>4.3.2</Version><ApplicationIcon>hodu.ico</ApplicationIcon><ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../PawPost.Core/PawPost.Core.csproj"/><ProjectReference Include="../PawPost.Delivery/PawPost.Delivery.csproj"/>

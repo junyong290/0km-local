@@ -15,7 +15,7 @@ def build(installer,folder,example,filled):
     check=json.loads((media/"release.json").read_text(encoding="utf8"))
     assert (meta["sha256"],meta["bytes"])==(check["sha256"],check["bytes"])
     (folder/"release.json").write_text(json.dumps(meta,indent=2),encoding="utf8")
-    meta.update(size=f'{meta["bytes"]/1048576:.1f}',ai="모호한 항목을 분류하는 0km AI 초대 체험은 현재 준비 중입니다.")
+    meta.update(size=f'{meta["bytes"]/1048576:.1f}',ai="모호한 항목만 Cloudflare Workers AI로 분류해요. 발표자가 나눠 준 개인 초대 코드 한 줄이면 돼요.")
     html=Path(__file__).with_name("index.html").read_text(encoding="utf8")
     for key,val in meta.items():html=html.replace("{{"+key+"}}",str(val))
     (folder/"index.html").write_text(html,encoding="utf8")
@@ -31,6 +31,9 @@ def build(installer,folder,example,filled):
             assert ("김호두" in text)==(name=="filled")
             doc[0].get_pixmap(matrix=pdf.Matrix(2,2)).save(folder/(name+".png"))
         shutil.copyfile(src,folder/(name+".pdf"))
+    sample=Path(__file__).with_name('practice.pdf')
+    assert hashlib.sha256(sample.read_bytes()).hexdigest()=='a474aac84f3f2c810be2c7eafdd5754b4b24fb4fe9b4ce76afc4c7b0e2bb721d'
+    shutil.copyfile(sample,folder/'practice.pdf')
     (folder/".nojekyll").touch()
     (folder/"README.md").write_text(f"# 0km MATE {version}\n\n[소개와 설치 방법]({domain}) · [Windows x64 설치 파일]({meta['url']})\n\n코드 서명 없음. Windows 보안 설정을 유지하고 SHA-256을 비교하세요.\n\n`{meta['sha256']}`\n",encoding="utf8")
     subprocess.run(['node','-e',"require('qrcode').toFile(process.argv[1],process.argv[2],{width:960,margin:4,errorCorrectionLevel:'M',color:{dark:'#232329',light:'#ffffff'}})",str(folder/'qr.png'),domain],check=True)

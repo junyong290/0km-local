@@ -1,4 +1,6 @@
-import {limits,validate,readMatches,plan,settlement,requireThat,number} from './contract.mjs'
+import {limits,validate,requireThat,number} from './contract.mjs'
+
+import {prepare,classify} from './cloudflare.mjs'
 
 const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,'0')).join('')
 const send=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
@@ -7,25 +9,30 @@ const send=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'n
 const reserveSQL="INSERT INTO jobs(uid,job,digest,state,charge,created) "+
   "SELECT ?1,?2,?3,'running',?4,?5 WHERE "+
   "EXISTS(SELECT 1 FROM invites WHERE uid=?1 AND expires>?5) "+
-  "AND (SELECT reserved FROM ledger WHERE id=1)+?4<=?6 "+
+  "AND NOT EXISTS (SELECT 1 FROM pauses WHERE day=?8) AND (SELECT COALESCE(SUM(charge),0) FROM jobs WHERE created>=?8)+?4<=?6 "+
   "AND (SELECT count(*) FROM jobs WHERE uid=?1)<?7 "+
   "AND (SELECT count(*) FROM jobs WHERE created>=?8)<?9 "+
   "AND (SELECT count(*) FROM jobs WHERE state='running' AND created>?5-90000)<?10 "+
   "ON CONFLICT(uid,job) DO NOTHING RETURNING job"
-export async function serve(request,env,transport=fetch){
+export async function serve(request,env){
   try{
     const lim=limits(env)
-    const enabled=()=>requireThat(env.PROVIDER_HARD_LIMIT_CONFIRMED==='yes'&&env.OPENAI_API_KEY,503)
+    const enabled=()=>requireThat(env.FREE_AI_ENABLED==='yes'&&typeof env.AI?.run==='function',503)
     const raw=/^Bearer ([\w-]{43})$/.exec(request.headers.get('authorization')||'')
     requireThat(raw,401)
     const uid=await hash(raw[1])
     const query=(sql,...args)=>env.DB.prepare(sql).bind(...args)
-    const account=await query('SELECT expires FROM invites WHERE uid=?',uid).first()
+    const account=await query('SELECT expires,(SELECT model FROM test_models WHERE uid=invites.uid) test_model FROM invites WHERE uid=?',uid).first()
     requireThat(account?.expires>Date.now(),401)
+    const model=account.test_model||env.AI_MODEL||'llama'
+    const daily=Number(env.DAILY_NEURONS??8000)
+    requireThat(number(daily,8000),503)
     const left=async()=>Math.max(0,lim.uses-(await query('SELECT COUNT(*) n FROM jobs WHERE uid=?',uid).first()).n)
     const path=new URL(request.url).pathname
     if(path==='/mate-ai/v1/session'&&request.method==='GET'){
       enabled()
+      const day=Math.floor(Date.now()/86400000)*86400000
+      requireThat(!(await query('SELECT day FROM pauses WHERE day=?',day).first()),429)
       return send(200,{pages:lim.pages,bytes:lim.bytes,left:await left()})
     }
     const job=/^\/mate-ai\/v1\/jobs\/([0-9a-f]{64})$/.exec(path)?.[1]
@@ -35,7 +42,7 @@ export async function serve(request,env,transport=fetch){
       requireThat(row,404)
       const state=row.state==='running'&&Date.now()-row.created>90000?'unknown':row.state
       return send(state==='running'?202:200,{state,left:await left(),matches:JSON.parse(row.result||'[]'),
-        ms:row.elapsed,input:row.prompt,output:row.completion,microUSD:row.prompt==null?null:row.charge})
+        ms:row.elapsed,input:row.prompt,output:row.completion,milliNeurons:row.charge,reservationOnly:row.prompt==null})
     }
     if(request.method==='GET')return await reply(await lookup())
     requireThat(request.method==='POST'&&request.headers.get('Content-Type')==='application/json',415)
@@ -50,9 +57,10 @@ export async function serve(request,env,transport=fetch){
     const old=await lookup()
     if(old){requireThat(old.digest===digest,409);return await reply(old)}
     enabled()
-    const {reserve,body}=plan(x.fields,lim)
+    const plan=prepare(x.fields,lim,model)
+    const {reserve}=plan
     const start=Date.now()
-    const result=await query(reserveSQL,uid,job,digest,reserve,start,lim.budget,lim.uses,
+    const result=await query(reserveSQL,uid,job,digest,reserve,start,daily*1000,lim.uses,
       Math.floor(start/86400000)*86400000,lim.daily,lim.concurrency).first()
     if(!result || result.job!==job){
       const existing=await lookup()
@@ -61,17 +69,15 @@ export async function serve(request,env,transport=fetch){
       return await reply(existing)
     }
     try{
-      const response=await transport("https://api.openai.com/v1/chat/completions",{
-        method:'POST',body,signal:AbortSignal.timeout(lim.timeout),redirect:'error',
-        headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'}})
-      requireThat(response.ok,502)
-      const data=await response.json()
-      const valid=readMatches(data,x.fields)
-      const {i,o,charge}=settlement(data,lim)
+      const {matches:valid,i,o,charge}=await classify(env.AI,model,x.fields,plan,lim)
       requireThat(charge<=reserve,502)
       await query("UPDATE jobs SET state='done',charge=?,elapsed=?,prompt=?,completion=?,result=? WHERE uid=? AND job=? AND state='running'",
         charge,Date.now()-start,i,o,JSON.stringify(valid),uid,job).run()
-    }catch{
+    }catch(e){
+      // Retain the full reservation on inconclusive outcomes. Never retry or send to another provider.
+      if(/neuron|quota|exceed|rate limit|429|4006|daily limit/i.test(String(e?.message))){
+        await query('INSERT OR IGNORE INTO pauses(day) VALUES (?)',Math.floor(Date.now()/86400000)*86400000).run()
+      }
       await query("UPDATE jobs SET state='unknown',elapsed=? WHERE uid=? AND job=? AND state='running'",Date.now()-start,uid,job).run()
     }
     return await reply(await lookup())

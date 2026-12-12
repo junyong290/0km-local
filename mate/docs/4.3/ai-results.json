@@ -1,0 +1,530 @@
+{
+  "final-gemma-1": {
+    "state": "done",
+    "left": 2,
+    "ms": 1875,
+    "input": 178,
+    "output": 45,
+    "milliNeurons": 2846,
+    "reservationOnly": false,
+    "form": 1,
+    "elapsed_ms": 3216,
+    "predictions": [
+      [
+        "재학대학교",
+        "학교",
+        "학교"
+      ],
+      [
+        "소속학과",
+        "학과",
+        "학과"
+      ],
+      [
+        "학생번호",
+        "학번",
+        "학번"
+      ],
+      [
+        "전자메일",
+        "이메일",
+        "이메일"
+      ],
+      [
+        "휴대전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "출생일자",
+        "생년월일",
+        "생년월일"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 2205,
+    "qc": true
+  },
+  "final-gemma-2": {
+    "state": "done",
+    "left": 1,
+    "ms": 984,
+    "input": 183,
+    "output": 43,
+    "milliNeurons": 2837,
+    "reservationOnly": false,
+    "form": 2,
+    "elapsed_ms": 2404,
+    "predictions": [
+      [
+        "소속회사",
+        "회사",
+        "회사"
+      ],
+      [
+        "현재직위",
+        "직책",
+        "직책"
+      ],
+      [
+        "사원번호",
+        "사번",
+        "사번"
+      ],
+      [
+        "근무부서",
+        "부서",
+        "부서"
+      ],
+      [
+        "거주지주소",
+        "주소",
+        "주소"
+      ],
+      [
+        "영문이름란",
+        "영문 이름",
+        "영문 이름"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 4138,
+    "qc": true
+  },
+  "final-llama-1": {
+    "state": "done",
+    "left": 2,
+    "ms": 479,
+    "input": 199,
+    "output": 40,
+    "milliNeurons": 2215,
+    "reservationOnly": false,
+    "form": 1,
+    "elapsed_ms": 2788,
+    "predictions": [
+      [
+        "재학대학교",
+        "학교",
+        "학교"
+      ],
+      [
+        "소속학과",
+        "학과",
+        "학과"
+      ],
+      [
+        "학생번호",
+        "학번",
+        "학번"
+      ],
+      [
+        "전자메일",
+        "이메일",
+        "이메일"
+      ],
+      [
+        "휴대전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "출생일자",
+        "생년월일",
+        "생년월일"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 2870,
+    "qc": true
+  },
+  "final-llama-2": {
+    "state": "done",
+    "left": 1,
+    "ms": 476,
+    "input": 202,
+    "output": 37,
+    "milliNeurons": 2123,
+    "reservationOnly": false,
+    "form": 2,
+    "elapsed_ms": 1740,
+    "predictions": [
+      [
+        "소속회사",
+        "회사",
+        "회사"
+      ],
+      [
+        "현재직위",
+        "직책",
+        "직책"
+      ],
+      [
+        "사원번호",
+        "사번",
+        "사번"
+      ],
+      [
+        "근무부서",
+        "부서",
+        "부서"
+      ],
+      [
+        "거주지주소",
+        "주소",
+        "주소"
+      ],
+      [
+        "영문이름란",
+        "영문 이름",
+        "영문 이름"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 4902,
+    "qc": true
+  },
+  "holdout": {
+    "state": "done",
+    "left": 2,
+    "ms": 605,
+    "input": 203,
+    "output": 46,
+    "milliNeurons": 2441,
+    "reservationOnly": false,
+    "predictions": [
+      [
+        "국문성명",
+        "이름",
+        "이름"
+      ],
+      [
+        "자택전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "재학학과",
+        "학과",
+        "학과"
+      ],
+      [
+        "학생학번",
+        "학번",
+        "학번"
+      ],
+      [
+        "생년월일란",
+        "생년월일",
+        "생년월일"
+      ],
+      [
+        "전자우편주소",
+        "이메일",
+        "이메일"
+      ]
+    ],
+    "correct": 6,
+    "total": 6
+  },
+  "run2-gemma-1": {
+    "state": "unknown",
+    "left": 2,
+    "ms": 1394,
+    "input": null,
+    "output": null,
+    "milliNeurons": 116183,
+    "reservationOnly": true,
+    "form": 1,
+    "elapsed_ms": 2696
+  },
+  "run2-llama-1": {
+    "state": "done",
+    "left": 2,
+    "ms": 714,
+    "input": 202,
+    "output": 60,
+    "milliNeurons": 2925,
+    "reservationOnly": false,
+    "form": 1,
+    "elapsed_ms": 2464,
+    "predictions": [
+      [
+        "재학대학교",
+        "학교",
+        "이름"
+      ],
+      [
+        "소속학과",
+        "학과",
+        "학교"
+      ],
+      [
+        "학생번호",
+        "학번",
+        "학번"
+      ],
+      [
+        "전자메일",
+        "이메일",
+        "이메일"
+      ],
+      [
+        "휴대전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "출생일자",
+        "생년월일",
+        "생년월일"
+      ]
+    ],
+    "correct": 4,
+    "total": 6,
+    "reused": true
+  },
+  "run2-llama-2": {
+    "state": "done",
+    "left": 1,
+    "ms": 818,
+    "input": 205,
+    "output": 56,
+    "milliNeurons": 2798,
+    "reservationOnly": false,
+    "form": 2,
+    "elapsed_ms": 2178,
+    "predictions": [
+      [
+        "소속회사",
+        "회사",
+        "회사"
+      ],
+      [
+        "현재직위",
+        "직책",
+        "직책"
+      ],
+      [
+        "사원번호",
+        "사번",
+        "사번"
+      ],
+      [
+        "근무부서",
+        "부서",
+        "부서"
+      ],
+      [
+        "거주지주소",
+        "주소",
+        "주소"
+      ],
+      [
+        "영문이름란",
+        "영문 이름",
+        "영문 이름"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 6054,
+    "qc": true
+  },
+  "run3-gemma-1": {
+    "state": "done",
+    "left": 2,
+    "ms": 3812,
+    "input": 189,
+    "output": 45,
+    "milliNeurons": 2946,
+    "reservationOnly": false,
+    "form": 1,
+    "elapsed_ms": 4936,
+    "predictions": [
+      [
+        "재학대학교",
+        "학교",
+        "학교"
+      ],
+      [
+        "소속학과",
+        "학과",
+        "학과"
+      ],
+      [
+        "학생번호",
+        "학번",
+        "학번"
+      ],
+      [
+        "전자메일",
+        "이메일",
+        "이메일"
+      ],
+      [
+        "휴대전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "출생일자",
+        "생년월일",
+        "생년월일"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 2617,
+    "qc": true
+  },
+  "run3-gemma-2": {
+    "state": "done",
+    "left": 1,
+    "ms": 1462,
+    "input": 192,
+    "output": 47,
+    "milliNeurons": 3028,
+    "reservationOnly": false,
+    "form": 2,
+    "elapsed_ms": 2787,
+    "predictions": [
+      [
+        "소속회사",
+        "회사",
+        "학교/회사"
+      ],
+      [
+        "현재직위",
+        "직책",
+        "직책"
+      ],
+      [
+        "사원번호",
+        "사번",
+        "사번"
+      ],
+      [
+        "근무부서",
+        "부서",
+        "학과/부서"
+      ],
+      [
+        "거주지주소",
+        "주소",
+        "주소"
+      ],
+      [
+        "영문이름란",
+        "영문 이름",
+        "영문 이름"
+      ]
+    ],
+    "correct": 4,
+    "total": 6,
+    "reused": true
+  },
+  "run3-llama-1": {
+    "state": "done",
+    "left": 2,
+    "ms": 620,
+    "input": 209,
+    "output": 40,
+    "milliNeurons": 2256,
+    "reservationOnly": false,
+    "form": 1,
+    "elapsed_ms": 1859,
+    "predictions": [
+      [
+        "재학대학교",
+        "학교",
+        "학교"
+      ],
+      [
+        "소속학과",
+        "학과",
+        "학과"
+      ],
+      [
+        "학생번호",
+        "학번",
+        "학번"
+      ],
+      [
+        "전자메일",
+        "이메일",
+        "이메일"
+      ],
+      [
+        "휴대전화번호",
+        "연락처",
+        "연락처"
+      ],
+      [
+        "출생일자",
+        "생년월일",
+        "생년월일"
+      ]
+    ],
+    "correct": 6,
+    "total": 6,
+    "reused": true,
+    "output_ms": 2842,
+    "qc": true
+  },
+  "run3-llama-2": {
+    "state": "done",
+    "left": 1,
+    "ms": 487,
+    "input": 212,
+    "output": 39,
+    "milliNeurons": 2234,
+    "reservationOnly": false,
+    "form": 2,
+    "elapsed_ms": 1857,
+    "predictions": [
+      [
+        "소속회사",
+        "회사",
+        "회사"
+      ],
+      [
+        "현재직위",
+        "직책",
+        "직책"
+      ],
+      [
+        "사원번호",
+        "사번",
+        "사번"
+      ],
+      [
+        "근무부서",
+        "부서",
+        "학과/부서"
+      ],
+      [
+        "거주지주소",
+        "주소",
+        "주소"
+      ],
+      [
+        "영문이름란",
+        "영문 이름",
+        "영문 이름"
+      ]
+    ],
+    "correct": 5,
+    "total": 6,
+    "reused": true
+  }
+}

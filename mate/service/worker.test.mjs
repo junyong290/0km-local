@@ -8,11 +8,11 @@ import {serve} from './worker.mjs'
 const {getPlatformProxy}=createRequire(import.meta.url)('wrangler')
 const schema=readFileSync(new URL('schema.sql',import.meta.url),'utf8')
 test('D1 atomic admission, idempotence, session isolation and cap enforcement',async t=>{
- const mf=await getPlatformProxy({configPath:'mate/service/wrangler.jsonc',persist:false})
+ const mf=await getPlatformProxy({configPath:'mate/service/wrangler.test.jsonc',persist:false})
  t.after(()=>mf.dispose())
  const DB=mf.env.DB
  for(const sql of schema.trim().split(/;\s*(?=CREATE|INSERT OR IGNORE)/))await DB.prepare(sql).run()
- const opts={DB,OPENAI_API_KEY:'fixture',PROVIDER_HARD_LIMIT_CONFIRMED:'yes',PARALLEL:2}
+ const opts={DB,FREE_AI_ENABLED:'yes',PARALLEL:2}
  const issue=async()=>{
    const code=randomBytes(32).toString('base64url')
    await DB.prepare('INSERT INTO invites VALUES (?,?)').bind(createHash('sha256').update(code).digest('hex'),Date.now()+800000).run()
@@ -22,20 +22,20 @@ test('D1 atomic admission, idempotence, session isolation and cap enforcement',a
  let hits=0
  const answer=async(url,options)=>{
    hits++
-   const payload=JSON.parse(options.body)
-   assert.equal(payload.model,'gpt-6-luna')
-   return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify({matches:[{id:1,key:'주소'}]})}}],usage:{prompt_tokens:100,completion_tokens:20}})
+   assert.equal(url,'@cf/meta/llama-3.1-8b-instruct-fp8-fast')
+   assert.equal(options.response_format.type,'json_schema')
+   return {response:{f0:'주소'},usage:{prompt_tokens:100,completion_tokens:20}}
  }
  const call=async(token,id=1,extra={},settings={},fn=answer)=>{
    const body=JSON.stringify({pages:1,bytes:50000,fields:[{id:1,kind:'표',label:'거주지',near:['이름'],ref:'0'.repeat(16)}],...extra})
    const request=new Request('https://example.org/mate-ai/v1/'+(id?'jobs/'+String(id).padStart(64,'0'):'session'),{
     method:id?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','Content-Length':String(Buffer.byteLength(body))},body:id?body:undefined})
-   const result=await serve(request,{...opts,...settings},fn)
+   const result=await serve(request,{...opts,...settings,AI:{run:fn}})
    return {status:result.status,...await result.json()}
  }
  assert.equal((await call(a,0)).left,3)
  assert.equal((await call('x',0)).status,401)
- assert.equal((await call(a,0,{},{OPENAI_API_KEY:''})).status,503)
+ assert.equal((await call(a,0,{},{FREE_AI_ENABLED:''})).status,503)
  for(const bad of [{pages:4},{bytes:10485761}])assert.equal((await call(a,1,bad)).status,413)
  const together=await Promise.all(Array.from({length:8},()=>call(a)))
  console.log('race states',together.map(r=>r.state||r.status))
@@ -57,10 +57,21 @@ test('D1 atomic admission, idempotence, session isolation and cap enforcement',a
  assert.equal((await call(a,4)).status,429)
  const reserved=async()=>Number((await DB.prepare("SELECT reserved FROM ledger").first()).reserved)
  const before=await reserved()
- assert.equal(before,1752)
- const race=await Promise.all([1,2,3,4].map(i=>call(b,i,{}, {BUDGET_MICRO_USD:before+1712})))
+ const charge=Math.ceil((100*4119+20*34868)/1000)
+ const reserve=Math.ceil((12000*4119+150*34868)/1000)
+ assert.equal(before,reserve+charge*2)
+ const race=await Promise.all([1,2,3,4].map(i=>call(b,i,{}, {DAILY_NEURONS:Math.ceil((before+reserve)/1000)})))
  assert.equal(race.filter(r=>r.state==='done').length,1)
- assert.equal(await reserved(),before+20)
+ assert.equal(await reserved(),before+charge)
  assert.equal(hits,3)
+ const c=await issue()
+ assert.equal((await call(c,1,{}, {},async()=>{throw new Error('429 Neuron quota exceeded')})).state,'unknown')
+ assert.equal((await call(c,2)).status,429)
+ assert.equal((await call(a,1)).state,'done')
+ assert.equal(hits,3)
+ await DB.prepare('UPDATE pauses SET day=0').run()
+ await DB.prepare('UPDATE jobs SET created=0').run()
+ assert.equal((await call(c,2,{},{DAILY_NEURONS:55})).state,'done')
+ assert.equal((await call(a,4)).status,429)
  console.log('PASS concurrent attempts',together.length,'one call per job, one final budget reservation, unknown retains full cost')
 })

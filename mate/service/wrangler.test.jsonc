@@ -1,0 +1,29 @@
+{
+  "name": "zero-km-mate-ai",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mate-trial",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    "TRIAL_USES": "3",
+    "PDF_PAGES": "3",
+    "PDF_BYTES": "10485760",
+    "PARALLEL": "2",
+    "DAILY_JOBS": "60",
+    "DAILY_NEURONS": "8000",
+    "INPUT_TOKENS": "12000",
+    "OUTPUT_TOKENS": "1024",
+    "AI_MODEL": "llama",
+    "FREE_AI_ENABLED": "no"
+  }
+}
