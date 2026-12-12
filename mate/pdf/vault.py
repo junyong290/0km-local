@@ -23,11 +23,11 @@ class Vault:
         from appearance import apply_theme
         apply_theme(root)
         self.root,self.data,self.save=root,data,save
-        root.title("0km MATE · 내 보관함");root.geometry("670x605")
+        root.title("0km MATE · 내 보관함");root.geometry("710x660")
         self.tabs=ttk.Notebook(root);self.tabs.pack(fill="both",expand=True,padx=16,pady=16)
-        for title,builder in [("내 정보",self.profiles),("내 서명",self.signatures),("AI 연결",self.api),("저장 양식",self.templates)]:
+        for title,builder in [("내 정보",self.profiles),("내 서명",self.signatures),("저장 양식",self.templates)]:
             frame=ttk.Frame(self.tabs,padding=12);self.tabs.add(frame,text=title);builder(frame)
-        self.tabs.select({"profiles":0,"signatures":1,"api":2,"templates":3}.get(mode,0))
+        self.tabs.select({"profiles":0,"signatures":1,"templates":2}.get(mode,0))
     def profiles(self,p):
         d=self.data;profiles=d["profiles"];top=ttk.Frame(p);top.pack(fill="x")
         name=tk.StringVar(value=d["active"]);combo=ttk.Combobox(top,textvariable=name,values=list(profiles),state="readonly",width=16);combo.pack(side="left")
@@ -110,14 +110,6 @@ class Vault:
         for title,var,lo,hi in [("펜 두께",width,1,20),("여백",margin,0,40)]:
             row=ttk.Frame(p);row.pack(anchor="w");ttk.Label(row,text=title).pack(side="left");ttk.Spinbox(row,from_=lo,to=hi,textvariable=var,width=5).pack(side="left")
         ttk.Button(p,text="이 이름으로 저장",command=save).pack(anchor="w",pady=8);ttk.Button(p,text="선택한 서명 삭제",command=delete).pack(anchor="w");draw();load()
-    def api(self,p):
-        ttk.Label(p,text="OpenAI · GPT-4.1 mini",font=("Malgun Gothic",16)).pack(anchor="w")
-        ttk.Label(p,text="로컬 분석은 무료예요. 외부 분석은 빈칸 이름을 확인하고 승인할 때만 실행돼요.\n100만 토큰 기준 입력 $0.40, 출력 $1.60 (USD).").pack(anchor="w",pady=12)
-        entry=ttk.Entry(p,show="•");entry.pack(fill="x")
-        state=ttk.Label(p);state.pack(anchor="w")
-        def refresh():state.configure(text="API 키 등록됨" if self.data.get("apiKey") else "API 키 없음")
-        def commit(value):self.data["apiKey"]=value;self.save(self.data);entry.delete(0,"end");refresh()
-        ttk.Button(p,text="키 저장",command=lambda:commit(entry.get().strip()) if entry.get().strip() else None).pack(anchor="w");ttk.Button(p,text="키 삭제",command=lambda:commit("")).pack(anchor="w");refresh()
     def templates(self,p):
         maps=self.data["templates"];box=tk.Listbox(p);box.pack(fill="both",expand=True);ids=[]
         def refresh():

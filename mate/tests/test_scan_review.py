@@ -38,7 +38,7 @@ class ScanReview(unittest.TestCase):
 
     def test_ocr_failure_on_one_page_preserves_next_mixed_page(self):
         with TemporaryDirectory() as directory:
-            editor = Mock(busy=False, src=Path(directory) / "mixed.pdf")
+            editor = Mock(busy=False, demo=False, src=Path(directory) / "mixed.pdf")
             editor.job.side_effect = lambda task, ready: ready(task())
             with pdf.open() as doc:
                 pix = pdf.Pixmap(pdf.csGRAY, pdf.IRect(0, 0, 32, 32), 0)
@@ -55,7 +55,7 @@ class ScanReview(unittest.TestCase):
             self.assertIn("1쪽", editor.status.set.call_args.args[0])
 
     def test_review_and_signature_are_independent(self):
-        editor = Mock(busy=False)
+        editor = Mock(busy=False, selected=None, page=0, inline_sign=None)
         editor.items = [dict(source="OCR", key=k, review=True, page=0) for k in ("이름", SIGN)]
         editor.sig.get.return_value = "가상"
         editor.data = {"signatures": {"가상": "eA=="}}

@@ -106,7 +106,7 @@ public sealed partial class GoogleDriveService
                     }
                 profile.AccountId = ""; profile.AccountEmail = ""; profile.ExpiresAt = default; profile.RequiresReconnect = false; SaveProfile(profile);
             }
-            if (!revoked) throw new UserError("이 기기의 Google 연결 정보는 지웠습니다. 네트워크 문제로 Google의 권한 철회는 확인하지 못했습니다. Google 계정 → 보안 → 타사 앱 연결에서 PawPost 권한을 확인해 주세요.");
+            if (!revoked) throw new UserError("이 기기의 Google 연결 정보는 지웠습니다. 네트워크 문제로 Google의 권한 철회는 확인하지 못했습니다. Google 계정 → 보안 → 타사 앱 연결에서 0km MATE 권한을 확인해 주세요.");
         }
         finally { gate.Release(); }
     }
@@ -153,9 +153,9 @@ public sealed partial class GoogleDriveService
             bool needsSecret=code=="invalid_request"&&GetText(json.RootElement,"error_description").Contains("client_secret",StringComparison.OrdinalIgnoreCase);
             TraceGoogle(step,"rejected",(int)response.StatusCode,needsSecret?"client_secret_required":code);
             if(needsSecret)
-                throw new UserError("PawPost의 Google 앱 연결 구성이 누락되었습니다 (토큰 교환 단계). 최신 설치 파일로 업데이트하고 계속되면 배포자에게 문의해 주세요. 일반 사용자는 Google Cloud 설정이나 OAuth JSON을 준비할 필요가 없습니다.");
+                throw new UserError("0km MATE의 Google 앱 연결 구성이 누락되었습니다 (토큰 교환 단계). 최신 설치 파일로 업데이트하고 계속되면 배포자에게 문의해 주세요.");
             if (code is "invalid_client" or "unauthorized_client")
-                throw new UserError("PawPost의 Google 앱 인증이 거절되었습니다. 최신 버전을 사용 중인지 확인하고 배포자에게 문의해 주세요. 개발자 확인 항목: 기존 데스크톱 OAuth 클라이언트의 상태·ID·인증 방식. 일반 사용자가 Google Cloud에서 새 앱을 만들 필요는 없습니다.");
+                throw new UserError("0km MATE의 Google 앱 인증이 거절되었습니다. 최신 버전을 사용 중인지 확인하고 배포자에게 문의해 주세요. 개발자 확인 항목: 기존 데스크톱 OAuth 클라이언트의 상태·ID·인증 방식. 일반 사용자가 Google Cloud에서 새 앱을 만들 필요는 없습니다.");
             if (code == "invalid_grant")
             {
                 // A revoked refresh grant is not a temporary network failure. Keep the account
@@ -175,7 +175,7 @@ public sealed partial class GoogleDriveService
             !tokenType.Equals("Bearer", StringComparison.OrdinalIgnoreCase)))
             throw new UserError("Google 인증 응답을 확인하지 못했습니다. 다시 연결해 주세요.");
         if (fields["grant_type"] == "authorization_code" && refresh.Length == 0)
-            throw new UserError("Google의 오프라인 연결 권한을 받지 못했습니다. Google 계정의 PawPost 연결을 해제한 뒤 다시 연결해 주세요.");
+            throw new UserError("Google의 오프라인 연결 권한을 받지 못했습니다. Google 계정의 0km MATE 연결을 해제한 뒤 다시 연결해 주세요.");
         long expires = json.RootElement.TryGetProperty("expires_in", out var seconds) ? LongValue(seconds) : 3600;
         TraceGoogle("token-store","saving");
         try
@@ -236,7 +236,7 @@ public sealed partial class GoogleDriveService
                 valid = valid && query.TryGetValue("state", out var received) &&
                     CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(state), Encoding.UTF8.GetBytes(received));
             }
-            string message = valid ? (query.ContainsKey("error")?"Google 연결이 승인되지 않았습니다. PawPost로 돌아가 안내를 확인해 주세요.":"인증 응답을 받았습니다. 아직 연결 완료는 아닙니다. 이 창을 닫고 PawPost에서 연결 결과를 확인해 주세요.") : "유효한 PawPost 연결 요청이 아닙니다. 앱에서 다시 연결해 주세요.";
+            string message = valid ? (query.ContainsKey("error")?"Google 연결이 승인되지 않았습니다. 0km MATE로 돌아가 안내를 확인해 주세요.":"인증 응답을 받았습니다. 아직 연결 완료는 아닙니다. 이 창을 닫고 0km MATE에서 연결 결과를 확인해 주세요.") : "유효한 0km MATE 연결 요청이 아닙니다. 앱에서 다시 연결해 주세요.";
             byte[] html = Encoding.UTF8.GetBytes("<!doctype html><html lang=ko><meta charset=utf-8><meta name=referrer content=no-referrer><title>PawPost</title><body><h2>PawPost</h2><p>" + message + "</p></body></html>");
             byte[] header = Encoding.ASCII.GetBytes($"HTTP/1.1 {(valid ? "200 OK" : "400 Bad Request")}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {html.Length}\r\nCache-Control: no-store\r\nContent-Security-Policy: default-src 'none'\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n");
             await stream.WriteAsync(header, ct).ConfigureAwait(false); await stream.WriteAsync(html, ct).ConfigureAwait(false);

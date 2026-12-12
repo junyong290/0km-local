@@ -144,7 +144,7 @@ public sealed partial class GoogleDriveService : IDisposable
                 throw new UserError("‘데스크톱 앱’ 유형의 OAuth JSON이 필요합니다. 웹 앱이나 서비스 계정 키는 사용할 수 없습니다.");
             var clientId = ValidateClientId(GetText(installed, "client_id"));
             if(expectedClientId!=null&&clientId!=expectedClientId)
-                throw new UserError("선택한 JSON은 PawPost에 설정된 기존 데스크톱 클라이언트와 다릅니다. 파일을 확인해 주세요.");
+                throw new UserError("선택한 JSON은 0km MATE에 설정된 기존 데스크톱 클라이언트와 다릅니다. 파일을 확인해 주세요.");
             var secret = GetText(installed, "client_secret");
             if (secret.Length > 1000 || secret.Any(char.IsControl)) throw new UserError("OAuth JSON의 앱 인증 정보가 올바르지 않습니다.");
             // Imported endpoint fields are never used. All destinations are pinned below.
@@ -213,7 +213,7 @@ public sealed partial class GoogleDriveService : IDisposable
     private static void RequireConfigured(GoogleProfile profile)
     {
         if (profile.ClientId.Length == 0)
-            throw new UserError("이 빌드에는 Google 연결 설정이 없습니다. 배포자에게 최신 PawPost를 요청해 주세요.");
+            throw new UserError("이 빌드에는 Google 연결 설정이 없습니다. 배포자에게 최신 0km MATE를 요청해 주세요.");
     }
 
     private static string GetText(JsonElement value, string name) => value.TryGetProperty(name, out var item) && item.ValueKind == JsonValueKind.String ? item.GetString() ?? "" : "";

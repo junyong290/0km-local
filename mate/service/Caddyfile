@@ -1,0 +1,22 @@
+# Run alongside gateway.mjs on the same host. This vhost never exposes the Studio database.
+{$MATE_HOST} {
+    header {
+        Referrer-Policy "no-referrer"
+        X-Content-Type-Options "nosniff"
+        Strict-Transport-Security "max-age=31536000"
+    }
+    handle /mate-ai/v1/* {
+        request_body {
+            max_size 24KB
+        }
+        reverse_proxy 127.0.0.1:18471
+    }
+    @downloads path /mate/0km-MATE-4.2.0-x64.msi /mate/release.json
+    handle @downloads {
+        root * "{$PUBLIC_ROOT}"
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

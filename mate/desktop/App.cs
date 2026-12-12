@@ -14,7 +14,9 @@ using PawPost.Delivery;
 using Forms=System.Windows.Forms;
 
 namespace Hodu;
+public sealed record RecentFile(string Path, DateTimeOffset When, string Status);
 public sealed class Preferences {
+    public List<RecentFile> Recent {get;set;}=[];
     public AccountSettings Account {get;set;}=new();
     public string Anchor {get;set;}="free";
     public double Size {get;set;}=182;
@@ -51,7 +53,7 @@ public sealed class Preferences {
 }
 public sealed class MateApp : Application {
     public static new MateApp Current=>(MateApp)Application.Current;
-    public static readonly string Root=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"0kmMate");
+    public static readonly string Root=Path.Combine(Environment.GetEnvironmentVariable("LOCALAPPDATA")??Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"0kmMate");
     public Preferences Pref=new();
     public readonly WindowsCredentials Secrets=new();
     public JobStore Jobs=null!;
@@ -61,7 +63,50 @@ public sealed class MateApp : Application {
     public Pet Pet=null!;
     public Shelf Shelf=null!;
     public Bag? Bag;
-    public void Documents(string section){if(Bag?.Locked==true)return;try{
+    public void Record(string path,string state){
+        Pref.Recent.RemoveAll(f=>f.Path.Equals(path,StringComparison.OrdinalIgnoreCase));
+        Pref.Recent.Insert(0,new(path,DateTimeOffset.Now,state));
+        Pref.Recent=Pref.Recent.Take(18).ToList();Save();
+    }
+    bool working;
+    public async void WriteForm(string? path, Point? origin=null){
+        if(working||Bag?.Locked==true||docTool is {HasExited:false}){
+            MessageBox.Show("이미 열린 문서 작업을 먼저 마쳐 주세요.");return;
+        }
+        bool demo=path==null;
+        path??=Path.Combine(AppContext.BaseDirectory,"example.pdf");
+        string folder=Path.Combine(Root,"review",Guid.NewGuid().ToString("N"));
+        string output=Path.Combine(folder,"사본.pdf");
+        string receipt=output+".saved";
+        working=true;
+        try {
+            if(!Path.IsPathFullyQualified(path)||!File.Exists(path)||!path.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase)
+             ||(File.GetAttributes(path)&(FileAttributes.ReparsePoint|FileAttributes.Offline|FileAttributes.Directory))!=0)
+                 throw new UserError("PC에 저장된 PDF 파일을 선택해 주세요.");
+            Directory.CreateDirectory(folder);
+            await Pet.Animate(false,false,origin);
+            Pet.Motion.Cue("analyze");
+            if(!demo)Record(path,"원본");
+            int result=await Hodu.Bag.Pdf(demo?"example":"direct",path,output);
+            if(result==0 && File.Exists(receipt)){
+                string saved=File.ReadAllText(receipt);
+                if(!Path.IsPathFullyQualified(saved)||!saved.EndsWith(".pdf",StringComparison.OrdinalIgnoreCase)
+                  || !File.Exists(saved)||!File.Exists(output))throw new UserError("저장된 사본을 확인할 수 없어요.");
+                Record(saved,"PC 저장 완료");
+                Pet.Motion.Cue("happy");
+                if(File.Exists(output+".bag"))OpenBag([saved]);
+            }else if(result!=2)throw new UserError("작성을 마치지 못했어요. 원본을 확인하고 다시 열어 주세요.");
+        }catch(Exception e){Pet.Motion.Cue("head");Ui.Error(e);}
+        finally{
+            working=false;
+            try{foreach(var f in new[]{output,receipt,output+".bag"})File.Delete(f);Directory.Delete(folder);}catch(IOException){}catch(UnauthorizedAccessException){}
+        }
+    }
+    public void Give(string[] files, Point? origin=null){
+        if(files.Length==1&&files[0].EndsWith(".pdf",StringComparison.OrdinalIgnoreCase)&&Bag==null)WriteForm(files[0],origin);
+        else OpenBag(files,origin??new Point(34,47));
+    }
+    public void Documents(string section){if(working||Bag?.Locked==true)return;try{
         if(docTool is {HasExited:false}){MessageBox.Show("열려 있는 문서 도구를 먼저 닫아 주세요.");return;}
         docTool=System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Path.Combine(AppContext.BaseDirectory,"pdf","MatePdf.exe")){UseShellExecute=false,ArgumentList={section}});
     }catch(Exception e){Ui.Error(e);}}
@@ -120,15 +165,15 @@ public sealed class MateApp : Application {
     }
     public void Settings()=>Settings(5);
     public void Settings(int tab){if(Bag?.Locked==true){Bag.Activate();return;}Bag?.InvalidateApproval();new Settings(this,tab){Owner=Pet}.ShowDialog();Bag?.RefreshPlan();Pet.Refresh();}
-    public void ExitApp(){if(Bag?.Locked==true){MessageBox.Show("파일 준비 또는 전송이 끝난 뒤 종료해 주세요.");return;}Pet.RecordPosition();Save();Shutdown();}
+    public void ExitApp(){if(working||Bag?.Locked==true){MessageBox.Show("파일 준비 또는 전송이 끝난 뒤 종료해 주세요.");return;}Pet.RecordPosition();Save();Shutdown();}
     protected override void OnExit(ExitEventArgs e){Pair?.Dispose();wait?.Unregister(null);open?.Dispose();tray?.Dispose();Delivery?.Dispose();if(owner)single?.ReleaseMutex();single?.Dispose();base.OnExit(e);}
 }
 public static class Ui {
     public static SolidColorBrush Color(string hex)=>new((Color)ColorConverter.ConvertFromString(hex));
     public static readonly Brush Ink=Color("#232329"),Cloud=Color("#F3F0EA"),Apricot=Color("#FFB08A");
-    public static void Style(Window w,string title,int width,int height){w.Title=title;w.Width=width;w.Height=height;w.MaxHeight=SystemParameters.WorkArea.Height;w.Background=Cloud;w.Foreground=Ink;w.FontFamily=new("Malgun Gothic");w.WindowStartupLocation=WindowStartupLocation.CenterScreen;}
+    public static void Style(Window w,string title,int width,int height){w.Title=title;w.Width=Math.Min(width,SystemParameters.WorkArea.Width);w.Height=height;w.FontSize=14;w.MaxHeight=SystemParameters.WorkArea.Height;w.Background=Cloud;w.Foreground=Ink;w.FontFamily=new("Inter, Malgun Gothic");w.WindowStartupLocation=WindowStartupLocation.CenterScreen;}
     public static TextBlock Text(Panel p,string s,double size=14){var t=new TextBlock{Text=s,FontSize=size,TextWrapping=TextWrapping.Wrap,Margin=new(0,4,0,6)};p.Children.Add(t);return t;}
     public static Button Button(Panel p,string s,Action fn,bool primary=false){var b=new Button{Content=s,Padding=new(12,7,12,7),Margin=new(0,3,7,3),Background=primary?Apricot:Brushes.White,Foreground=Ink,BorderBrush=Color("#D4CEC4")};b.Click+=(_,_)=>fn();p.Children.Add(b);return b;}
     public static void Error(Exception e)=>MessageBox.Show(e is UserError?e.Message:MailService.Explain(e),"호두의 항공 우편");
-    public static void Pick(MateApp app,bool pdf=false){var d=new Microsoft.Win32.OpenFileDialog{Multiselect=!pdf,Filter=pdf?"PDF 문서|*.pdf":"모든 파일|*.*",Title=pdf?"작성할 PDF 선택":"호두에게 맡길 파일"};if(d.ShowDialog()==true)app.OpenBag(d.FileNames,editPdf:pdf);}
+    public static void Pick(MateApp app,bool pdf=false){var d=new Microsoft.Win32.OpenFileDialog{Multiselect=!pdf,Filter=pdf?"PDF 문서|*.pdf":"모든 파일|*.*",Title=pdf?"작성할 PDF 선택":"호두에게 맡길 파일"};if(d.ShowDialog()==true)app.Give(d.FileNames);}
 }

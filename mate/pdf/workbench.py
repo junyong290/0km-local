@@ -5,11 +5,13 @@ import hashlib
 import json
 from pathlib import Path
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, messagebox, simpledialog, filedialog
 import pymupdf as pdf
 from PIL import Image, ImageTk
-from analysis import candidates, read_scan, remote_payload, classify, ALIASES, SIGN, BLOCK
-from vault import migrate
+from analysis import candidates, read_scan, ALIASES, SIGN, BLOCK
+from vault import migrate, png_data
+import trial, io, shutil
+from PIL import ImageDraw
 
 OCR_TOOL=Path(__file__).with_name("MateOcr.exe")
 
@@ -22,6 +24,16 @@ class Workbench:
         from appearance import apply_theme
         apply_theme(root)
         self.root,self.mode,self.src,self.output,self.core=root,mode,src,output,core
+        if mode=="example":
+            mark=Image.new("RGBA",(222,50))
+            pen=ImageDraw.Draw(mark)
+            pen.line([(6,35),(24,6),(37,36),(61,14),(71,32),(113,14),(83,42),(144,25)],width=3,fill="#8b3b23")
+            from PIL import ImageFont
+            if core.FONT.exists():
+                pen.text((156,8),"예제",fill="#8b3b23",font=ImageFont.truetype(str(core.FONT),22))
+            else:
+                pen.text((151,14),"DEMO",fill="#8b3b23",font=ImageFont.load_default(size=19))
+            data=migrate({"active":"예제 · 가상 정보","profiles":{"예제 · 가상 정보":{"이름":"김호두","연락처":"010-0000-0000","학교":"예시대학교"}},"signatures":{"예제용 서명":png_data(mark)}})
         self.data=migrate(data);self.doc=pdf.open(src);core.validate(self.doc)
         self.done=False;self.page=0;self.zoom=1;self.items=[];self.selected=None;self.drag=None;self.photo=None;self.busy=False
         self.pool=ThreadPoolExecutor(max_workers=1);root.protocol("WM_DELETE_WINDOW",self.close)
@@ -37,26 +49,78 @@ class Workbench:
         nav=ttk.Frame(paper);nav.pack(fill="x")
         def button(p,title,fn):ttk.Button(p,text=title,command=fn).pack(side="left",padx=2)
         button(nav,"◀",lambda:self.turn(-1));ttk.Label(nav,textvariable=self.position).pack(side="left");button(nav,"▶",lambda:self.turn(1));button(nav,"−",lambda:self.magnify(.8));button(nav,"+",lambda:self.magnify(1.25));ttk.Checkbutton(nav,text="원본 비교",variable=self.original,command=self.render).pack(side="left")
-        ttk.Label(side,text="내 정보로 작성",font=("Malgun Gothic",18,"bold")).pack(anchor="w");ttk.Label(side,text="사용할 프로필").pack(anchor="w",pady=(10,2))
-        profiles=ttk.Combobox(side,textvariable=self.profile,values=list(data["profiles"]),state="readonly");profiles.pack(fill="x");profiles.bind("<<ComboboxSelected>>",self.change_profile)
-        self.list=tk.Listbox(side,height=7,exportselection=False);self.list.pack(fill="x",pady=6);self.list.bind("<<ListboxSelect>>",self.select_list)
-        self.keys=ttk.Combobox(side,textvariable=self.key,values=self.available());self.keys.pack(fill="x");self.keys.bind("<<ComboboxSelected>>",lambda _:self.value.set(self.values().get(self.key.get(),"")))
-        ttk.Label(side,text="사본에 넣을 값").pack(anchor="w");ttk.Entry(side,textvariable=self.value).pack(fill="x")
-        bar=ttk.Frame(side);bar.pack(fill="x",pady=3);ttk.Label(bar,text="글자 크기").pack(side="left");ttk.Spinbox(bar,from_=6,to=32,textvariable=self.size,width=5).pack(side="left")
-        button(bar,"수정 · 확인",self.apply);button(bar,"빼기",self.remove)
-        ttk.Label(side,text="새 칸은 종이 위에 드래그하세요.\n기존 칸은 드래그로 이동, 우측 아래로 크기 조절.",wraplength=275).pack(anchor="w",pady=5)
-        ttk.Label(side,text="사용할 자필 서명").pack(anchor="w");ttk.Combobox(side,textvariable=self.sig,values=list(data["signatures"]),state="readonly").pack(fill="x")
-        ttk.Button(side,text="AI로 미분류 항목 확인",command=self.remote).pack(fill="x",pady=4);ttk.Button(side,text="스캔 페이지 OCR",command=lambda:self.analyze(True)).pack(fill="x")
-        ttk.Checkbutton(side,text="이 양식과 입력 위치 기억",variable=self.remember).pack(anchor="w",pady=4)
-        self.finish=ttk.Button(side,text="사본 만들고 검토",command=self.generate);self.finish.pack(fill="x",pady=5)
-        ttk.Label(side,textvariable=self.status,wraplength=275,foreground="#754d36").pack(anchor="w")
+        self.demo = mode=="example"
+        self.direct = mode in ("example","direct")
+        self.use_sign=tk.BooleanVar()
+        self.reuse=tk.BooleanVar()
+        self.inline_sign=None;self.reuse_ink=tk.BooleanVar()
+        self.cached=False
+        self.root.geometry(f"{min(1100,root.winfo_screenwidth()-40)}x{min(765,root.winfo_screenheight()-78)}")
+        self.root.minsize(740,520)
+        side.configure(width=364,padding=10)
+        self.finish=ttk.Button(side,text="작성한 PDF 미리보기",style="Accent.TButton",command=self.generate)
+        self.finish.pack(side="bottom",fill="x",pady=6)
+        ttk.Label(side,textvariable=self.status,foreground="#803D20",wraplength=345).pack(side="bottom",fill="x")
+        ttk.Label(side,text="예제 신청서" if self.demo else "서류 작성",font=("Malgun Gothic",16,"bold")).pack(anchor="w")
+        ttk.Label(side,text="가상 정보 · 내 PC에서 처리" if self.demo else "검토할 칸을 선택하고 내용을 입력하세요.").pack(anchor="w",pady=4)
+        self.list=tk.Listbox(side,height=3 if root.winfo_screenheight()<820 else 5,exportselection=False,font=("Malgun Gothic",11),relief="flat",highlightthickness=1,highlightbackground="#D9D4CE",selectbackground="#FFDFC9",selectforeground="#232329")
+        self.list.pack(fill="x",pady=5);self.list.bind("<<ListboxSelect>>",self.select_list)
+        self.tools=ttk.Notebook(side);self.tools.pack(fill="both",expand=True,pady=3)
+        def panel(title):
+            frame=ttk.Frame(self.tools,padding=(8,5))
+            self.tools.add(frame,text=title)
+            return frame
+        info=panel("내 정보");sign=panel("본인 서명");extra=panel("도구")
+        def row(p):
+            r=ttk.Frame(p);r.pack(fill="x",pady=3);return r
+        bar=row(info)
+        ttk.Label(bar,text="프로필   ").pack(side="left")
+        profiles=ttk.Combobox(bar,textvariable=self.profile,values=list(data["profiles"]),state="readonly",width=17)
+        profiles.pack(side="left",fill="x",expand=True);profiles.bind("<<ComboboxSelected>>",self.change_profile)
+        bar=row(info)
+        self.keys=ttk.Combobox(bar,textvariable=self.key,values=self.available(),width=13,state="readonly")
+        self.keys.pack(side="left",fill="x",expand=True)
+        self.keys.bind("<<ComboboxSelected>>",lambda _:self.value.set(self.values().get(self.key.get(),"")))
+        ttk.Label(bar,text="   크기 ").pack(side="left")
+        ttk.Spinbox(bar,from_=6,to=32,textvariable=self.size,width=4).pack(side="left")
+        self.entry=ttk.Entry(info,textvariable=self.value,font=("Malgun Gothic",12))
+        self.entry.pack(fill="x",pady=4);self.entry.bind("<Return>",lambda _:self.apply())
+        bar=row(info)
+        ttk.Button(bar,text="수정 · 확인",command=self.apply,style="Accent.TButton").pack(side="left")
+        button(bar,"칸 빼기",self.remove)
+        if not self.demo:
+            ttk.Checkbutton(info,text="입력한 값을 이 프로필에 저장",variable=self.reuse).pack(anchor="w",pady=2)
+        ttk.Label(info,text="빈 곳을 드래그하면 새 칸을 만들어요.",wraplength=306).pack(anchor="w",pady=4)
+        ttk.Button(info,text="본인 서명 확인  →",command=lambda:self.tools.select(1)).pack(fill="x")
+        ttk.Label(sign,text="서명을 선택하거나 이 문서에 직접 그리세요.").pack(anchor="w")
+        self.signbox=ttk.Combobox(sign,textvariable=self.sig,values=list(data["signatures"]),state="readonly")
+        self.signbox.pack(fill="x",pady=4);self.signbox.bind("<<ComboboxSelected>>",lambda _:self.show_sign())
+        self.signview=tk.Canvas(sign,bg="white",height=67,width=265,highlightthickness=1,highlightbackground="#D9D4CE")
+        self.signview.pack(fill="x",pady=2)
+        self.show_sign()
+        self.signview.bind("<ButtonPress-1>",self.start_ink)
+        self.signview.bind("<B1-Motion>",self.draw_ink)
+        bar=row(sign);button(bar,"다시 그리기",lambda:(self.sig.set(""),self.clear_ink()));button(bar,"위치 지정",self.locate_sign)
+        ttk.Checkbutton(sign,text="이번 사본에 서명 적용",variable=self.use_sign).pack(anchor="w",pady=4)
+        if not self.demo:
+            ttk.Checkbutton(sign,text="그린 서명을 내 서명에 추가",variable=self.reuse_ink).pack(anchor="w")
+        ttk.Label(sign,text="본인 서명 칸 한 곳에만 넣을 수 있어요.",wraplength=300).pack(anchor="w")
+        if not self.demo:
+            self.ai_button=ttk.Button(extra,text="0km AI로 작성" if self.data.get("trial") else "무료 체험 시작",command=self.remote)
+            self.ai_button.pack(fill="x",pady=4)
+            ttk.Label(extra,text="초대 코드로 모호한 칸만 추가 분석해요. 직접 작성과 저장은 제한 없이 가능해요.",wraplength=288).pack(anchor="w",pady=4)
+            ttk.Button(extra,text="체험 연결 해제",command=self.forget).pack(fill="x")
+            ttk.Button(extra,text="스캔 페이지 OCR",command=lambda:self.analyze(True)).pack(fill="x",pady=4)
+            ttk.Checkbutton(extra,text="이 양식의 칸 위치 기억",variable=self.remember).pack(anchor="w",pady=4)
+        else:
+            ttk.Label(extra,text="예제 양식은 로컬에서 분석해요.\n체험 횟수를 사용하지 않아요.").pack(anchor="w")
+        ttk.Label(extra,text="테두리를 끌어 이동하고 오른쪽 아래 모서리로 크기를 조절하세요.",wraplength=294).pack(anchor="w",pady=5)
         self.canvas.bind("<Button-1>",self.begin);self.canvas.bind("<ButtonRelease-1>",self.release);self.canvas.bind("<B1-Motion>",self.motion)
         self.canvas.bind("<Configure>",lambda _:self.render());self.canvas.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
-        saved=data["templates"].get(self.digest);legacy=data.get("maps",{}).get(self.digest,[])
-        if saved or legacy:
-            if saved and saved.get("profile") in data["profiles"]:self.profile.set(saved["profile"])
-            self.items=[dict(i,review=i["key"]==SIGN or i.get("review",False)) for i in (saved["maps"] if saved else legacy)]
-            self.status.set("이전에 확인한 동일 원본의 매핑을 불러왔어요.");self.refresh()
+        self.items=[] if self.demo else trial.recall(self.doc,data["templates"].get(self.digest))
+        if self.items:
+            self.cached=True
+            self.choose(0);self.status.set("저장한 양식의 구조가 일치해 칸 위치를 불러왔어요.")
         else:self.analyze(False)
     def values(self):return self.data["profiles"].get(self.profile.get(),{})
     def available(self):return list(dict.fromkeys([*ALIASES,*self.values()]))
@@ -88,35 +152,87 @@ class Workbench:
                 return candidates(doc, local_scan), errors
         def ready(result):
             rows, errors = result
-            self.items=rows
             self.selected=None
+            self.items=rows
+            if rows:self.choose(0)
             if errors:
                 self.status.set(f"{errors[0]}쪽 등 {len(errors)}쪽 인식 실패 · Windows OCR 언어 팩을 확인하거나 칸을 직접 지정하세요.")
             else:
                 scanned = sum(row["source"] == "OCR" for row in rows)
                 self.status.set(f"작성 후보 {len(rows)}개 · 스캔 {scanned}개. 각 칸을 선택하고 수정 · 확인을 누르세요.")
+            if getattr(self,"demo",False):
+                self.status.set("로컬 분석 완료 · 본인 서명 탭에서 예제 서명을 선택할 수 있어요.")
+            elif isinstance(self,Workbench) and not errors and any(not a.get("key") for a in rows):
+                self.tools.select(2);self.status.set("확인이 필요한 칸이 있어요. 직접 선택하거나 체험을 시작하세요.")
             self.refresh()
         self.status.set("이 PC에서 문서와 스캔 페이지 분석 중…");self.job(task,ready)
+    def show_sign(self):
+        self.clear_ink()
+        encoded=self.data["signatures"].get(self.sig.get())
+        if encoded:
+            im=Image.open(io.BytesIO(base64.b64decode(encoded)))
+            im.thumbnail((260,60))
+            self.sig_image=ImageTk.PhotoImage(im)
+            self.signview.create_image(142,33,image=self.sig_image)
+
+    def clear_ink(self):
+        self.signview.delete("all")
+        self.inline_sign=None
+        self.use_sign.set(False)
+
+    def start_ink(self,e):
+        if self.inline_sign is None:
+            self.clear_ink()
+            self.inline_sign=Image.new("RGBA",(self.signview.winfo_width(),self.signview.winfo_height()))
+        self.last_point=(e.x,e.y)
+
+    def draw_ink(self,e):
+        point=(e.x,e.y)
+        if self.inline_sign is None:return
+        self.signview.create_line(*self.last_point,*point,width=3,fill="#232329")
+        ImageDraw.Draw(self.inline_sign).line([self.last_point,point],width=3,fill="#232329")
+        self.last_point=point
+
+    def locate_sign(self):
+        self.key.set(SIGN);self.value.set("")
+        self.status.set("본인의 서명 위치에 사각형을 그리세요. 이전 칸은 목록에서 빼 주세요.")
+
+    def forget(self):
+        self.data.pop("trial",None);self.core.save_profile(self.data)
+        self.ai_button.configure(text="무료 체험 시작")
+        self.status.set("이 PC의 체험 연결을 해제했어요. 남은 횟수는 유지돼요.")
+
     def remote(self):
-        if self.busy:return
-        key=self.data.get("apiKey","")
-        if not key:messagebox.showinfo("AI 연결","내 정보 → AI 연결에서 API 키를 등록하세요.");return
-        payload=remote_payload(self.items);labels=json.loads(payload["messages"][1]["content"])
-        if not labels:messagebox.showinfo("AI 분석","외부 분석이 필요한 빈 양식 항목이 없어요.");return
-        estimate=len(json.dumps(payload,ensure_ascii=False).encode())+128
-        if not messagebox.askyesno("OpenAI에 보낼 내용",f"아래 빈칸 이름과 유형만 보냅니다. 입력 약 {estimate}토큰 이하, 출력 최대 700토큰. 예상 상한 약 ${(estimate*.4+700*1.6)/1e6:.4f}.\n\n"+"\n".join(f"{r['label']} · {r['layout']}" for r in labels)+"\n\n이번 분석을 승인할까요?"):return
-        rows=[dict(r) for r in self.items]
-        def ready(result):
-            updates,usage=result
-            for item in updates:
-                for orig in self.items:
-                    if orig["page"]==item["page"] and orig["rect"]==item["rect"]:orig.update(item);break
-            inp=usage.get("prompt_tokens",0);out=usage.get("completion_tokens",0)
-            self.status.set(f"AI 제안 {len(updates)}개 · {inp}+{out}토큰 · 약 ${(inp*.4+out*1.6)/1e6:.5f}");self.refresh()
-        self.job(lambda:classify(rows,payload,key),ready)
+        if self.busy or self.demo:return
+        slots=trial.fields(self.doc,self.items)
+        if not slots:
+            self.status.set("추가로 분석할 빈칸이 없어요. AI 횟수를 쓰지 않았어요.")
+            return
+        code=self.data.get("trial") or simpledialog.askstring("무료 체험 시작","발표자에게 받은 개인 초대 코드를 붙여 넣으세요.",show="•")
+        if not code:return
+        try:host,_=trial.unpack(code)
+        except ValueError as err:self.status.set(str(err));return
+        if not messagebox.askyesno("0km AI로 작성",host+" 서버를 통해 OpenAI에 아래 항목명과 주변 항목 종류를 보냅니다.\n원본, 입력값과 서명은 보내지 않아요. 항목명에 개인정보가 없는지 확인하세요.\n\n"+
+          "\n".join(a["label"]+"   "+", ".join(a["near"]) for a in slots)+"\n\n이 작업을 분석할까요?"):return
+        pages=len(self.doc);size=Path(self.src).stat().st_size
+        def run():
+            limits=trial.request(code,"session")
+            if pages>limits["pages"] or size>limits["bytes"]: raise ValueError("체험 문서 크기나 쪽 수 한도를 넘었어요.")
+            return trial.analyze(code,self.digest,pages,size,slots)
+        def ready(reply):
+            self.data["trial"]=code;self.core.save_profile(self.data)
+            self.ai_button.configure(text="0km AI로 작성")
+            if reply["state"]=="running":
+                self.status.set("처리 중이에요. 같은 버튼으로 상태를 확인하세요.");return
+            if reply["state"]!="done":raise ValueError("결과를 확인할 수 없어요. 중복 요청 없이 직접 작성할 수 있어요.")
+            count=trial.apply_result(self.doc,self.items,slots,reply["matches"])
+            self.status.set(f"AI 제안 {count}개 · 남은 체험 {reply['left']}회. 항목을 확인하세요.")
+            self.refresh()
+        self.status.set("0km AI가 항목의 의미를 살펴보고 있어요…");self.job(run,ready)
     def change_profile(self,*_):
+        self.selected=None;self.value.set("")
         for i in self.items:i.pop("value",None)
-        self.keys["values"]=self.available();self.refresh()
+        self.keys["values"]=self.available();self.choose(self.selected) if self.selected is not None else self.refresh()
     def turn(self,n):self.page=max(0,min(self.page+n,len(self.doc)-1));self.render()
     def magnify(self,f):self.zoom=max(.5,min(self.zoom*f,3));self.render()
     def refresh(self):
@@ -124,13 +240,18 @@ class Workbench:
         for i in self.items:
             key=i.get("key")
             value=i.get("value",self.values().get(key,""))
-            state="서명 확인 필요" if key==SIGN else "확인 필요" if i.get("review") or not key else "채울 값 준비됨" if value else "프로필 값 없음"
+            state="서명 확인 필요" if key==SIGN else "확인 필요" if i.get("review") or not key else value if value else "직접 입력"
             self.list.insert("end",f"{i['page']+1}쪽 · {key or i.get('label') or '빈칸'} · {state}")
         if self.selected is not None and self.selected<len(self.items):self.list.selection_set(self.selected)
         self.render()
     def choose(self,idx):
+        if self.selected is not None and self.selected!=idx and self.selected<len(self.items):
+            old=self.items[self.selected]
+            if old.get("key")!=SIGN and self.key.get() in self.available() and self.key.get()!=SIGN and self.value.get().strip() and self.value.get()!=old.get("value",self.values().get(old.get("key"),"")):
+                old.update(key=self.key.get(),value=self.value.get(),review=False)
         self.selected=idx;item=self.items[idx];self.key.set(item.get("key") or "");self.value.set(item.get("value",self.values().get(self.key.get(),"")));self.size.set(item.get("size",11));self.page=item["page"]
-        self.status.set(f"{item.get('label',self.key.get())} → {self.key.get() or '미분류'} · {item.get('source','수동')} · 신뢰도 {item.get('confidence',1):.0%}")
+        self.tools.select(1 if item.get("key")==SIGN else 0)
+        self.status.set(f"{item.get('label',self.key.get())} → {self.key.get() or '확인 필요'} · {item.get('source','직접 지정')}")
         self.refresh()
     def select_list(self,*_):
         if self.list.curselection():self.choose(self.list.curselection()[0])
@@ -179,29 +300,82 @@ class Workbench:
         self.refresh()
     def generate(self):
         if self.busy:return
-        pending = [i for i in self.items if i.get("source") == "OCR" and i.get("review") and i.get("key") != SIGN]
+        if self.selected is not None and self.key.get()!=SIGN and self.value.get().strip():
+            active=self.items[self.selected]
+            if active.get("key")!=SIGN and (self.key.get()!=active.get("key") or self.value.get()!=active.get("value",self.values().get(active.get("key"),""))):
+                self.apply()
+        pending=[i for i in self.items if i.get("review") and i.get("key")!=SIGN]
         if pending:
             self.choose(self.items.index(pending[0]))
-            if not messagebox.askyesno("스캔 항목 검토",f"확인하지 않은 스캔 항목 {len(pending)}개를 비워 둔 채 사본을 만들까요? ‘아니요’를 누르면 첫 항목으로 이동해요."):
-                return
+            if not messagebox.askyesno("스캔 항목 검토" if pending[0].get("source")=="OCR" else "확인 필요",
+                f"아직 확인하지 않은 항목 {len(pending)}개를 비워 둘까요? ‘아니요’를 누르면 첫 항목으로 이동해요."):return
         rows=[dict(i) for i in self.items if i.get("key") and not i.get("review") and i["key"]!=SIGN]
-        signs=[i for i in self.items if i.get("key")==SIGN];signature=b""
-        if signs:
-            if not self.sig.get() in self.data["signatures"]:messagebox.showinfo("내 서명","사용할 서명을 선택하거나 서명 칸을 빼 주세요.");return
-            if len(signs)!=1:messagebox.showinfo("내 서명","이 문서의 본인 서명 칸 하나만 남겨 주세요.");return
-            item=signs[0];self.choose(self.items.index(item))
-            if not messagebox.askyesno("본인 서명 확인",f"{item['page']+1}쪽에서 표시한 본인의 서명란을 확인했나요? ‘{self.sig.get()}’ 자필 이미지를 이 사본에 삽입합니다."):return
-            signature=base64.b64decode(self.data["signatures"][self.sig.get()]);rows+=signs
+        signs=[i for i in self.items if i.get("key")==SIGN]
+        signature=b""
+        if self.use_sign.get():
+            if len(signs)!=1:
+                self.tools.select(1)
+                messagebox.showinfo("내 서명","본인 서명 칸 한 곳을 남겨 주세요. 위치 지정 후 종이에 그릴 수 있어요.");return
+            if self.inline_sign is not None and self.inline_sign.getbbox():
+                signature=base64.b64decode(png_data(self.inline_sign.crop(self.inline_sign.getbbox())))
+            elif self.inline_sign is None and self.sig.get() in self.data["signatures"]:
+                signature=base64.b64decode(self.data["signatures"][self.sig.get()])
+            else:
+                messagebox.showinfo("내 서명","서명을 선택하거나 그려 주세요.");return
+            self.choose(self.items.index(signs[0]))
+            if not messagebox.askyesno("본인 서명 확인",f"{self.page+1}쪽의 표시된 칸이 본인 서명란인가요? 이번 사본에만 서명을 넣어요."):return
+            rows+=signs
         try:
-            self.core.write_copy(self.src,self.output,rows,self.values(),signature,bool(signs))
-            preview=tk.Toplevel(self.root);view=self.core.Editor(preview,"view",self.output);preview.grab_set()
+            with open(self.src,"rb") as f:
+                if hashlib.file_digest(f,"sha256").hexdigest()!=self.digest: raise ValueError("원본이 변경됐어요. 다시 열어 주세요.")
+            self.core.write_copy(self.src,self.output,rows,self.values(),signature,bool(signature))
+            preview=tk.Toplevel(self.root)
+            view=self.core.Editor(preview,"view",self.output)
+            preview.title("0km MATE · 작성한 PDF 미리보기")
+            preview.geometry(f"{min(886,self.root.winfo_screenwidth()-40)}x{min(776,self.root.winfo_screenheight()-78)}")
+            preview.grab_set()
             def accept():
-                if self.remember.get():
-                    safe=[{k:v for k,v in i.items() if k not in ("value",)} for i in self.items if i.get("key")]
-                    prev=self.data["templates"].get(self.digest,{})
-                    self.data["templates"][self.digest]=dict(name=prev.get("name",Path(self.src).stem),maps=safe,profile=self.profile.get(),last=str(date.today()),star=prev.get("star",False));self.core.save_profile(self.data)
-                self.done=True;preview.destroy()
-            ttk.Button(preview,text="검토한 사본을 가방에 담기",style="Accent.TButton",command=accept).pack(before=preview.winfo_children()[0],fill="x")
+                if self.direct:
+                    chosen=filedialog.asksaveasfilename(parent=preview,title="PC에 사본 저장",defaultextension=".pdf",filetypes=[("PDF","*.pdf")],
+                            initialfile="호두_예제_작성본.pdf" if self.demo else Path(self.src).stem+"_작성본.pdf")
+                    if not chosen:return
+                    dest=Path(chosen)
+                    if dest.suffix.lower()!=".pdf" or dest.exists():
+                        messagebox.showinfo("새 사본","기존 파일을 덮어쓰지 않도록 새 PDF 이름을 지정하세요.",parent=preview);return
+                    try:
+                        with dest.open("xb") as out, open(self.output,"rb") as inp:
+                            shutil.copyfileobj(inp,out)
+                        with dest.open("rb") as stored, open(self.output,"rb") as inp:
+                            if hashlib.file_digest(stored,"sha256").digest()!=hashlib.file_digest(inp,"sha256").digest():raise OSError()
+                        Path(str(self.output)+".saved").write_text(str(dest),encoding="utf-8")
+                    except OSError:
+                        messagebox.showerror("저장 실패","저장 위치와 권한을 확인한 뒤 다른 이름으로 다시 시도해 주세요.",parent=preview);return
+                if not self.demo:
+                    if self.reuse.get():
+                        self.values().update({i["key"]:i["value"] for i in rows if i.get("value") and i["key"]!=SIGN})
+                    if self.reuse_ink.get() and signature and self.inline_sign is not None:
+                        name="내 서명 "+str(len(self.data["signatures"])+1)
+                        while name in self.data["signatures"]:name+="+"
+                        self.data["signatures"][name]=base64.b64encode(signature).decode()
+                        self.data["activeSign"]=name
+                    if self.remember.get():
+                        maps=self.data["templates"]
+                        maps[self.digest]=dict(name="양식 "+self.digest[:8],**trial.structure(self.doc,self.items),last=str(date.today()),star=maps.get(self.digest,{}).get("star",False))
+                    if self.reuse.get() or self.reuse_ink.get() or self.remember.get():
+                        try:self.core.save_profile(self.data)
+                        except OSError:messagebox.showwarning("내 정보","사본은 만들었지만 설정은 저장하지 못했어요.",parent=preview)
+                self.done=True
+                if self.direct:
+                    primary.configure(text="완료",command=preview.destroy)
+                    revise.configure(text="메일 · Drive로 보내기",command=lambda:(Path(str(self.output)+".bag").touch(),preview.destroy()))
+                    msg.configure(text="저장 완료   ·   "+dest.name)
+                else:preview.destroy()
+            bar=ttk.Frame(preview,padding=8)
+            bar.pack(before=preview.winfo_children()[0],fill="x")
+            primary=ttk.Button(bar,text="PC에 저장" if self.direct else "검토한 사본을 가방에 담기",style="Accent.TButton",command=accept)
+            primary.pack(side="right")
+            revise=ttk.Button(bar,text="수정하기",command=preview.destroy);revise.pack(side="right",padx=6)
+            msg=ttk.Label(bar,text="저장할 사본   /   "+("서명 포함" if signature else "서명 없음"),wraplength=350);msg.pack(side="left")
             self.root.wait_window(preview);view.doc.close()
             if self.done:self.close()
             else:Path(self.output).unlink(missing_ok=True)

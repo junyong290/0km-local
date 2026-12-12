@@ -64,7 +64,7 @@ public sealed class Pet : Window {
         DragOver+=(_,e)=>{bool valid=e.Data.GetDataPresent(DataFormats.FileDrop,false);glow.Visibility=valid?Visibility.Visible:Visibility.Hidden;
             if(valid)Motion.Look(Math.Clamp(e.GetPosition(stage).X/100,0,1));e.Effects=valid?DragDropEffects.Copy:DragDropEffects.None;e.Handled=true;};
         DragLeave+=(_,_)=>glow.Visibility=Visibility.Hidden;
-        Drop+=(_,e)=>{glow.Visibility=Visibility.Hidden;e.Handled=true;if(e.Data.GetData(DataFormats.FileDrop,false) is string[] files&&files.Length>0)app.OpenBag(files,e.GetPosition(stage));};
+        Drop+=(_,e)=>{glow.Visibility=Visibility.Hidden;e.Handled=true;if(e.Data.GetData(DataFormats.FileDrop,false) is string[] files&&files.Length>0)app.Give(files,e.GetPosition(stage));};
         dragProbe.Tick+=(_,_)=>Probe();IsVisibleChanged+=(_,_)=>{if(IsVisible)dragProbe.Start();else dragProbe.Stop();};Closed+=(_,_)=>dragProbe.Stop();
         visibilityMonitor.Tick+=(_,_)=>Fullscreen();ContentRendered+=(_,_)=>{Clamp();if(!app.Pref.Onboarded){app.Pref.Onboarded=true;app.Save();Dispatcher.BeginInvoke(()=>app.Settings(4));}};
         IsVisibleChanged+=(_,_)=>Motion.Enable(IsVisible&&!folded);Closed+=(_,_)=>visibilityMonitor.Stop();
@@ -91,7 +91,8 @@ public sealed class Pet : Window {
     void OpenMenu(){
         var menu=new ContextMenu{Background=Ui.Color("#F7F3F0EA"),Foreground=Ui.Ink,Padding=new(8),MinWidth=154,FontSize=14,PlacementTarget=view,Placement=System.Windows.Controls.Primitives.PlacementMode.Left};
         void Entry(string title,Action action){var item=new MenuItem{Header=title,Padding=new(12,6,12,6)};item.Click+=(_,_)=>action();menu.Items.Add(item);}
-        Entry("파일 보내기",()=>Ui.Pick(app));Entry("AI 서류 작성",()=>Ui.Pick(app,true));Entry("우편 가방",app.Shelf.Show);Entry("공부·근무",()=>app.Settings(2));Entry("환경 설정",app.Settings);
+        Entry("홈",app.Settings);Entry("호두에게 파일 주기",()=>Ui.Pick(app));Entry("0km AI로 작성",()=>Ui.Pick(app,true));
+        Entry("예제로 바로 체험",()=>app.WriteForm(null));Entry("가방 · 기록",()=>app.Settings(7));Entry("호두 · 집중",()=>app.Settings(1));Entry("설정",()=>app.Settings(0));
         menu.Opened+=(_,_)=>menu.BeginAnimation(OpacityProperty,new DoubleAnimation(.75,1,TimeSpan.FromMilliseconds(120)));
         var area=Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
         if(GetWindowRect(new WindowInteropHelper(this).Handle,out var rect)&&rect.left-area.Left<200)menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Right;

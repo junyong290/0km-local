@@ -88,7 +88,7 @@ def write_copy(src, dest, mappings, values, signature, signed):
                 page.insert_image(rect, stream=signature, keep_proportion=True, rotate=page.rotation)
             else:
                 for size in range(int(max(6,min(32,item.get("size",11)))),5,-1):
-                    if page.insert_textbox(rect, value, fontname="MateKorean", fontfile=str(FONT),
+                    if page.insert_textbox(rect, value, fontname="MateKorean" if FONT.exists() else "korea", fontfile=str(FONT) if FONT.exists() else None,
                                            fontsize=size, rotate=page.rotation, lineheight=1.08) >= 0:
                         break
                 else:
@@ -127,55 +127,8 @@ class Editor:
         self.counter = ttk.Label(nav)
         self.counter.pack(side="left", padx=16)
         ttk.Button(nav, text="다음 ▶", command=lambda: self.turn(1)).pack(side="left")
-        if self.editing:
-            validate(self.doc)
-            self.fingerprint = hashlib.sha256(Path(src).read_bytes()).hexdigest()
-            self.profile = json.loads(protect(PROFILE.read_bytes(), True)) if PROFILE.exists() else {}
-            saved = self.profile.get("maps", {}).get(self.fingerprint, [])
-            self.mappings = [i for i in saved if i["key"] in FIELDS]
-            side = ttk.Frame(pan, padding=14)
-            pan.add(side, weight=0)
-            ttk.Label(side, text="내 정보로 사본 만들기", font=("Malgun Gothic", 15, "bold")).pack(anchor="w")
-            ttk.Label(side, text="항목을 고른 뒤 종이에서 텍스트 필드를\n누르거나 사각형을 그려 주세요.").pack(anchor="w", pady=7)
-            self.key = tk.StringVar(value=FIELDS[0])
-            self.inputs = {}
-            for key in FIELDS:
-                row = ttk.Frame(side)
-                row.pack(fill="x", pady=3)
-                ttk.Radiobutton(row, text=key, variable=self.key, value=key, width=10).pack(side="left")
-                var = tk.StringVar(value=self.profile.get("values", {}).get(key, ""))
-                self.inputs[key] = var
-                ttk.Entry(row, textvariable=var, width=19).pack(side="left")
-            self.signature = self.profile.get("signature", "")
-            if mode == "sign":
-                ttk.Radiobutton(side, text="이 문서의 본인 서명 칸 지정", value=SIGN, variable=self.key).pack(anchor="w", pady=7)
-                ttk.Button(side, text="본인 서명 PNG 등록 · 교체", command=self.signature_file).pack(fill="x")
-            self.map_list = tk.Listbox(side, height=5)
-            self.map_list.pack(fill="x", pady=6)
-            ttk.Button(side, text="선택한 매핑 빼기", command=self.remove).pack(fill="x")
-            self.remember = tk.BooleanVar(value=False)
-            ttk.Checkbutton(side, text="내 정보와 이 양식 매핑 저장", variable=self.remember).pack(anchor="w", pady=6)
-            ttk.Button(side, text="사본 만들고 검토", command=self.generate).pack(fill="x", pady=5)
-            self.canvas.bind("<Button-1>", self.begin)
-            self.canvas.bind("<B1-Motion>", self.motion)
-            self.canvas.bind("<ButtonRelease-1>", self.release)
         self.canvas.bind("<Configure>", lambda _: self.render())
         self.render()
-
-    def signature_file(self):
-        path = filedialog.askopenfilename(filetypes=[("본인 서명 PNG", "*.png")])
-        if path:
-            try:
-                if Path(path).stat().st_size > 5_000_000:
-                    raise ValueError("서명은 5 MB 이하 PNG를 선택하세요.")
-                with Image.open(path) as im:
-                    if im.format != "PNG" or max(im.size) > 6000:
-                        raise ValueError("가로·세로 6000픽셀 이하 PNG를 선택하세요.")
-                    im.verify()
-                self.signature = base64.b64encode(Path(path).read_bytes()).decode()
-                self.key.set(SIGN)
-            except Exception as ex:
-                messagebox.showerror("서명", str(ex))
 
     def turn(self, step):
         self.page = max(0, min(len(self.doc) - 1, self.page + step))
@@ -188,90 +141,8 @@ class Editor:
         pix = page.get_pixmap(matrix=pdf.Matrix(self.scale, self.scale), alpha=False, colorspace=pdf.csRGB)
         self.photo = ImageTk.PhotoImage(Image.frombytes("RGB", (pix.width, pix.height), pix.samples))
         self.canvas.delete("all")
-        self.canvas.create_image(8, 8, anchor="nw", image=self.photo)
+        self.canvas.create_image((w+18)//2, (h+18)//2, anchor="center", image=self.photo)
         self.counter.config(text=f"{self.page+1} / {len(self.doc)}")
-        if not self.editing:
-            return
-        self.widgets = list(page.widgets() or [])
-        for widget in self.widgets:
-            if widget.field_type == pdf.PDF_WIDGET_TYPE_TEXT and not widget.field_flags & 1:
-                self.box(page, widget.rect, "#477986")
-        self.map_list.delete(0, "end")
-        for item in self.mappings:
-            self.map_list.insert("end", f'{item["page"]+1}쪽 · {item["key"]}')
-            if item["page"] == self.page:
-                self.box(page, pdf.Rect(item["rect"]), "#db7448")
-
-    def box(self, page, rect, color):
-        r = rect * page.rotation_matrix
-        self.canvas.create_rectangle(*(v*self.scale+8 for v in r), outline=color, width=2)
-
-    def begin(self, event):
-        self.drag = (event.x, event.y)
-        self.rect_id = self.canvas.create_rectangle(event.x,event.y,event.x,event.y,outline="#db7448",width=2)
-
-    def motion(self, event):
-        if self.drag:
-            self.canvas.coords(self.rect_id, *self.drag, event.x, event.y)
-
-    def release(self, event):
-        if not self.drag:
-            return
-        x, y = self.drag
-        self.drag = None
-        page = self.doc[self.page]
-        point = pdf.Point((x-8)/self.scale, (y-8)/self.scale) * page.derotation_matrix
-        xref = None
-        if abs(x-event.x)+abs(y-event.y) < 8:
-            widget = next((w for w in self.widgets if w.rect.contains(point)), None)
-            if not widget or widget.field_type != pdf.PDF_WIDGET_TYPE_TEXT or widget.field_flags & 1:
-                self.render()
-                return
-            rect, xref = widget.rect, widget.xref
-        else:
-            rect = pdf.Rect((min(x,event.x)-8)/self.scale,(min(y,event.y)-8)/self.scale,
-                            (max(x,event.x)-8)/self.scale,(max(y,event.y)-8)/self.scale)
-            rect = (rect & page.rect) * page.derotation_matrix
-        if self.key.get() == SIGN:
-            self.mappings = [i for i in self.mappings if i["key"] != SIGN]
-        if rect.width > 2 and rect.height > 2:
-            self.mappings = [i for i in self.mappings if not (i["page"]==self.page and pdf.Rect(i["rect"]).intersects(rect))]
-            self.mappings.append(dict(page=self.page, rect=list(rect), xref=xref, key=self.key.get()))
-        self.render()
-
-    def remove(self):
-        selected = self.map_list.curselection()
-        if selected:
-            self.mappings.pop(selected[0])
-            self.render()
-
-    def generate(self):
-        try:
-            values = {k:v.get() for k,v in self.inputs.items()}
-            signed = self.mode == "sign"
-            if signed and (not self.signature or not any(i["key"] == SIGN for i in self.mappings)):
-                raise ValueError("본인 서명 이미지와 이 문서의 서명 칸을 선택하세요.")
-            write_copy(self.src,self.output,self.mappings,values,base64.b64decode(self.signature),signed)
-            if self.remember.get():
-                self.profile.update(values=values,signature=self.signature)
-                self.profile.setdefault("maps",{})[self.fingerprint] = [i for i in self.mappings if i["key"] != SIGN]
-                save_profile(self.profile)
-            preview = tk.Toplevel(self.root)
-            view = Editor(preview, "view", self.output)
-            preview.grab_set()
-            ttk.Button(preview, text="검토한 사본을 가방에 담기", command=lambda: self.accept(preview)).pack(side="bottom",before=preview.winfo_children()[0],fill="x")
-            self.root.wait_window(preview)
-            view.doc.close()
-            if self.done:
-                self.root.destroy()
-            else:
-                Path(self.output).unlink(missing_ok=True)
-        except Exception as ex:
-            messagebox.showerror("PDF 작성",str(ex))
-
-    def accept(self, preview):
-        self.done = True
-        preview.destroy()
 
 
 if __name__ == "__main__":
@@ -283,13 +154,14 @@ if __name__ == "__main__":
     apply_theme(root)
     try:
         mode=sys.argv[1]
+        if mode not in ("profiles","signatures","templates","view","sign","fill","direct","example"):raise ValueError("지원하지 않는 작업이에요.")
         if mode!="view":
             ROOT.mkdir(parents=True,exist_ok=True)
             lock=(ROOT/"document.lock").open("a+b");lock.seek(0)
             try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
             except OSError:raise ValueError("먼저 열려 있는 문서 창을 닫아 주세요.")
-            data=migrate(json.loads(protect(PROFILE.read_bytes(),True)) if PROFILE.exists() else {})
-        if mode in ("profiles","signatures","api","templates"):
+            data=migrate(json.loads(protect(PROFILE.read_bytes(),True)) if mode!="example" and PROFILE.exists() else {})
+        if mode in ("profiles","signatures","templates"):
             Vault(root,mode,data,save_profile);root.mainloop();sys.exit(0)
         if mode=="view":editor=Editor(root,*sys.argv[1:])
         else:editor=Workbench(root,*sys.argv[1:],sys.modules[__name__],data)

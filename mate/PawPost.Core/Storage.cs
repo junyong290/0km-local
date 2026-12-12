@@ -89,7 +89,7 @@ public sealed class WindowsCredentials : ISecretStore
     // Enumerate only target identifiers. Never decode or return credential blobs here.
     public string[] OwnedTargets(string prefix="0kmMate/SMTP/")
     {
-        if(!prefix.StartsWith("0kmMate/",StringComparison.Ordinal)||!prefix.EndsWith('/'))throw new ArgumentException("PawPost credential namespace required");
+        if(!prefix.StartsWith("0kmMate/",StringComparison.Ordinal)||!prefix.EndsWith('/'))throw new ArgumentException("0km MATE credential namespace required");
         if(!CredEnumerate(prefix+"*",0,out var count,out var items))
         {if(Marshal.GetLastWin32Error()==1168)return [];throw new Win32Exception(Marshal.GetLastWin32Error());}
         try
@@ -97,27 +97,6 @@ public sealed class WindowsCredentials : ISecretStore
             var names=new List<string>();
             for(int i=0;i<count;i++){var c=Marshal.PtrToStructure<Credential>(Marshal.ReadIntPtr(items,i*IntPtr.Size));if(c.Type==1&&c.TargetName.StartsWith(prefix,StringComparison.Ordinal))names.Add(c.TargetName);}
             return names.ToArray();
-        }
-        finally{CredFree(items);}
-    }
-    // Older installations can retain the SMTP credential after removing settings.json.
-    // Only recover an unambiguous account whose vault target matches the known host + user.
-    public AccountSettings? FindLegacySelfAccount()
-    {
-        if(!CredEnumerate("PawPost/SMTP/*",0,out var count,out var items))return null;
-        try
-        {
-            if(count!=1)return null;
-            var c=Marshal.PtrToStructure<Credential>(Marshal.ReadIntPtr(items));
-            if(c.Type!=1||string.IsNullOrWhiteSpace(c.UserName))return null;
-            foreach(string host in new[]{"smtp.naver.com","smtp.gmail.com"})
-            {
-                var candidate=new AccountSettings{Host=host,Provider=host=="smtp.gmail.com"?"Gmail":"네이버",
-                    Sender=c.UserName,Recipient=c.UserName,Port=465,ImplicitTls=true,Connected=true};
-                candidate.Validate();
-                if(candidate.CredentialKey.Replace("0kmMate/","PawPost/")==c.TargetName)return candidate;
-            }
-            return null;
         }
         finally{CredFree(items);}
     }
@@ -129,7 +108,7 @@ public sealed class WindowsCredentials : ISecretStore
         try
         {
             Marshal.Copy(bytes,0,p,bytes.Length);
-            var c=new Credential { Type=1,TargetName=target,UserName=username,CredentialBlobSize=(uint)bytes.Length,CredentialBlob=p,Persist=2,Comment="PawPost mail account" };
+            var c=new Credential { Type=1,TargetName=target,UserName=username,CredentialBlobSize=(uint)bytes.Length,CredentialBlob=p,Persist=2,Comment="0km MATE mail account" };
             if(!CredWrite(ref c,0))throw new Win32Exception(Marshal.GetLastWin32Error());
         }
         finally { for(int i=0;i<bytes.Length;i++)Marshal.WriteByte(p,i,0);Marshal.FreeHGlobal(p);CryptographicOperations.ZeroMemory(bytes); }

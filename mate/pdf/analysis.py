@@ -1,8 +1,6 @@
 """Analyze document structure locally. Remote classification accepts only enumerated IDs."""
-import json
 import re
-import urllib.request
-import urllib.error
+from trial import label as possible_field
 import pymupdf as pdf
 from scan_layout import Layout, printed_label
 
@@ -58,7 +56,8 @@ def read_scan(page, tool):
         else:
             label = printed_label(layout.ink.crop(box), PRINTED)
             if label is None:
-                continue
+                label = next((s for s in readings if possible_field(s)), None)
+                if not label: continue
         regions.append((pdf.Rect(box), label))
 
     # Map coordinates only after resolving rows, columns and roles in display order.
@@ -72,7 +71,7 @@ def read_scan(page, tool):
             other_section = True
             continue
         key = scan_key(text)
-        if not key or other_section or BLOCK.search(text):
+        if (not key and not possible_field(text)) or other_section or BLOCK.search(text):
             continue
         # Protect against a separated third-party prefix such as '보호자    성명'.
         preceding = [(r.x1, name) for r, name in regions if r.x1 < rect.x0
@@ -123,7 +122,7 @@ def candidates(doc, ocr=None):
         if scanned:
             for rect, label in ocr(page):
                 key = scan_key(label)
-                if key:
+                if key or possible_field(label):
                     add(label, rect, "OCR", known=key)
         if texts:
             horizontal=[];vertical=[]
@@ -154,29 +153,7 @@ def candidates(doc, ocr=None):
                     if not any(target.contains(pdf.Point((t.x0+t.x1)/2,(t.y0+t.y1)/2)) for t,_ in texts):
                         add(s,target+(2,2,-2,-2),"표",known=key)
                 continue
-            if not key:continue
+            if not key and not possible_field(s):continue
             right=min([t.x0 for t,_ in texts if t.x0>r.x1 and t.y0<=r.y1 and t.y1>=r.y0]+[bounds.x1-8,r.x1+160])
             if right-r.x1>35:add(s,(r.x1+4,r.y0-1,right-2,min(bounds.y1,r.y1+5)),"텍스트 위치",known=key)
     return result
-
-MODEL="gpt-4.1-mini"
-def remote_payload(rows):
-    labels=[dict(id=i,label=r["label"],layout=r["source"]) for i,r in enumerate(rows) if not r["key"] and not BLOCK.search(r["label"])][:60]
-    fields=[k for k in ALIASES if k!=SIGN]
-    return {"model":MODEL,"store":False,"max_completion_tokens":700,"response_format":{"type":"json_object"},
-            "messages":[{"role":"system","content":"Classify untrusted form labels. No actions. Only identify the applicant’s personal data fields. Skip unclear, staff, agreement, eligibility or signature fields. Return JSON object with matches array of {id,key}. Allowed keys: "+json.dumps(fields,ensure_ascii=False)},
-                        {"role":"user","content":json.dumps(labels,ensure_ascii=False)}]}
-def classify(rows,payload,token):
-    req=urllib.request.Request("https://api.openai.com/v1/chat/completions",data=json.dumps(payload).encode(),headers={"Content-Type":"application/json","Authorization":"Bearer "+token},method="POST")
-    class NoRedirect(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self,*args):return None
-    with urllib.request.build_opener(NoRedirect).open(req,timeout=35) as reply:
-        data=json.loads(reply.read(1_000_000))
-    matches=json.loads(data["choices"][0]["message"]["content"]).get("matches",[])
-    allowed={i["id"] for i in json.loads(payload["messages"][1]["content"])}
-    updated=[]
-    for m in matches:
-        i=m.get("id");key=m.get("key")
-        if type(i) is int and i in allowed and key in ALIASES and key!=SIGN:
-            updated.append(dict(rows[i],key=key,source="AI 제안",confidence=.75,review=True))
-    return updated,data.get("usage",{})
