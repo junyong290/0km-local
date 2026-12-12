@@ -9,7 +9,7 @@ import urllib.error
 from urllib.parse import urlsplit
 import pymupdf as pdf
 
-SCHEMA = 4
+SCHEMA = 5
 # Only combinations of printed field terminology. Reject values, IDs and free text.
 TERMS = re.compile(r"(?:신청자|본인|기본|한글|영문|성명|이름|재학|소속|현재|주소지|주소|거주|거주지|우편|자택|연락|가능한|번호|전화|휴대|핸드폰|이동|통신|전자|메일|이메일|교육|학교|대학교|대학|학부|기관|학과|전공|학번|학생|사원|사번|직장|근무|회사|부서|직책|직위|생년월일|생일|출생|일자|명|란|국문|name|first|last|given|family|contact|school|university|department|major|birth|date|email|mail|phone|number|mobile|address|full|student|id|work|company)+", re.I)
 SAFE = {"이름","영문 이름","생년월일","이메일","연락처","주소","학교","학과","학번","회사","부서","직책","사번","교육기관","학교/회사","학과/부서"}
@@ -36,18 +36,49 @@ def valid(doc, row):
         if not widget or widget.field_type!=pdf.PDF_WIDGET_TYPE_TEXT or widget.field_flags&1 or widget.field_value or not widget.rect.intersects(r):return False
     return True
 
+LOCAL=SAFE|{SIGN,"기수","지역","반","작성일","신청일","날짜 확인"}
+LAYOUT_FIELDS=("page","key","rect","review","xref","source","parts","original","override","scan","unit",
+               "literal","fixedYear","dateFormat","phoneParts","resized","recommended","marker","markText","role","seal","required")
+STYLE_FIELDS=("face","size","align","vertical","bold","color","wrap","direction","tracking","leading")
+
+def geometry_hash(doc):
+    # Do not store raw text or any filled values. The caller also verifies the complete source hash.
+    h=hashlib.sha256()
+    for p in doc:
+        structure=(list(p.cropbox),p.rotation,
+                   [(str(d["items"]),str(d["rect"])) for d in p.get_drawings()],
+                   [list(w.rect) for w in p.widgets() or []],
+                   [list(x["bbox"]) for x in p.get_image_info()],
+                   [list(x[:4]) for x in p.get_text("blocks")])
+        h.update(json.dumps(structure,separators=(",",":")).encode())
+    return h.hexdigest()
+
 def structure(doc, rows):
-    maps=[{k:r[k] for k in ("page","key","rect","review","xref","source","parts","original","override","scan") if k in r}
-          for r in rows if r.get("key") in SAFE|{SIGN,"기수","반","지역"} and valid(doc,r)]
-    return dict(schema=SCHEMA,layout=layout(doc),maps=maps)
+    maps=[]
+    for r in rows:
+        if r.get("key") not in LOCAL or not valid(doc,r):continue
+        clean={k:r[k] for k in LAYOUT_FIELDS if k in r}
+        if r.get("style"):clean["style"]={k:r["style"][k] for k in STYLE_FIELDS if k in r["style"]}
+        maps.append(clean)
+    return dict(schema=SCHEMA,layout=layout(doc),geometry=geometry_hash(doc),maps=maps)
 
 def recall(doc, entry):
-    if not entry or entry.get("schema") not in (3,SCHEMA) or layout(doc)!=entry.get("layout"):return []
+    if not entry or entry.get("schema") not in (3,4,SCHEMA) or layout(doc)!=entry.get("layout"):return []
+    if entry.get("schema")==SCHEMA and geometry_hash(doc)!=entry.get("geometry"):return []
     rows=entry.get("maps",[])
-    if not rows or any(not valid(doc,r) or "value" in r or r.get("key") not in SAFE|{SIGN,"기수","반","지역"} for r in rows):return []
+    if not rows or any(not valid(doc,r) or "value" in r or r.get("key") not in LOCAL for r in rows):return []
     from typeset import decorate
-    clean=[dict(r,source=r.get("source","저장한 양식"),review=entry["schema"]<SCHEMA or r["key"]==SIGN or r.get("review",True)) for r in rows]
+    clean=[]
+    for r in rows:
+        if entry["schema"]<SCHEMA and r["key"]==SIGN:continue
+        item={k:r[k] for k in LAYOUT_FIELDS if k in r}
+        item["source"]="저장한 양식"
+        item["review"]=entry["schema"]<SCHEMA or r["key"] in (SIGN,"작성일","신청일","날짜 확인") or r.get("review",True)
+        item["storedStyle"]=r.get("style",{})
+        clean.append(item)
     for page in doc:decorate(page,[x for x in clean if x["page"]==page.number])
+    for r in clean:
+        r["style"].update({k:v for k,v in r.pop("storedStyle").items() if k in STYLE_FIELDS})
     return clean
 
 def fields(doc,rows):
@@ -95,12 +126,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def request(code, path, body=None):
     base, token=unpack(code)
     req=urllib.request.Request(base+"/mate-ai/v1/"+path,data=None if body is None else json.dumps(body,ensure_ascii=False).encode(),
-        headers={"User-Agent":"0km-MATE/4.3.2 (Windows x64)","Authorization":"Bearer "+token,"Content-Type":"application/json"})
+        headers={"User-Agent":"0km-MATE/4.3.3 (Windows x64)","Authorization":"Bearer "+token,"Content-Type":"application/json"})
     try:
         with urllib.request.build_opener(NoRedirect).open(req,timeout=32) as stream:
             return json.loads(stream.read(65536))
     except urllib.error.HTTPError as e:
-        raise ValueError({403:"AI 연결이 차단됐어요. 최신 버전과 네트워크를 확인하거나 직접 작성하세요.",401:"초대 코드가 만료되었거나 올바르지 않아요.",413:"문서나 항목 수가 체험 한도를 넘었어요.",
+        raise ValueError({425:"아직 체험 기간 전이에요. 발표자가 알려 준 시작 시각을 확인하세요.",403:"AI 연결이 차단됐어요. 최신 버전과 네트워크를 확인하거나 직접 작성하세요.",401:"초대 코드가 만료되었거나 올바르지 않아요.",413:"문서나 항목 수가 체험 한도를 넘었어요.",
             429:"체험 한도가 소진됐어요. 직접 작성과 PC 저장은 계속 사용할 수 있어요.",
             409:"다른 작업이 진행 중이에요. 잠시 후 같은 작업을 확인하세요.",
             503:"무료 AI를 지금 이용할 수 없어요. 나중에 다시 시도하거나 직접 작성해 저장하세요."}.get(e.code,"분석을 완료하지 못했어요. 직접 입력할 수 있어요.")) from None

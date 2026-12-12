@@ -35,7 +35,9 @@
 <section><h2>자주 묻는 질문</h2>
 <details open><summary>개인 API 키나 회원가입이 필요한가요?</summary><p>로컬 자동 작성, 예제, 서명, PC 저장은 계정 없이 이용해요. {{ai}} 기본 초대 한도는 1명당 3회, 문서 3쪽·10 MiB예요. 한도에 도달해도 로컬 작성은 계속할 수 있어요.</p></details>
 <details><summary>개인정보와 서명은 어디에 남나요?</summary><p>선택한 프로필과 서명은 Windows 계정에 암호화해 보관해요. 작성한 PDF 사본은 일반 파일이에요. 초대 AI는 동의한 항목명과 주변 항목 유형, 문서 크기·쪽 수 등만 전송하고 입력값과 서명은 PC에서 넣어요.</p></details>
+<details><summary>본인 서명은 어떻게 맞추나요?</summary><p>본인 서명란만 선택하고 미리보기에서 서명을 끌어 옮기세요. 오른쪽 아래 모서리로 크기를 맞추고 방향키로 조금씩 이동할 수 있어요. (인)이나 (날인)은 제출처가 자필을 허용하는지 먼저 확인하세요. 저장 전에 이름, 날짜, 서명과 누락된 항목을 확인하세요.</p></details>
+<details><summary>이전 버전으로 돌아가려면?</summary><p>작성한 PDF를 따로 보관하고 앱을 종료하세요. Windows 설정의 설치된 앱에서 0km MATE를 제거한 뒤 <a href="https://github.com/junyong290/0km-mate-download/releases/tag/v4.3.2">4.3.2 설치 파일과 해시</a>를 확인해 다시 설치하세요. 개인 데이터 폴더는 삭제하지 마세요. 새 배치 정보는 이전 버전에서 다시 확인해야 할 수 있어요.</p></details>
 <details><summary>스캔한 신청서도 되나요?</summary><p>Windows 한글 문자 인식을 이용해요. 인식 상태에 따라 직접 확인하거나 칸을 지정해야 해요. 보호되거나 전자서명된 원본은 편집하지 않아요.</p></details>
 <details><summary>메일과 Drive는 필수인가요?</summary><p>아니요. PC에 저장한 뒤 원하는 경우에만 별도로 연결하세요. 배포자 인증이 준비되지 않은 경우 Google 계정 연결은 이용할 수 없어요.</p></details></section></main>
 <footer><div><b>0km MATE</b><small>이 페이지를 다른 기기에서 열려면 QR 코드를 스캔하세요.</small><a href="https://github.com/junyong290/0km-mate-download/releases">버전별 다운로드 ↗</a></div><img src="qr.png" alt="설치 페이지 QR 코드"></footer>
-<script>const f=document.querySelector('iframe');f.onload=()=>{const stage=f.contentDocument.querySelector('#hodu-faithful');if(stage)new ResizeObserver(()=>{f.style.height=Math.ceil(stage.getBoundingClientRect().height)+'px'}).observe(stage)}</script></body></html>
+<script>const f=document.querySelector('iframe');f.onload=()=>{const stage=f.contentDocument?.querySelector('#hodu-faithful');if(stage)new ResizeObserver(()=>{f.style.height=Math.ceil(stage.getBoundingClientRect().height)+'px'}).observe(stage)}</script></body></html>

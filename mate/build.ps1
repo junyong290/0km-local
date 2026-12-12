@@ -10,5 +10,5 @@ if($LASTEXITCODE){throw "PDF build failed"}
 Copy-Item (Join-Path $PSScriptRoot licenses) (Join-Path $Out payload) -Recurse -Force
 & $Python (Join-Path $PSScriptRoot setup/example.py) (Join-Path $Out payload/example.pdf)
 if($LASTEXITCODE){throw "Example generation failed"}
-& $Python (Join-Path $PSScriptRoot setup/make_msi.py) (Join-Path $Out payload) (Join-Path $Out frozen/MatePdf) (Join-Path $Out 0km-MATE-4.3.2-x64.msi) (Get-Command $Wix).Source
+& $Python (Join-Path $PSScriptRoot setup/make_msi.py) (Join-Path $Out payload) (Join-Path $Out frozen/MatePdf) (Join-Path $Out 0km-MATE-4.3.3-x64.msi) (Get-Command $Wix).Source
 if($LASTEXITCODE){throw "MSI build failed"}

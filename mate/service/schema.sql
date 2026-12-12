@@ -17,3 +17,11 @@ CREATE TRIGGER IF NOT EXISTS reconcile AFTER UPDATE OF charge ON jobs BEGIN
 END;
 CREATE TABLE IF NOT EXISTS pauses(day INTEGER PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS test_models(uid TEXT PRIMARY KEY REFERENCES invites(uid), model TEXT NOT NULL);
+
+-- Keep existing credentials and usage intact. Legacy invites have no policy row.
+CREATE TABLE IF NOT EXISTS invite_rules(
+  uid TEXT PRIMARY KEY REFERENCES invites(uid),
+  batch TEXT NOT NULL, ordinal INTEGER NOT NULL CHECK(ordinal>0),
+  starts INTEGER NOT NULL, max_uses INTEGER NOT NULL CHECK(max_uses BETWEEN 1 AND 3),
+  revoked INTEGER, UNIQUE(batch,ordinal)
+);

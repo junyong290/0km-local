@@ -10,7 +10,8 @@ const reserveSQL="INSERT INTO jobs(uid,job,digest,state,charge,created) "+
   "SELECT ?1,?2,?3,'running',?4,?5 WHERE "+
   "EXISTS(SELECT 1 FROM invites WHERE uid=?1 AND expires>?5) "+
   "AND NOT EXISTS (SELECT 1 FROM pauses WHERE day=?8) AND (SELECT COALESCE(SUM(charge),0) FROM jobs WHERE created>=?8)+?4<=?6 "+
-  "AND (SELECT count(*) FROM jobs WHERE uid=?1)<?7 "+
+  "AND NOT EXISTS (SELECT 1 FROM invite_rules WHERE uid=?1 AND (revoked IS NOT NULL OR starts>?5)) "+
+  "AND (SELECT count(*) FROM jobs WHERE uid=?1)<min(?7,COALESCE((SELECT max_uses FROM invite_rules WHERE uid=?1),?7)) "+
   "AND (SELECT count(*) FROM jobs WHERE created>=?8)<?9 "+
   "AND (SELECT count(*) FROM jobs WHERE state='running' AND created>?5-90000)<?10 "+
   "ON CONFLICT(uid,job) DO NOTHING RETURNING job"
@@ -22,8 +23,10 @@ export async function serve(request,env){
     requireThat(raw,401)
     const uid=await hash(raw[1])
     const query=(sql,...args)=>env.DB.prepare(sql).bind(...args)
-    const account=await query('SELECT expires,(SELECT model FROM test_models WHERE uid=invites.uid) test_model FROM invites WHERE uid=?',uid).first()
-    requireThat(account?.expires>Date.now(),401)
+    const account=await query('SELECT expires,starts,max_uses,revoked,(SELECT model FROM test_models WHERE uid=invites.uid) test_model FROM invites LEFT JOIN invite_rules USING(uid) WHERE invites.uid=?',uid).first()
+    requireThat(account?.expires>Date.now()&&account.revoked==null,401)
+    requireThat((account.starts??0)<=Date.now(),425)
+    lim.uses=Math.min(lim.uses,account.max_uses??lim.uses)
     const model=account.test_model||env.AI_MODEL||'llama'
     const daily=Number(env.DAILY_NEURONS??8000)
     requireThat(number(daily,8000),503)
@@ -81,6 +84,6 @@ export async function serve(request,env){
       await query("UPDATE jobs SET state='unknown',elapsed=? WHERE uid=? AND job=? AND state='running'",Date.now()-start,uid,job).run()
     }
     return await reply(await lookup())
-  }catch(e){return send([400,401,404,409,413,415,429,503].includes(e.status)?e.status:503,{error:'not_completed'})}
+  }catch(e){return send([400,401,404,409,413,415,425,429,503].includes(e.status)?e.status:503,{error:'not_completed'})}
 }
 export default {fetch(request,env){return serve(request,env)}}

@@ -1,0 +1,529 @@
+[
+ {
+  "case": "끝표식",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 1,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 2703
+ },
+ {
+  "case": "인",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 1,
+  "extra": [],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 2632
+ },
+ {
+  "case": "날인",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 1,
+  "extra": [],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 755
+ },
+ {
+  "case": "서명또는인",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 1,
+  "extra": [],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 829
+ },
+ {
+  "case": "신청인성명및서명",
+  "signs": 1,
+  "texts": 1,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "이름",
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 27
+ },
+ {
+  "case": "신청자서명",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 264
+ },
+ {
+  "case": "작성자서명",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 28
+ },
+ {
+  "case": "본인서명",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 250
+ },
+ {
+  "case": "성명과밑줄",
+  "signs": 1,
+  "texts": 1,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 1,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 782
+ },
+ {
+  "case": "넓은칸",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 127
+ },
+ {
+  "case": "좁은칸",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 190
+ },
+ {
+  "case": "담당자병기",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 225
+ },
+ {
+  "case": "반복서명",
+  "signs": 2,
+  "texts": 0,
+  "markers": 0,
+  "matched": 2,
+  "placed": 2,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 313
+ },
+ {
+  "case": "안내만",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 25
+ },
+ {
+  "case": "기명된신청인",
+  "signs": 1,
+  "texts": 0,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 29
+ },
+ {
+  "case": "이미서명",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 22
+ },
+ {
+  "case": "다른역할",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 33
+ },
+ {
+  "case": "직인필수",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 22
+ },
+ {
+  "case": "전자서명필수",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 18
+ },
+ {
+  "case": "인감필수",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 20
+ },
+ {
+  "case": "스캔",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 3092
+ },
+ {
+  "case": "기울어진스캔",
+  "signs": 1,
+  "texts": 0,
+  "markers": 0,
+  "matched": 1,
+  "placed": 1,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 2936
+ },
+ {
+  "case": "회전",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 1,
+  "extra": [
+   "본인 서명"
+  ],
+  "miss": [
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 740
+ },
+ {
+  "case": "여러쪽회전",
+  "signs": 2,
+  "texts": 0,
+  "markers": 0,
+  "matched": 2,
+  "placed": 2,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 200
+ },
+ {
+  "case": "일자연락처",
+  "signs": 0,
+  "texts": 2,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "연락처"
+  ],
+  "miss": [
+   "작성일",
+   "연락처"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 13
+ },
+ {
+  "case": "작성일고정연도",
+  "signs": 0,
+  "texts": 1,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "신청일"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 14
+ },
+ {
+  "case": "단위",
+  "signs": 0,
+  "texts": 3,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [
+   "지역"
+  ],
+  "miss": [
+   "기수",
+   "반",
+   "지역"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 17
+ },
+ {
+  "case": "타인서명",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 17
+ },
+ {
+  "case": "생년월일",
+  "signs": 0,
+  "texts": 1,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "생년월일"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 15
+ },
+ {
+  "case": "여백",
+  "signs": 1,
+  "texts": 1,
+  "markers": 1,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [
+   "이름",
+   "본인 서명"
+  ],
+  "failure": "",
+  "overlap": 0,
+  "ms": 16
+ },
+ {
+  "case": "문장속서명",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 25
+ },
+ {
+  "case": "이름없이표식",
+  "signs": 0,
+  "texts": 0,
+  "markers": 0,
+  "matched": 0,
+  "placed": 0,
+  "marked": 0,
+  "typed": 0,
+  "extra": [],
+  "miss": [],
+  "failure": "",
+  "overlap": 0,
+  "ms": 16
+ }
+]

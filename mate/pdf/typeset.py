@@ -125,24 +125,38 @@ def decorate(page,rows,cells=()):
 
 def split_value(row,value):
     parts=row.get("parts")
-    if not parts:return [(pdf.Rect(row["rect"]),value)]
-    if row["key"]=="생년월일":
+    if row.get('unit') and value.endswith(row['unit']):value=value[:-1].strip()
+    if row["key"] in ("작성일","신청일","날짜 확인") or parts and row["key"]=="생년월일":
         m=re.fullmatch(r"(\d{4})\D*(\d{1,2})\D*(\d{1,2})\D*",value)
         if not m:raise Review(row,"날짜를 연도 네 자리와 월, 일로 입력하세요.")
         from datetime import date
         try:d=date(*map(int,m.groups()))
-        except ValueError:raise Review(row,"생년월일을 확인하세요.")
-        v=d.strftime("%Y %m %d").split()
+        except ValueError:raise Review(row,"유효한 연월일을 확인하세요.")
+        if not parts:return [(pdf.Rect(row['rect']),value)]
+        if row.get("fixedYear") and row['fixedYear']!=d.year:raise Review(row,"원본에 인쇄된 연도와 일치하지 않아요.")
+        v=d.strftime("%Y %m %d").split()[1 if row.get('fixedYear') else 0:]
+    elif not parts:return [(pdf.Rect(row["rect"]),value)]
+    elif row.get("phoneParts"):
+        digits=re.sub(r"[\s()-]","",value)
+        m=re.fullmatch(r"(02|0\d{2})(\d{3,4})(\d{4})",digits)
+        if not m:raise Review(row,"국내 전화번호를 확인해 주세요.")
+        v=m.groups()
     else:v=list(value.replace(" ","").replace("-",""))
     if len(v)!=len(parts):raise Review(row,"숫자와 칸 수가 달라요.")
     return list(zip(map(pdf.Rect,parts),v))
 
-def ink_png(data):
+def ink_png(data,transparent=False):
     im=Image.open(io.BytesIO(data)).convert("RGBA")
     a=im.getchannel("A")
     box=a.getbbox() if a.getextrema()[0]<250 else ImageChops.invert(im.convert("L")).point(lambda p:255 if p>22 else 0).getbbox()
     if not box:raise ValueError("서명이 비어 있어요.")
     im=im.crop(box)
+    if transparent:
+        # Preserve the ink colour; opaque paper must not cover the printed marker.
+        alpha=im.getchannel("A")
+        paper=im.convert("L").point(lambda p:0 if p>=245 else 255)
+        im.putalpha(ImageChops.darker(paper,alpha))
+        if not im.getbbox():raise ValueError("표식 위에 넣을 서명 잉크가 없어요.")
     out=io.BytesIO();im.save(out,"PNG")
     return out.getvalue(),im.width/im.height
 
@@ -165,7 +179,7 @@ def wrap_lines(s,width,measure,wrap):
 def position(row,rect,font,data,value,direction,st):
     horiz=direction in (0,180)
     width,height=(rect.width,rect.height) if horiz else (rect.height,rect.width)
-    pad=min(5,width*.04);available=width-pad*2
+    pad=min(1 if row.get("literal") else 5,width*.04);available=width-pad*2
     requested=float(st["size"])
     if not 6<=requested<=40 or len(value)>1200:raise Review(row,"크기와 글자 수를 확인하세요.")
     minimum=requested if "size" in row.get("override",{}) else max(min(8,requested),requested*.76)

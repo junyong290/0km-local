@@ -47,7 +47,7 @@ class Vault:
                 if not profiles:profiles["개인"]={}
                 name.set(next(iter(profiles)));select()
         for title,fn in [("새 프로필",new),("복제",lambda:new(True)),("프로필 삭제",delete)]:ttk.Button(top,text=title,command=fn).pack(side="left",padx=3)
-        key=ttk.Combobox(p,values=[k for k in ALIASES if k!=SIGN]);key.set("이름");key.pack(fill="x")
+        key=ttk.Combobox(p,values=[k for k in ALIASES if k not in (SIGN,"작성일","신청일","날짜 확인")]);key.set("이름");key.pack(fill="x")
         val=ttk.Entry(p,show="•");val.pack(fill="x",pady=4)
         def picked(*_):
             if tree.selection():

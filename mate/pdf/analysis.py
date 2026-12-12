@@ -1,6 +1,7 @@
 """Analyze document structure locally. Remote classification accepts only enumerated IDs."""
 import math
 import re
+import domestic_forms as kr
 from trial import label as possible_field
 import pymupdf as pdf
 from typeset import decorate, mid
@@ -14,9 +15,10 @@ ALIASES = {
     "주소":"주소 거주지 자택주소 address", "학교":"학교 학교명 대학교", "학과":"학과 학과명 전공",
     "학번":"학번 studentid", "회사":"회사 회사명 직장명", "부서":"부서 부서명", "직책":"직책 직위",
     "사번":"사번 직원번호", "교육기관":"교육기관 교육기관명", "기수":"기수", "지역":"지역",
-    "반":"반 분반", "학교/회사":"소속 기관명", "학과/부서":"소속부서", SIGN:"신청인서명 지원자서명 본인서명 신청자서명 신청인서명또는인 본인서명또는인 신청자서명또는인 지원자서명또는인",
+    "작성일":"작성일 작성일자","신청일":"신청일 신청일자","날짜 확인":"날짜",
+    "반":"반 분반", "학교/회사":"소속 기관명", "학과/부서":"소속부서", SIGN:"작성자서명 작성자서명또는인 참가자서명 신청인서명 지원자서명 본인서명 신청자서명 신청인서명또는인 본인서명또는인 신청자서명또는인 지원자서명또는인",
 }
-BLOCK = re.compile(r"담당|기관장|대리서명|승인권자|보증인|추천자|보호인|부모|법인대표|접수자|심사자|강사|신청기관|교수|대리인|보호자|법정대리|추천인|심사|승인자|관리자|확인자|지도교사|서약|동의|자격|체크|supervisor|guardian|approver|consent|official|staff",re.I)
+BLOCK = re.compile(r"직인|인감|전자서명|담당|기관장|대리서명|승인권자|보증인|추천자|보호인|부모|법인대표|접수자|심사자|강사|신청기관|교수|대리인|보호자|법정대리|추천인|심사|승인자|관리자|확인자|지도교사|서약|동의|자격|체크|supervisor|guardian|approver|consent|official|staff",re.I)
 def norm(s):
     return re.sub(r"[\s_()（）:：·/.-]", "", s).lower()
 INDEX={norm(alias):key for key,aliases in ALIASES.items() for alias in aliases.split()}
@@ -24,7 +26,7 @@ INDEX={norm(alias):key for key,aliases in ALIASES.items() for alias in aliases.s
 # Short Korean labels can disappear entirely in sparse scans. Compare only
 # non-signature field names, never personal values or handwritten marks.
 PRINTED = tuple(name for name, key in INDEX.items()
-                if key != SIGN and re.fullmatch("[가-힣]{2,6}", name))
+                if key not in (SIGN,"날짜 확인") and re.fullmatch("[가-힣]{2,6}", name))
 APPLICANT = re.compile(r"(신청인|신청자|지원자|본인)(정보|인적사항|기재란|작성란)")
 OTHER_SECTION = re.compile(r"(담당|기관장|교수|대리인|보호자|법정대리|추천|심사|승인|관리자|확인자|보증인|지도교사)")
 
@@ -112,6 +114,7 @@ def candidates(doc, ocr=None):
         start=len(result)
         bounds=page.rect*page.derotation_matrix
         texts=lines(page)
+        restricted=kr.limited(page)
         # A digital header or page number may sit above a raster form.
         scanned = ocr is not None and any(
             not texts or pdf.Rect(image["bbox"]).get_area() >= bounds.get_area()*.35
@@ -122,17 +125,22 @@ def candidates(doc, ocr=None):
             headings=[(r.y0,s) for r,s in texts if r.y1<rect.y0 and (BLOCK.search(s) or re.search("신청인 정보|지원자 정보|본인 정보",s)) and len(s)<36]
             # A new explicit applicant row can follow a staff section. Only that
             # row overrides the earlier heading. Same-row role exclusions win.
-            explicit=bool(re.fullmatch(r"(신청인|신청자|본인|지원자)(성명|이름|서명|서명또는인)",norm(label)))
+            explicit=bool(re.fullmatch(r"(신청인|신청자|본인|지원자|작성자|참가자)(성명|이름|서명|서명또는인)",norm(label)))
             return bool(BLOCK.search(norm(" ".join([label]+row))) or (not explicit and headings and BLOCK.search(max(headings)[1])))
         def add(label,rect,kind,xref=None,context=None,known=None,**meta):
             rect=pdf.Rect(rect);key=known or INDEX.get(norm(label))
             if rect.width<8 or rect.height<6 or not bounds.contains(rect) or role_blocked(rect,context or label):return
             if len(label)>48 or not label or re.search(r"[@\d]{3,}|https?://",label):return
             if any(i["page"]==page.number and pdf.Rect(i["rect"]).intersects(rect) for i in result):return
-            if key==SIGN and not re.search(r"신청|본인|지원",norm(context or label)):return
+            if key==SIGN:
+                if restricted or not re.search(r"신청|본인|지원|작성자|참가자",norm(context or label)):return
+                if kind!="OCR" and kr.occupied(page,rect):return
+                meta.setdefault("role","작성자" if "작성자" in label else "신청인" if "신청" in label else "본인")
+            meta.setdefault("required",bool(kr.MANDATORY.search(label)))
+            if key in kr.DATE_KEYS:meta.setdefault("dateFormat","units" if meta.get("parts") else "plain")
             confidence=.97 if kind=="양식 필드" else .92 if kind=="표" else .72
             result.append(dict(page=page.number,rect=list(rect),key=key,xref=xref,label=label,
-                               source=kind,**meta,confidence=confidence if key else .4,review=not key or key==SIGN or confidence<.9))
+                               source=kind,**meta,confidence=confidence if key else .4,review=not key or key in (SIGN,"작성일","신청일","날짜 확인") or confidence<.9))
         for w in page.widgets() or []:
             if w.field_type!=pdf.PDF_WIDGET_TYPE_TEXT or w.field_flags&1 or (w.field_value or "").strip():continue
             label=w.field_label or w.field_name or ""
@@ -166,8 +174,10 @@ def candidates(doc, ocr=None):
         cells=list({tuple(round(v,2) for v in c):c for c in cells}.values())
         def empty(t):
             return not any(t.contains(mid(box)) for box,name in texts if name) and not any(t.intersects(w.rect) for w in page.widgets() or [])
-        for r,s in texts:
-            key=INDEX.get(norm(s))
+        handled=kr.local_forms(page,texts,cells,horizontal,add,role_blocked)
+        for index,(r,s) in enumerate(texts):
+            if index in handled:continue
+            key=INDEX.get(norm(kr.clean(s)))
             if not key and not possible_field(s):continue
             center=mid(r)
             cell=next((c for c in cells if c.contains(center)),None)
@@ -176,15 +186,15 @@ def candidates(doc, ocr=None):
                 choices=[c for c in row if c.x0>=cell.x1-1.5]
                 if choices and choices[0].x0-cell.x1<3 and empty(choices[0]):
                     target=choices[0]
-                    if key in ("학번","사번","생년월일"):
+                    if key in ("학번","사번","생년월일","작성일","신청일","연락처"):
                         boxes=[]
                         for slot in choices:
                             if not empty(slot) or (boxes and abs(slot.x0-boxes[-1].x1)>2):break
                             if slot.width>max(150 if key=="생년월일" else 84,slot.height*2):break
                             boxes.append(slot)
-                        if (key=="생년월일" and len(boxes)==3) or (key!="생년월일" and 3<=len(boxes)<=20 and max(b.width for b in boxes)<42):
+                        if (key in kr.DATE_KEYS+("연락처",) and len(boxes)==3) or (key not in kr.DATE_KEYS+("연락처",) and 3<=len(boxes)<=20 and max(b.width for b in boxes)<42):
                             parts=[list(t+(1,1,-1,-1)) for t in boxes]
-                            add(s,(boxes[0]|boxes[-1])+(1,1,-1,-1),"표",known=key,parts=parts,original=list(boxes[0]|boxes[-1]))
+                            add(s,(boxes[0]|boxes[-1])+(1,1,-1,-1),"표",known=key,parts=parts,phoneParts=key=="연락처",original=list(boxes[0]|boxes[-1]))
                             continue
                     add(s,target+(2,2,-2,-2),"표",known=key,original=list(target))
                 elif len(row)>1 and all(not empty(t) for t in row):
@@ -193,8 +203,13 @@ def candidates(doc, ocr=None):
                 continue
             following=sorted([(t.x0,t,name) for t,name in texts if t.x0>r.x1 and t.y0<=r.y1 and t.y1>=r.y0],key=lambda a:a[0])
             end=following[0][0] if following else bounds.x1-12
-            rules=sorted([(x0,y,x1) for y,x0,x1 in horizontal if r.y0<y<r.y1+16 and r.x1-3<=x0<r.x1+180 and x1-x0>22])
-            if key=="생년월일" and [v.strip() for _,t,v in following[:3]]==["년","월","일"]:
+            rules=sorted([(x0,y,x1) for y,x0,x1 in horizontal if r.y0<y<r.y1+16 and r.x1-3<=x0<r.x1+360 and x1-x0>22])
+            if key=="연락처" and len(following)>=2 and all(kr.re.fullmatch(kr.DASH,v.strip()) for _,t,v in following[:2]):
+                parts=[list(pdf.Rect(x+2,y-21,b-2,y-2)) for x,y,b in rules[:3]]
+                if len(parts)==3:
+                    add(s,pdf.Rect(parts[0])|pdf.Rect(parts[-1]),"밑줄",known=key,parts=parts,phoneParts=True)
+                    continue
+            if key in kr.DATE_KEYS and [v.strip() for _,t,v in following[:3]]==["년","월","일"]:
                 starts=[r.x1]+[t.x1 for _,t,v in following[:2]]
                 parts=[[a+2,r.y0-2,x-2,r.y1+2] for a,(x,_,_) in zip(starts,following)]
                 if all(pdf.Rect(part).width>14 for part in parts):
@@ -203,24 +218,13 @@ def candidates(doc, ocr=None):
             if rules and rules[0][0]<end:
                 a,y,b=rules[0]
                 target=pdf.Rect(a+2,max(1,min(r.y0-1,y-19)),min(b,end)-2,y-1.6)
-                if empty(target):add(s,target,"밑줄",known=key)
-                if key=="이름" and following and norm(following[0][2])=="서명" and not BLOCK.search(s):
-                    suffix=following[0][1]
-                    second=next(((x,t,z) for x,t,z in rules if x>suffix.x1),None)
-                    if not second:second=next(((x0,t,x1) for t,x0,x1 in horizontal if suffix.x1-1<=x0<=suffix.x1+28 and abs(t-y)<4),None)
-                    if second:
-                        a,t,b=second
-                        sig=pdf.Rect(a+2,max(1,t-24),b-2,t-2)
-                        if empty(sig):add("본인 서명",sig,"밑줄",known=SIGN)
-                    elif target.width>=115 and result and result[-1]["rect"]==list(target):
-                        split=target.x0+target.width*.53
-                        result[-1]["rect"][2]=split-2
-                        add("본인 서명",(split+2,target.y0,target.x1,target.y1),"밑줄",known=SIGN)
+                if empty(target):add(s,target,"밑줄",known=key,unit=following[0][2] if key in ("기수","반") and following and following[0][2] in ("기","반") else "")
                 continue
             # Unruled space is never auto-confirmed. Avoid footers and already written lines.
             right=min(end,r.x1+160)
             if following and not INDEX.get(norm(following[0][2])):continue
             if r.y1<bounds.y1-35 and right-r.x1>35:
                 add(s,(r.x1+4,r.y0-1,right-2,min(bounds.y1,r.y1+5)),"텍스트 위치",known=key)
+        result[start:]=sorted(result[start:],key=lambda v:(round(pdf.Rect(v["rect"]).y0/12),v["rect"][0]))
         decorate(page,result[start:],cells)
     return result

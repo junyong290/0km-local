@@ -3,6 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import re, hashlib, math
 import pymupdf as pdf
+import domestic_forms as kr
 from typeset import Review, SIGN, mid, decorate, resolve, split_value, position, ink_png
 
 def rgb(page,z):
@@ -16,6 +17,22 @@ def px(r,page,z):
 def paint(doc,mappings,values,signature,signed):
     from analysis import BLOCK
     placed={}
+    markers={}
+    if signed:
+        # Never trust a cached/user-supplied marker as proof that a text exception is safe.
+        for row in mappings:
+            if row.get('key')!=SIGN:continue
+            page=doc[row['page']]
+            if kr.limited(page):raise Review(row,"직인·도장·인증서 등 원본이 지정한 서명 방식을 확인하세요.")
+            if row.get("seal") and not row.get("sealAllowed"):
+                raise Review(row,"자필 서명이 허용되는 문서인지 확인하세요.")
+            if row.get("marker"):
+                if not markers:
+                    from analysis import candidates
+                    markers={(r['page'],tuple(r["marker"]),r["markText"],bool(r.get("seal"))) for r in candidates(doc) if r.get("marker")}
+                if (row["page"],tuple(row["marker"]),row.get("markText"),bool(row.get("seal"))) not in markers:
+                    raise Review(row,"본인 서명 표식을 다시 확인해 주세요.")
+                kr.marker_mask(page,row)
     resources={}
     for row in mappings:
         k=row.get("key")
@@ -59,14 +76,29 @@ def paint(doc,mappings,values,signature,signed):
             regions=placed.setdefault(p.number,[])
             if any(rect.intersects(box) for box,_,_ in regions):raise Review(row,"입력 영역이 겹쳐요. 칸의 가장자리를 조정하세요.")
             if any(w.rect.intersects(rect) for w in p.widgets() or []):raise Review(row,"다른 입력 필드 위에 놓을 수 없어요.")
-            if p.get_textbox(rect+(1,1,-1,-1)).strip():raise Review(row,"기존 글자가 있어요. 빈칸을 다시 지정하세요.")
+            overlay=sign and row.get('marker') and pdf.Rect(row["marker"]).intersects(rect)
+            present=p.get_textbox(rect+(1,1,-1,-1)).strip()
+            # Text extraction reports the full em box of literal underscores, including
+            # the empty air above the rule. Only that empty space can pass the pixel audit.
+            literal=not sign and row.get("literal") and re.fullmatch(r"[_＿\s]+",present)
+            if present and not overlay and not literal:
+                raise Review(row,"기존 글자가 있어요. 빈칸을 다시 지정하세요.")
+            if sign and kr.vector_in(p,rect):
+                raise Review(row,"표 경계나 필기와 겹쳐요.")
             regions.append((rect,row,"" if sign else text))
             if sign:
-                stream,ratio=ink_png(signature)
+                stream,ratio=ink_png(signature,bool(overlay))
                 if d%180:ratio=1/ratio
-                w=min(rect.width*.79,rect.height*.66*ratio,(114 if not d%180 else 39))
+                # Use neighbouring type and the available line height. Never distort the ink.
+                fontSize=max(7,min(22,float(st["size"])))
+                maxW=min(125,fontSize*8.8)
+                maxH=min(42,fontSize*2.35)
+                if d%180:maxW,maxH=maxH,maxW
+                if row.get("resized"):
+                    w=min(rect.width-2,(rect.height-2)*ratio)
+                else:w=min(rect.width*.87,rect.height*.74*ratio,maxW,maxH*ratio)
                 h=w/ratio
-                if h>(39 if not d%180 else 114):h=39 if not d%180 else 114;w=h*ratio
+
                 if min(w,h)<4:raise Review(row,"서명 공간이 너무 작아요.")
                 center=mid(rect)
                 box=pdf.Rect(center.x-w/2,center.y-h/2,center.x+w/2,center.y+h/2)
@@ -105,6 +137,12 @@ def audit(original,copy,placed):
             if not row.get("xref"):
                 old=before.crop(box).convert("L")
                 dark=old.point(lambda v:255 if v<165 else 0)
+                if row.get("key")==SIGN and row.get("marker"):
+                    # Only the original printed token, never its surrounding rectangle.
+                    drawer=ImageDraw.Draw(dark)
+                    for glyph in kr.marker_mask(src,row):
+                        x0,y0,x1,y1=px(glyph,src,z)
+                        drawer.rectangle((x0-box[0],y0-box[1],x1-box[0]-1,y1-box[1]-1),fill=0)
                 if dark.getbbox() and ImageChops.multiply(change,dark.filter(ImageFilter.MaxFilter(3))).getbbox():
                     raise Review(row,"표 경계나 원문과 가까워요. 칸을 옮겨 주세요.")
                 if dark.width>6 and dark.height>6 and dark.crop((2,2,dark.width-2,dark.height-2)).histogram()[255]>max(5,dark.width*dark.height*.004):
