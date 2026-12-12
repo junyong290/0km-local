@@ -13,7 +13,7 @@ def node(parent, tag, **attrs):
 
 def build(app, pdf, output, wix):
     root = ET.Element("{"+NS+"}Wix")
-    pkg = node(root,"Package",Name="0km MATE",Manufacturer="0km Studio",Version="4.1.0",Language="1033",Scope="perUser",
+    pkg = node(root,"Package",Name="0km MATE",Manufacturer="0km Studio",Version="4.1.1",Language="1033",Scope="perUser",
                UpgradeCode="D6D003C1-D386-481A-9078-FC018E67F3EE",InstallerVersion="500")
     node(pkg,"MajorUpgrade",Schedule="afterInstallExecute",DowngradeErrorMessage="A newer version of 0km MATE is already installed.")
     node(pkg,"MediaTemplate",EmbedCab="yes",CompressionLevel="high")
@@ -48,7 +48,7 @@ def build(app, pdf, output, wix):
         attrs=dict(Root="HKCU",Key=sub,Type="string",Value=value)
         if name:attrs["Name"]=name
         node(reg,"RegistryValue",**attrs)
-    node(reg,"RegistryValue",Root="HKCU",Key="Software\\0kmStudio\\0kmMate",Name="Version",Type="string",Value="4.1.0",KeyPath="yes")
+    node(reg,"RegistryValue",Root="HKCU",Key="Software\\0kmStudio\\0kmMate",Name="Version",Type="string",Value="4.1.1",KeyPath="yes")
     node(reg,"Shortcut",Id="LaunchMate",Directory=menu.get("Id"),Name="0km MATE",Target="[#MateExe]",WorkingDirectory="INSTALLFOLDER")
     node(pkg,"StandardDirectory",Id="StartupFolder")
     node(reg,"RemoveFile",Id="RemoveStartupLink",Directory="StartupFolder",Name="0km MATE.lnk",On="uninstall")

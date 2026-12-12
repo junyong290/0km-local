@@ -48,7 +48,7 @@ public sealed class Settings:Window {
     }
     void Home(){var p=Page("홈");Ui.Text(p,"호두의 우편함",27);Ui.Text(p,$"보관한 파일 {app.Pref.Shelf.Count}개   ·   보낸 우편 {app.Jobs.Jobs.Count(j=>j.State==JobState.Sent)}건");
         Ui.Button(p,"파일 보내기",()=>{Close();Ui.Pick(app);},true);Ui.Button(p,"AI 서류 작성",()=>{Close();Ui.Pick(app,true);});Ui.Text(p,"연결 상태",18);Ui.Text(p,(app.Pref.Account.Connected?"내 메일 연결됨":"내 메일 연결 필요")+"   ·   "+(app.Delivery.Drive.GetConnection().Connected?"Drive 연결됨":"Drive 미연결"));
-        Ui.Text(p,"0km MATE 4.1.0   ·   Windows x64",12);}
+        Ui.Text(p,$"0km MATE {typeof(Settings).Assembly.GetName().Version?.ToString(3)}   ·   Windows x64",12);}
     void Documents(){var p=Page("내 정보 · 서명");Ui.Text(p,"문서에 쓸 내 정보",24);Ui.Text(p,"신청서에 사용할 프로필과 본인 서명을 이 PC에 보관해요.");Ui.Button(p,"프로필 관리",()=>app.Documents("profiles"),true);Ui.Button(p,"서명 관리",()=>app.Documents("signatures"));Ui.Button(p,"저장 양식 관리",()=>app.Documents("templates"));}
     void Records(){var p=Page("가방 · 기록");Ui.Text(p,"우편 가방과 전송 기록",24);Ui.Button(p,"우편 가방",()=>app.Shelf.Show(),true);Ui.Button(p,"보낸 기록",app.History);}
     void Welcome(){var p=Page("시작 안내");Ui.Text(p,"호두에게 첫 우편 건네기",23);Ui.Text(p,"탐색기 파일을 호두에게 놓아 보세요. 호두가 가방에 담으면 보낼 방법을 고를 수 있어요.");

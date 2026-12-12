@@ -4,26 +4,18 @@ from datetime import date
 import hashlib
 import json
 from pathlib import Path
-import subprocess
-import tempfile
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 import pymupdf as pdf
 from PIL import Image, ImageTk
-from analysis import candidates, remote_payload, classify, ALIASES, SIGN, BLOCK
+from analysis import candidates, read_scan, remote_payload, classify, ALIASES, SIGN, BLOCK
 from vault import migrate
 
 OCR_TOOL=Path(__file__).with_name("MateOcr.exe")
 
 def ocr(page):
-    scale=min(2,2400/max(page.rect.width,page.rect.height))
-    with tempfile.TemporaryDirectory(prefix="MateOCR-") as tmp:
-        image=Path(tmp)/"page.png";page.get_pixmap(matrix=pdf.Matrix(scale,scale)).save(image)
-        cmd=[str(OCR_TOOL),str(image)]
-        proc=subprocess.run(cmd,capture_output=True,timeout=35,creationflags=subprocess.CREATE_NO_WINDOW)
-        if proc.returncode:raise ValueError("Windows OCR 언어 팩 또는 실행 권한을 확인하세요. 수동 작성은 가능해요.")
-        words=json.loads(proc.stdout.decode("utf-8-sig"))
-        return [(pdf.Rect(w["x"]/scale,w["y"]/scale,(w["x"]+w["w"])/scale,(w["y"]+w["h"])/scale)*page.derotation_matrix,w["text"]) for w in words]
+    return list(read_scan(page, OCR_TOOL))
+
 
 class Workbench:
     def __init__(self,root,mode,src,output,core,data):
@@ -63,7 +55,7 @@ class Workbench:
         saved=data["templates"].get(self.digest);legacy=data.get("maps",{}).get(self.digest,[])
         if saved or legacy:
             if saved and saved.get("profile") in data["profiles"]:self.profile.set(saved["profile"])
-            self.items=[dict(i,review=i["key"]==SIGN) for i in (saved["maps"] if saved else legacy)]
+            self.items=[dict(i,review=i["key"]==SIGN or i.get("review",False)) for i in (saved["maps"] if saved else legacy)]
             self.status.set("이전에 확인한 동일 원본의 매핑을 불러왔어요.");self.refresh()
         else:self.analyze(False)
     def values(self):return self.data["profiles"].get(self.profile.get(),{})
@@ -81,12 +73,30 @@ class Workbench:
             except Exception as e:self.status.set("작업을 마치지 못했어요. 수동 작성 가능 · "+str(e)[:180])
         self.root.after(65,poll)
     def analyze(self,scan):
+        if self.busy:return
         if scan and self.items and not messagebox.askyesno("다시 분석","현재 편집한 위치를 새 분석 결과로 바꿀까요?"):return
         def task():
-            with pdf.open(self.src) as doc:return candidates(doc,ocr if scan else None)
-        def ready(rows):
-            self.items=rows;self.selected=None;self.status.set(f"작성 후보 {len(rows)}개 · 확인 표시가 있는 칸은 검토 후 적용하세요.");self.refresh()
-        self.status.set("이 PC에서 문서 분석 중…");self.job(task,ready)
+            errors = []
+            def local_scan(page):
+                try:
+                    return ocr(page)
+                except (OSError, ValueError):
+                    # Keep successful pages and digital fields on a partial failure.
+                    errors.append(page.number + 1)
+                    return []
+            with pdf.open(self.src) as doc:
+                return candidates(doc, local_scan), errors
+        def ready(result):
+            rows, errors = result
+            self.items=rows
+            self.selected=None
+            if errors:
+                self.status.set(f"{errors[0]}쪽 등 {len(errors)}쪽 인식 실패 · Windows OCR 언어 팩을 확인하거나 칸을 직접 지정하세요.")
+            else:
+                scanned = sum(row["source"] == "OCR" for row in rows)
+                self.status.set(f"작성 후보 {len(rows)}개 · 스캔 {scanned}개. 각 칸을 선택하고 수정 · 확인을 누르세요.")
+            self.refresh()
+        self.status.set("이 PC에서 문서와 스캔 페이지 분석 중…");self.job(task,ready)
     def remote(self):
         if self.busy:return
         key=self.data.get("apiKey","")
@@ -169,6 +179,11 @@ class Workbench:
         self.refresh()
     def generate(self):
         if self.busy:return
+        pending = [i for i in self.items if i.get("source") == "OCR" and i.get("review") and i.get("key") != SIGN]
+        if pending:
+            self.choose(self.items.index(pending[0]))
+            if not messagebox.askyesno("스캔 항목 검토",f"확인하지 않은 스캔 항목 {len(pending)}개를 비워 둔 채 사본을 만들까요? ‘아니요’를 누르면 첫 항목으로 이동해요."):
+                return
         rows=[dict(i) for i in self.items if i.get("key") and not i.get("review") and i["key"]!=SIGN]
         signs=[i for i in self.items if i.get("key")==SIGN];signature=b""
         if signs:
