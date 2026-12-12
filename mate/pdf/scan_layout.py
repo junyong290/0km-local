@@ -1,5 +1,6 @@
 """Local scan processing in displayed page coordinates. Never read the file name."""
 from functools import lru_cache
+import math
 import os
 import json
 from pathlib import Path
@@ -74,11 +75,49 @@ def engine(image, tool):
         return json.loads(proc.stdout.decode("utf-8-sig"))
 
 
+def deskew(gray):
+    # Rotate only an analysis bitmap. Maximize the length of uninterrupted rules.
+    sample=gray.copy()
+    sample.thumbnail((840,840))
+    def score(angle):
+        im=sample.rotate(angle,fillcolor=255) if angle else sample
+        rows=rules(im.point(lambda v:255 if v<187 else 0),max(36,int(im.width*.09)))
+        return sum((b-a)**2 for _,a,b in rows)
+    base=score(0)
+    if base>sample.width**2*2:return 0.
+    scores=[(score(t/4),t/4) for t in range(-12,13)]
+    best,a=max(scores,key=lambda v:v[0])
+    return a if best>max(base*1.6,sample.width**2*.32) else 0.
+
+def scan_style(layout,box,label,rotation):
+    # This is a local similarity estimate of printed text, never font identification.
+    ink=layout.ink.crop(box)
+    mask=compact(ink)
+    samples=[]
+    for fn,face in [("malgun.ttf","맑은 고딕"),("malgunbd.ttf","맑은 고딕"),("batang.ttc","바탕"),("gulim.ttc","굴림")]:
+        try:font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts"/fn),36)
+        except OSError:continue
+        tile=Image.new("L",(560,70))
+        ImageDraw.Draw(tile).text((2,2),label,font=font,fill=255)
+        bounds=tile.getbbox()
+        if not bounds:continue
+        distance=ImageChops.difference(mask,compact(tile.crop(bounds)))
+        samples.append((sum(i*n for i,n in enumerate(distance.histogram())),face,fn,bounds[3]-bounds[1]))
+    _,face,fn,height=min(samples) if samples else (0,"맑은 고딕","",32)
+    size=round(ink.height/layout.scale*36/height,1)
+    shade=min(90,layout.original_gray.crop(box).getextrema()[0])
+    return dict(face=face,size=max(7,min(18,size)),bold=False,printWeight="굵게" if "bd" in fn else "보통",
+                color="#" + ("%02x"%shade)*3,skew=layout.angle,direction=rotation,scale=layout.scale)
+
 class Layout:
     def __init__(self, page):
         self.scale = min(2, 2400 / max(page.rect.width, page.rect.height))
         pix = page.get_pixmap(matrix=pdf.Matrix(self.scale, self.scale), colorspace=pdf.csGRAY)
-        gray = ImageOps.autocontrast(Image.frombytes("L", (pix.width, pix.height), pix.samples))
+        self.original_gray=Image.frombytes("L",(pix.width,pix.height),pix.samples)
+        self.angle=deskew(self.original_gray)
+        if self.angle:
+            self.original_gray=self.original_gray.rotate(self.angle,resample=Image.Resampling.BICUBIC,fillcolor=255)
+        gray=ImageOps.autocontrast(self.original_gray)
         self.ink = gray.point(lambda p: 255 if p < 152 else 0)
         self.horizontal = rules(self.ink, max(42, round(34*self.scale)))
         self.vertical = rules(self.ink.transpose(Image.Transpose.TRANSPOSE), max(35, round(19*self.scale)))

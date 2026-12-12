@@ -1,8 +1,8 @@
 # 0km MATE · 호두의 항공 우편
 
-4.2.0은 Windows x64에 설치해서 PDF를 작성하고 PC에 저장하는 동반자 앱이다. 호두 한 마리가 파일을 받는다.
+4.3.0은 Windows x64에 설치해서 PDF를 작성하고 PC에 저장하는 동반자 앱이다. 호두 한 마리가 파일을 받는다.
 
-[처음 사용하는 방법](guide.md) · [설치와 검증](docs/4.2-verification.md) · [초대 체험 서버 운영](service/README.md) · [한글 스캔 검사](docs/4.1.1-scans.md)
+[처음 사용하는 방법](guide.md) · [설치와 검증](docs/4.3/report.md) · [초대 체험 서버 운영](service/README.md) · [한글 스캔 검사](docs/4.1.1-scans.md)
 
 ## 처음 시작하기
 
@@ -47,4 +47,3 @@ npm.cmd run build
 ```
 
 설치 검수 후 MSI를 `client/public/mate/`에 복사하고 같은 폴더의 `release.json`에 실제 파일의 URL·바이트 크기·SHA-256·버전을 기록한다. 다른 PC로 옮길 때는 MSI 파일 하나를 복사한다. 이번 배포는 코드 서명과 자동 업데이트를 제공하지 않는다.
-

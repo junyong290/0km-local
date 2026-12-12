@@ -9,7 +9,7 @@ import urllib.error
 from urllib.parse import urlsplit
 import pymupdf as pdf
 
-SCHEMA = 3
+SCHEMA = 4
 # Only combinations of printed field terminology. Reject values, IDs and free text.
 TERMS = re.compile(r"(?:신청자|본인|기본|한글|영문|성명|이름|재학|소속|현재|주소지|주소|거주|거주지|우편|자택|연락|가능한|번호|전화|휴대|핸드폰|이동|통신|전자|메일|이메일|교육|학교|대학교|대학|학부|기관|학과|전공|학번|학생|사원|사번|직장|근무|회사|부서|직책|직위|생년월일|생일|출생|일자|명|란|국문|name|first|last|given|family|contact|school|university|department|major|birth|date|email|mail|phone|number|mobile|address|full|student|id|work|company)+", re.I)
 SAFE = {"이름","영문 이름","생년월일","이메일","연락처","주소","학교","학과","학번","회사","부서","직책","사번","교육기관","학교/회사","학과/부서"}
@@ -37,29 +37,32 @@ def valid(doc, row):
     return True
 
 def structure(doc, rows):
-    maps=[{k:r[k] for k in ("page","key","rect","size","review","xref","source") if k in r}
+    maps=[{k:r[k] for k in ("page","key","rect","review","xref","source","parts","original","override","scan") if k in r}
           for r in rows if r.get("key") in SAFE|{SIGN,"기수","반","지역"} and valid(doc,r)]
     return dict(schema=SCHEMA,layout=layout(doc),maps=maps)
 
 def recall(doc, entry):
-    if not entry or entry.get("schema")!=SCHEMA or layout(doc)!=entry.get("layout"):return []
+    if not entry or entry.get("schema") not in (3,SCHEMA) or layout(doc)!=entry.get("layout"):return []
     rows=entry.get("maps",[])
     if not rows or any(not valid(doc,r) or "value" in r or r.get("key") not in SAFE|{SIGN,"기수","반","지역"} for r in rows):return []
-    return [dict(r,review=r["key"]==SIGN or r.get("review",True)) for r in rows]
+    from typeset import decorate
+    clean=[dict(r,source=r.get("source","저장한 양식"),review=entry["schema"]<SCHEMA or r["key"]==SIGN or r.get("review",True)) for r in rows]
+    for page in doc:decorate(page,[x for x in clean if x["page"]==page.number])
+    return clean
 
 def fields(doc,rows):
     output=[]
     for i,r in enumerate(rows):
         if r.get("key") or r.get("value") or not valid(doc,r):continue
         text=label(r.get("label",""))
-        if not text or r.get("source") not in ("OCR","양식 필드","표","텍스트 위치"):continue
+        if not text or r.get("source") not in ("OCR","양식 필드","표","텍스트 위치","밑줄"):continue
         p=doc[r["page"]]
         rect=pdf.Rect(r["rect"])*p.rotation_matrix
         context=[a["key"] for a in rows if a.get("key") in SAFE and a["page"]==r["page"] and
                  abs((pdf.Rect(a["rect"])*p.rotation_matrix).y0-rect.y0)<90][:2]
         # The model only gets an opaque reference, never actual coordinates.
         ref=hashlib.sha256(json.dumps([r["page"],list(rect),p.rotation,list(p.rect),text,r.get("xref")]).encode()).hexdigest()[:16]
-        output.append(dict(id=i,ref=ref,label=text,near=context,kind=r["source"]))
+        output.append(dict(id=i,ref=ref,label=text,near=context,kind="텍스트 위치" if r["source"]=="밑줄" else r["source"]))
         if len(output)>=24:break
     return output
 

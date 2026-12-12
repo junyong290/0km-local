@@ -1,0 +1,51 @@
+[
+  {
+    "form": "원본_누락_재현.pdf",
+    "expected": 2,
+    "found": 2,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "수강_밑줄.pdf",
+    "expected": 5,
+    "found": 5,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "장학금_세로표.pdf",
+    "expected": 6,
+    "found": 6,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "동아리_한줄두항목.pdf",
+    "expected": 7,
+    "found": 7,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "체험학습_제목아래빈칸.pdf",
+    "expected": 5,
+    "found": 5,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "대관_두쪽_담당자구역.pdf",
+    "expected": 4,
+    "found": 4,
+    "missing": [],
+    "extra": []
+  },
+  {
+    "form": "역할제외_대조군.pdf",
+    "expected": 0,
+    "found": 0,
+    "missing": [],
+    "extra": []
+  }
+]

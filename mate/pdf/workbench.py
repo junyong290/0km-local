@@ -10,7 +10,7 @@ import pymupdf as pdf
 from PIL import Image, ImageTk
 from analysis import candidates, read_scan, ALIASES, SIGN, BLOCK
 from vault import migrate, png_data
-import trial, io, shutil
+import trial, io, shutil, proof, typeset, copy
 from PIL import ImageDraw
 
 OCR_TOOL=Path(__file__).with_name("MateOcr.exe")
@@ -46,9 +46,19 @@ class Workbench:
         wrap=ttk.Frame(paper);wrap.pack(fill="both",expand=True);self.canvas=tk.Canvas(wrap,bg="#dedad2",highlightthickness=0)
         sx=ttk.Scrollbar(wrap,orient="horizontal",command=self.canvas.xview);sy=ttk.Scrollbar(wrap,command=self.canvas.yview)
         self.canvas.configure(xscrollcommand=sx.set,yscrollcommand=sy.set);self.canvas.grid(row=0,column=0,sticky="nsew");sy.grid(row=0,column=1,sticky="ns");sx.grid(row=1,column=0,sticky="ew");wrap.columnconfigure(0,weight=1);wrap.rowconfigure(0,weight=1)
+        self.guides=tk.BooleanVar(value=True)
+        self.progress=tk.StringVar()
+        self.draft=None
+        self.draft_key=None
+        self.problem=""
+        head=ttk.Frame(paper)
+        head.pack(fill="x",pady=(0,4))
+        ttk.Label(head,text=Path(src).name[:30],font=("Malgun Gothic",11,"bold")).pack(side="left")
+        ttk.Label(head,textvariable=self.progress,foreground="#82452C").pack(side="right")
         nav=ttk.Frame(paper);nav.pack(fill="x")
         def button(p,title,fn):ttk.Button(p,text=title,command=fn).pack(side="left",padx=2)
         button(nav,"◀",lambda:self.turn(-1));ttk.Label(nav,textvariable=self.position).pack(side="left");button(nav,"▶",lambda:self.turn(1));button(nav,"−",lambda:self.magnify(.8));button(nav,"+",lambda:self.magnify(1.25));ttk.Checkbutton(nav,text="원본 비교",variable=self.original,command=self.render).pack(side="left")
+        ttk.Checkbutton(nav,text="강조 숨기기",variable=self.guides,onvalue=False,offvalue=True,command=self.render).pack(side="left")
         self.demo = mode=="example"
         self.direct = mode in ("example","direct")
         self.use_sign=tk.BooleanVar()
@@ -81,8 +91,7 @@ class Workbench:
         self.keys=ttk.Combobox(bar,textvariable=self.key,values=self.available(),width=13,state="readonly")
         self.keys.pack(side="left",fill="x",expand=True)
         self.keys.bind("<<ComboboxSelected>>",lambda _:self.value.set(self.values().get(self.key.get(),"")))
-        ttk.Label(bar,text="   크기 ").pack(side="left")
-        ttk.Spinbox(bar,from_=6,to=32,textvariable=self.size,width=4).pack(side="left")
+        button(bar,"글꼴 · 배치",self.format_panel)
         self.entry=ttk.Entry(info,textvariable=self.value,font=("Malgun Gothic",12))
         self.entry.pack(fill="x",pady=4);self.entry.bind("<Return>",lambda _:self.apply())
         bar=row(info)
@@ -90,7 +99,9 @@ class Workbench:
         button(bar,"칸 빼기",self.remove)
         if not self.demo:
             ttk.Checkbutton(info,text="입력한 값을 이 프로필에 저장",variable=self.reuse).pack(anchor="w",pady=2)
-        ttk.Label(info,text="빈 곳을 드래그하면 새 칸을 만들어요.",wraplength=306).pack(anchor="w",pady=4)
+        self.summary=tk.StringVar(value="원본 문서와 스타일 맞추기")
+        ttk.Label(info,textvariable=self.summary,wraplength=306,foreground="#76442C").pack(anchor="w",pady=4)
+        ttk.Label(info,text="빈 곳을 드래그하면 새 칸을 만들어요.").pack(anchor="w",pady=2)
         ttk.Button(info,text="본인 서명 확인  →",command=lambda:self.tools.select(1)).pack(fill="x")
         ttk.Label(sign,text="서명을 선택하거나 이 문서에 직접 그리세요.").pack(anchor="w")
         self.signbox=ttk.Combobox(sign,textvariable=self.sig,values=list(data["signatures"]),state="readonly")
@@ -101,7 +112,7 @@ class Workbench:
         self.signview.bind("<ButtonPress-1>",self.start_ink)
         self.signview.bind("<B1-Motion>",self.draw_ink)
         bar=row(sign);button(bar,"다시 그리기",lambda:(self.sig.set(""),self.clear_ink()));button(bar,"위치 지정",self.locate_sign)
-        ttk.Checkbutton(sign,text="이번 사본에 서명 적용",variable=self.use_sign).pack(anchor="w",pady=4)
+        ttk.Checkbutton(sign,text="이번 사본에 서명 적용",variable=self.use_sign,command=self.render).pack(anchor="w",pady=4)
         if not self.demo:
             ttk.Checkbutton(sign,text="그린 서명을 내 서명에 추가",variable=self.reuse_ink).pack(anchor="w")
         ttk.Label(sign,text="본인 서명 칸 한 곳에만 넣을 수 있어요.",wraplength=300).pack(anchor="w")
@@ -117,6 +128,7 @@ class Workbench:
         ttk.Label(extra,text="테두리를 끌어 이동하고 오른쪽 아래 모서리로 크기를 조절하세요.",wraplength=294).pack(anchor="w",pady=5)
         self.canvas.bind("<Button-1>",self.begin);self.canvas.bind("<ButtonRelease-1>",self.release);self.canvas.bind("<B1-Motion>",self.motion)
         self.canvas.bind("<Configure>",lambda _:self.render());self.canvas.bind("<MouseWheel>",lambda e:self.canvas.yview_scroll(-int(e.delta/120),"units"))
+        self.signview.bind("<ButtonRelease-1>",lambda _:self.render())
         self.items=[] if self.demo else trial.recall(self.doc,data["templates"].get(self.digest))
         if self.items:
             self.cached=True
@@ -126,7 +138,9 @@ class Workbench:
     def available(self):return list(dict.fromkeys([*ALIASES,*self.values()]))
     def close(self):
         if self.busy:return
-        self.pool.shutdown(wait=False);self.doc.close();self.root.destroy()
+        self.pool.shutdown(wait=False)
+        if self.draft:self.draft.close()
+        self.doc.close();self.root.destroy()
     def job(self,fn,ok):
         if self.busy:return
         self.busy=True;self.finish.state(["disabled"]);f=self.pool.submit(fn)
@@ -179,6 +193,7 @@ class Workbench:
         self.signview.delete("all")
         self.inline_sign=None
         self.use_sign.set(False)
+        if hasattr(self,"guides"):self.render()
 
     def start_ink(self,e):
         if self.inline_sign is None:
@@ -230,7 +245,7 @@ class Workbench:
             self.refresh()
         self.status.set("0km AI가 항목의 의미를 살펴보고 있어요…");self.job(run,ready)
     def change_profile(self,*_):
-        self.selected=None;self.value.set("")
+        self.selected=None;self.value.set("");self.use_sign.set(False)
         for i in self.items:i.pop("value",None)
         self.keys["values"]=self.available();self.choose(self.selected) if self.selected is not None else self.refresh()
     def turn(self,n):self.page=max(0,min(self.page+n,len(self.doc)-1));self.render()
@@ -249,7 +264,7 @@ class Workbench:
             old=self.items[self.selected]
             if old.get("key")!=SIGN and self.key.get() in self.available() and self.key.get()!=SIGN and self.value.get().strip() and self.value.get()!=old.get("value",self.values().get(old.get("key"),"")):
                 old.update(key=self.key.get(),value=self.value.get(),review=False)
-        self.selected=idx;item=self.items[idx];self.key.set(item.get("key") or "");self.value.set(item.get("value",self.values().get(self.key.get(),"")));self.size.set(item.get("size",11));self.page=item["page"]
+        self.selected=idx;item=self.items[idx];self.key.set(item.get("key") or "");self.value.set(item.get("value",self.values().get(self.key.get(),"")));self.size.set(item.get("style",{}).get("size",11));self.page=item["page"]
         self.tools.select(1 if item.get("key")==SIGN else 0)
         self.status.set(f"{item.get('label',self.key.get())} → {self.key.get() or '확인 필요'} · {item.get('source','직접 지정')}")
         self.refresh()
@@ -257,22 +272,83 @@ class Workbench:
         if self.list.curselection():self.choose(self.list.curselection()[0])
     def apply(self):
         if self.selected is None or self.key.get() not in self.available():return
-        i=self.items[self.selected];i.update(key=self.key.get(),value=self.value.get(),size=max(6,min(32,self.size.get())),review=self.key.get()==SIGN)
+        i=self.items[self.selected];i.update(key=self.key.get(),value=self.value.get(),review=self.key.get()==SIGN)
         self.refresh()
     def remove(self):
         if self.selected is not None:self.items.pop(self.selected);self.selected=None;self.refresh()
+    def format_panel(self):
+        if self.selected is None:return
+        item=self.items[self.selected]
+        page=self.doc[item["page"]]
+        if "style" not in item:typeset.decorate(page,[item])
+        st=item["style"]
+        pop=tk.Toplevel(self.root);pop.title("글꼴과 배치");pop.transient(self.root);pop.grab_set()
+        frame=ttk.Frame(pop,padding=16);frame.pack()
+        ttk.Label(frame,text=(item.get("key") or "입력칸")+"   /   "+item["reason"],font=("Malgun Gothic",11,"bold")).grid(row=0,columnspan=2,pady=6)
+        controls={}
+        for j,(key,title,opts) in enumerate([("face","글꼴",list(typeset.FACES)),("size","크기 (pt)",None),("bold","굵기",["보통","굵게"]),("color","색상 (#RRGGBB)",None),("align","가로",["왼쪽","가운데","오른쪽"]),("vertical","세로",["위","가운데","아래"]),("wrap","줄바꿈",["허용","한 줄"])],1):
+            ttk.Label(frame,text=title).grid(row=j,column=0,sticky="w",pady=3,padx=4)
+            v=tk.StringVar(value={"bold":"굵게" if st["bold"] else "보통","wrap":"허용" if st["wrap"] else "한 줄"}.get(key,st[key]))
+            controls[key]=v
+            field=ttk.Combobox(frame,values=opts,textvariable=v,state="readonly",width=19) if opts else ttk.Entry(frame,textvariable=v,width=22)
+            field.grid(row=j,column=1,sticky="ew",pady=3)
+        ttk.Label(frame,text="칸 이동과 크기 변경은 문서에서 드래그하세요.").grid(row=8,columnspan=2,pady=8)
+        def commit(reset):
+            import re
+            try:
+                values={k:v.get() for k,v in controls.items()}
+                values.update(bold=values["bold"]=="굵게",wrap=values["wrap"]=="허용",size=float(values["size"]))
+                if not 6<=values["size"]<=40 or not re.fullmatch("#[0-9a-fA-F]{6}",values["color"]):raise ValueError()
+            except ValueError:
+                if not reset:messagebox.showinfo("입력 확인","6~40pt 크기와 #232329 형식의 색상을 지정하세요.",parent=pop);return
+            if reset:
+                item.pop("override",None)
+                item["style"]=dict(item.get("autoStyle") or st)
+            else:
+                auto=item.setdefault("autoStyle",dict(st))
+                item["override"]={k:v for k,v in values.items() if auto[k]!=v}
+                st.update(values)
+            pop.destroy();self.refresh()
+        ttk.Button(frame,text="원본에 맞추기",command=lambda:commit(True)).grid(row=9,column=0)
+        ttk.Button(frame,text="적용",style="Accent.TButton",command=lambda:commit(False)).grid(row=9,column=1,sticky="ew")
+    def draft_page(self):
+        if self.original.get() or not self.items:return self.doc[self.page]
+        rows=[i for i in self.items if i["page"]==self.page and i.get("key") and (not i.get("review") or i["key"]==SIGN)]
+        ink=b""
+        if self.use_sign.get() and sum(i.get("key")==SIGN for i in self.items)==1:
+            if self.inline_sign is not None and self.inline_sign.getbbox():ink=base64.b64decode(png_data(self.inline_sign))
+            elif self.inline_sign is None:ink=base64.b64decode(self.data["signatures"].get(self.sig.get(),""))
+        key=(self.page,repr(rows),repr(self.values()),ink)
+        if self.draft_key!=key:
+            if self.draft:self.draft.close()
+            self.draft=None;self.problem=""
+            if not self.busy:
+                try:
+                    self.draft=pdf.open(self.src)
+                    proof.paint(self.draft,copy.deepcopy(rows),self.values(),ink,bool(ink))
+                except Exception as err:
+                    if self.draft:self.draft.close()
+                    self.draft=None;self.problem=str(err)
+                    self.status.set(self.problem[:125])
+                self.draft_key=key
+        return (self.draft or self.doc)[self.page]
     def render(self):
-        page=self.doc[self.page];self.scale=max(.18,min(max(100,self.canvas.winfo_width()-18)/page.rect.width,max(120,self.canvas.winfo_height()-18)/page.rect.height))*self.zoom
+        if not hasattr(self,"guides"):return
+        page=self.draft_page()
+        done=sum(1 for i in self.items if (self.use_sign.get() if i.get("key")==SIGN else not i.get("review") and i.get("value",self.values().get(i.get("key"),""))))
+        self.progress.set(f"{self.profile.get()[:12]}   ·   {done}/{len(self.items)}칸   ·   "+("원본" if self.original.get() else "확인 필요" if self.problem else "작성본"))
+        if self.selected is not None and self.selected<len(self.items):
+            st=self.items[self.selected].get("style",{})
+            if st:self.summary.set(("직접 설정" if self.items[self.selected].get("override") else "원본 맞춤")+f"   {st['face']} · {st['size']:g}pt · {st['align']}")
+        self.scale=max(.18,min(max(100,self.canvas.winfo_width()-18)/page.rect.width,max(120,self.canvas.winfo_height()-18)/page.rect.height))*self.zoom
         pix=page.get_pixmap(matrix=pdf.Matrix(self.scale,self.scale),alpha=False,colorspace=pdf.csRGB);self.photo=ImageTk.PhotoImage(Image.frombytes("RGB",(pix.width,pix.height),pix.samples))
         c=self.canvas;c.delete("all");c.create_image(8,8,anchor="nw",image=self.photo);c.configure(scrollregion=(0,0,pix.width+16,pix.height+16));self.position.set(f"{self.page+1} / {len(self.doc)}")
-        if self.original.get():return
+        if self.original.get() or not self.guides.get():return
         for n,i in enumerate(self.items):
             if i["page"]!=self.page:continue
             r=pdf.Rect(i["rect"])*page.rotation_matrix;x,y,x1,y1=[v*self.scale+8 for v in r]
-            c.create_rectangle(x,y,x1,y1,outline="#a44926" if n==self.selected else "#e19268",width=2 if n==self.selected else 1)
+            c.create_rectangle(x,y,x1,y1,outline="#a44926" if n==self.selected else "#FFB08A",width=2 if n==self.selected else 1)
             if n==self.selected:c.create_rectangle(x1-5,y1-5,x1,y1,fill="#a44926")
-            v=i.get("value",self.values().get(i.get("key"),""))
-            if v and not i.get("review"):c.create_text(x+2,y+1,text=v,width=max(5,x1-x-4),anchor="nw",fill="#693c29",font=("Malgun Gothic",-max(6,int(i.get("size",11)*self.scale))))
     def point(self,e):
         return pdf.Point((self.canvas.canvasx(e.x)-8)/self.scale,(self.canvas.canvasy(e.y)-8)/self.scale)*self.doc[self.page].derotation_matrix
     def begin(self,e):
@@ -295,8 +371,12 @@ class Workbench:
         start,idx,old=self.drag;end=self.point(e);r=self.geometry(end);self.drag=None
         if abs(end-start)>3 and r.width>4 and r.height>4 and (self.doc[self.page].rect*self.doc[self.page].derotation_matrix).contains(r):
             if idx is None and self.key.get() in self.available():
-                self.items.append(dict(page=self.page,rect=list(r),key=self.key.get(),size=self.size.get(),value=self.value.get() or self.values().get(self.key.get(),""),review=self.key.get()==SIGN));self.selected=len(self.items)-1
-            elif idx is not None:self.items[idx]["rect"]=list(r);self.items[idx]["xref"]=None
+                self.items.append(dict(page=self.page,rect=list(r),key=self.key.get(),source="직접 지정",confidence=1,value=self.value.get() or self.values().get(self.key.get(),""),review=self.key.get()==SIGN));self.selected=len(self.items)-1
+                typeset.decorate(self.doc[self.page],[self.items[-1]])
+            elif idx is not None:
+                if self.items[idx].get("parts") or self.items[idx].get("xref"):
+                    self.status.set("분할 칸과 원래 입력 필드는 위치가 고정돼요.")
+                else:self.items[idx]["rect"]=list(r)
         self.refresh()
     def generate(self):
         if self.busy:return
@@ -379,4 +459,8 @@ class Workbench:
             self.root.wait_window(preview);view.doc.close()
             if self.done:self.close()
             else:Path(self.output).unlink(missing_ok=True)
+        except typeset.Review as err:
+            target=next((i for i,v in enumerate(self.items) if v["rect"]==err.row["rect"] and v["page"]==err.row["page"]),None)
+            if target is not None:self.choose(target)
+            self.status.set(str(err));messagebox.showinfo("확인 필요",str(err),parent=self.root)
         except Exception as e:messagebox.showerror("사본 작성",str(e))

@@ -16,16 +16,24 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /client/public/mate/release.json
-            /client/public/mate/0km-MATE-4.2.0-x64.msi
+            /client/public/mate/0km-MATE-4.3.0-x64.msi
             /mate/tests/installed_windows.py
       - name: Check installer and install without developer tools
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $release=Get-Content -Raw client/public/mate/release.json | ConvertFrom-Json
-          if($release.version -ne '4.2.0'){throw 'Unexpected version'}
-          $msi=(Resolve-Path client/public/mate/0km-MATE-4.2.0-x64.msi).Path
+          if($release.version -ne '4.3.0'){throw 'Unexpected version'}
+          $msi=(Resolve-Path client/public/mate/0km-MATE-4.3.0-x64.msi).Path
           if((Get-FileHash $msi).Hash -ne $release.sha256){throw 'MSI hash'}
+          $site='https://junyong290.github.io/0km-mate-download/'
+          $public=Invoke-RestMethod -Uri ($site+'release.json') -TimeoutSec 25
+          $expected='https://github.com/junyong290/0km-mate-download/releases/download/v4.3.0/0km-MATE-4.3.0-x64.msi'
+          if($public.sha256 -ne $release.sha256 -or $public.url -ne $expected){throw 'Unexpected public manifest'}
+          $msi=Join-Path $env:RUNNER_TEMP '0km-MATE-4.3.0-x64.msi'
+          Invoke-WebRequest -Uri $expected -OutFile $msi -TimeoutSec 90
+          if((Get-FileHash $msi).Hash -ne $release.sha256){throw 'Public installer differs'}
+          Write-Output 'PASS independent HTTPS download and SHA-256'
           $p=Start-Process msiexec.exe -WindowStyle Hidden -ArgumentList @('/i',('"'+$msi+'"'),'/qn','/norestart') -PassThru -Wait
           if($p.ExitCode -ne 0){throw "Install error $($p.ExitCode)"}
           $app="$env:LOCALAPPDATA/Programs/0km MATE"

@@ -37,3 +37,6 @@ kakao-login.properties
 invite-origin.properties
 tests/evidence/
 assets/source-media/
+.wrangler/
+.dev.vars*
+wrangler.local.jsonc

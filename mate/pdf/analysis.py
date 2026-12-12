@@ -1,8 +1,10 @@
 """Analyze document structure locally. Remote classification accepts only enumerated IDs."""
+import math
 import re
 from trial import label as possible_field
 import pymupdf as pdf
-from scan_layout import Layout, printed_label
+from typeset import decorate, mid
+from scan_layout import Layout, printed_label, scan_style
 
 SIGN = "본인 서명"
 ALIASES = {
@@ -81,7 +83,22 @@ def read_scan(page, tool):
         target = layout.target(rect)
         if target is None:
             continue
-        yield (target / layout.scale) * page.derotation_matrix, label
+        if isinstance(getattr(layout,"angle",None),float):
+            st=scan_style(layout,tuple(map(round,rect)),label,page.rotation)
+            if layout.angle:
+                a=math.radians(layout.angle)
+                center=pdf.Point(layout.ink.width/2,layout.ink.height/2)
+                rel=mid(target)-center
+                pt=center+pdf.Point(rel.x*math.cos(a)-rel.y*math.sin(a),rel.x*math.sin(a)+rel.y*math.cos(a))
+                # Inscribe a safe axis-aligned rectangle in the slanted cell.
+                w=(target.width-abs(math.sin(a))*target.height)/2
+                h=(target.height-abs(math.sin(a))*target.width)/2
+                if w<5 or h<5:continue
+                target=pdf.Rect(pt.x-w,pt.y-h,pt.x+w,pt.y+h)
+        else:st={}
+        pos=(target / layout.scale) * page.derotation_matrix
+        pos.style=st
+        yield pos,label
 
 
 def lines(page):
@@ -92,6 +109,7 @@ def lines(page):
 def candidates(doc, ocr=None):
     result=[]
     for page in doc:
+        start=len(result)
         bounds=page.rect*page.derotation_matrix
         texts=lines(page)
         # A digital header or page number may sit above a raster form.
@@ -102,8 +120,11 @@ def candidates(doc, ocr=None):
             # Resolve same-row role labels and preceding section headers before considering a field.
             row=[s for r,s in texts if r.y0<=rect.y1 and r.y1>=rect.y0 and r.x0<rect.x1]
             headings=[(r.y0,s) for r,s in texts if r.y1<rect.y0 and (BLOCK.search(s) or re.search("신청인 정보|지원자 정보|본인 정보",s)) and len(s)<36]
-            return bool(BLOCK.search(norm(" ".join([label]+row))) or headings and BLOCK.search(max(headings)[1]))
-        def add(label,rect,kind,xref=None,context=None,known=None):
+            # A new explicit applicant row can follow a staff section. Only that
+            # row overrides the earlier heading. Same-row role exclusions win.
+            explicit=bool(re.fullmatch(r"(신청인|신청자|본인|지원자)(성명|이름|서명|서명또는인)",norm(label)))
+            return bool(BLOCK.search(norm(" ".join([label]+row))) or (not explicit and headings and BLOCK.search(max(headings)[1])))
+        def add(label,rect,kind,xref=None,context=None,known=None,**meta):
             rect=pdf.Rect(rect);key=known or INDEX.get(norm(label))
             if rect.width<8 or rect.height<6 or not bounds.contains(rect) or role_blocked(rect,context or label):return
             if len(label)>48 or not label or re.search(r"[@\d]{3,}|https?://",label):return
@@ -111,21 +132,21 @@ def candidates(doc, ocr=None):
             if key==SIGN and not re.search(r"신청|본인|지원",norm(context or label)):return
             confidence=.97 if kind=="양식 필드" else .92 if kind=="표" else .72
             result.append(dict(page=page.number,rect=list(rect),key=key,xref=xref,label=label,
-                               source=kind,confidence=confidence if key else .4,review=not key or key==SIGN or confidence<.9))
+                               source=kind,**meta,confidence=confidence if key else .4,review=not key or key==SIGN or confidence<.9))
         for w in page.widgets() or []:
             if w.field_type!=pdf.PDF_WIDGET_TYPE_TEXT or w.field_flags&1 or (w.field_value or "").strip():continue
             label=w.field_label or w.field_name or ""
             nearby=[(w.rect.x0-r.x1,s) for r,s in texts if 0<=w.rect.x0-r.x1<100 and abs((r.y0+r.y1-w.rect.y0-w.rect.y1)/2)<15]
             nearest=min(nearby)[1] if nearby else ""
-            add(label,w.rect,"양식 필드",w.xref,label+" "+nearest,INDEX.get(norm(nearest)))
+            add(label,w.rect+(1.5,1.5,-1.5,-1.5),"양식 필드",w.xref,label+" "+nearest,INDEX.get(norm(nearest)),original=list(w.rect))
         cells=[]
         if scanned:
             for rect, label in ocr(page):
                 key = scan_key(label)
                 if key or possible_field(label):
-                    add(label, rect, "OCR", known=key)
+                    add(label, rect, "OCR", known=key, scan=getattr(rect,"style",{}))
+        horizontal=[];vertical=[]
         if texts:
-            horizontal=[];vertical=[]
             for path in page.get_drawings():
                 for item in path["items"]:
                     segments=[]
@@ -142,18 +163,64 @@ def candidates(doc, ocr=None):
                 bottom=lowers[0]
                 xs=sorted(set(round(x,1) for x,y0,y1 in vertical if left-2<=x<=right+2 and y0<=top+2 and y1>=bottom-2))
                 cells.extend(pdf.Rect(a,top,b,bottom) for a,b in zip(xs,xs[1:]))
+        cells=list({tuple(round(v,2) for v in c):c for c in cells}.values())
+        def empty(t):
+            return not any(t.contains(mid(box)) for box,name in texts if name) and not any(t.intersects(w.rect) for w in page.widgets() or [])
         for r,s in texts:
             key=INDEX.get(norm(s))
-            center=pdf.Point((r.x0+r.x1)/2,(r.y0+r.y1)/2)
+            if not key and not possible_field(s):continue
+            center=mid(r)
             cell=next((c for c in cells if c.contains(center)),None)
             if cell:
-                choices=[c for c in cells if abs(c.x0-cell.x1)<3 and c.y0<=center.y<=c.y1]
-                if choices:
-                    target=min(choices,key=lambda c:c.x0)
-                    if not any(target.contains(pdf.Point((t.x0+t.x1)/2,(t.y0+t.y1)/2)) for t,_ in texts):
-                        add(s,target+(2,2,-2,-2),"표",known=key)
+                row=sorted([c for c in cells if c.y0<=center.y<=c.y1],key=lambda k:k.x0)
+                choices=[c for c in row if c.x0>=cell.x1-1.5]
+                if choices and choices[0].x0-cell.x1<3 and empty(choices[0]):
+                    target=choices[0]
+                    if key in ("학번","사번","생년월일"):
+                        boxes=[]
+                        for slot in choices:
+                            if not empty(slot) or (boxes and abs(slot.x0-boxes[-1].x1)>2):break
+                            if slot.width>max(150 if key=="생년월일" else 84,slot.height*2):break
+                            boxes.append(slot)
+                        if (key=="생년월일" and len(boxes)==3) or (key!="생년월일" and 3<=len(boxes)<=20 and max(b.width for b in boxes)<42):
+                            parts=[list(t+(1,1,-1,-1)) for t in boxes]
+                            add(s,(boxes[0]|boxes[-1])+(1,1,-1,-1),"표",known=key,parts=parts,original=list(boxes[0]|boxes[-1]))
+                            continue
+                    add(s,target+(2,2,-2,-2),"표",known=key,original=list(target))
+                elif len(row)>1 and all(not empty(t) for t in row):
+                    target=next((c for c in cells if abs(c.y0-cell.y1)<2 and abs(cell.x0-c.x0)<2 and abs(cell.x1-c.x1)<2 and empty(c)),None)
+                    if target:add(s,target+(2,2,-2,-2),"표",known=key,original=list(target),axis="below")
                 continue
-            if not key and not possible_field(s):continue
-            right=min([t.x0 for t,_ in texts if t.x0>r.x1 and t.y0<=r.y1 and t.y1>=r.y0]+[bounds.x1-8,r.x1+160])
-            if right-r.x1>35:add(s,(r.x1+4,r.y0-1,right-2,min(bounds.y1,r.y1+5)),"텍스트 위치",known=key)
+            following=sorted([(t.x0,t,name) for t,name in texts if t.x0>r.x1 and t.y0<=r.y1 and t.y1>=r.y0],key=lambda a:a[0])
+            end=following[0][0] if following else bounds.x1-12
+            rules=sorted([(x0,y,x1) for y,x0,x1 in horizontal if r.y0<y<r.y1+16 and r.x1-3<=x0<r.x1+180 and x1-x0>22])
+            if key=="생년월일" and [v.strip() for _,t,v in following[:3]]==["년","월","일"]:
+                starts=[r.x1]+[t.x1 for _,t,v in following[:2]]
+                parts=[[a+2,r.y0-2,x-2,r.y1+2] for a,(x,_,_) in zip(starts,following)]
+                if all(pdf.Rect(part).width>14 for part in parts):
+                    add(s,(parts[0][0],r.y0-2,parts[-1][2],r.y1+2),"텍스트 위치",known=key,parts=parts)
+                continue
+            if rules and rules[0][0]<end:
+                a,y,b=rules[0]
+                target=pdf.Rect(a+2,max(1,min(r.y0-1,y-19)),min(b,end)-2,y-1.6)
+                if empty(target):add(s,target,"밑줄",known=key)
+                if key=="이름" and following and norm(following[0][2])=="서명" and not BLOCK.search(s):
+                    suffix=following[0][1]
+                    second=next(((x,t,z) for x,t,z in rules if x>suffix.x1),None)
+                    if not second:second=next(((x0,t,x1) for t,x0,x1 in horizontal if suffix.x1-1<=x0<=suffix.x1+28 and abs(t-y)<4),None)
+                    if second:
+                        a,t,b=second
+                        sig=pdf.Rect(a+2,max(1,t-24),b-2,t-2)
+                        if empty(sig):add("본인 서명",sig,"밑줄",known=SIGN)
+                    elif target.width>=115 and result and result[-1]["rect"]==list(target):
+                        split=target.x0+target.width*.53
+                        result[-1]["rect"][2]=split-2
+                        add("본인 서명",(split+2,target.y0,target.x1,target.y1),"밑줄",known=SIGN)
+                continue
+            # Unruled space is never auto-confirmed. Avoid footers and already written lines.
+            right=min(end,r.x1+160)
+            if following and not INDEX.get(norm(following[0][2])):continue
+            if r.y1<bounds.y1-35 and right-r.x1>35:
+                add(s,(r.x1+4,r.y0-1,right-2,min(bounds.y1,r.y1+5)),"텍스트 위치",known=key)
+        decorate(page,result[start:],cells)
     return result

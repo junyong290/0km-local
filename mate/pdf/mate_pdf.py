@@ -59,46 +59,7 @@ def validate(doc):
             raise ValueError("전자서명된 PDF는 원본으로 보내 주세요.")
 
 
-def write_copy(src, dest, mappings, values, signature, signed):
-    if Path(dest).exists() or Path(src).resolve() == Path(dest).resolve():
-        raise ValueError("사본에 사용할 새 경로가 필요해요.")
-    with pdf.open(src) as doc:
-        validate(doc)
-        count = 0
-        for item in mappings:
-            key = item["key"]
-            if key == SIGN and not signed:
-                continue
-            value = item.get("value", values.get(key, "")).strip()
-            if key != SIGN and not value:
-                continue
-            page = doc[item["page"]]
-            rect = pdf.Rect(item["rect"])
-            if rect.is_empty or not (page.rect * page.derotation_matrix).contains(rect):
-                raise ValueError("선택한 칸이 종이 범위를 벗어났어요.")
-            if item.get("xref"):
-                widget = next((w for w in page.widgets() if w.xref == item["xref"]), None)
-                if not widget or widget.field_type != pdf.PDF_WIDGET_TYPE_TEXT or widget.field_flags & 1:
-                    raise ValueError("양식의 칸이 변경되었어요. 다시 지정하세요.")
-                # Flatten only the explicitly mapped field. Embed Malgun Gothic for Korean.
-                page.delete_widget(widget)
-            if key == SIGN:
-                nearby=page.get_textbox(pdf.Rect(max(0,rect.x0-110),max(0,rect.y0-5),rect.x1,rect.y1+3))
-                if BLOCK.search(nearby):raise ValueError("담당자·기관 서명란에는 삽입할 수 없어요.")
-                page.insert_image(rect, stream=signature, keep_proportion=True, rotate=page.rotation)
-            else:
-                for size in range(int(max(6,min(32,item.get("size",11)))),5,-1):
-                    if page.insert_textbox(rect, value, fontname="MateKorean" if FONT.exists() else "korea", fontfile=str(FONT) if FONT.exists() else None,
-                                           fontsize=size, rotate=page.rotation, lineheight=1.08) >= 0:
-                        break
-                else:
-                    raise ValueError(key + " 값이 칸보다 길어요. 칸을 넓혀 주세요.")
-            count += 1
-        if not count:
-            raise ValueError("값을 입력하고 문서에 넣을 칸을 지정하세요.")
-        doc.subset_fonts()
-        doc.save(dest, garbage=3, deflate=True)
-
+from proof import write_copy
 
 class Editor:
     def __init__(self, root, mode, src, output=None):

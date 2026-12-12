@@ -1,0 +1,80 @@
+import {limits,validate,readMatches,plan,settlement,requireThat,number} from './contract.mjs'
+
+const hash=async value=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,'0')).join('')
+const send=(status,data)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}})
+// The only transition permitting an outbound call is the row returned by the winning INSERT.
+// D1 serializes writes. Guard predicates, increment trigger and PK share one SQL statement.
+const reserveSQL="INSERT INTO jobs(uid,job,digest,state,charge,created) "+
+  "SELECT ?1,?2,?3,'running',?4,?5 WHERE "+
+  "EXISTS(SELECT 1 FROM invites WHERE uid=?1 AND expires>?5) "+
+  "AND (SELECT reserved FROM ledger WHERE id=1)+?4<=?6 "+
+  "AND (SELECT count(*) FROM jobs WHERE uid=?1)<?7 "+
+  "AND (SELECT count(*) FROM jobs WHERE created>=?8)<?9 "+
+  "AND (SELECT count(*) FROM jobs WHERE state='running' AND created>?5-90000)<?10 "+
+  "ON CONFLICT(uid,job) DO NOTHING RETURNING job"
+export async function serve(request,env,transport=fetch){
+  try{
+    const lim=limits(env)
+    const enabled=()=>requireThat(env.PROVIDER_HARD_LIMIT_CONFIRMED==='yes'&&env.OPENAI_API_KEY,503)
+    const raw=/^Bearer ([\w-]{43})$/.exec(request.headers.get('authorization')||'')
+    requireThat(raw,401)
+    const uid=await hash(raw[1])
+    const query=(sql,...args)=>env.DB.prepare(sql).bind(...args)
+    const account=await query('SELECT expires FROM invites WHERE uid=?',uid).first()
+    requireThat(account?.expires>Date.now(),401)
+    const left=async()=>Math.max(0,lim.uses-(await query('SELECT COUNT(*) n FROM jobs WHERE uid=?',uid).first()).n)
+    const path=new URL(request.url).pathname
+    if(path==='/mate-ai/v1/session'&&request.method==='GET'){
+      enabled()
+      return send(200,{pages:lim.pages,bytes:lim.bytes,left:await left()})
+    }
+    const job=/^\/mate-ai\/v1\/jobs\/([0-9a-f]{64})$/.exec(path)?.[1]
+    requireThat(job,404)
+    const lookup=()=>query("SELECT * FROM jobs WHERE uid=? AND job=?",uid,job).first()
+    async function reply(row){
+      requireThat(row,404)
+      const state=row.state==='running'&&Date.now()-row.created>90000?'unknown':row.state
+      return send(state==='running'?202:200,{state,left:await left(),matches:JSON.parse(row.result||'[]'),
+        ms:row.elapsed,input:row.prompt,output:row.completion,microUSD:row.prompt==null?null:row.charge})
+    }
+    if(request.method==='GET')return await reply(await lookup())
+    requireThat(request.method==='POST'&&request.headers.get('Content-Type')==='application/json',415)
+    const length=Number(request.headers.get('Content-Length'))
+    requireThat(number(length,lim.body),413)
+    const buf=await request.arrayBuffer()
+    requireThat(buf.byteLength===length,413)
+    let x
+    try{x=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(buf))}catch{requireThat(false)}
+    validate(x,lim)
+    const digest=await hash(JSON.stringify(x))
+    const old=await lookup()
+    if(old){requireThat(old.digest===digest,409);return await reply(old)}
+    enabled()
+    const {reserve,body}=plan(x.fields,lim)
+    const start=Date.now()
+    const result=await query(reserveSQL,uid,job,digest,reserve,start,lim.budget,lim.uses,
+      Math.floor(start/86400000)*86400000,lim.daily,lim.concurrency).first()
+    if(!result || result.job!==job){
+      const existing=await lookup()
+      requireThat(existing,429)
+      requireThat(existing.digest===digest,409)
+      return await reply(existing)
+    }
+    try{
+      const response=await transport("https://api.openai.com/v1/chat/completions",{
+        method:'POST',body,signal:AbortSignal.timeout(lim.timeout),redirect:'error',
+        headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'}})
+      requireThat(response.ok,502)
+      const data=await response.json()
+      const valid=readMatches(data,x.fields)
+      const {i,o,charge}=settlement(data,lim)
+      requireThat(charge<=reserve,502)
+      await query("UPDATE jobs SET state='done',charge=?,elapsed=?,prompt=?,completion=?,result=? WHERE uid=? AND job=? AND state='running'",
+        charge,Date.now()-start,i,o,JSON.stringify(valid),uid,job).run()
+    }catch{
+      await query("UPDATE jobs SET state='unknown',elapsed=? WHERE uid=? AND job=? AND state='running'",Date.now()-start,uid,job).run()
+    }
+    return await reply(await lookup())
+  }catch(e){return send([400,401,404,409,413,415,429,503].includes(e.status)?e.status:503,{error:'not_completed'})}
+}
+export default {fetch(request,env){return serve(request,env)}}

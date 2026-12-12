@@ -92,7 +92,15 @@ def form_ready(h):
 def edit_name(h):
     w,z=bounds(h)
     click(control(h,lambda x,y,a,b:x>w-410 and 48<y<125 and b>50),40,12)
-    field=control(h,lambda x,y,a,b:x>w-410 and y>190 and 230<a<440 and 26<=b<=42 and not (a>340 and y<230))
+    # The style toolbar and value entry have the same width. The entry sits
+    # immediately above the row containing both the Apply and Remove buttons.
+    controls=children(h)
+    def value_entry(x,y,a,b):
+        if not (x>w-410 and y>190 and 230<a<440 and 26<=b<=42):return False
+        row=[col for col,top,width,height,_ in controls if x-4<=col<x+a and y+b<top<=y+b+15
+             and 65<width<155 and height>=25]
+        return len(set(row))>=2 and min(row)<x+8
+    field=control(h,value_entry)
     click(field)
     if physical:
         assert owner(g.GetForegroundWindow())==owner(h)

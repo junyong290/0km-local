@@ -1,0 +1,508 @@
+[
+  {
+    "case": "고딕",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1110.8
+  },
+  {
+    "case": "명조",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1768.7
+  },
+  {
+    "case": "작은표",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        8.5,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        8.5,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 692.8
+  },
+  {
+    "case": "긴주소",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1257.0
+  },
+  {
+    "case": "생년월일",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1126.1
+  },
+  {
+    "case": "학번",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        9.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1645.6
+  },
+  {
+    "case": "두열",
+    "targets": 2,
+    "found": 2,
+    "wrong": 0,
+    "missing": [],
+    "placed": 2,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        9.0,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        9.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 839.5
+  },
+  {
+    "case": "담당자",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [],
+    "review": 0,
+    "error": null,
+    "ms": 221.3
+  },
+  {
+    "case": "기입완료",
+    "targets": 2,
+    "found": 2,
+    "wrong": 0,
+    "missing": [],
+    "placed": 2,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 645.1
+  },
+  {
+    "case": "여러쪽",
+    "targets": 5,
+    "found": 5,
+    "wrong": 0,
+    "missing": [],
+    "placed": 5,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 2471.7
+  },
+  {
+    "case": "회전90",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1949.6
+  },
+  {
+    "case": "회전180",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1096.6
+  },
+  {
+    "case": "회전270",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1566.9
+  },
+  {
+    "case": "전자양식",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        10.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1096.3
+  },
+  {
+    "case": "본인외",
+    "targets": 0,
+    "found": 0,
+    "wrong": 0,
+    "missing": [],
+    "placed": 0,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [],
+    "review": 0,
+    "error": null,
+    "ms": 29.3
+  },
+  {
+    "case": "안내문",
+    "targets": 0,
+    "found": 0,
+    "wrong": 0,
+    "missing": [],
+    "placed": 0,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [],
+    "review": 0,
+    "error": null,
+    "ms": 17.2
+  },
+  {
+    "case": "밑줄",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 1,
+    "error": null,
+    "ms": 784.9
+  },
+  {
+    "case": "이름서명",
+    "targets": 2,
+    "found": 2,
+    "wrong": 0,
+    "missing": [],
+    "placed": 2,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 1,
+    "error": null,
+    "ms": 949.2
+  },
+  {
+    "case": "잘린쪽",
+    "targets": 3,
+    "found": 3,
+    "wrong": 0,
+    "missing": [],
+    "placed": 3,
+    "signatures": 1,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        9.0,
+        true,
+        0.0
+      ],
+      [
+        "Malgun Gothic Regular",
+        9.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 787.0
+  },
+  {
+    "case": "아래칸",
+    "targets": 2,
+    "found": 2,
+    "wrong": 0,
+    "missing": [],
+    "placed": 2,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ],
+      [
+        "Batang Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 0,
+    "error": null,
+    "ms": 1852.5
+  },
+  {
+    "case": "년월일",
+    "targets": 1,
+    "found": 1,
+    "wrong": 0,
+    "missing": [],
+    "placed": 1,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [
+      [
+        "Malgun Gothic Regular",
+        12.0,
+        true,
+        0.0
+      ]
+    ],
+    "review": 1,
+    "error": null,
+    "ms": 659.6
+  },
+  {
+    "case": "빈여백",
+    "targets": 0,
+    "found": 0,
+    "wrong": 0,
+    "missing": [],
+    "placed": 0,
+    "signatures": 0,
+    "signatureErrors": 0,
+    "style": [],
+    "review": 0,
+    "error": null,
+    "ms": 20.4
+  }
+]
