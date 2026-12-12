@@ -116,17 +116,38 @@ def edit_name(h):
     time.sleep(.45)
     button=control(h,lambda x,y,a,b:abs(x-field[0])<8 and field[1]+20<y<field[1]+68 and 65<a<155 and b>=25)
     click(button)
-    click(control(h,lambda x,y,a,b:x>w-410 and 100<a<315 and 18<=b<=30 and y>button[1]+24),8)
+    # Applying text renders the PDF synchronously. Wait for that window to
+    # process input before measuring the reuse checkbox and switching tabs.
+    g.SendMessageTimeout(h,con.WM_NULL,0,0,con.SMTO_ABORTIFHUNG,15000)
+    time.sleep(1.5)
+    reuse=control(h,lambda x,y,a,b:abs(x-field[0])<8 and 100<a<315 and 18<=b<=30 and button[1]+24<y<button[1]+79)
+    print("Profile reuse control",reuse[:4],flush=True)
+    click(reuse,10)
+    time.sleep(.8)
+
+def signature_canvas(h):
+    w,z=bounds(h)
+    # The ink canvas is the wide, fixed-height child below the selector.
+    # The list and status text change height with DPI, screen size and text.
+    for x,y,a,b,k in children(h):
+        if x>w-410 and y>175 and a>210 and 55<=b<=85:
+            below=[t for c,t,v,u,_ in children(h) if x-4<=c<x+24 and t>y+b+34 and 17<=u<=31 and v>100]
+            if below:return (x,y,a,b,k)
 
 def show_signature(h):
     w,z=bounds(h)
-    book=control(h,lambda x,y,a,b:x>w-410 and 110<=y<=240 and b>200)
-    click(book,111,15)
-    time.sleep(.4)
+    for offset in (103,91,115,127,79):
+        if signature_canvas(h):return
+        book=control(h,lambda x,y,a,b:x>w-410 and 100<=y<=242 and a>245 and b>200)
+        click(book,offset,13)
+        time.sleep(.6)
+    if not signature_canvas(h):
+        print("Side panel geometry",[(x,y,a,b) for x,y,a,b,k in children(h) if x>w-410 and y>90])
+        raise AssertionError("Signature panel did not appear")
 
 def signature(h,draw=False):
     w,z=bounds(h)
-    pad=control(h,lambda x,y,a,b:x>w-410 and y>200 and a>215 and 54<b<92)
+    pad=wait(lambda:signature_canvas(h),4)
     if draw:
         k=pad[-1]
         pts=[(20,44),(50,11),(75,47),(98,23),(121,49),(150,16),(140,52),(245,33)]

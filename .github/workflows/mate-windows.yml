@@ -70,7 +70,7 @@ jobs:
           PYTHONUTF8: '1'
         run: python -u mate/tests/installed_windows.py
       - name: Verify external classification with a fresh Korean form
-        if: inputs.online
+        if: always() && inputs.online && !cancelled()
         env:
           PYTHONUTF8: '1'
         run: python -u mate/tests/remote_trial.py verify
