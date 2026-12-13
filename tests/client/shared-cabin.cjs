@@ -57,6 +57,10 @@ async function run(){
            motion:me.motion,x:me.x,z:me.z,peer:peer.motion,otherX:peer.x,otherZ:peer.z})
        }
        if(!peer)return
+       if(queueTest&&peer.outfit){
+         const look=typeof peer.outfit==='string'?JSON.parse(peer.outfit):peer.outfit
+         if(look.eyes==='reader'&&look.bag==='college'&&look.top==='hood'&&look.kind===(nick==='하늘'?'beagle':'snow'))(report.looks??={})[nick]=look.kind
+       }
        const {seat,motion,z}=peer,last=report.peer.findLast(v=>v.viewer===nick)
        if(!last||last.motion!==motion||Math.abs(last.z-z)>.3)report.peer.push({viewer:nick,seat,motion,z})
      }catch{}
@@ -65,17 +69,18 @@ async function run(){
    await api(p,'/auth/signup',{email:id+'@test.invalid',nickname:nick+id,password:randomUUID()})
  }
  const [a,g]=pages
- if(queueTest)for(const [p,name] of [[a,'기린'],[g,'모리']]){
+ if(queueTest)for(const [p,name] of [[a,'백호'],[g,'비글']]){
    const loaded=p.waitForResponse(r=>r.url().endsWith('/me/wardrobe')&&r.request().method()==='GET')
    await p.goto(origin+'/#/avatar-studio');await loaded
-   await p.locator('.atelier .tools button.primary').waitFor()
+   await p.locator('.fitting button.apply').waitFor()
    await p.locator('.crew .item').filter({hasText:name}).click()
    const saved=p.waitForResponse(r=>r.url().endsWith('/me/wardrobe')&&r.request().method()==='PUT')
-   await p.locator('.atelier button').filter({hasText:/저장/}).last().click()
+   await p.getByRole('button',{name:'스터디',exact:true}).click()
+   await p.locator('button.apply').click()
    const response=await saved
    assert.equal(response.status(),200)
-   assert.equal((await response.json()).outfit.kind,p===a?'giraffe':'sheep')
-   await wait(1100);await shot(p,p===a?'studio-giraffe':'studio-sheep')
+   assert.equal((await response.json()).outfit.kind,p===a?'snow':'beagle')
+   await wait(1100);await shot(p,p===a?'studio-snow':'studio-beagle')
  }
  const route=(await api(a,'/routes')).find(x=>x.arrivalAirport==='CJU')
  const t=Date.now()+45000
@@ -166,7 +171,7 @@ async function run(){
    assert(samples.every(s=>Math.abs(s.x)<=.69&&s.z>=-9.16&&s.z<=9))
    assert.equal((await api(a,room)).mine.seat,hostSeat)
    assert.equal((await api(g,room)).mine.seat,'10C')
-   assert.deepEqual(report.errors,[])
+   assert.deepEqual(report.looks,{'하늘':'beagle','노을':'snow'});assert.deepEqual(report.errors,[])
    report.samples=samples.length;report.passed=true
    mark('동시 통로 점유 0건, 양쪽 좌석 유지')
    return

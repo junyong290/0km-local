@@ -26,6 +26,13 @@ class WardrobeTest {
     user.call("PUT", path, b("outfit", initial.deepCopy().put("audio", "headset")), 403);
     user.call("PUT", path, b("outfit", initial.deepCopy().put("kind", "unknown")), 422);
 
+    // Rejected combinations must not alter a saved appearance.
+    user.call("PUT", path, b("outfit", initial.deepCopy().put("bottom", "puff")), 422);
+    user.call("PUT", path, b("outfit", initial.deepCopy().put("kind", "siam").put("hat", "bucket")), 422);
+    user.call("PUT", path, b("outfit", initial.deepCopy().put("kind", "giraffe").put("hat", "roll")), 403);
+    user.call("PUT", path, b("outfit", initial.deepCopy().put("kind", "giraffe").put("hat", "bucket")), 422);
+    assertEquals(initial, user.call("GET", path, null, 200).path("outfit"));
+
     String session = UUID.randomUUID().toString();
     long end = System.currentTimeMillis(), start = end - 36000000L;
     db.update(

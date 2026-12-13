@@ -1,0 +1,1209 @@
+{
+  "catalogVersion": "2.0",
+  "models": {
+    "giraffe": {
+      "model": "giraffe.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/giraffe/sockets"
+    },
+    "snow": {
+      "model": "snow.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/snow/sockets"
+    },
+    "hamster": {
+      "model": "hamster.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/hamster/sockets"
+    },
+    "beagle": {
+      "model": "beagle.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/beagle/sockets"
+    },
+    "siam": {
+      "model": "siam.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/siam/sockets"
+    },
+    "gecko": {
+      "model": "gecko.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/gecko/sockets"
+    },
+    "boy": {
+      "model": "boy.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/boy/sockets"
+    },
+    "girl": {
+      "model": "girl.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/girl/sockets"
+    },
+    "sheep": {
+      "model": "sheep.glb",
+      "version": "2.0.1",
+      "anchors": "sockets.json#/sheep/sockets"
+    }
+  },
+  "fit": "Baked per rig in rest space. Read offsets from the anchor tables and skin weights from each GLB. Do not reapply offsets.",
+  "palettes": {
+    "color": {
+      "225847": "소나무",
+      "384469": "밤하늘",
+      "858459": "올리브",
+      "936491": "자두",
+      "21665b": "숲",
+      "ad4635": "단풍",
+      "d89832": "꿀빛",
+      "3155ab": "코발트",
+      "344e88": "인디고",
+      "ac4835": "벽돌",
+      "25474a": "청록",
+      "e5a426": "머스터드",
+      "ae849b": "라벤더"
+    },
+    "pants": {
+      "313348": "네이비",
+      "344457": "남색",
+      "638075": "세이지",
+      "654633": "밤색",
+      "805542": "갈색",
+      "b55727": "테라코타",
+      "ed9027": "귤빛",
+      "fff0d7": "양털",
+      "423c39": "차콜",
+      "85715f": "카키",
+      "ffc271": "살구빛"
+    },
+    "shoes": {
+      "273243": "먹색",
+      "355754": "청록",
+      "914f3c": "가죽",
+      "d4b980": "모래",
+      "ffe4bf": "바닐라",
+      "29498e": "블루",
+      "573b2d": "코코아",
+      "3a3634": "그래파이트",
+      "f9debb": "크림",
+      "c6602a": "감귤"
+    }
+  },
+  "items": [
+    {
+      "id": "basic",
+      "label": "기본 재킷",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-basic.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "hood",
+      "label": "후드티",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-hood.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "coat",
+      "label": "겨울 코트",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-coat.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": "공부 30시간"
+    },
+    {
+      "id": "star",
+      "label": "별빛 여행복",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-star.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": "공부 100시간"
+    },
+    {
+      "id": "tee",
+      "label": "데이 티셔츠",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-tee.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "zip",
+      "label": "집업 후드",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-zip.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "varsity",
+      "label": "캠퍼스 바시티",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-varsity.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "leather",
+      "label": "가죽 재킷",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-leather.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "shirt",
+      "label": "여행 셔츠",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-shirt.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "knit",
+      "label": "골지 니트",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-knit.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "denim",
+      "label": "데님 재킷",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-denim.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "pilot",
+      "label": "기장 유니폼",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-pilot.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "cargo",
+      "label": "카고 반바지",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-cargo.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "shorts",
+      "label": "반바지",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-shorts.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "jeans",
+      "label": "스트레이트 진",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-jeans.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "jogger",
+      "label": "조거 팬츠",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-jogger.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "slacks",
+      "label": "슬랙스",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-slacks.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "puff",
+      "label": "포근한 털복숭이",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "hamster"
+      ],
+      "thumbnail": "thumb-puff.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "classic",
+      "label": "클래식 스니커즈",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-classic.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "high",
+      "label": "하이탑",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-high.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "trainer",
+      "label": "트랙 운동화",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-trainer.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "loafer",
+      "label": "로퍼",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-loafer.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "slides",
+      "label": "슬리퍼",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-slides.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "beanie",
+      "label": "비니",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "hamster"
+      ],
+      "thumbnail": "thumb-beanie.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": "30 P"
+    },
+    {
+      "id": "beret",
+      "label": "베레모",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "hamster"
+      ],
+      "thumbnail": "thumb-beret.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": "파리 여행 완료"
+    },
+    {
+      "id": "roll",
+      "label": "두루마리 모자",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-roll.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": "루브르 방문"
+    },
+    {
+      "id": "cap",
+      "label": "볼캡",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-cap.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": null
+    },
+    {
+      "id": "pilotHat",
+      "label": "기장 모자",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-pilotHat.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": null
+    },
+    {
+      "id": "bucket",
+      "label": "여름 버킷햇",
+      "slot": "hat",
+      "sockets": [
+        "crown",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "hamster"
+      ],
+      "thumbnail": "thumb-bucket.webp",
+      "palette": null,
+      "excludes": "audio",
+      "unlock": null
+    },
+    {
+      "id": "pack",
+      "label": "여행 백팩",
+      "slot": "bag",
+      "sockets": [
+        "back",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-pack.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": "첫 여행 완료"
+    },
+    {
+      "id": "college",
+      "label": "캠퍼스 백팩",
+      "slot": "bag",
+      "sockets": [
+        "back",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-college.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "case",
+      "label": "노트북 가방",
+      "slot": "bag",
+      "sockets": [
+        "back",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-case.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "satchel",
+      "label": "메신저백",
+      "slot": "bag",
+      "sockets": [
+        "back",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-satchel.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "weekend",
+      "label": "기내용 배낭",
+      "slot": "bag",
+      "sockets": [
+        "back",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-weekend.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "scarf",
+      "label": "목도리",
+      "slot": "neck",
+      "sockets": [
+        "neck"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-scarf.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": "20 P"
+    },
+    {
+      "id": "silk",
+      "label": "승무원 스카프",
+      "slot": "neck",
+      "sockets": [
+        "neck"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-silk.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "tie",
+      "label": "넥타이",
+      "slot": "neck",
+      "sockets": [
+        "neck"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-tie.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "bow",
+      "label": "나비넥타이",
+      "slot": "neck",
+      "sockets": [
+        "neck"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-bow.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "glasses",
+      "label": "동그란 안경",
+      "slot": "eyes",
+      "sockets": [
+        "bridge",
+        "eyeL",
+        "eyeR",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-glasses.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "square",
+      "label": "사각 뿔테",
+      "slot": "eyes",
+      "sockets": [
+        "bridge",
+        "eyeL",
+        "eyeR",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-square.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "reader",
+      "label": "독서용 반무테",
+      "slot": "eyes",
+      "sockets": [
+        "bridge",
+        "eyeL",
+        "eyeR",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-reader.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "shade",
+      "label": "선글라스",
+      "slot": "eyes",
+      "sockets": [
+        "bridge",
+        "eyeL",
+        "eyeR",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-shade.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "visor",
+      "label": "스포츠 고글",
+      "slot": "eyes",
+      "sockets": [
+        "bridge",
+        "eyeL",
+        "eyeR",
+        "earL",
+        "earR"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-visor.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "headset",
+      "label": "헤드셋",
+      "slot": "audio",
+      "sockets": [
+        "earL",
+        "earR",
+        "head"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "gecko",
+        "beagle"
+      ],
+      "thumbnail": "thumb-headset.webp",
+      "palette": null,
+      "excludes": "hat",
+      "unlock": "공부 10시간"
+    },
+    {
+      "id": "aviator",
+      "label": "항공 헤드셋",
+      "slot": "audio",
+      "sockets": [
+        "earL",
+        "earR",
+        "head"
+      ],
+      "compatible": [
+        "boy",
+        "girl",
+        "gecko",
+        "beagle"
+      ],
+      "thumbnail": "thumb-aviator.webp",
+      "palette": null,
+      "excludes": "hat",
+      "unlock": null
+    },
+    {
+      "id": "badge",
+      "label": "금빛 배지",
+      "slot": "pin",
+      "sockets": [
+        "chest"
+      ],
+      "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster"
+      ],
+      "thumbnail": "thumb-badge.webp",
+      "palette": null,
+      "excludes": null,
+      "unlock": null
+    }
+  ]
+}

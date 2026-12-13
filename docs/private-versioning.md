@@ -13,3 +13,13 @@
 3. node scripts/private-snapshot.cjs 로 후보 트리를 만든다. git ls-tree -rl TREE 및 git diff private-publish TREE로 새 파일, 실제 내용, 대용량 바이너리, 권리와 비밀정보를 검토한다. 첫 게시 때는 부모가 없다. 자동 검사는 전체 안전을 보장하지 않는다.
 4. node scripts/private-snapshot.cjs TREE "구체적인 커밋 메시지" 로 검토한 트리만 로컬 게시 브랜치에 커밋한다. 실패한 전송은 같은 커밋으로 재시도한다.
 5. git -c push.followTags=false push personal refs/heads/private-publish:refs/heads/main 으로 보내고 git ls-remote personal refs/heads/main 으로 비교한다. 강제 푸시, 전체 브랜치 전송, 팀원 저장소 변경은 하지 않는다.
+
+## Avatar Studio 2.0 모델 복원
+
+로컬의 편집 세션과 구분해 직접 만든 아바타 컬렉션과 액션만 별도 라이브러리로 내보냈다. `assets/atelier/collection.blend.gz` 한 파일만 허용한다. 검토한 압축 해제본의 SHA-256과 내용 검사를 모두 통과해야 한다. 다시 만들면 파일 경로, 계정 식별자, 외부 링크, 자료 권리, 텍스트 블록과 외부 참조를 재검토한다. 새 해시를 자동 승인하지 않는다.
+
+```sh
+node -e "const f=require('node:fs'),p='assets/atelier/collection.blend';f.writeFileSync(p,require('node:zlib').gunzipSync(f.readFileSync(p+'.gz')),{flag:'wx'})"
+```
+
+이미 파일이 있으면 덮어쓰지 않는다. Blender에서 File → Append → collection.blend → Collection → 0km Atelier 2.0 순으로 불러온다. 편집 중인 원본과 다른 Blender 작업물은 계속 개인 PC에 보관한다.

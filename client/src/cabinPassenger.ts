@@ -5,11 +5,12 @@ import type { BodyPose } from './cabinWalk';
 // The SD head is wider than the shoulders. Match the seat surface and keep
 // the whole rig uniformly scaled, including the giraffe ears and the fleece.
 // The virtual camera retains its original booking anchor after this handoff.
-export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shared=false) {
+export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shared=false, dress?:{move:(time:number,walk:number,sit:number)=>void}) {
   const find=(name:string)=>clips.find(c=>c.name===name);
   const sit = find('CabinSitDown') ?? find('SitDown');
   if (!sit) throw Error('Missing Atlas SitDown');
-  const scale = model.getObjectByName('Wear_wool')?.visible ? .58
+  const wide=model.getObjectByName('snow_face')||model.getObjectByName('gecko_face')||model.getObjectByName('hamster_face')||model.getObjectByName('beagle_face')
+  const scale = wide?.57 : model.getObjectByName('Wear_wool')?.visible ? .58
     : model.getObjectByName('Wear_giraffe')?.visible ? .68 : .67;
   // Measured on the final skinned pose and the front slope of the cushion.
   const pelvisBottom = 0.424, surface = 0.529, depth = -0.246;
@@ -89,6 +90,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       const settle = T.MathUtils.smoothstep(progress, 0.04, 0.50);
       model.position.z = depth - 0.035 * (1 - settle);
       mixer.setTime(sit.duration * (0.59 + 0.40999 * settle));
+      dress?.move(performance.now()/1000,0,settle);
     },
     move(p:BodyPose,dt:number,opacity:number) {
       const dx=last?p.x-last.x:0,dz=last?p.z-last.z:0;
@@ -110,6 +112,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       turn.setEffectiveWeight((1-seated)*(1-pace)*turning);
       idle.setEffectiveWeight((1-seated)*(1-pace)*(1-turning));
       mixer.update(0);
+      dress?.move(performance.now()/1000,pace,p.sit);
       last={...p};
       root.visible=opacity>.01;
       root.position.set(p.x,0,p.z);root.rotation.y=p.yaw;

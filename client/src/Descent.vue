@@ -2,7 +2,7 @@
 import {ref,onMounted,onBeforeUnmount} from 'vue'
 import * as T from 'three'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
-import {dresser,type Outfit} from './wardrobe'
+import {crewKind,dresser,type Outfit} from './wardrobe'
 import {readFlightMedia,visibleAsset} from './flightMedia'
 const props=defineProps<{outfit?:Outfit}>(),emit=defineEmits<{done:[]}>()
 const host=ref<HTMLDivElement>(),sky=ref<HTMLVideoElement>(),ready=ref(false)
@@ -32,7 +32,7 @@ onMounted(async()=>{
       if(dead){release(g.scene);throw Error('closed')}
       group.add(g.scene);return g
     }
-    const [body,kit]=await Promise.all([asset('atlas-party'),asset('descent')])
+    const [body,kit]=await Promise.all([asset('atelier/'+crewKind(props.outfit?.kind??'boy')),asset('descent')])
     if(dead || !host.value)return
     const outfit=props.outfit ?? (await (await fetch('/models/wardrobe.json')).json()).defaults
     if(dead)return

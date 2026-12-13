@@ -110,6 +110,11 @@ class Wardrobe {
                   : s.decode(row.get("outfit").toString());
           Map<String, Object> presets =
               row == null ? new LinkedHashMap<>() : s.decode(row.get("presets").toString());
+          // Return new fields for pre-2.0 records without writing over purchased looks.
+          for (String key : List.of("bottom", "foot")) {
+            if (config.path("defaults").has(key))
+              outfit.putIfAbsent(key,config.path("defaults").path(key).asText());
+          }
           if (body.containsKey("outfit")) {
             if (!(body.get("outfit") instanceof Map<?, ?> requested)
                 || requested.size() != config.path("slots").size())
@@ -123,11 +128,14 @@ class Wardrobe {
               if (rules.has(value) && !owned.contains(value)) throw new Fault(403, "ITEM_LOCKED");
               outfit.put(entry.getKey(), value);
             }
-            boolean animal = Set.of("giraffe", "sheep").contains(outfit.get("kind"));
-            boolean hat = !"none".equals(outfit.get("hat")),
-                headphones = "headset".equals(outfit.get("audio"));
-            if ((animal && (hat || headphones || !"crop".equals(outfit.get("hair"))))
-                || (hat && headphones)) throw new Fault(422, "INCOMPATIBLE_OUTFIT");
+            var blocked = config.path("exclusions").path((String) outfit.get("kind"));
+            for (var slot : outfit.entrySet()) {
+              for (var conflict : blocked.path(slot.getKey())) {
+                if (conflict.asText().equals(slot.getValue())) throw new Fault(422, "INCOMPATIBLE_OUTFIT");
+              }
+            }
+            if (!"none".equals(outfit.get("hat")) && !"none".equals(outfit.get("audio")))
+              throw new Fault(422, "INCOMPATIBLE_OUTFIT");
             if (body.containsKey("preset")) {
               String slot = str(body, "preset", 1);
               if (!Set.of("1", "2", "3").contains(slot)) throw new Fault(422, "INVALID_PRESET");

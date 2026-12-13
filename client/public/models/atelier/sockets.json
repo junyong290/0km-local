@@ -1,0 +1,3002 @@
+{
+  "giraffe": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.712,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.933,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.195
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.732,
+          -0.279
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.144,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.157
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.157
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.157
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.157
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.701,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.157
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.132
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.097,
+          1.712,
+          -0.279
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.078
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.25,
+          1.78,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.227,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.279,
+          0.622,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.097,
+          1.712,
+          -0.279
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.078
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.25,
+          1.78,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.227,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.279,
+          0.622,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.097,
+      1.712,
+      -0.279,
+      0.078,
+      0.25,
+      1.78,
+      0,
+      1.933,
+      0.195,
+      0.226
+    ],
+    "body": [
+      0.231,
+      0.157,
+      0.701,
+      0.005,
+      0.704,
+      0.401
+    ],
+    "parts": [
+      "badge",
+      "basic",
+      "bow",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "giraffe",
+      "giraffeEyes",
+      "giraffeSmile",
+      "glasses",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "1d146b8ed2b13439de75102941f0bf28382df107658e5fee5e21b750e615fe03",
+    "version": "2.0.1"
+  },
+  "snow": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.434,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.786,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.202
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.454,
+          -0.409
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.184
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.184
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.184
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.184
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.687,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.184
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.159
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.153,
+          1.434,
+          -0.409
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.127
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.309,
+          1.694,
+          0.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.249,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.30100000000000005,
+          0.626,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.153,
+          1.434,
+          -0.409
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.127
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.309,
+          1.694,
+          0.04
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.249,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.30100000000000005,
+          0.626,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.153,
+      1.434,
+      -0.409,
+      0.127,
+      0.309,
+      1.694,
+      0.04,
+      1.786,
+      0.202,
+      0.455
+    ],
+    "body": [
+      0.264,
+      0.184,
+      0.687,
+      0.027,
+      0.708,
+      0.4
+    ],
+    "parts": [
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bow",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "closed",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "face",
+      "glasses",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "open",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tail",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "8b78c1908dd1bcdfb178286b96e7c4ed759208a9a113d8001da5ae7850dc0d16",
+    "version": "2.0.1"
+  },
+  "hamster": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.369,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.658,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.164
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.389,
+          -0.414
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.245
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.245
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.245
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.245
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.647,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.245
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.22
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.151,
+          1.369,
+          -0.414
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.105
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.246,
+          1.61,
+          0.012
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.32,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.372,
+          0.668,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.151,
+          1.369,
+          -0.414
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.105
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.246,
+          1.61,
+          0.012
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.32,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.372,
+          0.668,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.151,
+      1.369,
+      -0.414,
+      0.105,
+      0.246,
+      1.61,
+      0.012,
+      1.658,
+      0.164,
+      0.452
+    ],
+    "body": [
+      0.344,
+      0.245,
+      0.647,
+      0.098,
+      0.75,
+      0.354
+    ],
+    "parts": [
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bow",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "closed",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "face",
+      "glasses",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "open",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "puff",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tail",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "b001b7a5f7ace69904dbc379ab4a924c32c30fd599a4ee840f9321597d7a8fac",
+    "version": "2.0.1"
+  },
+  "beagle": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.404,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.741,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.317
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.424,
+          -0.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.172
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.172
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.172
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.172
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.69,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.172
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.147
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.148,
+          1.404,
+          -0.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.127
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.423,
+          1.419,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.238,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.29000000000000004,
+          0.608,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.148,
+          1.404,
+          -0.39
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.127
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.423,
+          1.419,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.238,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.29000000000000004,
+          0.608,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.148,
+      1.404,
+      -0.39,
+      0.127,
+      0.423,
+      1.419,
+      0,
+      1.741,
+      0.317,
+      0.435
+    ],
+    "body": [
+      0.245,
+      0.172,
+      0.69,
+      0.016,
+      0.69,
+      0.407
+    ],
+    "parts": [
+      "aviator",
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bow",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "closed",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "face",
+      "glasses",
+      "headset",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "open",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tail",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "7de2e0f1ea5aacf59d8ace2d3ec2be1869f62f4f6722bb86038449ade8c75a1e",
+    "version": "2.0.1"
+  },
+  "siam": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.414,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.742,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.181
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.434,
+          -0.389
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.165
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.165
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.165
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.165
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.71,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.165
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.14
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.153,
+          1.414,
+          -0.389
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.126
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.306,
+          1.71,
+          0.03
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.228,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.28,
+          0.617,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.153,
+          1.414,
+          -0.389
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.126
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.306,
+          1.71,
+          0.03
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.228,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.28,
+          0.617,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.153,
+      1.414,
+      -0.389,
+      0.126,
+      0.306,
+      1.71,
+      0.03,
+      1.742,
+      0.181,
+      0.406
+    ],
+    "body": [
+      0.234,
+      0.165,
+      0.71,
+      0.006,
+      0.699,
+      0.412
+    ],
+    "parts": [
+      "badge",
+      "basic",
+      "bow",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "closed",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "face",
+      "glasses",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "open",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tail",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "03e715a4c9447b0443314efee72cd7068bdbb774aeebd7b86093a19b236d7d18",
+    "version": "2.0.1"
+  },
+  "gecko": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.435,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.682,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.397
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.455,
+          -0.403
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.167
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.167
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.167
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.167
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.692,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.167
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.14200000000000002
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.188,
+          1.435,
+          -0.403
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.153
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.423,
+          1.39,
+          -0.03
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.231,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.28300000000000003,
+          0.6030000000000001,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.188,
+          1.435,
+          -0.403
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.153
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.423,
+          1.39,
+          -0.03
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.231,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.28300000000000003,
+          0.6030000000000001,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.188,
+      1.435,
+      -0.403,
+      0.153,
+      0.423,
+      1.39,
+      -0.03,
+      1.682,
+      0.397,
+      0.49
+    ],
+    "body": [
+      0.237,
+      0.167,
+      0.692,
+      0.009,
+      0.685,
+      0.411
+    ],
+    "parts": [
+      "aviator",
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bow",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "closed",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "face",
+      "glasses",
+      "headset",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "open",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tail",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "f0d7efe9c8073bc6112a200565291721c8c9ef8fae346b29302b9af50ce3b5d5",
+    "version": "2.0.1"
+  },
+  "boy": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.285,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.816,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.401
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.305,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.156
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.156
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.156
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.156
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.708,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.156
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.131
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.124,
+          1.285,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.109
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.366,
+          1.31,
+          -0.02
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.222,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.274,
+          0.613,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.124,
+          1.285,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.109
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.366,
+          1.31,
+          -0.02
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.222,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.274,
+          0.613,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.124,
+      1.285,
+      -0.391,
+      0.109,
+      0.366,
+      1.31,
+      -0.02,
+      1.816,
+      0.401,
+      0.36
+    ],
+    "body": [
+      0.229,
+      0.156,
+      0.708,
+      0,
+      0.695,
+      0.414
+    ],
+    "parts": [
+      "aviator",
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bob",
+      "bow",
+      "braid",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "freckles",
+      "fringe",
+      "glasses",
+      "goggles",
+      "headset",
+      "high",
+      "hood",
+      "human",
+      "humanEyes",
+      "humanSmile",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "pack",
+      "patch",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "short",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "348f239c02db7903e193f61810886a91f2ae6fe92a80ac3191796754f08e663e",
+    "version": "2.0.1"
+  },
+  "girl": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.285,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.816,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.401
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.305,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.154
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.154
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.154
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.154
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.72,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.154
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.129
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.124,
+          1.285,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.109
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.366,
+          1.31,
+          -0.02
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.222,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.274,
+          0.621,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.124,
+          1.285,
+          -0.391
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.109
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.366,
+          1.31,
+          -0.02
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.222,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.274,
+          0.621,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.124,
+      1.285,
+      -0.391,
+      0.109,
+      0.366,
+      1.31,
+      -0.02,
+      1.816,
+      0.401,
+      0.36
+    ],
+    "body": [
+      0.221,
+      0.154,
+      0.72,
+      0,
+      0.703,
+      0.417
+    ],
+    "parts": [
+      "aviator",
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bob",
+      "bow",
+      "braid",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "freckles",
+      "fringe",
+      "glasses",
+      "goggles",
+      "headset",
+      "high",
+      "hood",
+      "human",
+      "humanEyes",
+      "humanSmile",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "pack",
+      "patch",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "short",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "zip"
+    ],
+    "sha256": "190f49edb5f59d7ebef062a29146385682108be36877a38d57e90c0701461165",
+    "version": "2.0.1"
+  },
+  "sheep": {
+    "sockets": {
+      "head": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.392,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "crown": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.864,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.37
+      },
+      "bridge": {
+        "bone": "Head",
+        "position": [
+          0,
+          1.412,
+          -0.38
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "neck": {
+        "bone": "Spine",
+        "position": [
+          0,
+          1.025,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "chest": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          -0.211
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.211
+      },
+      "back": {
+        "bone": "Spine",
+        "position": [
+          0,
+          0.87,
+          0.211
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.211
+      },
+      "waist": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.652,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.211
+      },
+      "tail": {
+        "bone": "Hip",
+        "position": [
+          0,
+          0.613,
+          0.186
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeL": {
+        "bone": "Head",
+        "position": [
+          -0.114,
+          1.392,
+          -0.38
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.092
+      },
+      "earL": {
+        "bone": "Head",
+        "position": [
+          -0.38,
+          1.37,
+          -0.12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderL": {
+        "bone": "ArmL",
+        "position": [
+          -0.274,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handL": {
+        "bone": "HandL",
+        "position": [
+          -0.326,
+          0.633,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footL": {
+        "bone": "FootL",
+        "position": [
+          -0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "eyeR": {
+        "bone": "Head",
+        "position": [
+          0.114,
+          1.392,
+          -0.38
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 0.092
+      },
+      "earR": {
+        "bone": "Head",
+        "position": [
+          0.38,
+          1.37,
+          -0.12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "shoulderR": {
+        "bone": "ArmR",
+        "position": [
+          0.274,
+          0.98,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "handR": {
+        "bone": "HandR",
+        "position": [
+          0.326,
+          0.633,
+          -0.035
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      },
+      "footR": {
+        "bone": "FootR",
+        "position": [
+          0.13,
+          0.092,
+          -0.046
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": 1
+      }
+    },
+    "face": [
+      0.114,
+      1.392,
+      -0.38,
+      0.092,
+      0.38,
+      1.37,
+      -0.12,
+      1.864,
+      0.37,
+      0.42
+    ],
+    "body": [
+      0.298,
+      0.211,
+      0.652,
+      0.052,
+      0.715,
+      0.392
+    ],
+    "parts": [
+      "badge",
+      "basic",
+      "beanie",
+      "beret",
+      "bow",
+      "bucket",
+      "cap",
+      "cargo",
+      "case",
+      "classic",
+      "coat",
+      "college",
+      "contrast",
+      "core",
+      "denim",
+      "glasses",
+      "high",
+      "hood",
+      "jeans",
+      "jogger",
+      "knit",
+      "leather",
+      "loafer",
+      "pack",
+      "pilot",
+      "pilotHat",
+      "reader",
+      "roll",
+      "satchel",
+      "scarf",
+      "shade",
+      "shell",
+      "shirt",
+      "shorts",
+      "silk",
+      "slacks",
+      "sleeve",
+      "slides",
+      "square",
+      "star",
+      "tee",
+      "teeSleeve",
+      "tie",
+      "trainer",
+      "varsity",
+      "visor",
+      "weekend",
+      "wool",
+      "woolEyes",
+      "woolSmile",
+      "zip"
+    ],
+    "sha256": "1af677d5d70c598595a6af3dbdc4f70e3f5aa6cbb015ac309f87b018af29f2d8",
+    "version": "2.0.1"
+  }
+}

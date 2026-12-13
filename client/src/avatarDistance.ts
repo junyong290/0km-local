@@ -1,21 +1,26 @@
-import { BufferGeometry, Object3D, SkinnedMesh } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { BufferGeometry, Material, Object3D, SkinnedMesh } from 'three';
 
-// At 13 m a 12 mm cell is about one screen pixel. Keep small parts (eyes,
-// badges) intact. Never merge across a joint or material. The reduced index
-// references the original vertex streams, including weights and normals.
-export function distantGeometry(full: BufferGeometry) {
+// A skinned character can have more than fifty switchable garments. Only
+// reduce visible pieces. Retain the original vertex attributes and joints,
+// keeping tiny details (stripes, eye rims, buttons) separate by colour.
+export function distantGeometry(full: BufferGeometry, grid = 83) {
   const index = full.index,
     p = full.attributes.position,
     j = full.attributes.skinIndex;
   if (!index || !j || index.count < 900 || full.groups.length) return full;
+  const color = full.attributes.color;
   const cells = new Map<string, number>();
   const map = Array.from({ length: p.count }, (_, i) => {
     const key = [
-      Math.round(p.getX(i) * 83),
-      Math.round(p.getY(i) * 83),
-      Math.round(p.getZ(i) * 83),
+      Math.round(p.getX(i) * grid),
+      Math.round(p.getY(i) * grid),
+      Math.round(p.getZ(i) * grid),
       j.getX(i),
       j.getY(i),
+      color ? Math.round(31 * color.getX(i)) : 0,
+      color ? Math.round(31 * color.getY(i)) : 0,
+      color ? Math.round(31 * color.getZ(i)) : 0,
     ].join('/');
     const v = cells.get(key);
     if (v !== undefined) return v;
@@ -35,13 +40,69 @@ export function distantGeometry(full: BufferGeometry) {
   low.setIndex(triangles);
   return low;
 }
+// In a room a look is stable between wardrobe changes. Fold compatible
+// opaque trims into one draw per rig/material. Do not fold eyelids, which
+// must switch independently, or make copies of every item in the wardrobe.
+export function batchTrims(root: Object3D) {
+  const groups = new Map<Material, SkinnedMesh[]>();
+  const restore: Array<() => void> = [];
+  root.traverseVisible((n) => {
+    if (!(n instanceof SkinnedMesh) || Array.isArray(n.material) || n.material.transparent ||
+        (n.geometry.index?.count ?? Infinity) > 12000) return;
+    const key = n.userData.part || n.parent?.userData.part || '';
+    if (!key || /open|closed|eyes|smile/i.test(key)) return;
+    const group = groups.get(n.material) ?? [];
+    group.push(n);
+    groups.set(n.material, group);
+  });
+  for (const meshes of groups.values()) {
+    const first = meshes[0];
+    if (meshes.length < 2 || !first.parent) continue;
+    // All current Atelier garments are in the same rest space. Unknown rigs
+    // and nested transforms keep their individual draw calls.
+    const same = meshes.filter((m) => {
+      if (!m.bindMatrix.equals(first.bindMatrix) ||
+        !m.skeleton.bones.every((b, i) => b === first.skeleton.bones[i])) return false;
+      for (let p: Object3D | null = m; p && p !== root; p = p.parent) {
+        p.updateMatrix();
+        if (p.matrix.elements.some((x, i) => Math.abs(x - (i % 5 === 0 ? 1 : 0)) > .00001)) return false;
+      }
+      return true;
+    });
+    if (same.length < 2) continue;
+    const sources = same.map((m) => {
+      const g = new BufferGeometry();
+      for (const [name, attr] of Object.entries(m.geometry.attributes)) {
+        if (name !== 'uv' || (m.material as {map?:unknown}).map) g.setAttribute(name, attr);
+      }
+      return g.setIndex(m.geometry.index);
+    });
+    const merged = mergeGeometries(sources);
+    if (!merged) continue;
+    const joined = new SkinnedMesh(merged, first.material);
+    joined.userData.batched = true;
+    joined.bind(first.skeleton, first.bindMatrix);
+    joined.castShadow = first.castShadow;
+    joined.frustumCulled = false;
+    root.add(joined);
+    for (const m of same) m.visible = false;
+    restore.push(() => {
+      joined.removeFromParent();
+      merged.dispose();
+      for (const m of same) m.visible = true;
+    });
+  }
+  return () => { for (const fn of restore) fn(); };
+}
+
 export function distanceModels() {
   const cache = new Map<BufferGeometry, BufferGeometry>();
   return {
     bind(root: Object3D) {
       const parts = new Map<SkinnedMesh, BufferGeometry>();
       root.traverse((n) => {
-        if (n instanceof SkinnedMesh) parts.set(n, n.geometry);
+        if (n instanceof SkinnedMesh && !n.userData.batched && n.visible && n.geometry.index &&
+            n.geometry.index.count > 3500 && !/eyes|open|closed|glasses|reader/i.test(n.name)) parts.set(n, n.geometry);
       });
       let reduced = false;
       return (distanceSq: number) => {

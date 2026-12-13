@@ -36,6 +36,18 @@ const attributionHashes=new Map([
 function include(e,b){
  let {f,id,mode}=e
  if(b.length>95e6)errors.push([f,'large'])
+ // This is an append-only Blender data library. Never publish raw editing
+ // sessions. A new library must be separately audited before updating the pin.
+ if(/\.blend\.gz$/i.test(f)){
+  assert.equal(f,'assets/atelier/collection.blend.gz')
+  const raw=require('node:zlib').gunzipSync(b,{maxOutputLength:95e6})
+  assert.equal(hash(raw),'6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee')
+  const content=raw.toString('latin1')
+  if(!content.startsWith('BLENDER') || privatePattern.test(content) ||
+     /[a-z]:[\\/]users[\\/]|\.ts\.net\b|https?:\/\//i.test(content) ||
+     (process.env.USERNAME && content.toLowerCase().includes(process.env.USERNAME.toLowerCase())))
+     errors.push([f,'Blender library needs review'])
+ }
  if(/\.ogg$/i.test(f)&&!ownedAudio.test(f))errors.push([f,'unknown audio'])
  if(/\.zip$/i.test(f)&&!f.endsWith('/seoul-121.zip'))errors.push([f,'archive'])
  if(/\.jpe?g$/i.test(f)){

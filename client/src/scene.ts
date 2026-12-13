@@ -6,8 +6,8 @@ import { bindLook } from './look';
 import { passable, slide } from './walk';
 import { ease, RoomHeading, shortest } from './roomHeading';
 import { roomCollision } from './roomCollision';
-import { distanceModels } from './avatarDistance';
-import { dresser, type Outfit } from './wardrobe';
+import { batchTrims, distanceModels } from './avatarDistance';
+import { avatarAsset, crewKind, dresser, type Outfit } from './wardrobe';
 export async function createRoomScene(
   host: HTMLElement,
   layout: Layout,
@@ -82,6 +82,7 @@ export async function createRoomScene(
       string,
       {
         model: THREE.Object3D;
+        unbatch: () => void;
         detail: (distanceSq: number) => void;
         mixer: THREE.AnimationMixer;
         contact: THREE.Mesh;
@@ -103,7 +104,19 @@ export async function createRoomScene(
         speed: number;
       }
     >();
-  let avatarTemplate: Awaited<ReturnType<GLTFLoader['loadAsync']>> | undefined;
+  const models=new Map<string,Awaited<ReturnType<GLTFLoader['loadAsync']>>>()
+  const pending=new Set<string>()
+  const appearances=new Map<string,Outfit>()
+  function requestActor(id:string){
+    if(models.has(id)||pending.has(id))return
+    pending.add(id)
+    loader.loadAsync(avatarAsset(id)).then(g=>{
+      if(!active){releaseResources(g.scene);return}
+      models.set(id,g)
+      for(const clip of g.animations)clips.set(clip.name,clip)
+      pending.delete(id)
+    }).catch(()=>{setTimeout(()=>pending.delete(id),3500)})
+  }
   let active = true;
   let cleanupInput: (() => void) | undefined;
   function releaseResources(...roots: THREE.Object3D[]) {
@@ -134,13 +147,13 @@ export async function createRoomScene(
     cleanupInput?.();
     for (const actor of avatars.values()) {
       actor.mixer.stopAllAction();
-      actor.dress.dispose();
+      actor.unbatch(); actor.dress.dispose();
       actor.mixer.uncacheRoot(actor.model);
     }
     observer.disconnect();
     levels.dispose();
     renderer.setAnimationLoop(null);
-    releaseResources(scene, ...(avatarTemplate ? [avatarTemplate.scene] : []));
+    releaseResources(scene, ...Array.from(models.values(),g=>g.scene));
     contactMat.map?.dispose();
     contactMat.dispose();
     contactGeo.dispose();
@@ -152,22 +165,9 @@ export async function createRoomScene(
   signal.addEventListener('abort', dispose, { once: true });
   let model: THREE.Object3D;
   try {
-    // Both downloads are needed before the first walk. Always release a
-    // successful sibling if the other failed or navigation cancelled the room.
-    const [room, avatar] = await Promise.allSettled([
-      loader.loadAsync('/models/' + layout.slug + '.glb'),
-      loader.loadAsync('/models/atlas-party.glb'),
-    ]);
-    if (signal.aborted || room.status === 'rejected' || avatar.status === 'rejected') {
-      if (room.status === 'fulfilled') releaseResources(room.value.scene);
-      if (avatar.status === 'fulfilled') releaseResources(avatar.value.scene);
-      if (signal.aborted) throw new Error('공간을 닫았습니다.');
-      if (room.status === 'rejected') throw room.reason;
-      if (avatar.status === 'rejected') throw avatar.reason;
-      throw new Error('공간을 불러오지 못했습니다.');
-    }
-    model = room.value.scene;
-    avatarTemplate = avatar.value;
+    const room=await loader.loadAsync('/models/'+layout.slug+'.glb')
+    if(signal.aborted){releaseResources(room.scene);throw new Error('공간을 닫았습니다.')}
+    model=room.scene
     scene.add(model);
     model.traverse((o) => {
       if (o instanceof THREE.Mesh) {
@@ -329,16 +329,27 @@ export async function createRoomScene(
     },
   });
   cleanupInput = input.dispose;
-  const clips = new Map(avatarTemplate?.animations.map((clip) => [clip.name, clip]) ?? []);
+  const clips = new Map<string,THREE.AnimationClip>();
   const clipLength = (name: string) => clips.get(name)?.duration ?? 0.9;
   const seatCameraStart = new THREE.Vector3(),
     seatRotationStart = new THREE.Quaternion(),
     entrance = new THREE.Vector3();
   let distantSeat = false;
   let closeToHead = false;
+  const frustum=new THREE.Frustum(),projection=new THREE.Matrix4()
+  const boundsActor=new THREE.Sphere(new THREE.Vector3(),1.31)
   function updateMember(m: Membership, delta: number, now: number) {
-    if (!avatarTemplate) return;
-    let actor = avatars.get(m.userId);
+    const style=appearances.get(m.userId)??{kind:'boy'}
+    const modelId=crewKind(style.kind)
+    const avatarTemplate=models.get(modelId)
+    if(!avatarTemplate){requestActor(modelId);return}
+    let actor=avatars.get(m.userId)
+    if(actor&&crewKind(actor.style.kind)!==modelId){
+      actor.mixer.stopAllAction();actor.mixer.uncacheRoot(actor.model);actor.unbatch(); actor.dress.dispose()
+      actor.model.traverse(n=>{if(n instanceof THREE.SkinnedMesh)n.skeleton.dispose()})
+      scene.remove(actor.model,actor.contact);avatars.delete(m.userId);actor=undefined
+      if(m.userId===selfId)localPrepared=false
+    }
     if (!actor) {
       const obj = clone(avatarTemplate.scene);
       let shared: THREE.Skeleton | undefined;
@@ -360,7 +371,8 @@ export async function createRoomScene(
       obj.position.fromArray(m.position);
       actor = {
         model: obj,
-        detail: levels.bind(obj),
+        detail: () => {},
+        unbatch: () => {},
         contact,
         seatId: m.seatId ?? '',
         changedAt: -Infinity,
@@ -381,12 +393,12 @@ export async function createRoomScene(
     }
     if (actor.outfit !== m.outfit || !actor.style.kind) {
       actor.outfit = m.outfit;
-      try {
-        actor.style = { kind: 'boy', ...JSON.parse(m.outfit || '{}') };
-      } catch {
-        actor.style = { kind: 'boy' };
-      }
+      actor.style = style
+      actor.detail(0);
+      actor.unbatch();
       actor.dress.apply(actor.style);
+      actor.unbatch = batchTrims(actor.model);
+      actor.detail = levels.bind(actor.model);
     }
     const seat = seats.get(m.seatId ?? '');
     const id = m.seatId ?? '';
@@ -467,6 +479,10 @@ export async function createRoomScene(
       closeToHead = range < limit + (closeToHead ? .12 : 0);
     }
     actor.model.visible = !own || (!closeToHead && (!seated || elapsed < 0.55));
+    if(!own){
+      boundsActor.center.copy(actor.model.position);boundsActor.center.y+=.96
+      actor.model.visible=frustum.intersectsSphere(boundsActor)
+    }
     actor.contact.position.set(
       actor.model.position.x,
       Math.max(0, actor.model.position.y) + 0.012,
@@ -520,8 +536,8 @@ export async function createRoomScene(
     actor.detail(range);
     const far = range > 100;
     actor.animationTime += delta;
-    if (!far || actor.animationTime >= 0.08) {
-      actor.dress.blink((now + (actor.at % 2700)) % 4200 < 105);
+    if ((!far && actor.model.visible) || actor.animationTime >= (actor.model.visible?.08:.25)) {
+      actor.dress.move((now + actor.at % 2700)/1000,Math.min(1,actor.speed),seat?1:0);
       actor.mixer.update(actor.animationTime);
       actor.animationTime = 0;
     }
@@ -667,6 +683,8 @@ export async function createRoomScene(
     if (seated) seatedView(seated, elapsed);
     else walkingView(dt, elapsed);
     snapCamera = false;
+    camera.updateMatrixWorld()
+    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     for (const m of members) updateMember(m, dt, now);
     if (!localPrepared) prepareHiddenAvatar();
     if (highQuality && now >= nextShadowFrame) {
@@ -720,10 +738,16 @@ export async function createRoomScene(
     actors(rows: Membership[], id: string) {
       members = rows;
       selfId = id;
+      appearances.clear()
+      for(const row of rows){
+        let style:Outfit
+        try {style={kind:'boy',...JSON.parse(row.outfit||'{}')}}catch{style={kind:'boy'}}
+        appearances.set(row.userId,style);requestActor(crewKind(style.kind))
+      }
       for (const [key, value] of avatars)
         if (!rows.some((m) => m.userId === key)) {
           value.mixer.stopAllAction();
-          value.dress.dispose();
+          value.unbatch(); value.dress.dispose();
           value.mixer.uncacheRoot(value.model);
           value.model.traverse((o) => {
             if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose();

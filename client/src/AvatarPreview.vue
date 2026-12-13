@@ -1,159 +1,126 @@
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue';
-import * as T from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { dresser, type Outfit } from './wardrobe';
-import { Minus, Plus, RotateCcw } from 'lucide-vue-next';
-const props = defineProps<{ outfit: Outfit; motion: string }>();
-const host = ref<HTMLDivElement>(),
-  error = ref('');
-let controls: OrbitControls,
-  render: T.WebGLRenderer,
-  mixer: T.AnimationMixer,
-  clips: T.AnimationClip[] = [],
-  dress: ReturnType<typeof dresser> | undefined,
-  action: T.AnimationAction | undefined,
-  resize: ResizeObserver,
-  dead = false;
-const scene = new T.Scene(),
-  cam = new T.PerspectiveCamera(31, 1, 0.04, 30);
-function reset() {
-  if(!controls)return;
-  cam.position.set(0, 1.14, -4.42);
-  controls.target.set(0, 0.99, 0);
-  controls.update();
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import * as T from 'three'
+import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
+import {dresser,avatarAsset,crewKind,type Outfit} from './wardrobe'
+import {Minus,Plus} from 'lucide-vue-next'
+const props=defineProps<{outfit:Outfit;motion:string}>()
+const host=ref<HTMLDivElement>(),loading=ref(true),error=ref(false),side=ref('정면')
+let controls:OrbitControls,renderer:T.WebGLRenderer,resize:ResizeObserver,active=true,version=0
+let asset:GLTF|undefined,mixer:T.AnimationMixer|undefined,dress:ReturnType<typeof dresser>|undefined,action:T.AnimationAction|undefined
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.03,24),clock=new T.Clock()
+const loader=new GLTFLoader()
+const emit=defineEmits<{ready:[id:string]}>()
+function release(root:T.Object3D){
+ root.traverse(n=>{if(n instanceof T.Mesh){n.geometry.dispose();for(const m of [n.material].flat())m.dispose()}
+ if(n instanceof T.SkinnedMesh)n.skeleton.dispose()})
 }
-function zoom(f: number) {
-  if(!controls)return;
-  cam.position.sub(controls.target).multiplyScalar(f).add(controls.target);
-  controls.update();
+function clear(){
+ if(!asset)return
+ mixer?.stopAllAction();mixer?.uncacheRoot(asset.scene)
+ scene.remove(asset.scene);release(asset.scene);dress?.dispose();asset=undefined;action=undefined
 }
-function play() {
-  let c = clips.find((c) => c.name === props.motion);
-  if (!c) return;
-  action?.fadeOut(0.2);
-  action = mixer.clipAction(c).reset().fadeIn(0.2).play();
+function pose(name:string){
+ const clip=asset?.animations.find(c=>c.name===name)
+ if(!clip||!mixer)return
+ const prior=action
+ action=mixer.clipAction(clip).reset()
+ const once=['SitDown','StandUp'].includes(name)
+ action.setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity)
+ action.clampWhenFinished=once
+ if(prior&&prior!==action)prior.crossFadeTo(action,.22,false)
+ action.play()
 }
-watch(() => props.motion, play);
-watch(
-  () => props.outfit,
-  (o) => dress?.apply(o),
-  { deep: true },
-);
-function release(root: T.Object3D) {
-  root.traverse((n) => {
-    if (n instanceof T.Mesh) {
-      n.geometry.dispose();
-      n.material.dispose();
-      if (n instanceof T.SkinnedMesh) n.skeleton.dispose();
-    }
-  });
+function view(label:string,angle:number){
+ side.value=label
+ cam.position.set(4.61*Math.sin(angle),1.295,-4.61*Math.cos(angle));controls.target.set(0,1.004,0)
+ controls.update()
 }
-onMounted(async () => {
-  try {
-    render = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: false });
-    render.setPixelRatio(Math.min(devicePixelRatio, 2));
-    host.value!.append(render.domElement);
-    controls = new OrbitControls(cam, render.domElement);
-    controls.enablePan = false;
-    controls.enableDamping = true;
-    controls.minDistance = 2.4;
-    controls.maxDistance = 7;
-    controls.minPolarAngle = 0.72;
-    controls.maxPolarAngle = 1.75;
-    reset();
-    resize = new ResizeObserver(() => {
-      if (!host.value) return;
-      let { clientWidth: w, clientHeight: h } = host.value;
-      cam.aspect = w / Math.max(1, h);
-      cam.fov = 31 / Math.min(1, cam.aspect / 0.75);
-      cam.updateProjectionMatrix();
-      render.setSize(w, h);
-    });
-    resize.observe(host.value!);
-    const key = new T.DirectionalLight(0xfff1dc, 2.05);
-    key.position.set(3, 6, -4);
-    const rim = new T.DirectionalLight(0xffddbb, 1.8);
-    rim.position.set(-3, 3, 3);
-    scene.add(key, rim, new T.HemisphereLight(0xfff9ec, 0xc9cfdf, 1.65));
-    const asset = await new GLTFLoader().loadAsync('/models/atlas-party.glb');
-    if (dead) {
-      release(asset.scene);
-      return;
-    }
-    scene.add(asset.scene);
-    clips = asset.animations;
-    mixer = new T.AnimationMixer(asset.scene);
-    dress = dresser(asset.scene);
-    dress.apply(props.outfit);
-    play();
-    const clock = new T.Clock();
-    render.setAnimationLoop(() => {
-      mixer.update(Math.min(0.1, clock.getDelta()));
-      dress?.blink(clock.elapsedTime % 4.2 < 0.105);
-      controls.update();
-      render.render(scene, cam);
-    });
-  } catch {
-    error.value = '3D 미리보기를 열 수 없습니다. 브라우저의 그래픽 가속을 확인해 주세요.';
-  }
-});
-onBeforeUnmount(() => {
-  dead = true;
-  resize?.disconnect();
-  render?.setAnimationLoop(null);
-  controls?.dispose();
-  dress?.dispose();
-  release(scene);
-  render?.dispose();
-  render?.forceContextLoss();
-});
+function zoom(f:number){
+ const d=cam.position.sub(controls.target).multiplyScalar(f)
+ controls.target.y=T.MathUtils.clamp(1+(4.61-d.length())*.16,.96,1.44)
+ cam.position.add(controls.target);controls.update()
+}
+async function load(){
+ if(!host.value||!renderer||!active)return
+ const token=++version,id=crewKind(props.outfit.kind)
+ loading.value=true;error.value=false
+ try{
+  const g=await loader.loadAsync(avatarAsset(id))
+  if(!active||token!==version){release(g.scene);return}
+  clear()
+  asset=g;dress=dresser(g.scene);dress.apply(props.outfit)
+  scene.add(g.scene);mixer=new T.AnimationMixer(g.scene)
+  mixer.addEventListener('finished',e=>{if(e.action===action)pose(action.getClip().name==='SitDown'?'Study':'Idle')})
+  pose(props.motion);mixer.update(.01)
+  loading.value=false;emit('ready',id)
+ }catch{if(token===version){error.value=true;loading.value=false}}
+}
+watch(()=>props.motion,pose)
+watch(()=>props.outfit.kind,load)
+watch(()=>props.outfit,o=>{if(!loading.value)dress?.apply(o)},{deep:true})
+onMounted(()=>{
+ try{
+  renderer=new T.WebGLRenderer({alpha:true,antialias:true})
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+  host.value!.append(renderer.domElement)
+  controls=new OrbitControls(cam,renderer.domElement)
+  controls.enablePan=false;controls.enableDamping=true;controls.minDistance=1.58;controls.maxDistance=6.1
+  controls.minPolarAngle=.8;controls.maxPolarAngle=1.85
+  controls.addEventListener('start',()=>side.value='')
+  view('정면',0)
+  resize=new ResizeObserver(()=>{
+   if(!host.value)return
+   const {clientWidth:w,clientHeight:h}=host.value
+   cam.aspect=w/Math.max(1,h);cam.fov=30/Math.min(1,Math.max(.5,cam.aspect/.65))
+   cam.updateProjectionMatrix();renderer.setSize(w,h)
+  });resize.observe(host.value!)
+  const key=new T.DirectionalLight(0xfff1e0,2.18),rim=new T.DirectionalLight(0xffe6cd,2.1)
+  key.position.set(3,5,-4);rim.position.set(-3,3,3)
+  scene.add(key,rim,new T.HemisphereLight(0xfff9f4,0xddd1d4,1.73))
+  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
+    vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.2,.095,.04,.39*(1.-smoothstep(.015,.485,length(p))));}'})
+  const shadow=new T.Mesh(new T.PlaneGeometry(1.45,1.07),mat)
+  shadow.rotation.x=-Math.PI/2;shadow.position.set(0,.002,-.035);scene.add(shadow)
+  const still=matchMedia('(prefers-reduced-motion: reduce)')
+  renderer.setAnimationLoop(()=>{
+   if(!active||document.hidden||!host.value?.getClientRects().length)return
+   const dt=Math.min(clock.getDelta(),.08)
+   if(!still.matches||props.motion!=='Idle'){
+    mixer?.update(dt)
+    const name=action?.getClip().name
+    dress?.move(clock.elapsedTime+.4,name==='Walk'?1:0,['Study','Write','Type','Read'].includes(name||'')?1:0)
+   }
+   controls.update();renderer.render(scene,cam)
+  })
+  void load()
+ }catch{error.value=true}
+})
+onBeforeUnmount(()=>{
+ active=false;version++;resize?.disconnect();renderer?.setAnimationLoop(null);controls?.dispose();clear()
+ release(scene);renderer?.dispose();renderer?.forceContextLoss()
+})
 </script>
 <template>
-  <div class="portrait">
-    <div class="orbit" ref="host"></div>
-    <p v-if="error">{{ error }}</p>
-    <div class="lens">
-      <button aria-label="축소" @click="zoom(1.15)"><Minus /></button
-      ><button aria-label="정면으로" @click="reset"><RotateCcw /></button
-      ><button aria-label="확대" @click="zoom(0.87)"><Plus /></button>
-    </div>
+ <div class="portrait">
+  <div ref="host" class="orbit" :aria-busy="loading" aria-label="드래그로 회전, 휠로 확대"></div>
+  <p v-if="error" role="alert">모델을 불러오지 못했어요. <button @click="load">다시 열기</button></p>
+  <span v-else-if="loading" role="status">피팅 준비 중…</span>
+  <div class="lens"><button aria-label="축소" @click="zoom(1.15)"><Minus :size="16"/></button>
+   <button v-for="(v,i) in ['정면','측면','후면']" :key="v" :aria-pressed="side===v" @click="view(v,i*Math.PI/2)">{{v}}</button>
+   <button aria-label="확대" @click="zoom(.84)"><Plus :size="16"/></button>
   </div>
+ </div>
 </template>
 <style scoped>
-.portrait,
-.orbit {
-  position: absolute;
-  inset: 0;
-}
-.portrait {
-  background:
-    radial-gradient(ellipse 20% 3% at 50% 86%, #23232945, transparent),
-    radial-gradient(ellipse 42% 8% at 50% 86%, #fff6d8bd 95%, transparent 97%),
-    radial-gradient(ellipse at 48% 39%, var(--cloud), #e3d8cc 69%, #bbaca5);
-}
-.orbit {
-  touch-action: none;
-}
-.lens {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  display: flex;
-  background: #ffffffe0;
-  border-radius: 24px;
-  padding: 3px;
-}
-.lens button {
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: none;
-  width: 40px;
-  height: 38px;
-}
-.lens svg {
-  width: 17px;
-}
+.portrait,.orbit{position:absolute;inset:0;overflow:hidden}
+.portrait{background:radial-gradient(ellipse at 50% 43%,#fff9f3 0%,#f2e3d6 68%,#d6c3b8 100%);color:#232329}
+.orbit{touch-action:none;cursor:grab;bottom:22px;top:10px}
+.orbit:active{cursor:grabbing}
+.portrait p,.portrait span{position:absolute;top:47%;left:50%;transform:translate(-50%,-50%);background:#fffcf2e8;border-radius:18px;padding:12px;white-space:nowrap}
+.lens{display:flex;position:absolute;left:50%;transform:translateX(-50%);bottom:11px;align-items:center;gap:2px;padding:4px;border-radius:32px;background:#fffaf1bd;backdrop-filter:blur(16px);border:1px solid #fff9;box-shadow:0 6px 18px #42241312}
+.lens button{display:grid;place-items:center;border:0;background:transparent;color:#232329;font-size:12px;font-weight:650;min-width:34px;height:34px;padding:0 9px;border-radius:20px;white-space:nowrap}
+.lens button[aria-pressed=true]{background:#28262a;color:white}
 </style>

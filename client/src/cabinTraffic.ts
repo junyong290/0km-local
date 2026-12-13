@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { CabinSeat } from './aircraftAssets';
-import { dresser, type Outfit } from './wardrobe';
+import { avatarAsset,crewKind,dresser, type Outfit } from './wardrobe';
 import { cabinPassenger } from './cabinPassenger';
 import { boomLength,cabinWalk,clamp,ease,seatPose,wrap,
   type BodyPose,type Bounds,type Neighbour,type WalkState } from './cabinWalk';
@@ -12,6 +12,31 @@ import { boomLength,cabinWalk,clamp,ease,seatPose,wrap,
 export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     seats:Map<string,CabinSeat>, changed:(state:WalkState)=>void, wake:()=>void) {
   let template:GLTF|undefined, local:ReturnType<typeof cabinPassenger>|undefined;
+  const variants=new Map<string,GLTF>(),pending=new Map<string,Promise<void>>()
+  let latest:Neighbour[]=[],target:Outfit|undefined,revision=0
+  function release(g:GLTF){
+    g.scene.traverse(n=>{
+      if(n instanceof T.Mesh){n.geometry.dispose();for(const m of [n.material].flat())m.dispose()}
+      if(n instanceof T.SkinnedMesh)n.skeleton.dispose()
+    })
+  }
+  function preload(id:string){
+    if(pending.has(id))return
+    const rev=revision
+    pending.set(id,new GLTFLoader().loadAsync(avatarAsset(id)).then(g=>{
+      if(revision!==rev){release(g);return}
+      variants.set(id,g)
+      if(target&&crewKind(target.kind)===id)redress(target)
+      sync(latest);wake()
+    }).catch(()=>{}).finally(()=>{if(rev===revision)pending.delete(id)}))
+  }
+  function redress(outfit:Outfit){
+    if(!template||!local)return
+    target=outfit
+    const id=crewKind(outfit.kind)
+    if(!variants.has(id)){preload(id);return}
+    const previous=local;local=make(outfit);previous.dispose();wake()
+  }
   const keys=new Set<string>(), eye=new T.Quaternion(), follow=new T.Quaternion();
   const angle=new T.Euler(0,0,0,'YXZ');
   let trip:ReturnType<typeof cabinWalk>|undefined, bounds:Bounds|undefined,
@@ -21,9 +46,10 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     current:BodyPose;from:BodyPose;to:BodyPose;age:number;period:number;received:number;
   }>();
   function make(outfit:Outfit) {
-    const model=clone(template!.scene);
-    dresser(model).apply(outfit);
-    const actor=cabinPassenger(model,template!.animations,true);
+    const source=variants.get(crewKind(outfit.kind))!
+    const model=clone(source.scene)
+    const dress=dresser(model);dress.apply(outfit)
+    const actor=cabinPassenger(model,source.animations,true,dress);
     scene.add(actor.root);
     return actor;
   }
@@ -41,21 +67,12 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
   }
   function dispose(){
     stop();clearPeers();local?.dispose();local=undefined;
-    if(template){
-      const geometries=new Set<T.BufferGeometry>(),materials=new Set<T.Material>();
-      template.scene.traverse(n=>{
-        if(n instanceof T.Mesh){
-          geometries.add(n.geometry);
-          for(const m of ([] as T.Material[]).concat(n.material))materials.add(m);
-        }
-        if(n instanceof T.SkinnedMesh)n.skeleton.dispose();
-      });
-      for(const g of geometries)g.dispose();
-      for(const m of materials)m.dispose();
-    }
-    template=undefined;
+    revision++;target=undefined;latest=[];pending.clear()
+    for(const g of variants.values())release(g)
+    variants.clear();template=undefined;
   }
   function sync(people:Neighbour[]){
+    latest=people;
     if(!template)return;
     const seen=new Set<string>(),now=performance.now();
     let dirty=false;
@@ -68,6 +85,8 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
       };
       if(!Number.isFinite(pose.x+pose.z+pose.yaw+pose.sit))continue;
       const outfit=peer.outfit||{},style=JSON.stringify(outfit);
+      const id=crewKind(outfit.kind)
+      if(!variants.has(id)){preload(id);continue}
       const old=peers.get(peer.seat);
       if(!old||old.style!==style){
         old?.actor.dispose();
@@ -140,11 +159,8 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     get local(){return local;},
     get moving(){return !!trip;},
     get pose(){return trip?.pose;},
-    redress(outfit:Outfit){
-      if(!template||!local)return;
-      const previous=local;local=make(outfit);previous.dispose();wake();
-    },
-    load(gltf:GLTF,outfit:Outfit){template=gltf;local=make(outfit);wake();},
+    redress,
+    load(gltf:GLTF,outfit:Outfit){template=gltf;variants.set(crewKind(outfit.kind),gltf);local=make(outfit);sync(latest);wake();},
     stand(s:CabinSeat,b:Bounds){
       if(!local||trip)return false;
       keys.clear();seat=s;bounds=b;eye.copy(camera.quaternion);

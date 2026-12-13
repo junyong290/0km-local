@@ -12,7 +12,7 @@ import { windowRanges,distanceIndices } from './windowRanges';
 import { cabinTraffic } from './cabinTraffic';
 import { seatPose, type WalkState } from './cabinWalk';
 import { classOf, premiumAsset } from './cabinLayout';
-import type { Outfit } from './wardrobe';
+import {avatarAsset,type Outfit} from './wardrobe';
 import { prepareTicket, type BoardingPaper, type PassDetails } from './boardingTicket';
 
 export type BoardingView = 'exterior' | 'cutaway' | 'seated' | 'ticket';
@@ -192,7 +192,9 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     const epoch = passengerEpoch;
     let model: THREE.Object3D | undefined;
     try {
-      const [look, gltf] = await Promise.all([outfit, aircraftModel('atlas-party')]);
+      const look=await outfit
+      const {GLTFLoader}=await import('three/examples/jsm/loaders/GLTFLoader.js')
+      const gltf=await new GLTFLoader().loadAsync(avatarAsset(look?.kind))
       model = gltf.scene;
       if (disposed || epoch !== passengerEpoch) {
         release(model);

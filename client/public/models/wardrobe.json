@@ -4,7 +4,12 @@
       "giraffe": "루",
       "boy": "하루",
       "girl": "이솔",
-      "sheep": "모리"
+      "sheep": "모리",
+      "snow": "설이",
+      "gecko": "점이",
+      "beagle": "보리",
+      "siam": "미유",
+      "hamster": "콩이"
     },
     "hair": {
       "crop": "숏컷",
@@ -31,7 +36,10 @@
       "37887d": "비취",
       "88502f": "호박",
       "74509d": "자수정",
-      "49291c": "에스프레소"
+      "49291c": "에스프레소",
+      "85b6c8": "빙하",
+      "2665a1": "바다",
+      "301c14": "흑갈색"
     },
     "face": {
       "normal": "차분한 눈",
@@ -41,55 +49,92 @@
       "basic": "기본 재킷",
       "hood": "후드티",
       "coat": "겨울 코트",
-      "star": "별빛 여행복"
+      "star": "별빛 여행복",
+      "tee": "데이 티셔츠",
+      "zip": "집업 후드",
+      "varsity": "캠퍼스 바시티",
+      "leather": "가죽 재킷",
+      "shirt": "여행 셔츠",
+      "knit": "골지 니트",
+      "denim": "데님 재킷",
+      "pilot": "기장 유니폼"
     },
     "color": {
       "225847": "소나무",
       "384469": "밤하늘",
+      "858459": "올리브",
       "936491": "자두",
       "21665b": "숲",
       "ad4635": "단풍",
       "d89832": "꿀빛",
       "3155ab": "코발트",
-      "344e88": "인디고"
+      "344e88": "인디고",
+      "ac4835": "벽돌",
+      "25474a": "청록",
+      "e5a426": "머스터드",
+      "ae849b": "라벤더"
     },
     "pants": {
+      "313348": "네이비",
       "344457": "남색",
       "638075": "세이지",
+      "654633": "밤색",
       "805542": "갈색",
       "b55727": "테라코타",
       "ed9027": "귤빛",
-      "fff0d7": "양털"
+      "fff0d7": "양털",
+      "423c39": "차콜",
+      "85715f": "카키",
+      "ffc271": "살구빛"
     },
     "shoes": {
       "273243": "먹색",
+      "355754": "청록",
       "914f3c": "가죽",
       "d4b980": "모래",
       "ffe4bf": "바닐라",
       "29498e": "블루",
-      "573b2d": "코코아"
+      "573b2d": "코코아",
+      "3a3634": "그래파이트",
+      "f9debb": "크림",
+      "c6602a": "감귤"
     },
     "hat": {
       "none": "벗기",
       "beanie": "비니",
       "beret": "베레모",
-      "roll": "두루마리 모자"
+      "roll": "두루마리 모자",
+      "cap": "볼캡",
+      "pilotHat": "기장 모자",
+      "bucket": "여름 버킷햇"
     },
     "neck": {
       "none": "없음",
-      "scarf": "목도리"
+      "scarf": "목도리",
+      "silk": "승무원 스카프",
+      "tie": "넥타이",
+      "bow": "나비넥타이"
     },
     "bag": {
       "none": "없음",
-      "pack": "여행 백팩"
+      "pack": "여행 백팩",
+      "college": "캠퍼스 백팩",
+      "case": "노트북 가방",
+      "satchel": "메신저백",
+      "weekend": "기내용 배낭"
     },
     "eyes": {
       "none": "없음",
-      "glasses": "안경"
+      "glasses": "동그란 안경",
+      "square": "사각 뿔테",
+      "reader": "독서용 반무테",
+      "shade": "선글라스",
+      "visor": "스포츠 고글"
     },
     "audio": {
       "none": "없음",
-      "headset": "헤드셋"
+      "headset": "헤드셋",
+      "aviator": "항공 헤드셋"
     },
     "pin": {
       "badge": "금빛 배지",
@@ -100,6 +145,21 @@
       "Read": "읽기",
       "Write": "필기",
       "Type": "타자"
+    },
+    "bottom": {
+      "cargo": "카고 반바지",
+      "shorts": "반바지",
+      "jeans": "스트레이트 진",
+      "jogger": "조거 팬츠",
+      "slacks": "슬랙스",
+      "puff": "포근한 털복숭이"
+    },
+    "foot": {
+      "classic": "클래식 스니커즈",
+      "high": "하이탑",
+      "trainer": "트랙 운동화",
+      "loafer": "로퍼",
+      "slides": "슬리퍼"
     }
   },
   "rules": {
@@ -159,6 +219,141 @@
     "eyes": "none",
     "audio": "none",
     "pin": "none",
-    "study": "Study"
+    "study": "Study",
+    "bottom": "cargo",
+    "foot": "classic"
+  },
+  "version": "2.0",
+  "exclusions": {
+    "giraffe": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ],
+      "audio": [
+        "aviator",
+        "headset"
+      ],
+      "hat": [
+        "beanie",
+        "beret",
+        "roll",
+        "bucket"
+      ]
+    },
+    "boy": {
+      "bottom": [
+        "puff"
+      ]
+    },
+    "girl": {
+      "bottom": [
+        "puff"
+      ]
+    },
+    "sheep": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ],
+      "audio": [
+        "aviator",
+        "headset"
+      ]
+    },
+    "snow": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ],
+      "audio": [
+        "aviator",
+        "headset"
+      ]
+    },
+    "gecko": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ]
+    },
+    "beagle": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ]
+    },
+    "siam": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ],
+      "audio": [
+        "aviator",
+        "headset"
+      ],
+      "hat": [
+        "beanie",
+        "beret",
+        "bucket"
+      ]
+    },
+    "hamster": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "audio": [
+        "aviator",
+        "headset"
+      ]
+    }
+  },
+  "sets": {
+    "AIRWAYS": {
+      "top": "pilot",
+      "color": "384469",
+      "hat": "pilotHat",
+      "bottom": "slacks",
+      "pants": "313348",
+      "foot": "loafer",
+      "shoes": "273243",
+      "neck": "silk",
+      "bag": "weekend"
+    },
+    "STUDY": {
+      "top": "hood",
+      "color": "225847",
+      "eyes": "reader",
+      "bottom": "jogger",
+      "foot": "trainer",
+      "bag": "college"
+    },
+    "SEASONAL": {
+      "top": "knit",
+      "color": "ad4635",
+      "neck": "bow",
+      "bottom": "jeans",
+      "hat": "cap",
+      "foot": "high"
+    }
   }
 }
