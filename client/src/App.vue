@@ -35,12 +35,23 @@ function sizeHeader() {
   if (window.scrollY > 72) compact.value = true;
   else if (window.scrollY < 24) compact.value = false;
 }
+function reconnect() {
+  if(document.hidden)return
+  if(store.identity==='offline')void store.init()
+  else void store.loadCatalog(true)
+}
 onMounted(() => {
+  window.addEventListener('online',reconnect)
+  document.addEventListener('visibilitychange',reconnect)
   void store.init();
   sizeHeader();
   window.addEventListener('scroll', sizeHeader, { passive: true });
 });
-onBeforeUnmount(() => window.removeEventListener('scroll', sizeHeader));
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll',sizeHeader)
+  window.removeEventListener('online',reconnect)
+  document.removeEventListener('visibilitychange',reconnect)
+})
 const open = ref(false),
   toggle = ref<HTMLButtonElement>();
 watch(

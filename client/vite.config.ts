@@ -23,7 +23,7 @@ function modelTransfer(): Plugin {
     name: "0km-model-transfer",
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
-        const name = req.url?.split("?")[0].match(/^\/models\/([\w-]+\.(?:glb|bin))$/)?.[1];
+        const name = req.url?.split("?")[0].match(/^\/models\/((?:atelier\/)?[\w-]+\.(?:glb|bin))$/)?.[1];
         if (!name || req.method !== "GET" || req.headers.range) return next();
         res.setHeader("Vary", "Accept-Encoding");
         if (!req.headers["accept-encoding"]?.split(",").some(s => /^\s*gzip\s*(?:;\s*q=(?:1(?:\.0*)?|0\.\d*[1-9]\d*))?\s*$/i.test(s))) return next();
@@ -37,7 +37,7 @@ function modelTransfer(): Plugin {
           const key = file + tag;
           let pending = entries.get(key);
           if (!pending) {
-            pending = readFile(file).then(data => compress(data));
+            pending = readFile(file).then(data => compress(data, {level: name.startsWith("atelier/") ? 2 : 6}));
             pending.catch(() => entries.delete(key));
           }
           entries.delete(key);
@@ -125,7 +125,7 @@ function publishReviewedMedia(): Plugin {
       // Compress only models already included in the reviewed release. Keep the
       // original for identity requests. Never spend CPU compressing on a visit.
       const models = join(destination, "models");
-      for (const name of await readdir(models)) {
+      for (const name of [...await readdir(models), ...(await readdir(join(models,"atelier"))).map(f=>"atelier/"+f)]) {
         if (!/\.(glb|bin)$/.test(name)) continue;
         const file = join(models, name);
         const raw = await readFile(file);

@@ -27,6 +27,8 @@ import { useInteractionAudio } from './interactionAudio';
 import LookSettings from './LookSettings.vue';
 import { roomSocket, type EventFrame } from './socket';
 import { slide, findWalk, distance, passable } from './walk';
+import { readPlan, warmRoom, warmFigure } from './roomAssets'
+import { avatarAsset } from './wardrobe'
 import { createRoomScene } from './scene';
 import { TravelFrame } from './roomHeading';
 const route = useRoute(),
@@ -314,7 +316,13 @@ async function build() {
 }
 onMounted(async () => {
   try {
-    if (preview && store.catalogStatus === 'loading') await store.loadCatalog();
+    if(!concept) throw Error()
+    if(!fallback.value)warmRoom(slug)
+    const plan=readPlan(slug)
+    void plan.catch(()=>{})
+    if(store.identity==='loading')await store.init()
+    if(store.catalogStatus==='loading')await store.loadSpaces()
+    if(aborter.signal.aborted)return
     if (preview && store.me)
       previewOutfit = await api<{ outfit: unknown }>('/me/wardrobe')
         .then((r) => JSON.stringify(r.outfit))
@@ -323,31 +331,38 @@ onMounted(async () => {
       message.value = '공개되지 않은 공간입니다.';
       return;
     }
-    const r = await fetch('/models/' + encodeURIComponent(slug) + '.json', {
-      signal: aborter.signal,
-    });
-    if (!r.ok) throw Error();
-    layout.value = await r.json();
-    if (!layout.value?.seats?.length) throw Error();
+    layout.value = structuredClone(await plan)
+    if(aborter.signal.aborted)return
     // Built-in shelving and planters are part of the merged architectural mesh.
     layout.value.colliders.push(...(layout.value.fixtureBounds ?? []));
     position.value = layout.value.spawn;
     angle.value = Math.atan2(position.value[0], position.value[2]);
     if (!preview) {
-      if (!store.me) await store.init();
-      if (store.me) await store.restore();
+      if(store.me&&!store.membership)await store.restore()
+      if(aborter.signal.aborted)return
       const s = store.spaces.find((x) => x.slug === slug);
       if (!s || !store.membership || store.membership.roomId !== s.roomId) {
         message.value = '공간 상세에서 먼저 입장해 주세요.';
         return;
       }
-      await snapshot();
-      connect();
-      chats.value = await api<Chat[]>('/rooms/' + s.roomId + '/messages').catch(() => []);
+      const history=api<Chat[]>('/rooms/'+s.roomId+'/messages').catch(()=>[])
+      await queueSnapshot()
+      if(aborter.signal.aborted)return
+      const own=actors.value.find(m=>m.userId===store.me?.id)
+      if(!fallback.value&&own){
+        try{warmFigure(avatarAsset(JSON.parse(own.outfit||'{}').kind||'boy'))}catch{ /* default outfit */ }
+      }
+      connect()
+      void history.then(rows=>{
+        if(aborter.signal.aborted)return
+        chats.value=[...rows,...chats.value.filter(m=>!rows.some(r=>
+          (r.id && String(r.id)===String(m.messageId??m.id)) ||
+          (m.clientMessageId && r.clientMessageId===m.clientMessageId)))]
+      })
       poll = window.setInterval(queueSnapshot, 8000);
     }
     await nextTick();
-    if (!fallback.value) await build();
+    if (!fallback.value && !aborter.signal.aborted) await build();
   } catch {
     if (!aborter.signal.aborted)
       message.value = '공간 자산을 불러올 수 없습니다. 파일 준비 상태를 확인해 주세요.';
@@ -594,7 +609,14 @@ async function perform<T>(path: string, method: string, body: object) {
   if (pendingCommand?.signature !== signature)
     pendingCommand = { signature, key: crypto.randomUUID() };
   try {
-    const res = await api<T>(path, method, body, pendingCommand.key);
+    const key=pendingCommand.key
+    const res=await api<T>(path,method,body,key).catch(e=>{
+      // Only retry an ambiguous seat timeout. The exact body, version
+      // and idempotency key are immutable across both requests.
+      if(!(e instanceof ApiError)||e.code!=='TIMEOUT'||method!=='PUT'||
+         !path.endsWith('/seat')||aborter.signal.aborted)throw e
+      return api<T>(path,method,body,key)
+    })
     pendingCommand = undefined;
     return res;
   } catch (e) {
@@ -624,6 +646,7 @@ async function sit(s: Seat) {
   } catch (e) {
     message.value = errorText(e);
     await snapshot();
+    if(store.membership?.seatId===s.seatId)message.value=''
   } finally {
     busy.value = false;
   }
@@ -847,7 +870,9 @@ function releaseStick(e: PointerEvent) {
         <circle :cx="position[0]" :cy="position[2]" r=".38" fill="#277e71" />
       </svg>
     </div>
-    <div v-if="loading" class="room-loading" role="status">공간을 여는 중…</div>
+    <div v-if="loading" class="room-loading" role="status">
+      <span>0km · STUDY ATLAS</span>{{concept?.name ?? '공간'}}에 도착하고 있어요.
+    </div>
     <div v-if="hud" class="hud hud-tl">
       <a v-if="!preview && store.me" href="0kmmate://open" class="room-atelier" @click.stop>호두에게 맡기기</a>
       <RouterLink v-if="!preview && store.me" class="room-atelier" to="/avatar-studio" @click="stop" aria-label="아바타 스튜디오">옷장</RouterLink>

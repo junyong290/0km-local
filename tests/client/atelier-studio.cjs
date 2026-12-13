@@ -1,5 +1,6 @@
 const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),assert=require('node:assert/strict'),{randomUUID}=require('crypto')
-const out='work/figure22',ff=process.argv[2],origin='http://127.0.0.1:18390',report={}
+const out=process.env.ATELIER_PROOF||'work/figure22',ff=process.argv[2],origin='http://127.0.0.1:18390',report={}
+fs.mkdirSync(out,{recursive:true})
 async function api(p,url,body){
  const req=p.context().request,headers={}
  if(body){headers['X-CSRF-TOKEN']=(await (await req.get(origin+'/api/v1/auth/csrf')).json()).token;headers['Idempotency-Key']=randomUUID()}

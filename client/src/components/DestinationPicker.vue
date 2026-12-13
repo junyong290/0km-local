@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import AtlasCover from '../AtlasCover.vue'
 import { computed, ref } from 'vue'
 import { filterRoutes, flightTime, recommendRoutes, type FlightRoute, type RouteFilters } from './destinations'
-const localFilm = import.meta.env.DEV && ['localhost','127.0.0.1'].includes(location.hostname)
 const props = defineProps<{routes: FlightRoute[]; loading: boolean}>()
 const emit = defineEmits<{choose: [route: FlightRoute, goal: number, pause: number]; preview: []}>()
 const goal = ref(90), pause = ref(10), includeBreak = ref(false), query = ref('')
@@ -30,7 +30,7 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
 </script>
 <template>
   <section class="destination-picker" aria-labelledby="departure-board">
-    <header class="atlas-banner departure-art" :style="localFilm ? {'--art':'url(/media/departure.jpg)'} : undefined"><small>0km AIRWAYS · DEPARTURES</small><h1 id="departure-board">다음 목적지</h1><div class="banner-links"><button class="destination-sample" @click="emit('preview')">항공기 미리보기</button><RouterLink class="together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></div></header>
+    <AtlasCover view="flight"><button class="destination-sample" @click="emit('preview')">항공기 미리보기</button><RouterLink class="together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
     <div class="flight-intent"><h2>얼마나 집중할까요?</h2><span v-if="valid">목표 {{ flightTime(desired) }} · 가까운 비행시간순</span></div>
     <div class="presets" role="group" aria-label="공부 목표 시간">
       <button v-for="m in [30,60,90,120,180,240]" :key="m" type="button" :aria-pressed="m===240 ? goal>=240 : goal===m" @click="preset(m)">{{ flightTime(m) }}{{ m===240?' 이상':'' }}</button>

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { parseModel, roomFile, surround } from './roomAssets'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Layout, Seat, Vec3, Membership } from './types';
 import { bindLook } from './look';
@@ -28,21 +29,23 @@ export async function createRoomScene(
   renderer.shadowMap.enabled = highQuality;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  let nextShadowFrame = 0;
+  let nextShadowFrame = 0, restShadow=false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   host.replaceChildren(renderer.domElement);
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(57, 1, 0.04, 320);
   scene.background = new THREE.Color(layout.slug === 'gwangalli-ocean' ? 0xb0cdd6 : 0xf1c8a1);
-  scene.add(new THREE.HemisphereLight(0xfff2d6, 0x8f806f, 2.0));
-  const sun = new THREE.DirectionalLight(0xffdcad, 2.1);
+  const coastal=layout.slug==='gwangalli-ocean'
+  const gallery=layout.slug==='louvre-secret-study'
+  scene.add(new THREE.HemisphereLight(coastal?0xe9f4ff:0xfff2df, coastal?0xc2b8a5:0xaf9880, 1.88));
+  const sun = new THREE.DirectionalLight(coastal?0xfff0d5:0xffdfb9, 2.14);
   sun.position.set(-9, 12, 6);
   sun.castShadow = highQuality;
   const bounds = layout.walkBounds,
     cx = (bounds.minX + bounds.maxX) / 2,
     cz = (bounds.minZ + bounds.maxZ) / 2;
   const extent = Math.max(bounds.maxX - bounds.minX, bounds.maxZ - bounds.minZ) * 0.74 + 3;
-  sun.position.set(cx - 9, 17, cz + 8);
+  sun.position.set(cx-9, gallery?17:12, cz+(gallery?8:-14));
   sun.target.position.set(cx, 0, cz);
   Object.assign(sun.shadow.camera, {
     left: -extent,
@@ -113,7 +116,7 @@ export async function createRoomScene(
   function requestActor(id:string){
     if(models.has(id)||pending.has(id))return
     pending.add(id)
-    loader.loadAsync(avatarAsset(id)).then(g=>{
+    parseModel(loader,avatarAsset(id)).then(g=>{
       if(!active){releaseResources(g.scene);return}
       models.set(id,g)
       pending.delete(id)
@@ -167,16 +170,53 @@ export async function createRoomScene(
   signal.addEventListener('abort', dispose, { once: true });
   let model: THREE.Object3D;
   try {
-    const room=await loader.loadAsync('/models/'+layout.slug+'.glb')
-    if(signal.aborted){releaseResources(room.scene);throw new Error('공간을 닫았습니다.')}
-    model=room.scene
+    const [main,extra]=await Promise.allSettled([
+      parseModel(loader,roomFile(layout.slug)),
+      layout.slug==='louvre-secret-study'?Promise.resolve(null):parseModel(loader,surround)
+    ])
+    const envelope=extra.status==='fulfilled'?extra.value?.scene:undefined
+    if(main.status==='rejected'||signal.aborted){
+      if(envelope)releaseResources(envelope)
+      if(main.status==='fulfilled')releaseResources(main.value.scene)
+      throw new Error('공간을 닫았습니다.')
+    }
+    model=main.value.scene
+    const dome=envelope?.getObjectByName('AtlasSurround')
+    if(envelope && dome instanceof THREE.Mesh){
+      let artwork:THREE.Mesh|undefined
+      model.traverse(o=>{if(o instanceof THREE.Mesh && o.material.name?.startsWith('Commissioned landscape')) artwork=o})
+      if(artwork&&!Array.isArray(artwork.material)){
+        // One packed landscape, projected onto the Blender shell. Keep the
+        // immutable room root and all seat, door and collider nodes untouched.
+        const original=artwork.material
+        dome.material.dispose()
+        dome.material=original
+        original.side=THREE.DoubleSide
+        const shift=layout.slug==='hangang-sunset'?4.65:layout.slug==='eiffel-atelier'?0:2.85
+        const uv=dome.geometry.getAttribute('uv')
+        for(let i=0;i<uv.count;i++){
+          const v=uv.getY(i),eye=1-(1.21+23.9-2.85)/51.4
+          const target=eye+(shift-2.85)/51.4
+          uv.setY(i,v<eye?v*target/eye:target+(v-eye)*(1-target)/(1-eye))
+        }
+        artwork.removeFromParent()
+        artwork.geometry.dispose()
+        const windowPane=envelope.getObjectByName('Low_iron_glazing')??envelope.getObjectByName('Low iron glazing')
+        if(windowPane instanceof THREE.Mesh){
+          Object.assign(windowPane.material,{transparent:true,opacity:.035,depthWrite:false,side:THREE.FrontSide})
+          windowPane.renderOrder=1
+        }
+        model.add(envelope)
+      }else releaseResources(envelope)
+    }else if(envelope)releaseResources(envelope)
     scene.add(model);
     model.traverse((o) => {
       if (o instanceof THREE.Mesh) {
-        o.receiveShadow = true;
+        o.receiveShadow = o!==dome && o.name!=='Low_iron_glazing';
         // The cafe exporter batches tables and chairs by material. Their
         // mesh names no longer contain "Chair" or "Table".
         const finish = Array.isArray(o.material) ? '' : o.material.name;
+        if (/timber|upholstery|brass/i.test(finish)&&o.material.map)o.material.map.anisotropy=4
         o.castShadow =
           /upholstery|blackened steel|book linen|burnished brass|speckled porcelain/i.test(
             finish,
@@ -192,6 +232,10 @@ export async function createRoomScene(
       }
     });
     model.updateMatrixWorld(true);
+    // Start the standard material programs while room events are being bound.
+    if(renderer.extensions.has('KHR_parallel_shader_compile'))
+      await renderer.compileAsync(scene,camera)
+    if(signal.aborted)throw Error('공간을 닫았습니다.')
   } catch (e) {
     dispose();
     throw e;
@@ -702,8 +746,11 @@ export async function createRoomScene(
           break;
         }
       }
-      renderer.shadowMap.needsUpdate = true;
-      nextShadowFrame = now + (moving ? 48 : 480);
+      if(moving || !restShadow){
+        renderer.shadowMap.needsUpdate=true
+        restShadow=!moving
+      }
+      nextShadowFrame=now+(moving?48:120);
     }
     renderer.render(scene, camera);
   });
@@ -763,6 +810,7 @@ export async function createRoomScene(
           value.model.traverse((o) => {
             if (o instanceof THREE.SkinnedMesh) o.skeleton.dispose();
           });
+          restShadow=false;
           scene.remove(value.model, value.contact);
           avatars.delete(key);
         }

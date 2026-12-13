@@ -13,7 +13,7 @@ import {
   Globe2,
   Armchair,
 } from 'lucide-vue-next';
-import { concepts, cover } from './catalog';
+import { concepts, cover, sources, thumbnail } from './catalog';
 import { useStudio } from './store';
 import { errorText } from './api';
 const store = useStudio(),
@@ -23,6 +23,7 @@ const store = useStudio(),
   showSearch = ref(false),
   slide = ref(0),
   notice = ref('');
+function warmDetail(){ void import('./Space.vue').catch(()=>{}) }
 const publicConcepts = computed(() =>
   store.catalogStatus === 'ready'
     ? concepts.filter((s) => store.spaces.some((row) => row.slug === s.slug))
@@ -62,7 +63,7 @@ async function save(slug: string) {
 <template>
   <section class="wrap explore">
     <div v-if="publicConcepts.length" class="hero" :style="{ '--hero-color': hero.color }">
-      <img class="hero-img" fetchpriority="high" decoding="async" :src="cover(hero.slug)" :alt="hero.name + ' 창작 공간 이미지'" />
+      <img class="hero-img" fetchpriority="high" decoding="async" :src="cover(hero.slug)" :srcset="sources(hero.slug)" sizes="(max-width: 680px) 94vw, (max-width: 1500px) 92vw, 1400px" :alt="hero.name + ' 창작 공간 이미지'" />
       <div class="hero-shade"></div>
       <div class="hero-content">
         <span class="hero-location"
@@ -140,11 +141,12 @@ async function save(slug: string) {
       >
     </div>
     <p v-if="notice" class="notice" role="status">{{ notice }}</p>
+    <p v-if="store.catalogStatus==='offline'" class="notice" role="alert">공간 서버 응답이 없어 소개 이미지만 표시합니다. <button @click="store.loadCatalog(true)">다시 연결</button></p>
     <div class="cardgrid">
       <article v-for="s in filtered" :key="s.slug" class="space-card">
-        <RouterLink :to="'/spaces/' + s.slug" class="cardimage" :style="{ background: s.color }"
+        <RouterLink :to="'/spaces/' + s.slug" class="cardimage" @pointerenter="warmDetail" @focus="warmDetail" :style="{ background: s.color }"
           ><img
-            :src="'/models/' + s.slug + '.jpg'"
+            :src="thumbnail(s.slug)" loading="lazy" decoding="async"
             :alt="s.name + ' Blender 공간 렌더'"
             @error="($event.target as HTMLImageElement).hidden = true"
           /><span class="glass-tag"

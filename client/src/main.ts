@@ -10,6 +10,7 @@ import './atlas.css'
 import './glass.css'
 import './brand.css'
 import './appearance.css'
+import './edition.css'
 // Retire only the former appearance preference. Keep audio, controls and journeys.
 try { localStorage.removeItem('0km-hud') } catch {}
 const router = createRouter({

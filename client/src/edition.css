@@ -1,0 +1,78 @@
+/* Editorial art always keeps its native colour, including in night mode. */
+html body #content .edition{
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;
+  min-height:clamp(334px,29vw,438px);width:100%;padding:clamp(24px,4.4vw,72px);
+  margin:0 auto clamp(18px,2vw,32px);border-radius:24px;background:#232329;color:#f3f0ea;
+}
+.edition-photo,.edition:after,.air-mail,.postmaster{position:absolute;pointer-events:none}
+.edition-photo,.edition:after{inset:0;height:100%;width:100%;object-fit:cover}
+.edition-photo{object-position:62% 51%;z-index:-3}
+.edition:after{content:"";background:linear-gradient(90deg,#18161be8,#1c1920b8 26%,#211f2430 61%,#23232908);z-index:-1}
+.edition-copy{width:100%;text-shadow:0 1px 14px #120e1424}
+html body #content .edition .route-mark{display:flex;align-items:center;gap:9px;letter-spacing:.17em;font-size:11px;font-weight:700;color:#ffe1c5}
+html body #content .edition h1{margin:18px 0 12px;letter-spacing:-.064em;font-size:clamp(36px,4.15vw,67px);line-height:1.14;color:#fffaf3}
+html body #content .edition p{margin:0;max-width:min(45%,26em);line-height:1.66;font-size:clamp(14px,1.15vw,17px);font-weight:500;word-break:keep-all;letter-spacing:-.025em;color:#fff9f0;text-wrap:pretty}
+.edition-actions{margin-top:23px;display:flex;align-items:center;flex-wrap:wrap;gap:10px;text-shadow:none}
+html body #content .edition-actions :is(button,a){display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 19px;color:#232329;background:#f3f0ea;border:1px solid transparent;border-radius:32px;font-weight:650;letter-spacing:-.025em;text-decoration:none;font-size:14px;cursor:pointer}
+html body #content .edition-actions .together-link{background:var(--glass);border:1px solid #ffffff50;color:#fffaf2}
+html body #content .edition-actions :is(button,a):hover{background:#ffb08a;color:#232329}
+html body #content :is(.edition-salon,.edition-journal){min-height:clamp(218px,19.5vw,304px);padding-block:32px}
+html body #content :is(.edition-salon,.edition-journal) h1{font-size:clamp(34px,3.3vw,55px)}
+html body #content :is(.edition-salon,.edition-journal) p{max-width:min(37%,21em)}
+.edition-salon .edition-photo{object-position:50% 45%;width:85%;left:15%}
+.edition-salon:after{background:linear-gradient(90deg,#262025 15%,#292128ba 33%,transparent 56%)}
+.edition-journal .edition-photo{object-position:54% 43%}
+.edition-flight .edition-photo{object-position:52% 51%;width:83%;left:17%}
+.edition-flight:after{background:linear-gradient(90deg,#1f191d 17%,#231e22bb 34%,#23232928 57%,transparent)}
+html body #content .edition-collection{min-height:clamp(260px,23vw,344px);padding-block:24px;margin-bottom:12px}
+.edition-collection .edition-photo{width:80%;left:20%;object-position:64% 48%}
+.edition-collection:after{background:linear-gradient(90deg,#332427 20%,#442720bf 35%,transparent 55%)}
+html body #content .edition-collection h1{font-size:clamp(34px,3.35vw,52px)}
+html body #content .edition-collection p{max-width:33%}
+html body #content .edition-mate{margin-bottom:24px}
+.edition-mate .edition-photo{object-position:center 65%}
+.postmaster{width:auto;object-fit:contain;right:8%;height:96%;bottom:-3%;z-index:-2;filter:drop-shadow(0 8px 20px #69321438)}
+.air-mail{right:1%;width:58%;height:100%;z-index:-2}
+html body #content .wrap.column-edition{max-width:1440px;width:var(--atlas-page)}
+html body #content .column-edition>:not(.edition){max-width:980px;margin-inline:auto}
+html body #content .destination-picker{width:100%;padding:0 0 30px}
+html body #content .destination-picker>:not(.edition){max-width:1030px;margin-inline:auto}
+html body #content .mate-wrap{width:var(--atlas-page);max-width:1440px;padding:clamp(20px,2.4vw,40px) 0 52px}
+html body #content .mate-wrap>:not(.edition){max-width:1040px;margin-inline:auto}
+html body #content .mate-wrap iframe{margin-bottom:30px}
+html body #content .fitting{max-width:1440px;width:var(--atlas-page)}
+html[data-theme=dark] body #content .access button.kakao{background:#fee500!important;color:#191919!important;filter:none}
+html[data-theme=dark] body #content .access .kakao:enabled{opacity:1}
+html[data-theme=dark] body #content .source-grid .city-pills button:not([aria-pressed=true]){background:#232329;color:#f3f0ea}
+html[data-theme=dark] body #content .source-grid .post-row[aria-pressed=true]{background:#ffb08a20;color:#ffcfb8}
+html body #content .source-grid button[aria-pressed=true]{box-shadow:inset 0 -2px #ffb08a}
+html body #content .source-grid .post-row{min-height:46px}
+@media(max-width:900px){
+  html body #content .edition{padding:28px}
+  html body #content .edition-copy p{max-width:48%}
+  .postmaster{height:78%;right:0}
+  .edition-collection .edition-photo{object-fit:contain;object-position:100% center;width:92%;left:8%;background:#df9c6c}
+  .edition-collection:after{background:linear-gradient(90deg,#332427 12%,#41231ed9 30%,transparent 51%)}
+}
+@media(max-width:680px){
+  html body #content .edition{border-radius:18px;min-height:350px;padding:22px;align-items:flex-end}
+  html body #content .edition:is(.edition-salon,.edition-journal){min-height:235px;padding:20px}
+  html body #content .edition h1{font-size:34px;margin:10px 0 6px}
+  html body #content .edition p,html body #content :is(.edition-salon,.edition-journal) p{max-width:31em;font-size:13px}
+  .edition .edition-photo{width:100%;left:0;object-position:69% 32%;height:90%}
+  .edition:after{background:linear-gradient(0deg,#19171dfc 10%,#1e191edb 35%,transparent 78%)}
+  .edition-actions{margin-top:13px;gap:7px}
+  html body #content .edition-actions :is(button,a){font-size:12px;min-height:44px;padding:8px 12px}
+  .edition-flight .edition-photo{height:67%;object-position:55% 58%}
+  .edition-flight:after{background:linear-gradient(0deg,#19171d 35%,#1b171dc9 50%,transparent 74%)}
+  html body #content .edition-collection{min-height:clamp(330px,77vw,410px)}
+  .edition-collection .edition-photo{height:62%;object-fit:cover;object-position:right center;width:144%;left:-44%}
+  .edition-collection:after{background:linear-gradient(0deg,#241e23 38%,transparent 60%)}
+  .edition-collection .route-mark{display:none!important}
+  html body #content .edition-collection p{max-width:100%}
+  .edition-salon .edition-photo{height:85%;object-position:78% 10%}
+  .edition-journal .edition-photo{object-position:74% 28%}
+  .edition-mate .postmaster{width:auto;height:55%;top:2%;right:7%}
+  .edition-mate .air-mail{width:94%;height:60%}
+  .edition-mate:after{background:linear-gradient(0deg,#211e22 13%,#251c21e8 39%,transparent 72%)}
+}

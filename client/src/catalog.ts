@@ -51,4 +51,7 @@ export const concepts: DesignSpace[] = [
   },
 ]
 export const cover = (slug: string) =>
-  slug === 'hangang-sunset' ? '/art/hangang-cover.png' : '/models/' + slug + '.jpg'
+  slug === 'hangang-sunset' ? '/art/hangang-cover.png' : '/art/atlas/' + slug + '.webp'
+export const thumbnail=(slug:string)=>'/art/atlas/'+slug+'-sm.webp'
+export const sources=(slug:string)=>slug==='hangang-sunset'?undefined:
+  thumbnail(slug)+' 880w, '+cover(slug)+' 2400w'

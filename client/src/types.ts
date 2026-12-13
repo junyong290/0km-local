@@ -102,6 +102,8 @@ export interface DesignSpace {
   color: string
 }
 export interface Landmark {
+  citySlug?: string
+  slug?: string
   id: string
   name: string
   cityId: string

@@ -242,3 +242,10 @@
     font-size: 12px;
   }
 }
+
+.room-loading {
+  inset:0;display:grid;gap:14px;place-content:center;pointer-events:none;
+  background:radial-gradient(ellipse at 65% 70%,#664338,#232329 72%);
+  font-size:clamp(17px,2vw,28px);letter-spacing:-.035em;color:#f3f0ea;
+}
+.room-loading span{color:#ffb08a;font:600 11px system-ui;letter-spacing:.22em}

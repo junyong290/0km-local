@@ -11,6 +11,10 @@ function Owner($port,$name){
   if($listener.OwningProcess -ne $id){throw "Unexpected listener on $port"}
   Get-CimInstance Win32_Process -Filter "ProcessId=$id"
 }
+if(!$Check){
+  $monitor=Join-Path $state 'watch.enabled'
+  if(Test-Path -LiteralPath $monitor){Remove-Item -LiteralPath $monitor}
+}
 $web=Owner $ports[0] 'web'
 $api=Owner $ports[1] 'api'
 if($web){

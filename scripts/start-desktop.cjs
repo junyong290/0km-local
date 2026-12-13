@@ -26,6 +26,8 @@ delete env.ZKM_V5_DB_PASSWORD
 delete env.ZKM_V5_LIVE_TEST
 delete env.MYSQL_PWD
 
+const repair=process.argv.includes('--repair')
+const monitor=path.join(state,'watch.enabled')
 function listener(port) {
   const rows = execFileSync(path.join(process.env.SystemRoot,'System32','netstat.exe'),['-ano','-p','tcp'],
     {windowsHide:true,encoding:'utf8',maxBuffer:8*1024*1024})
@@ -47,6 +49,7 @@ async function ensure(name,port,launch,verify) {
     log('Checking existing '+name+' on '+port+' (PID '+owner+')')
     await verify()
   } else {
+    if(repair&&!fs.existsSync(monitor))throw Error('Shutdown requested')
     log('Starting '+name+' on '+port)
     proc = await launch()
     const deadline = Date.now()+150000
@@ -70,6 +73,8 @@ async function get(url,json=true) {
 async function health(base) {
   const h=await get(base+'/api/v1/health')
   if(h.status!=='UP'||h.database!=='zkm_v5_studio')throw Error('Unexpected database at '+base)
+  const landmarks=await get(base+'/api/v1/landmarks')
+  if(!Array.isArray(landmarks)||!landmarks.length)throw Error('Landmarks unavailable at '+base)
   const spaces=await get(base+'/api/v1/spaces')
   if(!JSON.stringify(spaces).includes('hangang-sunset'))throw Error('Studio spaces unavailable at '+base)
 }
@@ -114,6 +119,12 @@ async function main(){
       if(cabin.assetVersion!==expected.assetVersion||cabin.seats.length!==expected.seats.length)throw Error('Wrong cabin asset')
     })
     log('Ready '+web+'/#/  Cabin '+expected.assetVersion+' ('+expected.seats.length+' seats)')
+    if(repair)return
+    fs.writeFileSync(monitor,'studio')
+    const guard=spawn(process.execPath,[path.join(__dirname,'studio-watch.cjs')],{
+      cwd:root,env,windowsHide:true,stdio:'ignore',detached:true})
+    await once(guard,'spawn')
+    guard.unref()
     if(fs.existsSync(path.join(state,'fixed-invite.txt'))&&!listener(18440)){
       const service=spawn(process.execPath,[path.join(root,'scripts/fixed-invite.mjs'),'serve'],{
         cwd:root,env,windowsHide:true,stdio:'ignore',detached:true})

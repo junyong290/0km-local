@@ -10,8 +10,9 @@ import {
   Box,
   UsersRound,
 } from 'lucide-vue-next';
+import { warmRoom, warmFigure } from './roomAssets';
 import { useStudio } from './store';
-import { concepts, cover } from './catalog';
+import { concepts, cover, sources } from './catalog';
 import { api, tabId, errorText } from './api';
 import type { Membership } from './types';
 const route = useRoute(),
@@ -48,8 +49,12 @@ async function reloadReviews() {
 }
 watch(
   space,
-  async (s) => {
-    if (!s) return;
+  async (s,_,invalidate) => {
+    if (!s) return
+    // Do not fetch the whole atlas. Only a detail view that survives a quick
+    // navigation is a useful signal, even on touch screens without hover.
+    const timer=window.setTimeout(()=>{if(!document.hidden&&store.me)prepare()},160)
+    invalidate(()=>clearTimeout(timer))
     await Promise.allSettled([
       reloadReviews(),
       api<Record<string, unknown>>('/landmarks/' + s.primaryLandmarkId + '/provenance').then(
@@ -83,7 +88,21 @@ async function removeReview(id: string) {
     error.value = errorText(e);
   }
 }
+let hinted=''
+function prepare(intent=false) {
+  const slug=space.value?.slug
+  if(!slug||!space.value?.ready||slug===hinted)return
+  if(!intent && (navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData)return
+  hinted=slug
+  warmRoom(slug)
+  void import('./Room.vue').catch(()=>{hinted=''})
+  if(store.me)void Promise.all([import('./wardrobe'),api<{outfit:{kind:string}}>('/me/wardrobe')])
+    .then(([w,m])=>warmFigure(w.avatarAsset(m.outfit.kind))).catch(()=>{})
+}
+const full=computed(()=>!!space.value && space.value.occupancy>=space.value.capacity && store.membership?.roomId!==space.value.roomId)
 async function enter(mode = '3d') {
+  if(busy.value)return
+  if(mode==='3d')prepare(true)
   const nextRoom = {
     path: '/rooms/' + concept.value?.slug,
     query: mode === '2d' ? { mode: '2d' } : {},
@@ -138,8 +157,8 @@ async function enter(mode = '3d') {
     <RouterLink to="/explore" class="back"><ArrowLeft :size="16" /> 공간 아틀라스</RouterLink>
     <div class="detail-grid">
       <div class="detail-art" :style="{ background: concept.color }">
-        <img fetchpriority="high" decoding="async" :src="cover(concept.slug)" :alt="concept.name + ' 창작 공간 이미지'" /><small
-          >창작 공간 이미지</small
+        <img fetchpriority="high" decoding="async" :src="cover(concept.slug)" :srcset="sources(concept.slug)" sizes="(max-width: 900px) 100vw, (max-width: 1500px) 62vw, 950px" :alt="concept.name + ' 창작 공간 이미지'" /><small
+          >{{concept.slug==='hangang-sunset'?'콘셉트 이미지':'실제 3D 공간'}}</small
         >
       </div>
       <article class="detail-panel">
@@ -156,13 +175,16 @@ async function enter(mode = '3d') {
         <p v-if="store.journey?.partyId">공동 비행 중입니다. 비행 화면에서 기록을 저장하고 나간 뒤 공간에 입장할 수 있어요.</p>
         <button
           class="btn dark"
-          :disabled="busy || !space?.ready || space?.occupancy >= space?.capacity"
+          @pointerenter="prepare()" @focus="prepare()" @pointerdown="prepare(true)"
+          :disabled="busy || store.catalogStatus!=='ready' || !space?.ready || full || store.identity==='loading'"
           @click="enter()"
         >
           {{
-            store.journey?.partyId ? '비행으로 돌아가기' : !space?.ready
+            store.catalogStatus==='offline' ? '공간 서버 연결 끊김' :
+            store.catalogStatus==='loading' ? '공간 상태 확인 중' :
+            busy ? '입장 확인 중' : store.journey?.partyId ? '비행으로 돌아가기' : !space?.ready
               ? '공간 공개 준비 중'
-              : space.occupancy >= space.capacity
+              : full
                 ? '현재 만석'
                 : store.membership?.roomId === space.roomId
                   ? '공간으로 돌아가기'
@@ -170,17 +192,21 @@ async function enter(mode = '3d') {
           }}<ArrowRight :size="16" />
         </button>
         <button
-          v-if="space?.ready"
+          v-if="store.catalogStatus==='ready' && space?.ready"
           class="btn outline"
-          :disabled="busy || space.occupancy >= space.capacity"
+          :disabled="busy || full || store.identity==='loading'"
           @click="enter('2d')"
         >
           평면도로 입장</button
         ><RouterLink
           class="btn outline"
+          @pointerenter="prepare()" @focus="prepare()"
           :to="{ path: '/rooms/' + concept.slug, query: { preview: '1' } }"
           ><Box :size="16" /> 3D 미리보기</RouterLink
         >
+        <p v-if="store.catalogStatus==='offline'" class="notice" role="alert">
+          서버에서 입장 상태를 확인하지 못했어요. <button @click="store.loadCatalog(true)">다시 연결</button>
+        </p>
         <div v-if="confirm" class="notice">
           현재 방을 나가거나 진행 중인 비행을 취소하고 이동합니다. 집중 기록은 유지됩니다.
           <div>
@@ -218,7 +244,7 @@ async function enter(mode = '3d') {
           ★ {{ Number(space.averageRating).toFixed(1) }} · 리뷰 {{ space.reviewCount }}개
         </p>
         <p v-if="!reviews.length">
-          {{ space ? '아직 작성된 리뷰가 없습니다.' : '공간 공개 후 리뷰를 확인할 수 있습니다.' }}
+          {{ space ? '아직 작성된 리뷰가 없습니다.' : '연결 후 리뷰를 확인할 수 있어요.' }}
         </p>
         <p v-for="r in reviews" :key="r.id">
           ★ {{ r.rating }} · {{ r.body || r.content }}

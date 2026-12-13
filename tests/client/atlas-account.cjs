@@ -97,6 +97,8 @@ async function run(){
    const wardrobe=d.waitForResponse(r=>r.url().endsWith('/api/v1/me/wardrobe'))
    await d.getByRole('link',{name:'내 캐릭터 꾸미기'}).click()
    assert((await wardrobe).ok())
+   await d.waitForURL(origin+'/#/avatar-studio')
+   await d.getByRole('heading',{name:'아바타 스튜디오'}).waitFor()
    assert(d.url()===origin+'/#/avatar-studio')
    save('Wardrobe navigation and authenticated outfit API passed. WebGL preview intentionally excluded from this check.')
    await d.getByRole('link',{name:'내 기록',exact:true}).click()

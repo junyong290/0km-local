@@ -22,6 +22,19 @@ const route = useRoute(),
   error = ref(''),
   busy = ref(false);
 function announce() { localStorage.setItem('studio.account.change', crypto.randomUUID()); }
+// The legacy callback returns "/" for new atlas routes. Remember only
+// these non-sensitive, internal paths in this tab. Invite URLs stay server-side.
+const returnKey='0km.atlas.oauth-return'
+const atlasPath=/^\/(?:explore|landmarks|spaces\/[a-z0-9-]{1,60})$/
+function destination(next:string){
+  if(guestRoom||next!=='/'||!route.query.oauth)return next
+  try{
+    const [at,path]=String(sessionStorage.getItem(returnKey)||'').split('|')
+    sessionStorage.removeItem(returnKey)
+    if(atlasPath.test(path)&&Date.now()-Number(at)<600000)return path
+  }catch{/* cookies may be available even without session storage */}
+  return next
+}
 const remember=ref(false),terms=ref(false),joining=ref(false),days=ref(30),enabled=ref<boolean>()
 const failures:Record<string,string>={
   expired:'인증 시간이 지났습니다. 다시 로그인해 주세요.',cancel:'카카오 로그인을 취소했습니다.',
@@ -29,7 +42,9 @@ const failures:Record<string,string>={
   restricted:'이 계정은 외부 접속이 허용되지 않았습니다. 방장에게 문의해 주세요.',
   linkedElsewhere:'이미 연결된 계정입니다. 기존 연결을 확인해 주세요.'
 }
-onMounted(async()=>{
+onMounted(checkProvider)
+async function checkProvider(){
+  error.value=""
   const result=String(route.query.oauth||'')
   try {
     const status=await api<{enabled:boolean,pending:boolean,days:number}>('/auth/kakao/status')
@@ -42,11 +57,26 @@ onMounted(async()=>{
     if(result==='join'&&status.pending)joining.value=true
     else if(result){error.value=failures[result]||failures.expired;await router.replace({path:'/auth',query:{next:route.query.next}})}
   }catch(e){error.value=errorText(e)}
-})
+}
 async function kakao(){
   busy.value=true;error.value=''
   try{
+    if(!guestRoom && (store.identity==='offline'||store.catalogStatus==='offline')){
+      try{
+        await api('/health','GET',undefined,undefined,4500)
+        void store.loadCatalog(true)
+      }catch{
+        busy.value=false
+        error.value='회원 서버의 응답이 없어요. 0km 실행 후 다시 로그인해 주세요.'
+        return
+      }
+    }
     const {url}=await api<{url:string}>('/auth/kakao/start','POST',{remember:remember.value,next:route.query.next})
+    if(!guestRoom)try{
+      const next=String(route.query.next||'')
+      if(atlasPath.test(next))sessionStorage.setItem(returnKey,Date.now()+'|'+next)
+      else sessionStorage.removeItem(returnKey)
+    }catch{/* use the server-approved destination */}
     location.assign(url)
   }catch(e){busy.value=false;error.value=errorText(e)}
 }
@@ -67,8 +97,7 @@ function finish() {
     return;
   }
   const next = String(route.query.next ?? (mode.value==='signup'?'/avatar':'/'));
-  const destination = next.startsWith('/') && !next.startsWith('//') ? next : '/';
-  router.replace(destination);
+  router.replace(destination(next.startsWith('/') && !next.startsWith('//') ? next : '/'));
 }
 async function issueCode() {
   issued.value = (await api<{code:string}>('/auth/recovery/issue', 'POST', {password:password.value})).code;
@@ -83,7 +112,7 @@ async function submit() {
       const result=await api<{next:string}>('/auth/kakao/finish','POST',{nickname:nickname.value,terms:terms.value})
       await refreshCsrf();await store.init()
       if(!store.me)throw Error(failures.expired)
-      announce();await router.replace(result.next);return
+      announce();await router.replace(destination(result.next));return
     }
     if (mode.value === 'find') {
       found.value = (await api<{email:string}>('/auth/recovery/email', 'POST', {code:code.value})).email;
@@ -205,6 +234,7 @@ async function submit() {
       <button type="button" class="kakao" :disabled="busy||!enabled" @click="kakao">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2C5.95 2 1 5.88 1 10.66c0 3.06 2.06 5.76 5.17 7.3l-1.3 4.56c-.08.32.27.51.52.34l5.4-3.59 1.21.06c6.07 0 11-3.89 11-8.67S18.07 2 12 2Z"/></svg>카카오로 로그인
       </button>
+      <button type="button" v-if="enabled===undefined && error" @click="checkProvider">인증 서버 다시 연결</button>
       <small v-if="enabled===false">이 서버에서 카카오 로그인을 준비 중입니다. 이메일로 이용할 수 있어요.</small>
       <div v-if="mode === 'login'" class="recovery-links">
         <button type="button" :disabled="busy" v-if="!guestRoom" @click="change('find')">아이디 찾기</button>

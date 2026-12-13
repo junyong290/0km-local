@@ -11,6 +11,7 @@ export const useStudio = defineStore('zerokm-studio', () => {
   const spaces = ref<Space[]>([]),
     landmarks = ref<Landmark[]>([]),
     catalogStatus = ref('loading'),
+    landmarkStatus = ref('loading'),
     favorites = ref<string[]>([])
   const journey = ref<Record<string, unknown> | null>(null)
   const focusReceived = ref(Date.now())
@@ -31,22 +32,38 @@ export const useStudio = defineStore('zerokm-studio', () => {
     const f = await api<Array<{ type: string; targetId: string }>>('/me/favorites').catch(() => [])
     favorites.value = f.filter((x) => x.type === 'SPACE').map((x) => x.targetId)
   }
-  async function loadCatalog() {
-    if (guestRoom) return
-    catalogStatus.value = 'loading'
-    try {
-      const [s, l] = await Promise.all([api<Space[]>('/spaces'), api<Landmark[]>('/landmarks')])
-      spaces.value = s
-      landmarks.value = l
-      catalogStatus.value = 'ready'
-    } catch {
-      catalogStatus.value = 'offline'
-    }
+  // Publish each feed independently, including during reconnection. A stalled
+  // provenance/catalog query must never prevent a working space from opening.
+  const pending = new Map<string, Promise<void>>()
+  function feed<T>(path:string, status:{value:string}, accept:(rows:T[])=>void) {
+    const existing = pending.get(path)
+    if (existing) return existing
+    status.value = 'loading'
+    const task = api<T[]>(path, 'GET', undefined, undefined, 6000).then(rows => {
+      if (!Array.isArray(rows)) throw Error()
+      accept(rows)
+      status.value = 'ready'
+    }).catch(() => {status.value = 'offline'}).finally(() => pending.delete(path))
+    pending.set(path,task)
+    return task
   }
-  async function init() {
+  function loadSpaces() {
+    if (!guestRoom) return feed<Space>('/spaces',catalogStatus,rows => spaces.value=rows)
+  }
+  async function loadCatalog(retryOnly = false) {
+    if (guestRoom) return
+    await Promise.all([
+      (!retryOnly || catalogStatus.value !== 'ready') && loadSpaces(),
+      (!retryOnly || landmarkStatus.value !== 'ready') && feed<Landmark>('/landmarks',landmarkStatus,rows => landmarks.value=rows),
+    ])
+  }
+  let boot: Promise<void> | undefined
+  function init() {
+    if (boot) return boot
     identity.value = 'loading'
-    await Promise.allSettled([
-      loadCatalog(),
+    // Authentication and room ownership do not depend on the map.
+    void loadCatalog(true)
+    boot = Promise.allSettled([
       (async () => {
         try {
           me.value = await api<Member>('/me')
@@ -57,7 +74,8 @@ export const useStudio = defineStore('zerokm-studio', () => {
           if (!(e instanceof ApiError) || e.status !== 401) console.info('계정 상태 조회 대기')
         }
       })(),
-    ])
+    ]).then(()=>{}).finally(()=>{boot=undefined})
+    return boot
   }
   async function auth(type: 'login' | 'signup', body: object) {
     me.value = await api<Member>('/auth/' + type, 'POST', body)
@@ -98,9 +116,11 @@ export const useStudio = defineStore('zerokm-studio', () => {
     spaces,
     landmarks,
     catalogStatus,
+    landmarkStatus,
     favorites,
     init,
     loadCatalog,
+    loadSpaces,
     auth,
     logout,
     clearAccount,

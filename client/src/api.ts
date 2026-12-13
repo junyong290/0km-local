@@ -13,6 +13,7 @@ export async function api<T>(
   method = 'GET',
   body?: unknown,
   key?: string,
+  timeout = method === 'GET' ? 30000 : 12000,
 ): Promise<T> {
   if (method !== 'GET' && !csrf) await refreshCsrf()
   let response: Response
@@ -28,7 +29,7 @@ export async function api<T>(
         ...(key ? { 'Idempotency-Key': key } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(method === 'GET' ? 30000 : 12000),
+      signal: AbortSignal.timeout(timeout),
     })
     data = await response.text()
   } catch (e) {

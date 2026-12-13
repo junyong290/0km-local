@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 540" width="1600" height="540">
+<defs>
+<linearGradient id="paper" x2="1" y2=".5"><stop stop-color="#706251"/><stop offset=".68" stop-color="#e5c9a4"/><stop offset="1" stop-color="#ae8063"/></linearGradient>
+<linearGradient id="foil" x1=".2" x2=".86" y2="1"><stop stop-color="#ffe2a9"/><stop offset=".62" stop-color="#dfa555"/><stop offset=".85" stop-color="#ffe7b4"/><stop offset="1" stop-color="#b77f3e"/></linearGradient>
+<linearGradient id="book" x1="0" x2="1" y2=".42"><stop stop-color="#13292d"/><stop offset=".13" stop-color="#354847"/><stop offset=".75" stop-color="#133035"/><stop offset="1" stop-color="#051b1f"/></linearGradient>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" stroke="#74634e" opacity=".53" fill="none"/></pattern>
+<pattern id="linen" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 4L4 0" stroke="#ffe1b3" stroke-opacity=".083"/></pattern>
+<path id="ridge" d="M210 840Q340 643 470 620T660 530C736 412 810 470 901 380S1001 391 1077 276 1196 287 1288 160 1472 225 1495 -55"/>
+<filter id="depth" x="-50%" width="200%" y="-50%" height="210%"><feDropShadow dx="-8" dy="16" stdDeviation="17" flood-opacity=".4"/></filter>
+<path id="jet" d="M-4 13L-30 26V14L-5 -4V-27Q0 -40 5 -27V-4L30 14V26L4 13L3 32L12 39V45L0 42L-12 45V39L-3 32Z"/>
+</defs>
+<path fill="url(#paper)" d="M0 0h1600v540H0z"/><path fill="url(#grid)" d="M0 0h1600v540H0z"/>
+<g fill="none" stroke="#825f42" stroke-width="1.4" opacity=".5"><use href="#ridge" transform="translate(0,0)" /><use href="#ridge" transform="translate(13,-12)" /><use href="#ridge" transform="translate(26,-24)" /><use href="#ridge" transform="translate(39,-36)" /><use href="#ridge" transform="translate(52,-48)" /><use href="#ridge" transform="translate(65,-60)" /><use href="#ridge" transform="translate(78,-72)" /><use href="#ridge" transform="translate(91,-84)" /><use href="#ridge" transform="translate(104,-96)" /><use href="#ridge" transform="translate(117,-108)" /><use href="#ridge" transform="translate(130,-120)" /><use href="#ridge" transform="translate(143,-132)" /><use href="#ridge" transform="translate(156,-144)" /><use href="#ridge" transform="translate(169,-156)" /><use href="#ridge" transform="translate(182,-168)" /><use href="#ridge" transform="translate(195,-180)" /><use href="#ridge" transform="translate(208,-192)" /><use href="#ridge" transform="translate(221,-204)" /><use href="#ridge" transform="translate(234,-216)" /><use href="#ridge" transform="translate(247,-228)" /><use href="#ridge" transform="translate(260,-240)" /><use href="#ridge" transform="translate(273,-252)" /></g>
+<path d="M410 476Q734 20 950 238T1620 50" stroke="#894227" fill="none" stroke-dasharray="10 10" stroke-width="3"/>
+<g transform="translate(1480,210) rotate(48)" fill="#9e482d"><use href="#jet"/></g>
+<g filter="url(#depth)" transform="translate(924 54) rotate(13 255 124)">
+<rect width="528" height="242" rx="14" fill="#fff1db"/><path d="M0 14Q0 0 14 0H514Q528 0 528 14V54H0Z" fill="#c86643"/>
+<text font-family="sans-serif" fill="#fff2db" font-size="19" x="196" y="34" letter-spacing="3">BOARDING PASS</text>
+<text font-family="Georgia" font-weight="bold" font-style="italic" fill="#293735" font-size="60" x="324" y="133">0km</text>
+<path d="M469 0V242" stroke="#956849" stroke-width="2" stroke-dasharray="6 5"/>
+<g stroke="#253434" transform="translate(231,161)"><path d="M0 0v45" stroke-width="1"/><path d="M6 0v45" stroke-width="3"/><path d="M12 0v45" stroke-width="2"/><path d="M18 0v45" stroke-width="1"/><path d="M24 0v45" stroke-width="4"/><path d="M30 0v45" stroke-width="3"/><path d="M36 0v45" stroke-width="1"/><path d="M42 0v45" stroke-width="1"/><path d="M48 0v45" stroke-width="3"/><path d="M54 0v45" stroke-width="2"/><path d="M60 0v45" stroke-width="1"/><path d="M66 0v45" stroke-width="4"/><path d="M72 0v45" stroke-width="3"/><path d="M78 0v45" stroke-width="1"/><path d="M84 0v45" stroke-width="1"/><path d="M90 0v45" stroke-width="3"/><path d="M96 0v45" stroke-width="2"/><path d="M102 0v45" stroke-width="1"/><path d="M108 0v45" stroke-width="4"/><path d="M114 0v45" stroke-width="3"/><path d="M120 0v45" stroke-width="1"/><path d="M126 0v45" stroke-width="1"/><path d="M132 0v45" stroke-width="3"/><path d="M138 0v45" stroke-width="2"/><path d="M144 0v45" stroke-width="1"/><path d="M150 0v45" stroke-width="4"/><path d="M156 0v45" stroke-width="3"/><path d="M162 0v45" stroke-width="1"/><path d="M168 0v45" stroke-width="1"/><path d="M174 0v45" stroke-width="3"/><path d="M180 0v45" stroke-width="2"/><path d="M186 0v45" stroke-width="1"/><path d="M192 0v45" stroke-width="4"/><path d="M198 0v45" stroke-width="3"/><path d="M204 0v45" stroke-width="1"/><path d="M210 0v45" stroke-width="1"/><path d="M216 0v45" stroke-width="3"/></g></g>
+<g transform="translate(785,-4) rotate(-13 204 296)" filter="url(#depth)">
+<rect width="410" height="570" fill="#182023" y="11" rx="29"/><rect width="404" height="571" y="5" fill="#f7d8ad" rx="28"/>
+<rect width="406" height="567" fill="url(#book)" rx="28"/><rect width="406" height="567" rx="28" fill="url(#linen)"/>
+<rect x="13" y="13" width="380" height="541" rx="18" stroke="#c49c64" stroke-dasharray="4 3" stroke-opacity=".7" fill="none"/>
+<g fill="url(#foil)" text-anchor="middle"><text x="211" y="126" font-family="Georgia" font-weight="bold" font-style="italic" font-size="68">0km</text>
+<text x="212" y="169" font-family="sans-serif" font-size="15" letter-spacing="5">STUDY ATLAS</text>
+<g transform="translate(208 292)" fill="none" stroke="url(#foil)" stroke-width="2"><circle r="78"/><ellipse rx="35" ry="78"/><ellipse rx="62" ry="78"/><path d="M-78 0H78 M-69 -36H69M-69 36H69"/>
+<ellipse rx="113" ry="34" transform="rotate(-33)"/></g>
+<use href="#jet" transform="translate(274 223) rotate(43) scale(.56)"/>
+<text x="212" y="452" font-size="21" letter-spacing="6" font-family="sans-serif">PASSPORT</text></g></g>
+</svg>

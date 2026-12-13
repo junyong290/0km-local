@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AtlasCover from './AtlasCover.vue'
 import { computed, onMounted, ref, watch } from 'vue';
 import { Check, LockKeyhole, Shuffle,RotateCcw,ChevronLeft,Undo2,Sparkles,X,Coins } from 'lucide-vue-next';
 import { api, errorText } from './api';
@@ -155,8 +156,9 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
 </script>
 <template>
  <main class="fitting" v-if="catalog">
+  <AtlasCover view="collection" />
   <div class="headline">
-    <div><RouterLink to="/mypage"><ChevronLeft :size="14"/>마이페이지</RouterLink><h1>아바타 스튜디오</h1></div>
+    <div><RouterLink to="/mypage"><ChevronLeft :size="14"/>마이페이지</RouterLink></div>
     <RouterLink v-if="store.journey" to="/flight">비행으로 돌아가기 →</RouterLink>
     <RouterLink v-else-if="store.membership" :to="'/rooms/'+store.spaces.find(s=>s.roomId===store.membership?.roomId)?.slug">공간으로 돌아가기 →</RouterLink>
     <span class="points"><Coins :size="16"/> {{state?.points??0}} P</span>

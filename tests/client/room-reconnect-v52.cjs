@@ -5,7 +5,7 @@ const path = require('node:path');
 const { chromium } = require('playwright-core');
 
 const origin = process.env.ZERO_RECONNECT_ORIGIN || 'http://127.0.0.1:18390';
-const out = path.resolve(__dirname, '../evidence/v52/rooms');
+const out = path.resolve('work/service/reconnect');
 const report = {
   origin,
   testApi: process.env.ZERO_RECONNECT_API || null,
@@ -59,7 +59,12 @@ function socketProbe() {
           });
         }
         if (evt?.type !== 'MOVEMENT_BATCH' || !trace.subject) return;
-        const row = evt.payload?.members?.find((m) => m.userId === trace.subject);
+        // Observe the compact wire format before socket.ts normalises it.
+        const rows = evt.payload?.members ?? evt.payload?.rows1?.map(
+          ([userId,membershipId,position,seq,movementVersion]) =>
+            ({userId,membershipId,position,seq,movementVersion}),
+        );
+        const row = rows?.find((m) => m.userId === trace.subject);
         if (row) {
           trace.batches.push({
             at: now(),
@@ -104,8 +109,9 @@ async function account(browser, observer) {
     await context.route(/\/src\/scene\.ts(?:\?|$)/, async (route) => {
       const response = await route.fetch();
       const source = await response.text();
-      const render = /renderer\.render\(\s*scene\s*,\s*camera\s*\)/;
-      assert.ok(render.test(source), 'Expected room Three renderer');
+      // The first render can be a single-pixel shader warm-up. Observe the visible frame.
+      const render = [...source.matchAll(/renderer\.render\(\s*scene\s*,\s*camera\s*\)/g)].at(-1);
+      assert.ok(render, 'Expected room Three renderer');
       const probe = `{
         renderer.render(scene, camera);
         const t = window.roomTrace, a = avatars.get(t.subject);
@@ -118,7 +124,7 @@ async function account(browser, observer) {
           }
         }
       }`;
-      await route.fulfill({ response, body: source.replace(render, () => probe) });
+      await route.fulfill({ response, body: source.slice(0, render.index) + probe + source.slice(render.index + render[0].length) });
     });
   }
   const page = await context.newPage();
@@ -189,6 +195,7 @@ async function run() {
       !['18385', '18386'].includes(new URL(origin).port),
     'Use an isolated test instance',
   );
+  assert.equal(origin, 'http://127.0.0.1:18390', 'Check DB only');
   const browser = await chromium.launch({
     channel: 'chrome',
     headless: true,
@@ -213,13 +220,18 @@ async function run() {
       window.roomTrace.subject = id;
     }, actor.id);
     await peer.page.waitForFunction(
-      () => window.roomTrace.poses.length && window.roomTrace.batches.length,
+      () => window.roomTrace.poses.length, // Idle peers need not send movement until W.
     );
     await actor.page.bringToFront();
     await actor.page.keyboard.down('w');
     await sleep(620);
     await actor.page.keyboard.up('w');
     await peer.page.bringToFront();
+    // Release sends its stop packet on the next 100 ms tick.
+    await actor.page.waitForFunction(() => {
+      const sent = window.roomTrace.sent, last = sent.at(-1);
+      return sent.some(s => s.dx || s.dz) && last.dx===0 && last.dz===0;
+    });
     const oldSeq = await actor.page.evaluate(() => window.roomTrace.sent.at(-1)?.seq);
     assert.ok(oldSeq >= 5, 'Old connection must advance beyond seq=1');
     await peer.page.waitForFunction(
@@ -254,45 +266,50 @@ async function run() {
       delta(baseline.position, old.position) < 0.04,
       'B must have settled at pre-reconnect position',
     );
-    await actor.page.evaluate(() => {
-      window.roomTrace.isolateFirst = true;
+    // The current client announces its yaw once at rest on a new socket.
+    const greeting = await actor.page.evaluate(() => {
+      const t = window.roomTrace;
+      t.isolateFirst = true;
+      return t.sent.splice(0);
     });
+    assert.ok(greeting.every(s=>!s.dx&&!s.dz));
     // Keyboard input is delivered to A's real page without obscuring B's foreground renderer.
-    await actor.page.keyboard.down('d');
+    // D changes yaw in place. W translates the avatar in the current controller.
+    await actor.page.keyboard.down('w');
     await actor.page.waitForFunction(() => window.roomTrace.sent.length === 1);
     const first = await actor.page.evaluate(() => window.roomTrace.sent[0]);
-    assert.equal(first.seq, 1);
+    assert.ok(first.seq < oldSeq && (first.dx || first.dz), 'First fresh movement must reset sequence and change position');
     await peer.page.waitForFunction(
-      ({ at, position, v }) =>
+      ({ at, position, v, seq }) =>
         window.roomTrace.batches.some(
           (b) =>
             b.at >= at &&
-            b.seq === 1 &&
+            b.seq === seq &&
             b.version > v &&
             Math.hypot(b.position[0] - position[0], b.position[2] - position[2]) > 0.03,
         ),
-      { at: first.at, position: baseline.position, v: old.version },
+      { at: first.at, seq:first.seq, position: baseline.position, v: old.version },
       { timeout: 4500 },
     );
     await peer.page.waitForFunction(
-      ({ at, position }) => {
+      ({ at, position, seq }) => {
         const distance = (p) => Math.hypot(p[0] - position[0], p[2] - position[2]);
         const first = window.roomTrace.batches.find(
-          (b) => b.at >= at && b.seq === 1 && distance(b.position) > 0.03,
+          (b) => b.at >= at && b.seq === seq && distance(b.position) > 0.03,
         );
         return (
           first &&
           window.roomTrace.poses.some((p) => p.at >= first.at && distance(p.position) > 0.02)
         );
       },
-      { at: first.at, position: baseline.position },
+      { at: first.at, seq:first.seq, position: baseline.position },
       { timeout: 4500 },
     );
     const result = await peer.page.evaluate(
       ({ first, baseline }) => {
         const dist = (p) => Math.hypot(p[0] - baseline.position[0], p[2] - baseline.position[2]);
         const recv = window.roomTrace.batches.find(
-          (b) => b.at >= first.at && b.seq === 1 && dist(b.position) > 0.03,
+          (b) => b.at >= first.at && b.seq === first.seq && dist(b.position) > 0.03,
         );
         const rendered = window.roomTrace.poses.find(
           (p) => p.at >= recv.at && dist(p.position) > 0.02,
@@ -307,7 +324,7 @@ async function run() {
       },
       { first, baseline },
     );
-    await actor.page.keyboard.up('d');
+    await actor.page.keyboard.up('w');
     report.reconnected = {
       membership,
       baseline,
@@ -328,14 +345,14 @@ async function run() {
     );
     assert.ok(report.reconnected.renderMs < 2000, 'B should render without a polling delay');
     await sleep(550);
-    const samples = await peer.page.evaluate((at) => {
+    const samples = await peer.page.evaluate(({at,seq}) => {
       const positions = [];
-      for (const b of window.roomTrace.batches.filter((b) => b.at >= at && b.seq === 1)) {
+      for (const b of window.roomTrace.batches.filter((b) => b.at >= at && b.seq === seq)) {
         const previous = positions.at(-1);
         if (!previous || b.position.some((x, i) => x !== previous.position[i])) positions.push(b);
       }
       return positions;
-    }, first.at);
+    }, first);
     for (let i = 1; i < samples.length; i++)
       assert.ok(
         samples[i].version > samples[i - 1].version,
@@ -418,6 +435,7 @@ async function run() {
     };
   } catch (e) {
     report.failure = String(e);
+    report.at = e.stack?.split('\n').find((line) => line.includes('room-reconnect-v52.cjs'))?.match(/cjs:(\d+)/)?.[1];
     process.exitCode = 1;
   } finally {
     for (const person of accounts) {

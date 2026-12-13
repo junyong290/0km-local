@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AtlasCover from './AtlasCover.vue'
 import { computed, ref, onMounted } from 'vue';
 import { Search, MessagesSquare, Plus, ArrowLeft, ArrowUpRight } from 'lucide-vue-next';
 import { api, errorText } from './api';
@@ -116,12 +117,8 @@ async function delComment(id: string) {
 onMounted(list);
 </script>
 <template>
-  <section class="wrap subpage narrow">
-    <div class="page-head atlas-banner salon-art">
-      <span class="eyebrow"><MessagesSquare :size="15" /> COMMUNITY</span>
-      <h1>커뮤니티</h1>
-      <p>마음에 든 창가 자리나 오늘의 공부 이야기를 나눠 보세요.</p>
-    </div>
+  <section class="wrap subpage narrow column-edition">
+    <AtlasCover view="salon" />
     <div v-if="mode === 'list'" class="surface">
       <div class="panel-heading">
         <h2>자유 게시판</h2>

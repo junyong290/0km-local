@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AtlasCover from './AtlasCover.vue'
 import { concepts } from './catalog'
 import { ref, watch } from 'vue';
 import { BookOpen, Plus } from 'lucide-vue-next';
@@ -121,12 +122,8 @@ function remove(p: Plan) {
 }
 </script>
 <template>
-  <section class="wrap subpage narrow">
-    <div class="page-head atlas-banner journal-art">
-      <span class="eyebrow"><BookOpen :size="15" /> STUDY JOURNAL</span>
-      <h1>내 기록</h1>
-      <p>공부 계획과 집중 시간, 다녀온 여행을 모아 보세요.</p>
-    </div>
+  <section class="wrap subpage narrow column-edition">
+    <AtlasCover view="journal" />
     <div v-if="!store.me" class="surface">
       <h2>내 공부 기록</h2>
       <p>로그인하면 계획, 집중 시간과 찜한 공간을 확인할 수 있습니다.</p>
