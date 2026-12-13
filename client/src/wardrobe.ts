@@ -57,9 +57,14 @@ export function dresser(root:T.Object3D){
         m.onBeforeCompile=shader=>{
           shader.vertexShader='varying vec3 weavePos;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nweavePos=position;')
           shader.fragmentShader='varying vec3 weavePos;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-            float grainScale = 1.0-smoothstep(.001, .008, length(fwidth(weavePos)));
-            float stitch = sin(weavePos.y*1240.0)*cos((weavePos.x+weavePos.z)*1030.0);
-            diffuseColor.rgb *= 1.0+grainScale*stitch*.048;`)
+            float grainScale = 1.0-smoothstep(.002, .009, length(fwidth(weavePos)));
+            vec2 textile=vec2(weavePos.x + weavePos.z * .89, weavePos.y);
+            float stitch=sin(textile.y*982.)*cos(textile.x*880.+textile.y*93.);
+            vec3 seed=fract(floor(weavePos*296.)*vec3(.1031,.1030,.0973));
+            seed+=dot(seed,seed.yzx+33.33);
+            float pore=fract((seed.x+seed.y)*seed.z)-.5;
+            float hide=1.-smoothstep(.42,.64,roughness);
+            diffuseColor.rgb *= 1.0+grainScale*mix(stitch*.053+pore*.03,pore*.081,hide);`)
         }
       }
       mats.set(key,m)
@@ -79,7 +84,7 @@ export function dresser(root:T.Object3D){
       const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':o.color,Pants:o.pants,Shoes:o.shoes}
       for(const [key,m] of mats)if(dyes[key]){
         m.color.set('#'+dyes[key])
-        if(key==='Top')m.roughness=({leather:.41,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
+        if(key==='Top')m.roughness=({leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
       }
       const on=new Set(['core','shell',face,'tail',o.top,o.bottom,o.foot,
         o.top==='varsity'?'contrast':o.top==='tee'||(o.top==='shirt'&&!['siam','giraffe'].includes(kind))?'teeSleeve':'sleeve',

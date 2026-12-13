@@ -41,15 +41,15 @@ function include(e,b){
  if(/\.blend\.gz$/i.test(f)){
   const approved = new Map(Object.entries({
     "assets/atelier/collection.blend.gz": "6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee",
-    "assets/atelier/figures/hamster.blend.gz": "c440f8cb46957da35f3955e5b9ec1a9690e12602dd7780cc48125dd6ed491ea9",
-    "assets/atelier/figures/siam.blend.gz": "af92848da679ef231657e270c149ae121350ab29e7d1631bb1a0bba78e73d6d5",
-    "assets/atelier/figures/beagle.blend.gz": "073ebcf06e0a8cd49b5b679d8990f7c9258a88ff9ed790f67cf5de1011808e32",
-    "assets/atelier/figures/gecko.blend.gz": "4c5031c5be17390bd84b529dbb01f035eb482be8f694818c4f42be75edb6f42e",
-    "assets/atelier/figures/snow.blend.gz": "be54ed320c9ee659c3a5954ad50b59d00e02540e6d76fb1da2e64a4983fd7ed2",
-    "assets/atelier/figures/sheep.blend.gz": "019ffe552c3587c0d601f2ef295209652736f00ad72a3dd756edbd9baaa77fbd",
-    "assets/atelier/figures/girl.blend.gz": "bdf0a877f9d3c63d1ec39fea423a1eb1ac2e313e20bffc27561a70ec0034c95f",
-    "assets/atelier/figures/boy.blend.gz": "6b24d5ceda05d02448b2d4853bb24c3babe29d5838ae13e6c8554baddff278fd",
-    "assets/atelier/figures/giraffe.blend.gz": "a11f80998f6d3239bf2f5221a9487987b790d96470b142a56d4fde8dab193637"
+    "assets/atelier/figures/hamster.blend.gz": "74ed72fa110c7ebd6914d34eeff7a92e8d4eb4070c59b44aa59456bd8acae9b6",
+    "assets/atelier/figures/siam.blend.gz": "9791fb3ecc02d559731d77deb363403567792d55d8b5346338914ec0a3b04663",
+    "assets/atelier/figures/beagle.blend.gz": "b7c8285fd8a2caae913ecd7cb20c6fa24620af1c91a6b7eb76cf6ecc894afdb8",
+    "assets/atelier/figures/gecko.blend.gz": "2cd14410a4405cd318fb6b9639468c99aef0fb245496b445409129aaeadd13a0",
+    "assets/atelier/figures/snow.blend.gz": "49fb60c166f58036fc853ceea0b4783d6a773cb3bf2fa06bff36e9ed5843f4ab",
+    "assets/atelier/figures/sheep.blend.gz": "b300d5938bd776dbd7d60c77b7c05f540f3b43bf5af68708a40ecdc3683dad56",
+    "assets/atelier/figures/girl.blend.gz": "e38d12b8e6ca2b206355d266aedd4de4d3a130c74b41a41d7b8857bd591c3ced",
+    "assets/atelier/figures/boy.blend.gz": "b1a5343ed6433cc969a0945f4a4e77223e81a10fbc4dcc5cfe8fcf05e8da6218",
+    "assets/atelier/figures/giraffe.blend.gz": "b175de746cd3a703497014ee4c1e53cd5b62e113c7b44203acede621746f56cd"
   }))
   assert.ok(approved.has(f),'unreviewed Blender library')
   const raw=require('node:zlib').gunzipSync(b,{maxOutputLength:95e6})

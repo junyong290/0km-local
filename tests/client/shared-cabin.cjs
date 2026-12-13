@@ -39,11 +39,15 @@ async function record(p){
 async function run(){
  const b=await chromium.launch({channel:'chrome',headless:queueTest,timeout:120000,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required']})
  report.chrome=b.version()
+ // Fit both clients side by side on a single test PC. Never change the
+ // renderer, DPR, queue timing, or assertions to accommodate slower runs.
+ const compact=queueTest && process.env.AISLE_COMPACT==='1'
+ const viewport=report.viewport=compact?{width:828,height:532}:{width:1360,height:850}
  const pages=[],shot=(p,n)=>p.screenshot({path:path.join(out,n+'.png'),timeout:50000})
  let stop,room
  try{
  for(const nick of ['하늘','노을']){
-   const p=await b.newPage({viewport:{width:1360,height:850},deviceScaleFactor:1,timezoneId:'Asia/Seoul'})
+   const p=await b.newPage({viewport,deviceScaleFactor:1,timezoneId:'Asia/Seoul'})
    pages.push(p);p.setDefaultTimeout(85000)
    p.on('pageerror',e=>report.errors.push(e.message))
    p.on('response',async r=>{
@@ -81,6 +85,9 @@ async function run(){
    assert.equal(response.status(),200)
    assert.equal((await response.json()).outfit.kind,p===a?'snow':'beagle')
    await wait(1100);await shot(p,p===a?'studio-snow':'studio-beagle')
+   // Drop the test-only studio context before loading two complete aircraft.
+   // The saved look must be restored from the server on a fresh page.
+   if(compact)await p.goto('about:blank')
  }
  const route=(await api(a,'/routes')).find(x=>x.arrivalAirport==='CJU')
  const t=Date.now()+45000
@@ -130,8 +137,9 @@ async function run(){
  mark('두 화면에서 상대 좌석과 캐릭터 수신')
  // Turn the seated observer towards the aisle so the seatback doesn't hide the walker.
  await g.bringToFront()
- await g.mouse.move(735,427);await g.mouse.down();await g.mouse.move(hostSeat==='10D'?551:670,425,{steps:10});await g.mouse.up()
- await wait(700);await shot(g,'friend-seated')
+ const cx=viewport.width/2,cy=viewport.height/2
+ await g.mouse.move(cx+55,cy+2);await g.mouse.down();await g.mouse.move(cx+(hostSeat==='10D'?-129:-10),cy,{steps:10});await g.mouse.up()
+ await wait(700);if(!compact)await shot(g,'friend-seated')
  await a.bringToFront()
  const button=(p,name)=>p.getByRole('button',{name})
  if(queueTest){
@@ -141,7 +149,8 @@ async function run(){
    const second=first===a?g:a
    await button(second,'대기 취소').waitFor({timeout:10000})
    assert.equal((await active(second)).focus.state,'FOCUS')
-   await shot(second,'queued');mark('동시 요청 중 한 명만 진입하고 대기자는 집중 유지')
+   if(!compact)await shot(second,'queued')
+   mark('동시 요청 중 한 명만 진입하고 대기자는 집중 유지')
    await button(second,'대기 취소').click()
    await second.locator('.walk-start').click()
    for(const [i,p] of [first,second].entries()){

@@ -1,6 +1,6 @@
 // Usage: node tests/client/figure-views.cjs [character ...] (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/figure/'+(process.env.BASELINE?'before':'after'),dir='client/public/models/atelier'
+const out='work/figure22/'+(process.env.BASELINE?'before':'after'),dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)
@@ -12,10 +12,10 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
  await p.goto('http://127.0.0.1:18390/models/wardrobe.json')
  if(process.env.STAGED)await p.route(/\/models\/atelier\/[a-z]+\.glb/,route=>{
    const file=new URL(route.request().url()).pathname.split('/').pop()
-   return route.fulfill({path:'work/figure/build/'+file,contentType:'model/gltf-binary'})
+   return route.fulfill({path:'work/figure22/build/'+file,contentType:'model/gltf-binary'})
  })
  for(const kind of chars){
- const result=await p.evaluate(async({kind,doc})=>{
+ const result=await p.evaluate(async({kind,doc,baseline})=>{
    const source=await (await fetch('/src/wardrobe.ts')).text()
    const path=source.match(/["']([^"']+\/three\.js[^"']*)["']/)[1]
    const T=await import(path),loaderPath=(await(await fetch('/src/aircraftAssets.ts')).text()).match(/["']([^"']+GLTFLoader[^"']*)["']/)[1],{GLTFLoader}=await import(loaderPath)
@@ -60,9 +60,50 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
    motion('Walk',.24);snap('walk',.65);motion('Study',.61);snap('sit',1.3)
    wear.apply({...o,...doc.sets.STUDY});motion('Idle',.45);snap('travel',.47)
    wear.apply({...o,...doc.sets.AIRWAYS});snap('cap',0)
+   if(doc && !baseline){
+    // Use the imported skin, including quantized weights and GLB primitive splits.
+    function edges(name){
+      const points=new Map()
+      parts.get(name).traverse(n=>{
+        if(!n.isSkinnedMesh)return
+        const a=n.geometry.attributes.position
+        for(let i=0;i<a.count;i++){
+          const key=[a.getX(i),a.getY(i),a.getZ(i)].map(v=>Math.round(v*1e6)).join('/')
+          points.set(key,[n,i])
+        }
+      })
+      return points
+    }
+    const jacket=edges('shell')
+    const at=([n,i])=>n.applyBoneTransform(i,new T.Vector3().fromBufferAttribute(n.geometry.attributes.position,i)).applyMatrix4(n.matrixWorld)
+    const joints={}
+    for(const name of ['sleeve','contrast','teeSleeve','puffSleeve','trimSleeve','woolArm']){
+      if(!parts.has(name))continue
+      const common=[...edges(name)].filter(([k])=>jacket.has(k))
+      if(common.length<64)throw Error(kind+' '+name+' rim '+common.length)
+      let peak=0,poses=0
+      for(const action of ['Idle','Walk','Turn','SitDown','Study','Write','StandUp','CabinWalk','CabinSitDown']){
+        for(const t of [.03,.24,.46,.67,.93]){
+           motion(action,t);gltf.scene.updateMatrixWorld(true);poses++
+           for(const [key,vertex] of common)peak=Math.max(peak,at(vertex).distanceTo(at(jacket.get(key))))
+        }
+      }
+      if(!Number.isFinite(peak)||peak>.00025)throw Error(kind+' '+name+' gap '+peak)
+      joints[name]={samples:poses,common:common.length,peakMM:peak*1000}
+    }
+    wear.apply(o);wear.blink(true)
+    if(parts.get('open').visible||!parts.get('closed').visible)throw Error(kind+' blink')
+    wear.blink(false)
+    if(!parts.get('open').visible||parts.get('closed').visible)throw Error(kind+' unblink')
+    stats.seams=joints
+   }
+   for(const [k,pose] of [['armSwing','Walk'],['study','Study'],['stand','StandUp']]){
+     motion(pose,pose==='Walk'?.06:.58);snap(k,.49,1.79,kind==='hamster'?.65:.865)
+   }
+   wear.apply({...o,...doc.sets.STUDY});motion('Idle',.35);snap('stitch',-.57,1.82,kind==='hamster'?.65:.865)
    wear.dispose();r.dispose();r.forceContextLoss()
    return {images,stats,views}
- },{kind,doc:catalog})
+ },{kind,doc:catalog,baseline:Boolean(process.env.BASELINE)})
  for(const [k,v] of Object.entries(result.images))fs.writeFileSync(out+'/'+kind+'-'+k+'.webp',Buffer.from(v,'base64'))
  delete result.images
  fs.writeFileSync(out+'/'+kind+'.json',JSON.stringify(result))

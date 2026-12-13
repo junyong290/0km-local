@@ -33,3 +33,7 @@ node -e "const fs=require('node:fs'),dir='assets/atelier/figures/';for(const f o
 ```
 
 Blender 5.2에서 File → Append → 원하는 파일 → Collection → Silhouette 이름의 컬렉션을 추가한다. 동작은 같은 파일의 Action에서 별도로 추가할 수 있다. 생성, 검수 절차는 [캐릭터 모델 검수](figure-21.md)를 참고한다.
+
+## Avatar Studio 2.2
+
+같은 9개 라이브러리 경로에서 [2.2 제작·검증 절차](figure-22.md)를 사용한다. 이전 모델은 직전 커밋에 남아 있다. 기존에 압축 해제한 라이브러리가 있으면 새 폴더에 별도 복원한다. 로컬 시트를 포함하는 작업용 Blender 파일과 검수 보고서는 게시 대상에서 제외한다.

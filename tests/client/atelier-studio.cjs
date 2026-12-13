@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process'),assert=require('node:assert/strict'),{randomUUID}=require('crypto')
-const out='work/figure',ff=process.argv[2],origin='http://127.0.0.1:18390',report={}
+const out='work/figure22',ff=process.argv[2],origin='http://127.0.0.1:18390',report={}
 async function api(p,url,body){
  const req=p.context().request,headers={}
  if(body){headers['X-CSRF-TOKEN']=(await (await req.get(origin+'/api/v1/auth/csrf')).json()).token;headers['Idempotency-Key']=randomUUID()}
@@ -54,7 +54,10 @@ async function record(p){
   await pick('기린')
   await btn('안경').click();await p.locator('.product').filter({hasText:'동그란 안경'}).click();await snap('giraffe-new')
   await btn('확대').click();await btn('확대').click();await wait(950);await btn('정면').click()
-  await pick('비글');await btn('에어웨이즈').click();await wait(680)
+  await pick('비글');await btn('기본 복장').click()
+  const spin=async()=>{for(const label of ['측면','후면','정면']){await btn(label).click();await wait(960)}}
+  await spin()
+  await btn('에어웨이즈').click();await wait(870)
   await pick('햄스터');await btn('기본 복장').click();await wait(500)
   const motion=p.getByLabel('동작 미리보기')
   for(const [state,ms] of [['Walk',2350],['Turn',850],['SitDown',2400],['StandUp',1600],['Idle',500]]){
@@ -65,6 +68,11 @@ async function record(p){
   await btn('상의').click();await p.locator('.product').filter({hasText:'여행 셔츠'}).click();await wait(700)
   await btn('한 단계 취소').click()
   await pick('백호')
+  await btn('기본 복장').click()
+  await spin()
+  for(const state of ['Walk','SitDown','StandUp','Idle']){
+   await motion.selectOption(state);await wait(state==='Idle'?650:2100)
+  }
   await p.locator('.theme-switch:visible').first().click()
   await wait(1050);await snap('dark')
   await stop()

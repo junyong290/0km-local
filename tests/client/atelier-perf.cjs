@@ -1,6 +1,6 @@
 // Usage: node tests/client/atelier-perf.cjs (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/figure',dir='client/public/models/atelier'
+const out='work/figure22',dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)
@@ -11,6 +11,11 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
  p.setDefaultTimeout(90000)
  await p.goto('http://127.0.0.1:18390/models/wardrobe.json')
 
+ // The measured baseline uses the preserved release under the same camera.
+ if(process.env.BASELINE)await p.route(/\/models\/atelier\/[a-z]+\.glb/,route=>{
+   const file=new URL(route.request().url()).pathname.split('/').pop()
+   return route.fulfill({path:out+'/old/'+file,contentType:'model/gltf-binary'})
+ })
  const result=await p.evaluate(async()=>{
    const source=await (await fetch('/src/wardrobe.ts')).text()
    const path=source.match(/["']([^"']+\/three\.js[^"']*)["']/)[1]
@@ -52,7 +57,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
    }
    return stats
  })
- console.log(result);fs.writeFileSync(out+'/perf.json',JSON.stringify(result,null,2))
- await p.screenshot({path:out+'/crowd.jpg'})
+ console.log(result);fs.writeFileSync(out+(process.env.BASELINE?'/baseline.json':'/perf.json'),JSON.stringify(result,null,2))
+ await p.screenshot({path:out+(process.env.BASELINE?'/baseline.jpg':'/crowd.jpg')})
  }finally{await b.close()}
 })().catch(e=>{console.error(e.message.slice(0,330));process.exitCode=1})

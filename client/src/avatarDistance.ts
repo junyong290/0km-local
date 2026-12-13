@@ -9,9 +9,20 @@ export function distantGeometry(full: BufferGeometry, grid = 83) {
     p = full.attributes.position,
     j = full.attributes.skinIndex;
   if (!index || !j || index.count < 900 || full.groups.length) return full;
+  // Keep open edge loops at their authored positions even after batching.
+  // Interior edges appear twice, so neighbouring vertex ids cancel in XOR.
+  // Collapsing either side independently would reopen a fitted armhole.
+  const boundary = new Uint32Array(p.count);
+  for(let i = 0; i < index.count; i+=3) {
+    const a=index.getX(i), b=index.getX(i+1), c=index.getX(i+2);
+    boundary[a] ^= b ^ c;
+    boundary[b] ^= c ^ a;
+    boundary[c] ^= a ^ b;
+  }
   const color = full.attributes.color;
   const cells = new Map<string, number>();
   const map = Array.from({ length: p.count }, (_, i) => {
+    if (boundary[i]) return i;
     const key = [
       Math.round(p.getX(i) * grid),
       Math.round(p.getY(i) * grid),

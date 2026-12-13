@@ -1,6 +1,6 @@
 // Isolated accounts only. Exercise persisted selection and touch navigation.
 const {chromium}=require('playwright-core'),assert=require('assert/strict'),fs=require('fs'),{randomUUID}=require('crypto')
-const base='http://127.0.0.1:18390',dir=process.env.ATELIER?'work/figure':'../crew-review',results=[]
+const base='http://127.0.0.1:18390',dir=process.env.ATELIER?'work/figure22':'../crew-review',results=[]
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome',timeout:120000})
  try{
