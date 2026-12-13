@@ -52,7 +52,7 @@
 .topbar.at-home:not(.compact,.menu-open) .account-link { background: #14171822 }
 .topbar.at-home:not(.compact,.menu-open) .mainnav a:hover { border-color: currentColor }
 /* Keep the original cabin canvas and its mobile edge-to-edge rules. */
-body .wrap:not(.narrow):where(:not(:has(.journey-prep))),body .footer { width: var(--atlas-page) }
+body .wrap:not(.narrow):where(:not(:has(> .route-chooser, > .journey-prep))),body .footer { width: var(--atlas-page) }
 body :is(.surface,.form-card,.sf-sheet,.detail-panel) {
   background-color: var(--panel);
   border-color: var(--border);

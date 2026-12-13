@@ -133,7 +133,8 @@ function closeOutside(e: FocusEvent) {
     </div>
     <RouterView v-if="overlay"/>
   </main>
-  <footer v-if="!route.path.startsWith('/rooms/')" class="footer">
+  <!-- Do not paint the footer at the top during the first lazy route import. -->
+  <footer v-if="route.matched.length && !route.path.startsWith('/rooms/')" class="footer">
     <span class="footer-brand">0km</span><span>STUDY ATLAS</span><label class="motion-pref"><input type="checkbox" :checked="still" @change="setStill(($event.target as HTMLInputElement).checked)">동작 줄이기</label><small>© 0km Studio</small>
   </footer>
 </template>

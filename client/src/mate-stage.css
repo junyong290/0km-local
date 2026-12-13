@@ -1,0 +1,65 @@
+/* Loaded after the shared MATE demo styles, only in Studio. */
+@font-face{font-family:Pretendard;src:url(/fonts/PretendardVariable.woff2) format('woff2');font-display:swap}
+:root{
+  --ink:#232329;--soft:#55555e;--glass:#fffdf5ce;--rim:#ffffffdf;--button:#ffffffa6;
+  --edge:#23232920;--active:#232329;--active-ink:#f3f0ea
+}
+[data-theme=dark]{
+  --ink:#f3f0ea;--soft:#d6d6df;--glass:#232329ed;--rim:#ffffff50;--button:#ffffff0b;
+  --edge:#ffffff38;--active:#ffb08a;--active-ink:#232329
+}
+body{font:15px/1.55 Pretendard,sans-serif;letter-spacing:-.02em;word-break:keep-all}
+#hodu-faithful{background:#dbe8f4;border-radius:24px}
+#hodu-faithful .ht-bg{
+  background:url(/art/atlas/cloud-desk-2172.webp) center bottom/cover no-repeat;
+  inset:-4px -8px;
+  transform:translate(var(--sky-x,0px),var(--sky-y,0px))
+}
+#hodu-faithful .ht-main{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 3%;min-height:476px}
+.ht-info{
+  justify-self:center;width:min(100%,490px);padding:clamp(18px,2.7vw,38px);
+  color:var(--ink);background:var(--glass);border:1px solid var(--rim);
+  border-radius:22px;box-shadow:inset 0 1px #fff3,0 12px 44px #23374c24
+}
+.ht-info h2{margin:22px 0 6px;letter-spacing:-.045em;font-size:clamp(24px,2.5vw,34px);line-height:1.22}
+.ht-info p{color:var(--soft);margin-bottom:18px}
+.ht-info small{color:var(--soft);font-size:12px;margin-top:15px}
+.ht-info nav{gap:5px}
+.ht-info button{background:var(--button);color:var(--ink);font-weight:600;border:1px solid var(--edge);padding:10px 14px;border-radius:24px;min-height:42px}
+.ht-info nav button{padding:7px clamp(8px,1.05vw,16px);min-height:38px}
+.ht-info nav button[aria-pressed=true]{background:var(--active);color:var(--active-ink)}
+.ht-info button:hover{border-color:var(--active)}
+.ht-info button:focus-visible{outline-color:var(--active)}
+.ht-info .ht-filebutton{font-size:15px;font-weight:600;cursor:grab;border-radius:15px;background:#fffbf4;color:#232329}
+.ht-info .ht-filebutton:active{cursor:grabbing}
+.ht-info [data-screen=choice] button{margin-block:4px}
+.ht-ext{padding:5px 7px;border-radius:7px;font-size:12px}
+.sheet{color:#232329;border-radius:12px}
+#hodu-faithful .hf-status,#hodu-faithful .hf-hint{color:#28323e;text-shadow:0 1px 3px #fffe}
+#hodu-faithful .hf-status{font-size:15px;top:6px}
+#hodu-faithful .hf-hint{font-size:12px;bottom:0;font-weight:500}
+#hodu-faithful .hf-shadow{width:40%;left:30%;background:#51281066}
+@media(max-width:850px){
+  #hodu-faithful .ht-main{padding:12px;grid-template-columns:1fr 1fr;min-height:476px}
+  #hodu-faithful .hf-stage{height:425px}
+  #hodu-faithful .hf-character{width:100%;max-width:350px;bottom:25px}
+  .ht-info nav button{font-size:12px;padding-inline:8px}
+  #hodu-faithful .hf-hint{font-size:11px}
+}
+@media(max-width:680px){
+  #hodu-faithful{border-radius:18px;background:#f5dfc8}
+  #hodu-faithful .ht-main{display:flex;flex-direction:column-reverse;gap:10px;min-height:0}
+  #hodu-faithful .hf-stage{width:100%;height:270px;margin:0}
+  #hodu-faithful .hf-character{width:234px;bottom:0}
+  #hodu-faithful .ht-bg{height:298px;background-position:74% bottom}
+  #hodu-faithful .hf-shadow{bottom:0}
+  #hodu-faithful .hf-hint{display:none}
+  #hodu-faithful .hf-status{top:1px;font-size:13px}
+  .ht-info{padding:16px;max-width:none;width:100%;border-radius:16px}
+  .ht-info h2{font-size:22px;margin-top:12px}
+  .ht-info p,.ht-info .ht-filebutton{font-size:14px}
+  .ht-info p{margin-bottom:10px}
+  .ht-info small{margin-top:10px;font-size:11px}
+  .ht-info nav{display:grid;grid-template-columns:repeat(4,1fr)}
+  .ht-info nav button{padding:7px 2px;letter-spacing:-.05em}
+}

@@ -157,16 +157,22 @@ const modern = computed(
 const seatRows = computed(() =>
   modern.value ? premiumRows : standardRows.slice(0, rowCount.value),
 );
-// Use the destination page's idle time to warm the same renderer the guest will see.
+// Don't construct a hidden WebGL scene when the timetable arrives. Warm it
+// on preview intent and retain an existing scene on the way back to routes.
 const restingPreview = ref(false)
 let previewExpiry = 0
-watch([step, routesLoaded], ([next,loaded],_,cleanup)=>{
-  restingPreview.value=next==='routes' && loaded && !partyId
-  if(!restingPreview.value)return
-  sceneImmersive.value=false
-  if(document.fullscreenElement===studio.value)void document.exitFullscreen().catch(()=>{})
-  previewExpiry=window.setTimeout(()=>{restingPreview.value=false},90000)
-  cleanup(()=>clearTimeout(previewExpiry))
+function primePreview() {
+  if (step.value !== 'routes' || partyId || restingPreview.value) return
+  restingPreview.value = true
+  previewExpiry = window.setTimeout(() => { restingPreview.value = false }, 90000)
+}
+watch(step, (next, previous) => {
+  window.clearTimeout(previewExpiry)
+  restingPreview.value = false
+  if (next !== 'routes' || partyId) return
+  sceneImmersive.value = false
+  if (document.fullscreenElement === studio.value) void document.exitFullscreen().catch(() => {})
+  if (previous === 'exterior' || previous === 'cabin' || previous === 'ticket') primePreview()
 })
 const choosing = () =>
   step.value === "exterior" || step.value === "cabin" || step.value === "ticket";
@@ -993,6 +999,7 @@ const edge=ref<HTMLElement>()
         :routes="routes"
         :loading="!routesLoaded"
         @choose="planPick"
+        @prime="primePreview"
         @preview="begin()"
       />
     </div>

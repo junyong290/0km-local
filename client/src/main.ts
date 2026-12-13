@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import { guestRoom, guestPath } from './guest'
+import { preloadCover } from './coverImages'
 import App from './App.vue'
 import Landing from './Landing.vue'
 import './studio.css'
@@ -48,6 +49,9 @@ if(guestRoom)router.beforeEach(to=>{
   if(to.path===guestPath || to.path==='/auth')return true
   if(to.path==='/flight' && (!to.query.party || to.query.party===guestRoom))return true
   return guestPath
+})
+router.beforeEach(to => {
+  if (!to.query.party && !to.query.view) preloadCover(to.path)
 })
 // Reload other tabs when the identity changes, so private state cannot carry over.
 window.addEventListener('storage', event => {

@@ -104,8 +104,6 @@ html body .atelier .items .item img {height:clamp(96px,9.5vw,148px)}
 html body .atelier .items button.item[aria-pressed=true] {box-shadow:inset 0 0 0 2px var(--apricot);border-color:transparent}
 html body .atelier .stage {box-shadow:var(--paper-depth);color:#232329}
 html body .atelier .stage .identity {--muted:#59585e;--copper:#86452e}
-html body .mate-wrap {padding-top:clamp(24px,3vw,48px)}
-.mate-steps>div {border-top:1px solid var(--border);padding-top:8px}
 html body .mate-wrap .mate-install {background:var(--paper-glass);border:var(--paper-edge);color:var(--ink)}
 html body .sf-page .sf-pass {border-top:4px solid var(--apricot)}
 html body .sf-page .sf-pair,.sf-route {font-variant-numeric:tabular-nums}
@@ -119,8 +117,6 @@ html body .space-card .card-body {padding:20px}
   html body .focus-summary .actions {padding:0;border:0}
   html body .atelier .slots button {min-height:40px}
   html body .wrap .atlas-banner {min-height:192px}
-  html body .mate-steps {gap:20px}
-  html body .mate-steps>div {width:100%}
 }
 @media(hover:hover) {
   .space-card:hover,.destination-board li:hover,.closet .items .item:hover {translate:0 -3px}
@@ -130,7 +126,7 @@ html body .space-card .card-body {padding:20px}
 }
 html:not([data-still]) :is(.chapter-action svg,.landing-links svg,.space-card,.destination-board li,.closet .item,.btn,.post-row) {transition:translate .2s,transform .2s,background-color .18s,border-color .18s}
 html:not([data-still]) :is(.btn,.chapter-action,.landing-links a,.stage-primary):active {scale:.98}
-html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio),main .mate-wrap) {animation:arrive .22s ease-out}
+html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio)) {animation:arrive .22s ease-out}
 @keyframes arrive {from {opacity:.62}}
 
 /* The bright print of the ticket, literal paints, and the studio cyclorama stay intact. */
@@ -145,7 +141,7 @@ html[data-theme=dark] body :is(.outline,.actions button,.presets button,.filters
   color:var(--ink);background:var(--tile);border-color:var(--border)
 }
 html[data-theme=dark] body .atelier .items button.item[aria-pressed=true]{color:var(--ink)}
-html[data-theme=dark] body :is(.notice,.empty,.check,.sf-note,.detail-bottom>div,.mate-steps,.tabs,.specs,.task-row,.tools,.comment,.plane-row,.sf-sheet hr) {border-color:var(--line)}
+html[data-theme=dark] body :is(.notice,.empty,.check,.sf-note,.detail-bottom>div,.tabs,.specs,.task-row,.tools,.comment,.plane-row,.sf-sheet hr) {border-color:var(--line)}
 html[data-theme=dark] body :is(.notice,.empty,.detail-bottom>div,.sf-note){background:var(--subtle);color:var(--ink)}
 html[data-theme=dark] body :is(.sf-error,.notice[role=alert],[role=alert]:not(.air-player *)){color:#ffbba8}
 html[data-theme=dark] body .hero-controls button {color:var(--cloud)}

@@ -3,13 +3,16 @@ import AtlasCover from '../AtlasCover.vue'
 import { computed, ref } from 'vue'
 import { filterRoutes, flightTime, recommendRoutes, type FlightRoute, type RouteFilters } from './destinations'
 const props = defineProps<{routes: FlightRoute[]; loading: boolean}>()
-const emit = defineEmits<{choose: [route: FlightRoute, goal: number, pause: number]; preview: []}>()
+const emit = defineEmits<{choose: [route: FlightRoute, goal: number, pause: number]; prime: []; preview: []}>()
 const goal = ref(90), pause = ref(10), includeBreak = ref(false), query = ref('')
 const filters = ref<RouteFilters>({ region:'', country:'', duration:'' })
 const countries = computed(() => [...new Map(filterRoutes(props.routes, {region:filters.value.region})
   .filter(r=>r.countryCode && r.countryName).map(r=>[r.countryCode!,r.countryName!])).entries()]
   .sort((a,b)=>a[1].localeCompare(b[1],'ko')))
 const goalInput = ref<HTMLInputElement>()
+function primeOnHover(event: PointerEvent) {
+  if (event.pointerType === 'mouse') emit('prime')
+}
 function preset(minutes:number) {
   goal.value = minutes
   if (minutes===240) goalInput.value?.select()
@@ -30,7 +33,7 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
 </script>
 <template>
   <section class="destination-picker" aria-labelledby="departure-board">
-    <AtlasCover view="flight"><button class="destination-sample" @click="emit('preview')">항공기 미리보기</button><RouterLink class="together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
+    <AtlasCover view="flight"><button class="destination-sample" @pointerenter="primeOnHover" @focus="emit('prime')" @click="emit('preview')">항공기 미리보기</button><RouterLink class="together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
     <div class="flight-intent"><h2>얼마나 집중할까요?</h2><span v-if="valid">목표 {{ flightTime(desired) }} · 가까운 비행시간순</span></div>
     <div class="presets" role="group" aria-label="공부 목표 시간">
       <button v-for="m in [30,60,90,120,180,240]" :key="m" type="button" :aria-pressed="m===240 ? goal>=240 : goal===m" @click="preset(m)">{{ flightTime(m) }}{{ m===240?' 이상':'' }}</button>
@@ -59,7 +62,7 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
         <h2 v-if="group.items.length">{{ group.name }}</h2>
         <ul v-if="group.items.length" class="destination-board">
           <li v-for="{r,difference} in group.items" :key="r.id">
-            <button type="button" @click="choose(r)" :aria-label="`${r.origin} → ${r.arrivalAirport} ${r.name} 선택 · 예정 ${r.durationMinutes}분 · 목표와 ${difference}분 차이`">
+            <button type="button" @pointerenter="primeOnHover" @focus="emit('prime')" @click="choose(r)" :aria-label="`${r.origin} → ${r.arrivalAirport} ${r.name} 선택 · 예정 ${r.durationMinutes}분 · 목표와 ${difference}분 차이`">
               <span><small class="airport-code">{{ r.origin }} → {{ r.arrivalAirport }}</small><strong>{{ r.name }}</strong><small>{{ r.countryName }} · 대표편 {{ r.flightNumber }}</small></span>
               <span><small>{{ r.durationMethod==='MEAN'?'평균 예정 소요시간':'대표편 예정 소요시간' }}</small><strong>{{ flightTime(r.durationMinutes) }}</strong><small>희망 {{ flightTime(desired) }} · {{ difference===0?'일치':(difference>0?'+':'−')+Math.abs(difference)+'분' }}</small></span><span aria-hidden="true">↗</span>
             </button><small v-if="r.arrivalAirportInfo" class="terminal-name">{{ r.origin==='GMP'?'서울 김포':'인천' }} → {{ r.arrivalAirportInfo.name }}</small>
