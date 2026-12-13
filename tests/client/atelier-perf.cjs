@@ -1,6 +1,6 @@
 // Usage: node tests/client/atelier-perf.cjs (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/avatars',dir='client/public/models/atelier'
+const out='work/figure',dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)

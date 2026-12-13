@@ -1,6 +1,6 @@
 // Usage: node tests/client/atelier-fit.cjs [character ...] (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/avatars',dir='client/public/models/atelier'
+const out='work/figure',dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)
@@ -18,14 +18,17 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
    const {dresser,signature,avatarAsset}=await import('/src/wardrobe.ts')
    const time=performance.now(),gltf=await new GLTFLoader().loadAsync(avatarAsset(kind)),ms=performance.now()-time
    const scene=new T.Scene(),cam=new T.OrthographicCamera(-1.12,1.12,1.12,-1.12,.01,20)
-   const key=new T.DirectionalLight(0xfff1e0,2.18),rim=new T.DirectionalLight(0xffe6cd,2.1)
-   key.position.set(3,5,-4);rim.position.set(-3,3,3)
-   scene.add(gltf.scene,key,rim,new T.HemisphereLight(0xfff9f4,0xddd1d4,1.73))
+   scene.add(gltf.scene)
    const r=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
    r.setSize(460,460)
    const wear=dresser(gltf.scene),mix=new T.AnimationMixer(gltf.scene)
+   const {lightFigure}=await import('/src/figureLight.ts')
+   lightFigure(scene,r,gltf.scene)
    const images={},rows=[],o=signature(kind),parts=new Map()
    gltf.scene.traverse(n=>{if(n.userData.part)parts.set(n.userData.part,n)})
+   for(const [slot,v] of Object.entries(o)){
+     if(doc.slots[slot] && !Object.hasOwn(doc.slots[slot],v)) throw Error(kind+' invalid '+slot+' '+v)
+   }
    function motion(name,t){
      mix.stopAllAction();const a=mix.clipAction(gltf.animations.find(a=>a.name===name)).reset().play()
      mix.update(t*a.getClip().duration);wear.move(t,name==='Walk'?1:0,name==='Study'?1:0)
@@ -36,7 +39,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
      r.render(scene,cam)
      if(name)images[name]=r.domElement.toDataURL('image/webp',.94).split(',')[1]
    }
-   wear.apply(o);motion('Idle',.47);snap('card',.25)
+   wear.apply(o);motion('Idle',.47);snap('card',.25,1.89/(gltf.scene.getObjectByName('Study_rig').userData.height||1.89),.5*(gltf.scene.getObjectByName('Study_rig').userData.height||1.89))
    r.setClearColor(0xeadfd3,1)
    for(const [name,angle] of Object.entries({front:0,side:1.57,back:Math.PI}))snap(name,angle)
    const stats={calls:r.info.render.calls,triangles:r.info.render.triangles,loadMs:ms,heap:performance.memory.usedJSHeapSize}
@@ -48,7 +51,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
      const blocked=doc.exclusions[kind][k]?.includes(v)
      if(blocked){rows.push([k,v,'restricted']);continue}
      wear.apply({...o,[k]:v})
-     const mesh=parts.get(v);if(!mesh?.visible)throw Error(kind+' missing '+k+' '+v)
+     const mesh=parts.get(kind==='sheep'&&v==='shorts'?'fleece':v);if(!mesh?.visible)throw Error(kind+' missing '+k+' '+v)
      for(const [n,t,a] of [['Idle',.5,0],['Walk',.24,1.35],['Turn',.44,3.14],['SitDown',.73,-1.29],['Study',.55,.23]]){
        motion(n,t);snap('',a)
        if(!mesh.visible||!mesh.matrixWorld.elements.every(Number.isFinite))throw Error(kind+' '+v+' '+n)

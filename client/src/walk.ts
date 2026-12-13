@@ -78,3 +78,26 @@ export function findWalk(from: Vec3, to: Vec3, l: Layout): Vec3[] {
   }
   return []
 }
+
+// Keep the server's centre capsule and existing seat paths authoritative. Give
+// bulkier figures more easing room when manually approaching a vertical face.
+// Only the inward component slows. Tangent movement and escape stay free, even
+// when a saved position or doorway is inside the extra margin.
+export function walkingInput(p:Vec3, dx:number, dz:number, layout:Layout, stride:number, girth:number):[number, number] {
+  const rate = Math.max(.73, Math.min(1, Math.sqrt(stride / 1.045)))
+  let x=dx*rate, z=dz*rate
+  if (!x && !z) return [0, 0]
+  for (const c of layout.colliders) {
+    const nx=p[0]-Math.max(c.minX, Math.min(p[0], c.maxX))
+    const nz=p[2]-Math.max(c.minZ, Math.min(p[2], c.maxZ))
+    const sq=nx*nx+nz*nz
+    if (!sq || sq>=girth*girth) continue
+    const inward=x*nx+z*nz
+    if(inward>=0) continue
+    const near=Math.min(1,(girth-Math.sqrt(sq))/(girth-.26))
+    const slow=.88*near*near*(3-2*near)*inward/sq
+    x-=nx*slow
+    z-=nz*slow
+  }
+  return [x,z]
+}

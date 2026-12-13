@@ -10,6 +10,8 @@ const host=ref<HTMLDivElement>(),loading=ref(true),error=ref(false),side=ref('�
 let controls:OrbitControls,renderer:T.WebGLRenderer,resize:ResizeObserver,active=true,version=0
 let asset:GLTF|undefined,mixer:T.AnimationMixer|undefined,dress:ReturnType<typeof dresser>|undefined,action:T.AnimationAction|undefined
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.03,24),clock=new T.Clock()
+import {lightFigure,shadowFigure} from './figureLight'
+let height=1.88,key:T.DirectionalLight|undefined
 const loader=new GLTFLoader()
 const emit=defineEmits<{ready:[id:string]}>()
 function release(root:T.Object3D){
@@ -34,12 +36,13 @@ function pose(name:string){
 }
 function view(label:string,angle:number){
  side.value=label
- cam.position.set(4.61*Math.sin(angle),1.295,-4.61*Math.cos(angle));controls.target.set(0,1.004,0)
+ const d=2.33*height+.16
+ cam.position.set(d*Math.sin(angle),height*.63,-d*Math.cos(angle));controls.target.set(0,height*.512,0)
  controls.update()
 }
 function zoom(f:number){
  const d=cam.position.sub(controls.target).multiplyScalar(f)
- controls.target.y=T.MathUtils.clamp(1+(4.61-d.length())*.16,.96,1.44)
+ controls.target.y=T.MathUtils.clamp(height*.512+(2.33*height+.16-d.length())*.16,height*.48,height*.76)
  cam.position.add(controls.target);controls.update()
 }
 async function load(){
@@ -51,6 +54,8 @@ async function load(){
   if(!active||token!==version){release(g.scene);return}
   clear()
   asset=g;dress=dresser(g.scene);dress.apply(props.outfit)
+  height=Number(g.scene.getObjectByName('Study_rig')?.userData.height)||1.88
+  view('정면',0);shadowFigure(g.scene)
   scene.add(g.scene);mixer=new T.AnimationMixer(g.scene)
   mixer.addEventListener('finished',e=>{if(e.action===action)pose(action.getClip().name==='SitDown'?'Study':'Idle')})
   pose(props.motion);mixer.update(.01)
@@ -76,9 +81,7 @@ onMounted(()=>{
    cam.aspect=w/Math.max(1,h);cam.fov=30/Math.min(1,Math.max(.5,cam.aspect/.65))
    cam.updateProjectionMatrix();renderer.setSize(w,h)
   });resize.observe(host.value!)
-  const key=new T.DirectionalLight(0xfff1e0,2.18),rim=new T.DirectionalLight(0xffe6cd,2.1)
-  key.position.set(3,5,-4);rim.position.set(-3,3,3)
-  scene.add(key,rim,new T.HemisphereLight(0xfff9f4,0xddd1d4,1.73))
+  key=lightFigure(scene,renderer,scene)
   const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.2,.095,.04,.39*(1.-smoothstep(.015,.485,length(p))));}'})
@@ -100,7 +103,7 @@ onMounted(()=>{
 })
 onBeforeUnmount(()=>{
  active=false;version++;resize?.disconnect();renderer?.setAnimationLoop(null);controls?.dispose();clear()
- release(scene);renderer?.dispose();renderer?.forceContextLoss()
+ key?.shadow.dispose();release(scene);renderer?.dispose();renderer?.forceContextLoss()
 })
 </script>
 <template>

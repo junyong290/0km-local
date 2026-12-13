@@ -43,12 +43,15 @@ export function distantGeometry(full: BufferGeometry, grid = 83) {
 // In a room a look is stable between wardrobe changes. Fold compatible
 // opaque trims into one draw per rig/material. Do not fold eyelids, which
 // must switch independently, or make copies of every item in the wardrobe.
+// Actors wearing the same pieces share attribute/index buffers. Dye choices
+// remain on the individual materials. Release on the last outfit change.
+const sets=new Map<string,{geometry:BufferGeometry,users:number}>()
 export function batchTrims(root: Object3D) {
   const groups = new Map<Material, SkinnedMesh[]>();
   const restore: Array<() => void> = [];
   root.traverseVisible((n) => {
     if (!(n instanceof SkinnedMesh) || Array.isArray(n.material) || n.material.transparent ||
-        (n.geometry.index?.count ?? Infinity) > 12000) return;
+        !n.geometry.index) return;
     const key = n.userData.part || n.parent?.userData.part || '';
     if (!key || /open|closed|eyes|smile/i.test(key)) return;
     const group = groups.get(n.material) ?? [];
@@ -70,16 +73,24 @@ export function batchTrims(root: Object3D) {
       return true;
     });
     if (same.length < 2) continue;
-    const sources = same.map((m) => {
-      const g = new BufferGeometry();
-      for (const [name, attr] of Object.entries(m.geometry.attributes)) {
-        if (name !== 'uv' || (m.material as {map?:unknown}).map) g.setAttribute(name, attr);
-      }
-      return g.setIndex(m.geometry.index);
-    });
-    const merged = mergeGeometries(sources);
-    if (!merged) continue;
-    const joined = new SkinnedMesh(merged, first.material);
+    const signature=same.map(m=>m.geometry.uuid).join(':')
+    let shared=sets.get(signature)
+    if(!shared){
+      const sources = same.map((m) => {
+        const g = new BufferGeometry();
+        for (const [name, attr] of Object.entries(m.geometry.attributes)) {
+          if (name !== 'uv' || (m.material as {map?:unknown}).map) g.setAttribute(name, attr);
+        }
+        return g.setIndex(m.geometry.index);
+      });
+      const merged = mergeGeometries(sources);
+      if (!merged) continue;
+      shared={geometry:merged, users:0}
+      sets.set(signature,shared)
+    }
+    const entry=shared
+    entry.users++
+    const joined = new SkinnedMesh(entry.geometry, first.material);
     joined.userData.batched = true;
     joined.bind(first.skeleton, first.bindMatrix);
     joined.castShadow = first.castShadow;
@@ -88,7 +99,7 @@ export function batchTrims(root: Object3D) {
     for (const m of same) m.visible = false;
     restore.push(() => {
       joined.removeFromParent();
-      merged.dispose();
+      if(--entry.users===0){sets.delete(signature);entry.geometry.dispose()}
       for (const m of same) m.visible = true;
     });
   }
@@ -100,17 +111,24 @@ export function distanceModels() {
   return {
     bind(root: Object3D) {
       const parts = new Map<SkinnedMesh, BufferGeometry>();
-      root.traverse((n) => {
-        if (n instanceof SkinnedMesh && !n.userData.batched && n.visible && n.geometry.index &&
-            n.geometry.index.count > 3500 && !/eyes|open|closed|glasses|reader/i.test(n.name)) parts.set(n, n.geometry);
+      root.traverseVisible((n) => {
+        if (n instanceof SkinnedMesh && n.visible && n.geometry.index &&
+            n.geometry.index.count > 1650 && !/eyes|open|closed|glasses|reader/i.test(n.name)) parts.set(n, n.geometry);
       });
       let reduced = false;
       return (distanceSq: number) => {
-        const next = distanceSq > (reduced ? 121 : 169);
+        const next = distanceSq > (reduced ? 49 : 72);
         if (next === reduced) return;
         reduced = next;
         for (const [mesh, full] of parts) {
-          if (next && !cache.has(full)) cache.set(full, distantGeometry(full));
+          if (next && !cache.has(full)) {
+            const low=distantGeometry(full,41)
+            cache.set(full,low)
+            if(mesh.userData.batched)full.addEventListener('dispose',()=>{
+              cache.delete(full)
+              if(low!==full)low.dispose()
+            })
+          }
           mesh.geometry = next ? cache.get(full)! : full;
         }
       };

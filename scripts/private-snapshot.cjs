@@ -39,9 +39,21 @@ function include(e,b){
  // This is an append-only Blender data library. Never publish raw editing
  // sessions. A new library must be separately audited before updating the pin.
  if(/\.blend\.gz$/i.test(f)){
-  assert.equal(f,'assets/atelier/collection.blend.gz')
+  const approved = new Map(Object.entries({
+    "assets/atelier/collection.blend.gz": "6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee",
+    "assets/atelier/figures/hamster.blend.gz": "c440f8cb46957da35f3955e5b9ec1a9690e12602dd7780cc48125dd6ed491ea9",
+    "assets/atelier/figures/siam.blend.gz": "af92848da679ef231657e270c149ae121350ab29e7d1631bb1a0bba78e73d6d5",
+    "assets/atelier/figures/beagle.blend.gz": "073ebcf06e0a8cd49b5b679d8990f7c9258a88ff9ed790f67cf5de1011808e32",
+    "assets/atelier/figures/gecko.blend.gz": "4c5031c5be17390bd84b529dbb01f035eb482be8f694818c4f42be75edb6f42e",
+    "assets/atelier/figures/snow.blend.gz": "be54ed320c9ee659c3a5954ad50b59d00e02540e6d76fb1da2e64a4983fd7ed2",
+    "assets/atelier/figures/sheep.blend.gz": "019ffe552c3587c0d601f2ef295209652736f00ad72a3dd756edbd9baaa77fbd",
+    "assets/atelier/figures/girl.blend.gz": "bdf0a877f9d3c63d1ec39fea423a1eb1ac2e313e20bffc27561a70ec0034c95f",
+    "assets/atelier/figures/boy.blend.gz": "6b24d5ceda05d02448b2d4853bb24c3babe29d5838ae13e6c8554baddff278fd",
+    "assets/atelier/figures/giraffe.blend.gz": "a11f80998f6d3239bf2f5221a9487987b790d96470b142a56d4fde8dab193637"
+  }))
+  assert.ok(approved.has(f),'unreviewed Blender library')
   const raw=require('node:zlib').gunzipSync(b,{maxOutputLength:95e6})
-  assert.equal(hash(raw),'6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee')
+  assert.equal(hash(raw),approved.get(f))
   const content=raw.toString('latin1')
   if(!content.startsWith('BLENDER') || privatePattern.test(content) ||
      /[a-z]:[\\/]users[\\/]|\.ts\.net\b|https?:\/\//i.test(content) ||

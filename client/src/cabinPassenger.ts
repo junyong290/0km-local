@@ -9,9 +9,11 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
   const find=(name:string)=>clips.find(c=>c.name===name);
   const sit = find('CabinSitDown') ?? find('SitDown');
   if (!sit) throw Error('Missing Atlas SitDown');
-  const wide=model.getObjectByName('snow_face')||model.getObjectByName('gecko_face')||model.getObjectByName('hamster_face')||model.getObjectByName('beagle_face')
-  const scale = wide?.57 : model.getObjectByName('Wear_wool')?.visible ? .58
-    : model.getObjectByName('Wear_giraffe')?.visible ? .68 : .67;
+  const figure = model.getObjectByName('Study_rig')?.userData;
+  const id = String(figure?.character ?? '');
+  // Fit the widest part (ears or cheeks included) within the aisle clearance.
+  const scale = ({snow:.49,gecko:.51,hamster:.53,beagle:.49,sheep:.485,giraffe:.58,siam:.607,boy:.61,girl:.56} as Record<string,number>)[id] ?? .57;
+  const stepLength = Number(figure?.stride) || 1.12;
   // Measured on the final skinned pose and the front slope of the cushion.
   const pelvisBottom = 0.424, surface = 0.529, depth = -0.246;
   const floor = surface - pelvisBottom * scale;
@@ -101,7 +103,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       turning+=(Math.min(1,spin/1.5)-turning)*a;
       const dir=dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)>0?-1:1;
       const cycle=gait.getClip().duration;
-      const stride=gait.getClip().name==='CabinWalk'?.92:1.12;
+      const stride=stepLength*(gait.getClip().name==='CabinWalk'?.82:1);
       gait.time=T.MathUtils.euclideanModulo(gait.time+dir*cycle*dist/(stride*scale),cycle);
       turn.time=(turn.time+dt)%turn.getClip().duration;
       const seated=T.MathUtils.smoothstep(p.sit,0,.21);

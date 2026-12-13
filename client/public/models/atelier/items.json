@@ -3,48 +3,48 @@
   "models": {
     "giraffe": {
       "model": "giraffe.glb",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "anchors": "sockets.json#/giraffe/sockets"
-    },
-    "snow": {
-      "model": "snow.glb",
-      "version": "2.0.1",
-      "anchors": "sockets.json#/snow/sockets"
-    },
-    "hamster": {
-      "model": "hamster.glb",
-      "version": "2.0.1",
-      "anchors": "sockets.json#/hamster/sockets"
-    },
-    "beagle": {
-      "model": "beagle.glb",
-      "version": "2.0.1",
-      "anchors": "sockets.json#/beagle/sockets"
-    },
-    "siam": {
-      "model": "siam.glb",
-      "version": "2.0.1",
-      "anchors": "sockets.json#/siam/sockets"
-    },
-    "gecko": {
-      "model": "gecko.glb",
-      "version": "2.0.1",
-      "anchors": "sockets.json#/gecko/sockets"
     },
     "boy": {
       "model": "boy.glb",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "anchors": "sockets.json#/boy/sockets"
     },
     "girl": {
       "model": "girl.glb",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "anchors": "sockets.json#/girl/sockets"
     },
     "sheep": {
       "model": "sheep.glb",
-      "version": "2.0.1",
+      "version": "2.1.0",
       "anchors": "sockets.json#/sheep/sockets"
+    },
+    "snow": {
+      "model": "snow.glb",
+      "version": "2.1.0",
+      "anchors": "sockets.json#/snow/sockets"
+    },
+    "gecko": {
+      "model": "gecko.glb",
+      "version": "2.1.0",
+      "anchors": "sockets.json#/gecko/sockets"
+    },
+    "beagle": {
+      "model": "beagle.glb",
+      "version": "2.1.0",
+      "anchors": "sockets.json#/beagle/sockets"
+    },
+    "siam": {
+      "model": "siam.glb",
+      "version": "2.1.0",
+      "anchors": "sockets.json#/siam/sockets"
+    },
+    "hamster": {
+      "model": "hamster.glb",
+      "version": "2.1.0",
+      "anchors": "sockets.json#/hamster/sockets"
     }
   },
   "fit": "Baked per rig in rest space. Read offsets from the anchor tables and skin weights from each GLB. Do not reapply offsets.",

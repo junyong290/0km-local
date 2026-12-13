@@ -475,9 +475,9 @@ function driveFrame(now: number) {
     remaining -= dt;
     const m = travel.advance(heading, turn, throttle, dt);
     heading = m.yaw;
-    velocity = [m.dx, m.dz];
+    velocity = scene?.manualStep(p,m.dx,m.dz) ?? [m.dx, m.dz];
     if (preview && travel.speed) {
-      p = slide(p, m.dx * dt * 2.4, m.dz * dt * 2.4, layout.value);
+      p = slide(p, velocity[0] * dt * 2.4, velocity[1] * dt * 2.4, layout.value);
     }
   }
   angle.value = heading;

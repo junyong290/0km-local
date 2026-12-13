@@ -73,7 +73,7 @@ def two_link(h,a,l1,l2,pole):
 def mix(a,b,t):return a+(b-a)*t
 def ease(t):return t*t*(3-2*t)
 
-def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
+def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None,figure=None):
     bones=rig.data.bones
     absolute={}
     rests={b.name:(wv(b.head_local),wv(b.tail_local)) for b in bones}
@@ -86,7 +86,10 @@ def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
     hip,hiptip=rests['Hip']
     settle={'CHAIR':.641,'TOILET_SEATED':.624,'SQUAT':.353}.get(kind,hip.y-.012)
     if style and kind in ('CHAIR','TOILET_SEATED'):settle=.566 if kind=='CHAIR' else .554
-    pelvis=Vector((0,mix(hip.y-.012,settle,v),0))
+    compact=figure and figure['short']
+    if figure:
+        settle={'CHAIR':figure['sit'],'TOILET_SEATED':figure['sit']-.013,'SQUAT':max(.26,hip.y*.54)}.get(kind,hip.y)
+    pelvis=Vector((0,mix(hip.y-(0 if figure else .012),settle,v),0))
     # The WC starts in front of the bowl. Settle backwards onto its anterior
     # arch while leaving the existing world-space desk and foot contacts fixed.
     wc_origin = STANDING_FORWARD if kind=='TOILET_SEATED' else 0
@@ -100,6 +103,12 @@ def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
                 pelvis.x=.014*math.sin(phase)
                 pelvis.y=hip.y-.070+.034*math.sin(phase)**2
         elif not kind:pelvis.y-=.003*(1-math.cos(phase))
+    if figure and walk:
+        amount=figure['stride']*(.82 if style=='CabinWalk' else 1)
+        if style=='Turn':amount=.2
+        sink=(hip.y-.09)-math.sqrt((hip.y-.09)**2-(amount*.25)**2)
+        pelvis.y=hip.y-sink-.005+(.016 if compact else .021)*math.sin(phase)**2
+        pelvis.x=(.021 if compact else .011)*math.sin(phase)
     aim('Hip',pelvis,pelvis+(hiptip-hip))
     if style and walk:absolute['Hip']@=Matrix.Rotation(.11*math.cos(phase),4,'Y')
     # Tilt torso toward the writing surface and let shoulders follow the spine.
@@ -140,6 +149,15 @@ def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
                 ankle.z=aa.z+strideLength*((4*u-1) if u<.5 else math.cos(math.pi*swing))
                 ankle.y=aa.y-.012+.097*math.sin(math.pi*swing)**2
                 if style=='CabinWalk':ankle.y=aa.y-.012+.062*math.sin(math.pi*swing)**2
+        if figure:
+            ankle.y+=.012
+            if walk:
+                ankle.z=aa.z+amount*.25*((4*u-1) if u<.5 else math.cos(math.pi*swing))
+                ankle.y=aa.y+(.043 if compact else .068)*math.sin(math.pi*swing)**2
+            elif kind:
+                ankle.z=mix(aa.z,wc_origin-(.233 if compact else .297),placed)
+                ankle.y+=placed*max(0,settle-hip.y+.094)
+                ankle.x=mix(aa.x,s*max(fx,abs(aa.x)),placed)
         k,ankle=two_link(baseh,ankle,(ak-ah).length,(aa-bk).length,Vector((s*(.29 if kind=='SQUAT' else .035),0,-1)))
         aim(thigh,baseh,k);aim(shin,k,ankle)
         fh,ft=rests[foot];aim(foot,ankle,ankle+ft-fh)
@@ -154,6 +172,9 @@ def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
             if style=='CabinWalk':
                 neutral.z=shoulder.z-.025-s*.135*math.cos(phase)
                 neutral.x*=.91
+        if figure and walk:
+            neutral.z=wr.z-s*(.034 if style=='Turn' else .074 if compact else .139)*math.cos(phase)
+            neutral.y=shoulder.y+(wr.y-sh.y)+.047+.011*math.sin(phase)**2
         # Wrists lead into the writing surface; palms extend forward from them.
         hand_y=.800 if kind=='CHAIR' else .795 if kind=='TOILET_SEATED' else .562
         desk=Vector((s*.199,hand_y+.040,-.421 if kind!='SQUAT' else -.391))
@@ -168,6 +189,9 @@ def make_pose(rig,kind,v,phase=0,walk=False,align=0,style=None):
                 desk.x=s*.165
                 desk.z=-.25
                 desk.y-=.092
+        if compact and kind:
+            desk.x+=s*.088
+            desk.z-=.024
         wrist=neutral.lerp(desk,v)
         elbow,wrist=two_link(shoulder,wrist,(el-sh).length,(wr-eb).length,Vector((s*.48,-.88,.67)))
         aim(arm,shoulder,elbow);aim(fore,elbow,wrist)

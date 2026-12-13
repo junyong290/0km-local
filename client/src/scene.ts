@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Layout, Seat, Vec3, Membership } from './types';
 import { bindLook } from './look';
-import { passable, slide } from './walk';
+import { passable, slide, walkingInput } from './walk';
 import { ease, RoomHeading, shortest } from './roomHeading';
 import { roomCollision } from './roomCollision';
 import { batchTrims, distanceModels } from './avatarDistance';
@@ -83,6 +83,9 @@ export async function createRoomScene(
       {
         model: THREE.Object3D;
         unbatch: () => void;
+        height: number;
+        stride: number;
+        girth: number;
         detail: (distanceSq: number) => void;
         mixer: THREE.AnimationMixer;
         contact: THREE.Mesh;
@@ -113,7 +116,6 @@ export async function createRoomScene(
     loader.loadAsync(avatarAsset(id)).then(g=>{
       if(!active){releaseResources(g.scene);return}
       models.set(id,g)
-      for(const clip of g.animations)clips.set(clip.name,clip)
       pending.delete(id)
     }).catch(()=>{setTimeout(()=>pending.delete(id),3500)})
   }
@@ -329,8 +331,6 @@ export async function createRoomScene(
     },
   });
   cleanupInput = input.dispose;
-  const clips = new Map<string,THREE.AnimationClip>();
-  const clipLength = (name: string) => clips.get(name)?.duration ?? 0.9;
   const seatCameraStart = new THREE.Vector3(),
     seatRotationStart = new THREE.Quaternion(),
     entrance = new THREE.Vector3();
@@ -343,6 +343,7 @@ export async function createRoomScene(
     const modelId=crewKind(style.kind)
     const avatarTemplate=models.get(modelId)
     if(!avatarTemplate){requestActor(modelId);return}
+    const clipLength = (name: string) => avatarTemplate.animations.find(a=>a.name===name)?.duration ?? .9
     let actor=avatars.get(m.userId)
     if(actor&&crewKind(actor.style.kind)!==modelId){
       actor.mixer.stopAllAction();actor.mixer.uncacheRoot(actor.model);actor.unbatch(); actor.dress.dispose()
@@ -369,7 +370,11 @@ export async function createRoomScene(
       const contact = new THREE.Mesh(contactGeo, contactMat);
       scene.add(contact, obj);
       obj.position.fromArray(m.position);
+      const dimensions=obj.getObjectByName('Study_rig')?.userData
       actor = {
+        height:Number(dimensions?.height)||1.88,
+        stride:Number(dimensions?.stride)||1.12,
+        girth:({hamster:.537,sheep:.524,gecko:.478,snow:.531,beagle:.457,siam:.421,boy:.414,girl:.406,giraffe:.362} as Record<string,number>)[modelId] || .4,
         model: obj,
         detail: () => {},
         unbatch: () => {},
@@ -480,7 +485,8 @@ export async function createRoomScene(
     }
     actor.model.visible = !own || (!closeToHead && (!seated || elapsed < 0.55));
     if(!own){
-      boundsActor.center.copy(actor.model.position);boundsActor.center.y+=.96
+      boundsActor.center.copy(actor.model.position);boundsActor.center.y+=actor.height*.5
+      boundsActor.radius=Math.hypot(actor.height*.5,.824)
       actor.model.visible=frustum.intersectsSphere(boundsActor)
     }
     actor.contact.position.set(
@@ -515,7 +521,8 @@ export async function createRoomScene(
             ? 'Turn'
             : 'Idle';
     if (mode !== actor.mode) {
-      const clip = clips.get(mode);
+      // Each character uses its own limb lengths and inverse kinematics.
+      const clip = avatarTemplate.animations.find(a => a.name === mode);
       if (clip) {
         const action = actor.mixer.clipAction(clip);
         actor.action?.fadeOut(0.12);
@@ -530,7 +537,7 @@ export async function createRoomScene(
     if (actor.action && mode === 'Walk') {
       const backwards = vx * Math.sin(actor.lastYaw) + vz * Math.cos(actor.lastYaw) > 0;
       actor.action.timeScale =
-        ((backwards ? -1 : 1) * actor.speed * actor.action.getClip().duration) / 1.12;
+        ((backwards ? -1 : 1) * actor.speed * actor.action.getClip().duration) / actor.stride;
     }
     const range = own ? 0 : camera.position.distanceToSquared(actor.model.position);
     actor.detail(range);
@@ -575,7 +582,7 @@ export async function createRoomScene(
     camera.rotation.set(heading.pitch, heading.yaw, 0, 'YXZ');
     pivot.copy(visual);
     // Frame above the shoulders so close walls don't put the head over the horizon.
-    pivot.y += 1.88;
+    pivot.y += avatars.get(selfId)?.height ?? 1.88;
     boom.set(0, 0, 1).applyQuaternion(camera.quaternion);
     const halfHeight = camera.near * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const radius = Math.max(
@@ -725,6 +732,10 @@ export async function createRoomScene(
     },
     rotate(angle: number) {
       facing = angle;
+    },
+    manualStep(p: Vec3, dx: number, dz: number): [number, number] {
+      const actor=avatars.get(selfId)
+      return actor ? walkingInput(p,dx,dz,layout,actor.stride,actor.girth) : [dx,dz]
     },
     input(dx: number, dz: number) {
       selfInput.set(dx, dz);

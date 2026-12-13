@@ -49,7 +49,19 @@ export function dresser(root:T.Object3D){
     if(!mats.has(key)){
       const m=old.clone()
       m.vertexColors=key==='Detail'
-      m.roughness=key==='Lens'?.19:key==='Pants'?.77:.54
+      m.roughness=key==='Lens'?.19:key==='Pants'?.77:key==='Iris'?.26:key==='Hair'?.47:.58
+      if(key==='Lens'){ m.transparent=true; m.opacity=.61 }
+      if(key==='Top'||key==='Pants'){
+        // Fibre follows the rest position, so the grain stays on the garment
+        // when its bones move. Fade it out before the weave becomes subpixel.
+        m.onBeforeCompile=shader=>{
+          shader.vertexShader='varying vec3 weavePos;\n'+shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nweavePos=position;')
+          shader.fragmentShader='varying vec3 weavePos;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+            float grainScale = 1.0-smoothstep(.001, .008, length(fwidth(weavePos)));
+            float stitch = sin(weavePos.y*1240.0)*cos((weavePos.x+weavePos.z)*1030.0);
+            diffuseColor.rgb *= 1.0+grainScale*stitch*.048;`)
+        }
+      }
       mats.set(key,m)
     }
     n.material=mats.get(key)!
@@ -62,19 +74,25 @@ export function dresser(root:T.Object3D){
       const o=currentLook(outfit)
       kind=o.kind
       const human=!animal(kind)
-      face=human?'human':kind==='sheep'?'wool':kind==='giraffe'?'giraffe':'face'
+      face=parts.has('open')?'face':human?'human':kind==='sheep'?'wool':kind==='giraffe'?'giraffe':'face'
       const fur=({snow:'fff0df',gecko:'ffc252',hamster:'f59e42',sheep:'c68f67',giraffe:'ffb536'} as Outfit)[kind]||'ffcc9e'
       const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':o.color,Pants:o.pants,Shoes:o.shoes}
       for(const [key,m] of mats)if(dyes[key]){
         m.color.set('#'+dyes[key])
-        if(key==='Top')m.roughness=o.top==='leather'?.38:o.top==='knit'?.88:.65
+        if(key==='Top')m.roughness=({leather:.41,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
       }
       const on=new Set(['core','shell',face,'tail',o.top,o.bottom,o.foot,
-        o.top==='varsity'?'contrast':['shirt','tee'].includes(o.top)?'teeSleeve':'sleeve',
+        o.top==='varsity'?'contrast':o.top==='tee'||(o.top==='shirt'&&!['siam','giraffe'].includes(kind))?'teeSleeve':'sleeve',
         o.hat,o.neck,o.audio,o.pin,o.bag,o.eyes])
+      if (parts.has('woolArm') || parts.has('trimSleeve') || parts.has('puffSleeve')) {
+        if (kind==='sheep' && o.bottom==='shorts') { on.delete('shorts'); on.add('fleece') }
+        if (kind==='sheep' && o.top==='zip') { on.delete('sleeve'); on.add('woolArm') }
+        if (kind==='hamster' && o.top==='zip') { on.delete('sleeve'); on.add('puffSleeve') }
+        if (kind==='boy' && o.top==='basic') { on.delete('sleeve'); on.add('trimSleeve') }
+      }
       if(human){
         on.add(kind==='girl'?'freckles':'patch')
-        if(o.hair==='braid')on.add('braid')
+        if(o.hair==='braid'){on.add('braid');if(parts.has('open'))on.add('fringe')}
         else {on.add('fringe');on.add(o.hair==='bob'?'bob':'short')}
         if(o.hat==='none'&&o.audio==='none'&&o.eyes==='none')on.add('goggles')
       }

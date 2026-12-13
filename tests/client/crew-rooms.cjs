@@ -1,6 +1,6 @@
 // Isolated accounts only. Exercise persisted selection and touch navigation.
 const {chromium}=require('playwright-core'),assert=require('assert/strict'),fs=require('fs'),{randomUUID}=require('crypto')
-const base='http://127.0.0.1:18390',dir=process.env.ATELIER?'work/avatars':'../crew-review',results=[]
+const base='http://127.0.0.1:18390',dir=process.env.ATELIER?'work/figure':'../crew-review',results=[]
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome',timeout:120000})
  try{
@@ -25,7 +25,11 @@ const base='http://127.0.0.1:18390',dir=process.env.ATELIER?'work/avatars':'../c
  for(const [k,n] of Object.entries(process.env.ATELIER?{hamster:'햄스터',beagle:'비글'}:{girl:'이솔',giraffe:'기린',sheep:'모리',boy:'하루'})){
    await p.goto(base+'/#/avatar-studio')
    const item=p.locator('.crew button.item').filter({hasText:n})
-   await p.locator('button.apply').waitFor();await item.tap()
+   await p.locator('button.apply').waitFor()
+   await p.locator('.orbit[aria-busy=false]').waitFor()
+   await item.tap()
+   await p.locator('.crew button[aria-pressed=true]').filter({hasText:n}).waitFor()
+   await p.locator('.orbit[aria-busy=false]').waitFor()
    if(process.env.ATELIER)await btn('스터디').tap()
    const saved=p.waitForResponse(r=>r.url().endsWith('/me/wardrobe')&&r.request().method()==='PUT')
    await btn('저장하기').tap()

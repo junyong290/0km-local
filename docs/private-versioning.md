@@ -16,10 +16,20 @@
 
 ## Avatar Studio 2.0 모델 복원
 
-로컬의 편집 세션과 구분해 직접 만든 아바타 컬렉션과 액션만 별도 라이브러리로 내보냈다. `assets/atelier/collection.blend.gz` 한 파일만 허용한다. 검토한 압축 해제본의 SHA-256과 내용 검사를 모두 통과해야 한다. 다시 만들면 파일 경로, 계정 식별자, 외부 링크, 자료 권리, 텍스트 블록과 외부 참조를 재검토한다. 새 해시를 자동 승인하지 않는다.
+로컬의 편집 세션과 구분해 직접 만든 아바타 컬렉션과 액션만 별도 라이브러리로 내보냈다. 2.0 자료로는 `assets/atelier/collection.blend.gz` 한 파일만 허용한다. 검토한 압축 해제본의 SHA-256과 내용 검사를 모두 통과해야 한다. 다시 만들면 파일 경로, 계정 식별자, 외부 링크, 자료 권리, 텍스트 블록과 외부 참조를 재검토한다. 새 해시를 자동 승인하지 않는다.
 
 ```sh
 node -e "const f=require('node:fs'),p='assets/atelier/collection.blend';f.writeFileSync(p,require('node:zlib').gunzipSync(f.readFileSync(p+'.gz')),{flag:'wx'})"
 ```
 
 이미 파일이 있으면 덮어쓰지 않는다. Blender에서 File → Append → collection.blend → Collection → 0km Atelier 2.0 순으로 불러온다. 편집 중인 원본과 다른 Blender 작업물은 계속 개인 PC에 보관한다.
+
+## Avatar Studio 2.1 캐릭터별 원본
+
+`assets/atelier/figures/`에 캐릭터별 Blender 라이브러리 9개를 추가했다. 웹의 GLB와 같은 리그·메시·재질 및 18개 동작이다. 시트, 카메라, 검수용 조명과 로컬 편집 환경은 포함하지 않는다. 아래 명령은 새 파일만 복원한다.
+
+```sh
+node -e "const fs=require('node:fs'),dir='assets/atelier/figures/';for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.blend.gz'))){const p=dir+f.slice(0,-3);if(!fs.existsSync(p))fs.writeFileSync(p,require('node:zlib').gunzipSync(fs.readFileSync(dir+f)),{flag:'wx'})}"
+```
+
+Blender 5.2에서 File → Append → 원하는 파일 → Collection → Silhouette 이름의 컬렉션을 추가한다. 동작은 같은 파일의 Action에서 별도로 추가할 수 있다. 생성, 검수 절차는 [캐릭터 모델 검수](figure-21.md)를 참고한다.
