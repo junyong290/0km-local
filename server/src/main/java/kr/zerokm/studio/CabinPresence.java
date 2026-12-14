@@ -25,6 +25,8 @@ class CabinPresence {
   // Insertion order is the queue. A seated claim lets a waiting user keep studying.
   private record Turn(String ticket,long at) {}
   private final Map<String,LinkedHashMap<String,Turn>> queues=new HashMap<>();
+  private record Signal(String ticket, String state, long at) {}
+  private final Map<Key, Signal> signals = new ConcurrentHashMap<>();
   record Key(String room, String user) {}
   record Anchor(double x, double z, double crossing) {}
   record Sample(String ticket, long at, double x, double z, double yaw, String motion, double sit) {}
@@ -48,6 +50,7 @@ class CabinPresence {
   @Scheduled(fixedDelay=15000)
   synchronized void expire(){
     long before=System.currentTimeMillis()-TTL;
+    signals.values().removeIf(signal -> signal.at() < before);
     poses.values().removeIf(p->p.at()<before);
     queues.values().removeIf(q->{q.values().removeIf(t->t.at()<before);return q.isEmpty();});
   }
@@ -82,7 +85,8 @@ class CabinPresence {
     long now=System.currentTimeMillis();
     // One consistent roster snapshot. Never trust a client-supplied member, outfit or seat.
     var members=s.rows("""
-        SELECT p.user_id AS uid,p.ticket,p.seat,m.nickname,f.departure,f.arrival,j.state AS journeyState,CAST(o.outfit AS CHAR) AS outfit,
+        SELECT p.user_id AS uid,p.ticket,p.seat,m.nickname,
+               CASE WHEN m.share_state THEN focus.state END AS studyState,f.departure,f.arrival,j.state AS journeyState,CAST(o.outfit AS CHAR) AS outfit,
                CASE WHEN f.departure>? THEN p.ready_ms IS NOT NULL
                     ELSE (j.id IS NULL OR f.departure+?>? OR f.arrival-?<=? OR focus.state='FOCUS')
                END AS waiting
@@ -105,6 +109,18 @@ class CabinPresence {
         && number(mine,"departure")+journeys.departureMs<=now
         && number(mine,"arrival")-journeys.landingMs>now;
     boolean request=Boolean.TRUE.equals(body.get("requestAisle"));
+    // Piggyback only the delta on the existing single-flight pose exchange.
+    // Old clients neither fetch nor publish chat. Do not hold the aisle lock for SQL.
+    var extra = new LinkedHashMap<String, Object>();
+    if (body.containsKey("chatAfter")) {
+      extra.put("speaker", CabinChat.speaker(id, uid));
+      var key = new Key(id,uid);
+      String signal = String.valueOf(body.get("activity"));
+      if (Set.of("TYPING","AWAY","GAME").contains(signal))
+        signals.put(key, new Signal(ticket,signal,now));
+      else signals.remove(key);
+      CabinChat.exchange(s, id, uid, ticket, body, extra);
+    }
     // Avoid holding a monitor during SQL or the network exchange.
     synchronized(this){
     now=System.currentTimeMillis();
@@ -130,11 +146,18 @@ class CabinPresence {
       if(q.isEmpty()||!q.keySet().iterator().next().equals(other)||sample==null||now-sample.at()>TTL||!sample.ticket().equals(m.get("ticket"))
           || (number(m,"waiting")!=0 && !sample.motion().equals("return")))
         sample=seated("",a,now);
+      var signal = signals.get(new Key(id,other));
+      String state = signal != null && signal.ticket().equals(m.get("ticket"))
+          && now - signal.at() < 3000 ? signal.state() : "CLEAR";
       people.add(obj("seat",m.get("seat"),"nickname",m.get("nickname"),
+          "speaker",CabinChat.speaker(id, other),"activity",state,"studyState",m.get("studyState"),
           "outfit",m.get("outfit")==null?defaults:s.decode(m.get("outfit").toString()),
           "x",sample.x(),"z",sample.z(),"yaw",sample.yaw(),"motion",sample.motion(),"sit",sample.sit()));
     }
-    return obj("people",people,"aislePlace",place,"aisleWaiting",Math.max(0,q.size()-1));
+    extra.put("people",people);
+    extra.put("aislePlace",place);
+    extra.put("aisleWaiting",Math.max(0,q.size()-1));
+    return extra;
     }
   }
 }

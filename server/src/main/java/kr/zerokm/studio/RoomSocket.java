@@ -99,6 +99,9 @@ class RoomGuard implements ChannelInterceptor {
                 a.compactMovement = "rows-1".equals(h.getFirstNativeHeader("movement-format"));
                 a.connected = true;
                 a.seq = -1;
+                a.signalSeq = -1;
+                a.signalAt = 0;
+                a.indicating = false;
                 a.movementVersion = Rooms.movementClock.incrementAndGet();
                 sessions.put(ws, a);
               }
@@ -112,7 +115,7 @@ class RoomGuard implements ChannelInterceptor {
     if (command == StompCommand.SUBSCRIBE && "/user/queue/room-events".equals(h.getDestination()))
       return msg;
     if (command == StompCommand.SEND
-        && Set.of("/app/rooms/move", "/app/rooms/chat").contains(h.getDestination())) return msg;
+        && Set.of("/app/rooms/move", "/app/rooms/chat", "/app/rooms/activity").contains(h.getDestination())) return msg;
     throw new Fault(403, "FORBIDDEN");
   }
 
@@ -205,6 +208,30 @@ class RoomSocket {
     }
   }
 
+  // No drafts, nickname, or user-selected destinations on the wire. Each
+  // indicator expires locally even if the last "clear" frame is lost.
+  @MessageMapping("/rooms/activity")
+  public void activity(Principal p, @Headers Map<String, Object> h, @Payload Map<String, Object> b) {
+    String ws = (String) h.get("simpSessionId");
+    var a = checked(p, b, ws);
+    long serial = number(b, "serial"), now = System.currentTimeMillis();
+    String state = str(b, "activity", 12);
+    if (!Set.of("TYPING", "AWAY", "GAME", "CLEAR").contains(state)) return;
+    synchronized (a) {
+      if (!ws.equals(a.session) || rooms.actors.get(a.user) != a || serial <= a.signalSeq) return;
+      a.signalSeq = serial;
+      if ("CLEAR".equals(state)) {
+        if (!a.indicating) return;
+      } else {
+        if (now - a.signalAt < 250) return;
+        a.signalAt = now;
+      }
+      a.indicating = !"CLEAR".equals(state);
+    }
+    send(a.room, "ACTIVITY", obj("userId", a.user, "senderMembership", a.member,
+        "activity", state), version(a.room));
+  }
+
   @MessageMapping("/rooms/chat")
   public void chat(
       Principal p, @Headers Map<String, Object> headers, @Payload Map<String, Object> b) {
@@ -212,12 +239,14 @@ class RoomSocket {
     String text = str(b, "text", 500);
     String clientId = b.containsKey("clientMessageId") ? str(b, "clientMessageId", 80) : s.id();
     long now = System.currentTimeMillis();
-    Long messageId =
+    record Posted(long id, String nickname) {}
+    Posted posted =
         s.tx.execute(
             status -> {
               s.require("SELECT id FROM member WHERE id=? FOR UPDATE", a.user);
               rooms.orderControllerChanges(a.user);
-              rooms.control(rooms.member(a.user, a.room), b);
+              var member = rooms.member(a.user, a.room);
+              rooms.control(member, b);
               synchronized (a) {
                 if (rooms.actors.get(a.user) != a || !Objects.equals(a.session, headers.get("simpSessionId")))
                   throw new Fault(409, "CONTROL_REVOKED");
@@ -244,13 +273,14 @@ class RoomSocket {
               long id = s.db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
               s.db.update("INSERT INTO chat_command VALUES(?,?,?,?)", a.user, a.room, clientId, id);
               rooms.after(() -> { synchronized (a) { a.lastChatMs = now; } });
-              return id;
+              return new Posted(id, (String) member.get("nickname"));
             });
-    if (messageId != null)
+    if (posted != null)
       send(
           a.room,
           "CHAT",
-          obj("userId", a.user, "text", text, "messageId", messageId, "clientMessageId", clientId),
+          obj("userId", a.user, "nickname", posted.nickname(), "senderMembership", a.member,
+              "text", text, "messageId", posted.id(), "clientMessageId", clientId),
           version(a.room));
   }
 

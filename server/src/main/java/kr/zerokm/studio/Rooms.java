@@ -79,6 +79,8 @@ class Rooms {
     volatile String session;
     List<Double> position;
     long seq = -1, lastInput = 0, lastChatMs = 0, seatVersion = 0;
+    long signalSeq = -1, signalAt;
+    boolean indicating;
     long movementVersion;
     double dx, dz;
     Double yaw;
@@ -462,9 +464,10 @@ class RoomApi {
     rooms.member(p.getName(), id);
     return s.rows(
             "SELECT c.id,c.body AS text,c.user_id AS userId,m.nickname,c.created_at AS createdAt"
-                + " FROM room_chat c JOIN member m ON m.id=c.user_id WHERE room_id=? AND c.id<?"
-                + " ORDER BY c.id DESC LIMIT 50",
-            id,
+                + ", k.client_id AS clientMessageId FROM room_chat c JOIN member m ON m.id=c.user_id"
+                + " LEFT JOIN chat_command k ON k.chat_id=c.id AND k.room_id=c.room_id AND k.user_id=?"
+                + " WHERE c.room_id=? AND c.id<? ORDER BY c.id DESC LIMIT 50",
+            p.getName(), id,
             before)
         .reversed();
   }

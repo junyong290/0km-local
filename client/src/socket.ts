@@ -45,6 +45,7 @@ export function roomSocket(
         }),
       );
     ws.onmessage = (e) => {
+      if (closed) return;
       buffer += String(e.data);
       let end;
       while ((end = buffer.indexOf('\0')) !== -1) {
@@ -93,7 +94,7 @@ export function roomSocket(
               );
               delete evt.payload.rows1;
             }
-            if (!evt.roomId || evt.roomId === m.roomId) onEvent(evt);
+            if ((!evt.roomId || evt.roomId === m.roomId) && (!evt.membershipId || evt.membershipId === m.id)) onEvent(evt);
           } catch {
             onState(false);
           }
@@ -106,14 +107,14 @@ export function roomSocket(
     ws.onclose = () => {
       clearInterval(heartbeat);
       connected = false;
-      onState(false);
+      if (!closed) onState(false);
       if (!closed) retry = window.setTimeout(open, 1800);
     };
     ws.onerror = () => ws?.close();
   }
   open();
   return {
-    send(kind: 'move' | 'chat', data: object) {
+    send(kind: 'move' | 'chat' | 'activity', data: object) {
       if (!connected || ws?.readyState !== WebSocket.OPEN) return false;
       const body = JSON.stringify({
         roomId: m.roomId,

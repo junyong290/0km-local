@@ -10,7 +10,6 @@ import {
   MessageCircle,
   UsersRound,
   Timer,
-  Send,
   RotateCcw,
   Volume2,
   Box,
@@ -22,6 +21,9 @@ import { api, tabId, errorText, ApiError } from './api';
 import { useStudio } from './store';
 import { concepts } from './catalog';
 import type { Layout, Vec3, Membership, Seat, Snapshot, Chat, Focus } from './types';
+import SpaceChat from './SpaceChat.vue'
+import SpeechLayer from './SpeechLayer.vue'
+import { useSpatialChat, type Activity, type Line } from './spatialChat'
 import SoundMixer from './SoundMixer.vue';
 import { useInteractionAudio } from './interactionAudio';
 import LookSettings from './LookSettings.vue';
@@ -47,8 +49,7 @@ const host = ref<HTMLElement>(),
   // substep, seat proximity check and camera update on touch devices.
   layout = shallowRef<Layout>(),
   actors = ref<Membership[]>([]),
-  chats = ref<Chat[]>([]),
-  text = ref(''),
+  labels = ref<InstanceType<typeof SpeechLayer>>(),
   message = ref(''),
   loading = ref(true),
   fallback = ref(route.query.mode === '2d'),
@@ -61,6 +62,11 @@ const host = ref<HTMLElement>(),
   clock = ref(Date.now()),
   target = ref(25),
   angle = ref(0);
+const chat = useSpatialChat()
+const speakers = computed(() => actors.value.map(m => ({
+  id: m.userId, anchor: m.userId, nickname:m.nickname || '참석자',
+  studyState: m.userId===store.me?.id ? store.focus?.state : m.studyState,
+})))
 const current = computed(() =>
   layout.value?.seats.find(
     (s) => s.seatId === (preview ? previewSeat.value : store.membership?.seatId),
@@ -172,7 +178,8 @@ async function snapshot() {
       seatVersions.set(member.id, s.roomVersion);
       previous.delete(member.id);
     }
-    for (const removed of previous.keys()) {
+    for (const [removed, member] of previous) {
+      chat.forget(member.userId);
       memberSeq.delete(removed);
       seatVersions.delete(removed);
     }
@@ -200,18 +207,19 @@ function event(e: EventFrame) {
     void queueSnapshot();
     return;
   }
-  if (e.type?.includes('CHAT')) {
-    const msg = e.payload as unknown as Chat;
-    if (
-      msg.text &&
-      !chats.value.some(
-        (c) =>
-          (msg.messageId && String(c.id ?? c.messageId) === String(msg.messageId)) ||
-          (msg.clientMessageId && c.clientMessageId === msg.clientMessageId),
-      )
-    )
-      chats.value.push(msg);
-    return;
+  if (e.type === 'CHAT' || e.type === 'ACTIVITY') {
+    const msg = e.payload as unknown as Chat & {activity:Activity;senderMembership?:string}
+    if(!msg.userId)return
+    const member=actors.value.find(m=>m.userId===msg.userId)
+    if(!member)void queueSnapshot()
+    const live=!member || !msg.senderMembership || member.id===msg.senderMembership
+    if(e.type==='CHAT'){
+      acknowledge(msg)
+      chat.add({...msg,nickname:msg.nickname || member?.nickname},live,store.me?.id??'',panel.value==='chat')
+    }else if(live && msg.userId!==store.me?.id){
+      chat.activityFrom(msg.userId,msg.activity)
+    }
+    return
   }
   if (e.type === 'SEAT_CHANGED') {
     const u = e.payload?.member as
@@ -273,6 +281,50 @@ function event(e: EventFrame) {
     pose();
   } else if (e.roomVersion >= version || !e.roomVersion) void queueSnapshot();
 }
+let serial=0
+function signal(){
+  if(online.value && !readonly.value)
+    socket?.send('activity',{activity:chat.activity,serial:++serial})
+}
+watch([()=>chat.activity,online],([activity,connected],_,cleanup)=>{
+  if(!connected)return
+  signal()
+  if(activity==='CLEAR')return
+  const heartbeat=window.setInterval(signal,activity==='TYPING'?1200:10000)
+  cleanup(()=>clearInterval(heartbeat))
+})
+// A successful websocket write is not a server acknowledgement. Keep the
+// command until its own echo, or reconcile against the room log on reconnect.
+let receiptTimer=0
+function acknowledge(row:Chat) {
+  if(!row.clientMessageId || row.userId!==store.me?.id)return
+  if(chat.pending?.clientMessageId===row.clientMessageId){
+    clearTimeout(receiptTimer)
+    chat.pending=undefined
+  }
+  if(chat.failed?.clientMessageId===row.clientMessageId)chat.failed=undefined
+}
+async function recent(room:string, membership:string){
+  const rows=await api<Chat[]>('/rooms/'+room+'/messages')
+  if(aborter.signal.aborted || membership!==store.membership?.id)return
+  for(const row of rows)acknowledge(row)
+  chat.history(rows)
+}
+function sendLine(line:Line){
+  const m=store.membership
+  if(!m||chat.pending||readonly.value||!socket?.send('chat',line))return false
+  chat.pending=line
+  chat.failed=undefined
+  receiptTimer=window.setTimeout(async()=>{
+    try{ if(online.value)await recent(m.roomId,m.id) }
+    catch{ /* The retained command is safe to retry with the same id. */ }
+    if(!aborter.signal.aborted && chat.pending?.clientMessageId===line.clientMessageId){
+      chat.failed=line
+      chat.pending=undefined
+    }
+  },4200)
+  return true
+}
 function connect() {
   socket?.close();
   const m = store.membership;
@@ -282,7 +334,8 @@ function connect() {
     if (state) {
       memberSeq.clear();
       void queueSnapshot();
-    }
+      void recent(m.roomId,m.id).catch(()=>{chat.error='대화 기록을 가져오지 못했어요.'})
+    } else chat.reset()
   });
 }
 async function build() {
@@ -292,6 +345,7 @@ async function build() {
     scene = await createRoomScene(host.value, layout.value, aborter.signal, {
       enabled: () => !panel.value && !fallback.value,
       preview,
+      project: (camera,find,blocked)=>labels.value?.paint(camera,find,blocked),
     });
     if (aborter.signal.aborted) {
       scene.dispose();
@@ -345,7 +399,6 @@ onMounted(async () => {
         message.value = '공간 상세에서 먼저 입장해 주세요.';
         return;
       }
-      const history=api<Chat[]>('/rooms/'+s.roomId+'/messages').catch(()=>[])
       await queueSnapshot()
       if(aborter.signal.aborted)return
       const own=actors.value.find(m=>m.userId===store.me?.id)
@@ -353,12 +406,6 @@ onMounted(async () => {
         try{warmFigure(avatarAsset(JSON.parse(own.outfit||'{}').kind||'boy'))}catch{ /* default outfit */ }
       }
       connect()
-      void history.then(rows=>{
-        if(aborter.signal.aborted)return
-        chats.value=[...rows,...chats.value.filter(m=>!rows.some(r=>
-          (r.id && String(r.id)===String(m.messageId??m.id)) ||
-          (m.clientMessageId && r.clientMessageId===m.clientMessageId)))]
-      })
       poll = window.setInterval(queueSnapshot, 8000);
     }
     await nextTick();
@@ -393,6 +440,7 @@ onMounted(async () => {
   tick = window.setInterval(step, 100);
 });
 onBeforeUnmount(() => {
+  clearTimeout(receiptTimer)
   aborter.abort();
   stop();
   socket?.close();
@@ -754,13 +802,6 @@ async function takeover() {
     message.value = errorText(e);
   }
 }
-function chat() {
-  if (
-    text.value.trim() &&
-    socket?.send('chat', { text: text.value.trim(), clientMessageId: crypto.randomUUID() })
-  )
-    text.value = '';
-}
 async function toggleView() {
   fallback.value = !fallback.value;
   if (!fallback.value && !scene) {
@@ -830,6 +871,10 @@ function releaseStick(e: PointerEvent) {
 <template>
   <section ref="stage" class="room" :class="{ 'room-expanded': expanded }">
     <div ref="host" v-show="!fallback" class="viewport"></div>
+    <SpeechLayer v-if="!preview && !fallback && hud && online" ref="labels"
+      :people="speakers" :chat="chat" :self="store.me?.id ?? ''"/>
+    <SpaceChat v-if="!preview" :open="panel==='chat' && hud" :online="online && !readonly"
+      :chat="chat" :self="store.me?.id ?? ''" :send="sendLine" @close="panel=''"/>
     <div v-if="fallback && layout" class="map-stage">
       <svg
         :viewBox="
@@ -952,7 +997,7 @@ function releaseStick(e: PointerEvent) {
         >
           <RotateCcw :size="17" /></button
         ><button v-if="!preview" aria-label="채팅" @click="panel = panel === 'chat' ? '' : 'chat'">
-          <MessageCircle :size="17" /></button
+          <MessageCircle :size="17" /><i v-if="chat.unread && !chat.quiet" class="chat-indicator"/></button
         ><button aria-label="환경음 음량" @click="panel = panel === 'audio' ? '' : 'audio'">
           <Volume2 :size="17" /></button
         ><button aria-label="평면도 전환" @click="toggleView"><MapIcon :size="17" /></button
@@ -985,15 +1030,13 @@ function releaseStick(e: PointerEvent) {
     >
       <span aria-hidden="true"></span>
     </div>
-    <aside v-show="panel && hud" class="room-panel">
+    <aside v-show="panel && panel!=='chat' && hud" class="room-panel">
       <div class="panel-heading">
         <h2>
           {{
             panel === 'seats'
               ? '좌석 목록'
-              : panel === 'chat'
-                ? '공간 채팅'
-                : panel === 'audio'
+              : panel === 'audio'
                   ? '환경음'
                   : '참석자'
           }}
@@ -1037,23 +1080,6 @@ function releaseStick(e: PointerEvent) {
           }}
         </p></template
       >
-      <template v-if="panel === 'chat'"
-        ><div class="messages">
-          <p v-if="!chats.length">아직 대화가 없습니다.</p>
-          <p v-for="(c, i) in chats" :key="c.id ?? i">
-            <b>{{ c.nickname || '참석자' }}</b> {{ c.text }}
-          </p>
-        </div>
-        <form class="chat-form" @submit.prevent="chat">
-          <input
-            v-model="text"
-            maxlength="500"
-            placeholder="메시지"
-            aria-label="채팅 메시지"
-          /><button aria-label="전송" :disabled="!online || readonly">
-            <Send :size="17" />
-          </button></form
-      ></template>
     </aside>
   </section>
 </template>

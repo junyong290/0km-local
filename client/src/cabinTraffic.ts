@@ -156,6 +156,10 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     local.move(p,dt,ease((Math.hypot(offset,reach)-.28)/.38));
   }
   return {
+    findHead(key:string){
+      const actor=key==='self'?local:peers.get(key)?.actor
+      return actor?.root.visible?actor.head:undefined
+    },
     get local(){return local;},
     get moving(){return !!trip;},
     get pose(){return trip?.pose;},

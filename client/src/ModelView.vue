@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { RotateCcw, Footprints, Armchair } from 'lucide-vue-next';
+import { RotateCcw, Footprints, Armchair, MessageCircle } from 'lucide-vue-next';
 import type { WalkState, Neighbour } from './cabinWalk';
 import { makeBoardingScene, type BoardingView, type TearLine } from './boardingScene';
 import type { PassDetails } from './boardingTicket';
@@ -9,6 +9,10 @@ import { describeSeat, premiumAsset } from './cabinLayout';
 import { useStudio } from './store';
 import { api } from './api';
 import type { Wardrobe } from './wardrobe';
+import {useSpatialChat,type Activity,type Line,type Speaker} from './spatialChat'
+import type { Chat } from './types'
+import SpaceChat from './SpaceChat.vue'
+import SpeechLayer from './SpeechLayer.vue'
 import LookSettings from './LookSettings.vue';
 const props = defineProps<{
   asset: string;
@@ -71,7 +75,31 @@ async function stand(){
     if(allowed.value && (!props.partyId||requested.value) && !scene?.stand())walkError.value='통로를 준비하지 못했습니다. 좌석 화면을 다시 열어 주세요.';
   }catch{walkError.value="이동 준비를 마치지 못했어요. 다시 시도해 주세요.";}finally{starting.value=false;requested.value=false;}
 }
+const chat=useSpatialChat()
+const chatOpen=ref(false), mySpeaker=ref(''), speechLayer=ref<InstanceType<typeof SpeechLayer>>()
+const riders=ref<Speaker[]>([])
+const chatVisible=computed(()=>!!props.partyId && !!props.seat && mode.value==='seated' && !props.quiet && !status.value)
+const speakers=computed(()=>[...riders.value, {
+  id:mySpeaker.value, anchor:'self', nickname:studio.me?.nickname || '나',
+  studyState:props.focusing?'FOCUS':studio.focus?.state,
+}])
+watch(chatVisible,v=>{if(!v)chatOpen.value=false})
+watch(chatOpen,()=>scene?.stopKeys(),{flush:'sync'})
+function sendLine(line:Line){
+  if(!mySpeaker.value||chat.pending||syncIssue.value)return false
+  chat.pending=line
+  return true
+}
+interface Exchange {
+  people:(Neighbour & {speaker:string;studyState?:string;activity:Activity})[]
+  aislePlace?:number
+  aisleWaiting?:number
+  speaker:string
+  messages:Chat[]
+  chatResult?:string
+}
 function steer(event:PointerEvent,code:string){
+  if(chatOpen.value)return
   const down=event.type==='pointerdown';
   if(down)(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   scene?.walkKey(code,down);
@@ -79,7 +107,8 @@ function steer(event:PointerEvent,code:string){
 // A single outstanding exchange per view. Never send a preview seat as a
 // reservation. The server owns identity, wardrobe, eligibility and seat.
 watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,cleanup)=>{
-  let stopped=false,timer=0,leaseTimer=0;
+  let stopped=false,timer=0,leaseTimer=0,after=-1
+  chatOpen.value=false;chat.reset(true);mySpeaker.value='';riders.value=[]
   requested.value=false;place.value=waiting.value=0;friends.value=[];syncIssue.value=false;scene?.neighbours([]);
   cleanup(()=>{stopped=true;clearTimeout(timer);clearTimeout(leaseTimer);});
   if(!id||!seat||!ready)return;
@@ -89,8 +118,31 @@ watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,clean
       const pose=scene?.position();
       if(!pose)return;
       const claim=requested.value,sent=performance.now();
-      const result=await api<{people:Neighbour[];aislePlace?:number;aisleWaiting?:number}>('/study-flights/'+encodeURIComponent(id!)+'/cabin','POST',{...pose,requestAisle:claim});
-      if(stopped)return;
+      const line=chat.pending
+      const result=await api<Exchange>('/study-flights/'+encodeURIComponent(id!)+'/cabin','POST',{
+        ...pose,requestAisle:claim,chatAfter:after,activity:chat.activity,
+        ...(line?{chatText:line.text,clientMessageId:line.clientMessageId}:{}),
+      })
+      if(stopped)return
+      if(result.speaker){
+        mySpeaker.value=result.speaker
+        const roster=result.people.map(p=>({id:p.speaker,anchor:p.seat,nickname:p.nickname,studyState:p.studyState}))
+        if(JSON.stringify(roster)!==JSON.stringify(riders.value)){
+          for(const old of riders.value)if(!roster.some(r=>r.id===old.id))chat.forget(old.id)
+          riders.value=roster
+        }
+        for(const p of result.people)chat.activityFrom(p.speaker,p.activity)
+        if(line && result.chatResult){
+          if(result.chatResult!=='OK'){
+            if(!chat.draft)chat.draft=line.text
+            chat.error='잠시 후 다시 보내 주세요.'
+          }
+          chat.pending=undefined
+        }
+        if(after<0)chat.history(result.messages)
+        else for(const row of result.messages)chat.add(row,true,result.speaker,chatOpen.value)
+        after=Math.max(after,0,...result.messages.map(row=>Number(row.id)))
+      }
       place.value=result.aislePlace??0;waiting.value=result.aisleWaiting??0;
       clearTimeout(leaseTimer);
       // Leave a margin before the server gives the lane to a new passenger.
@@ -114,6 +166,7 @@ watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,clean
       else if(pose.motion==='seated'&&result.people.every(p=>p.motion==='seated'))delay=440;
     }catch{
       if(stopped)return;
+      chat.reset();after=-1
       syncIssue.value=true;delay=1700;
     }finally{if(!stopped)timer=window.setTimeout(exchange,delay);}
   }
@@ -166,6 +219,8 @@ function mountScene(){
   emit('tearPath',undefined);
   try {
     scene = makeBoardingScene(host.value, {
+      project:(camera,find,blocked)=>speechLayer.value?.paint(camera,find,blocked),
+      chatting:()=>chatOpen.value,
       walk:(s)=>{walking.value=s;emit('walk',s);},
       rig:(ok)=>{rig.value=ok;},
       localOutfit: () => studio.me
@@ -200,7 +255,7 @@ watch(walking,state=>{
   if(state==='aisle' && props.allowExit)proximity=window.setInterval(()=>{near.value=!!scene?.nearExit()},90)
 })
 function exitKey(e:KeyboardEvent){
-  if(e.code!=='KeyE'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!near.value||!props.allowExit||!scene?.nearExit()||
+  if(chatOpen.value||e.code!=='KeyE'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!near.value||!props.allowExit||!scene?.nearExit()||
     host.value?.closest('[inert]')||document.querySelector('dialog[open]')||
     (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]')))return
   e.preventDefault();emit('exit')
@@ -262,6 +317,15 @@ defineExpose({
     :data-companions="friends.length"
   >
     <div class="boarding-canvas" ref="host"></div>
+    <template v-if="chatVisible">
+      <SpeechLayer v-if="mySpeaker && !syncIssue" ref="speechLayer" :walking="walking" :chat="chat" :self="mySpeaker" :people="speakers"/>
+      <button v-show="!chatOpen" class="cabin-chat-toggle" aria-label="채팅" type="button"
+        @pointerdown.stop @click.stop="chatOpen=true"><MessageCircle :size="17"/> 채팅
+        <i v-if="chat.unread && !chat.quiet" class="chat-indicator"/>
+      </button>
+      <SpaceChat :open="chatOpen" :online="!!mySpeaker && !syncIssue" :chat="chat" :self="mySpeaker"
+        :send="sendLine" @close="chatOpen=false"/>
+    </template>
     <button
       v-if="mode === 'exterior' && !status && asset === premiumAsset && !quiet"
       class="cabin-zoom"

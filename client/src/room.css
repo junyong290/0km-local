@@ -177,9 +177,6 @@
   color: #6c7066;
   text-decoration: line-through;
 }
-.room-panel .chat-form input {
-  width: 180px;
-}
 .room-loading {
   position: absolute;
   top: 50%;
@@ -189,10 +186,6 @@
 }
 .clock {
   font-variant-numeric: tabular-nums;
-}
-.messages {
-  max-height: 46vh;
-  overflow: auto;
 }
 @media (pointer: coarse), (max-width: 768px) {
   .hud {

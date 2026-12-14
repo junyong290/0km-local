@@ -9,6 +9,7 @@ import { cabinWorld, defaults, parked, skyIndex, type Controls, type Instruments
 import { bindLook } from './look';
 import { batchCabinSeats } from './aircraftSeats';
 import { windowRanges,distanceIndices } from './windowRanges';
+import type { Project } from './headAnchor'
 import { cabinTraffic } from './cabinTraffic';
 import { seatPose, type WalkState } from './cabinWalk';
 import { classOf, premiumAsset } from './cabinLayout';
@@ -28,6 +29,8 @@ export interface StageState {
   seat: string;
 }
 interface Events {
+  project?: Project;
+  chatting?: () => boolean;
   walk: (state:WalkState) => void;
   rig: (ready:boolean) => void;
   localOutfit?: () => Promise<Outfit> | undefined;
@@ -181,6 +184,20 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
   let seatBatches: ReturnType<typeof batchCabinSeats> | undefined;
   const traffic=cabinTraffic(scene,camera,seats,events.walk,()=>{cache.invalidate();still.invalidate();schedule();});
   let peerMotion=false;
+  const partitions:THREE.Mesh[]=[]
+  // Thin backrest bounds from the unbatched GLB. No triangle tests on the
+  // dozens of repeated seat meshes, and no label through a headrest.
+  const seatBacks:THREE.Box3[]=[], obstruction=new THREE.Vector3()
+  const sight=new THREE.Raycaster(), hits:THREE.Intersection[]=[]
+  function blocked(origin:THREE.Vector3,direction:THREE.Vector3,length:number){
+    sight.set(origin,direction)
+    sight.far=length-.03
+    for(const back of seatBacks){
+      if(sight.ray.intersectBox(back,obstruction) && origin.distanceTo(obstruction)<sight.far)return true
+    }
+    hits.length=0
+    return sight.intersectObjects(partitions,false,hits).length>0
+  }
   let passengerEpoch = 0;
   function clearPassenger() {
     passengerEpoch++;
@@ -266,6 +283,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
         : '';
       if (!cache.draw(scene, camera, world, signature)) renderer.render(scene, camera);
     } else renderer.render(scene, camera);
+    if(mode==='seated'&&!move)events.project?.(camera,traffic.findHead,blocked)
     scene.background = bg;
     if(frozen)still.capture(camera)
     drawPaper()
@@ -735,7 +753,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
   }
   const life = new AbortController();
   const keyboard=(e:KeyboardEvent)=>{
-    if(e.type==='keydown'&&(document.querySelector('dialog[open]')||host.closest('[inert]'))) {traffic.blur();return;}
+    if(e.type==='keydown'&&(events.chatting?.()||document.querySelector('dialog[open]')||host.closest('[inert]'))) {traffic.blur();return;}
     if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||
       (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]'))))return;
     if(traffic.key(e.code,e.type==='keydown'))e.preventDefault();
@@ -1001,6 +1019,11 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
         release(root);
       }
       root = loaded;
+      partitions.length=0
+      seatBacks.length=0
+      root.traverse(o=>{
+        if(o instanceof THREE.Mesh && /partition|bulkhead|privacy|divider/i.test(o.name))partitions.push(o)
+      })
       layout = manifest;
       scene.add(root);
       root.updateMatrixWorld(true);
@@ -1014,6 +1037,13 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
         if (node) {
           seatIds.set(node, s.seatId);
           seatRoots.push(node);
+          const cushion=node.getObjectByName('Bolster_'+s.seatId)
+          const trim=node.getObjectByName('Finish_'+s.seatId)
+          if(cushion && trim && events.project) {
+            const bounds=new THREE.Box3().setFromObject(cushion)
+            bounds.max.y=Math.max(bounds.max.y,new THREE.Box3().setFromObject(trim).max.y)
+            seatBacks.push(bounds)
+          }
         }
       }
       const nodes = (names: string[] | undefined) =>
@@ -1191,6 +1221,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       const v=node.getWorldPosition(new THREE.Vector3());
       return Math.hypot(p.x-v.x,p.z-v.z)<=a.reach;
     },
+    stopKeys:traffic.blur,
     walkKey:traffic.key,
     neighbours:traffic.sync,
     position(){

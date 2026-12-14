@@ -6,6 +6,7 @@ import type { Layout, Seat, Vec3, Membership } from './types';
 import { bindLook } from './look';
 import { passable, slide, walkingInput } from './walk';
 import { ease, RoomHeading, shortest } from './roomHeading';
+import { headAnchor, type Anchor, type Project } from './headAnchor'
 import { roomCollision } from './roomCollision';
 import { batchTrims, distanceModels } from './avatarDistance';
 import { avatarAsset, crewKind, dresser, type Outfit } from './wardrobe';
@@ -13,7 +14,7 @@ export async function createRoomScene(
   host: HTMLElement,
   layout: Layout,
   signal: AbortSignal,
-  controls: { enabled: () => boolean; preview: boolean },
+  controls: { enabled: () => boolean; preview: boolean; project?:Project },
 ) {
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -85,6 +86,7 @@ export async function createRoomScene(
       string,
       {
         model: THREE.Object3D;
+        head: Anchor;
         unbatch: () => void;
         height: number;
         stride: number;
@@ -313,6 +315,13 @@ export async function createRoomScene(
   const neutral = new THREE.Euler(0, 0, 0, 'YXZ');
   const heading = new RoomHeading();
   const clipBoom = roomCollision(model, bounds);
+  function findHead(id:string){
+    const actor=avatars.get(id)
+    return actor?.model.visible ? actor.head : undefined
+  }
+  const blocked=(origin:THREE.Vector3, direction:THREE.Vector3, length:number)=>
+    clipBoom(origin,direction,.012,length)<length-.045
+
   const pivot = new THREE.Vector3(),
     boom = new THREE.Vector3();
   const lastPivot = new THREE.Vector3(),
@@ -420,6 +429,7 @@ export async function createRoomScene(
         stride:Number(dimensions?.stride)||1.12,
         girth:({hamster:.537,sheep:.524,gecko:.478,snow:.531,beagle:.457,siam:.421,boy:.414,girl:.406,giraffe:.362} as Record<string,number>)[modelId] || .4,
         model: obj,
+        head: headAnchor(obj),
         detail: () => {},
         unbatch: () => {},
         contact,
@@ -446,6 +456,7 @@ export async function createRoomScene(
       actor.detail(0);
       actor.unbatch();
       actor.dress.apply(actor.style);
+      actor.head.fit()
       actor.unbatch = batchTrims(actor.model);
       actor.detail = levels.bind(actor.model);
     }
@@ -753,6 +764,7 @@ export async function createRoomScene(
       nextShadowFrame=now+(moving?48:120);
     }
     renderer.render(scene, camera);
+    controls.project?.(camera,findHead,blocked)
   });
   return {
     dispose,

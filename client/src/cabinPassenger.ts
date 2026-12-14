@@ -1,3 +1,4 @@
+import { headAnchor } from './headAnchor'
 import * as T from 'three';
 import type { CabinSeat } from './aircraftAssets';
 import type { BodyPose } from './cabinWalk';
@@ -72,7 +73,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
   shadow.rotation.x=-Math.PI/2;shadow.position.y=.025;shadow.visible=false;
   root.add(shadow);
   return {
-    root,
+    root, head: headAnchor(model),
     hide() { root.visible = false; },
     pose(seat: CabinSeat, progress: number, camera: T.Vector3) {
       support.visible=true;support.position.z=0;shadow.visible=false;
