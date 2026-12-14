@@ -8,7 +8,7 @@ export type Passenger = {
 export type Party = {
   id: string; name: string; zone: string; departure: number; arrival: number; revision: number
   phase: 'SCHEDULED' | 'FLYING' | 'ARRIVED' | 'CANCELLED'; cutoff: number; serverMs: number
-  route: FlightRoute; count: number; capacity: number; host: boolean; people?: Passenger[]
+  route: FlightRoute & {studyTargetMinutes?:number}; count: number; capacity: number; host: boolean; people?: Passenger[]
   mine?: { seat?: string; ticket?: string; readyMs?: number; journeyId?: string }
   journeyState?: string; focusedSeconds?: number
   inviteToken?: string; inviteImage?: string; shareUrl?: string
@@ -22,6 +22,7 @@ export const dateText = (ms: number, zone: string) => new Intl.DateTimeFormat('k
 export const phaseText = {SCHEDULED:'탑승 대기', FLYING:'비행 중', ARRIVED:'도착', CANCELLED:'취소됨'}
 export function explain(e: unknown) {
   const messages: Record<string,string> = {
+    INVALID_DEPARTURE_STEP:'출발 시각은 5분 단위로 선택해 주세요.',
     INVALID_DEPARTURE:'앞으로 1년 안의 출발 시간을 골라 주세요. 서머타임 전환으로 중복되거나 없는 시각은 선택할 수 없어요.',
     INVITE_INVALID:'이 초대 주소는 유효하지 않아요. 이미 참여했다면 로그인하고, 새로 참여하려면 방장에게 최신 초대를 받아 주세요.',
     ROOM_CANCELLED:'방장이 취소한 비행이에요.',

@@ -87,10 +87,22 @@ class StudyFlights {
     return view(id,null);
   }
 
+  static final long HORIZON_MS = 366L * 86_400_000;
+
+  @GetMapping("/clock")
+  Object clock() {
+    return org.springframework.http.ResponseEntity.ok()
+        .cacheControl(org.springframework.http.CacheControl.noStore())
+        .body(obj("serverMs", System.currentTimeMillis(), "horizonMs", HORIZON_MS));
+  }
+
   @GetMapping
   Object list(Principal principal) {
     return s.rows("""
-        SELECT f.id,f.name,f.zone,f.departure,f.arrival,f.phase,p.seat,
+        SELECT f.id,f.name,f.zone,f.departure,f.arrival,f.phase,p.seat,f.capacity,
+               (f.host_id=p.user_id) AS host,
+               (SELECT COUNT(*) FROM study_passenger riders WHERE riders.flight_id=f.id) AS count,
+               JSON_UNQUOTE(JSON_EXTRACT(f.snapshot,'$.name')) AS destination,
                JSON_UNQUOTE(JSON_EXTRACT(f.snapshot,'$.origin')) AS origin,
                JSON_UNQUOTE(JSON_EXTRACT(f.snapshot,'$.arrivalAirport')) AS airport
         FROM study_flight f JOIN study_passenger p ON p.flight_id=f.id
@@ -105,10 +117,13 @@ class StudyFlights {
     try {
       var zone=ZoneId.of(str(b,"zone",80));
       var local=LocalDateTime.parse(str(b,"local",30));
+      if (local.getMinute()%5!=0 || local.getSecond()!=0 || local.getNano()!=0)
+        throw new Fault(422,"INVALID_DEPARTURE_STEP");
       var offsets=zone.getRules().getValidOffsets(local);
       if (offsets.size()!=1) throw new Fault(422,"INVALID_DEPARTURE");
       long t=local.toInstant(offsets.getFirst()).toEpochMilli();
-      if (t<=System.currentTimeMillis() || t>System.currentTimeMillis()+366L*86_400_000)
+      long now=System.currentTimeMillis();
+      if (t<=now || t>now+HORIZON_MS)
         throw new Fault(422,"INVALID_DEPARTURE");
       return t;
     } catch (DateTimeException ex) { throw new Fault(422,"INVALID_DEPARTURE"); }
@@ -130,10 +145,18 @@ class StudyFlights {
       var route=j.route(str(b,"routeId",36),str(b,"routeVersion",64));
       long start=departure(b),capacity=number(b,"capacity");
       if (capacity<2 || capacity>30) throw new Fault(422,"VALIDATION_FAILED");
+      // The shared flight still ends at the published route duration.
+      var snapshot=new LinkedHashMap<>(route);
+      if (b.containsKey("targetMinutes")) {
+        long target=number(b,"targetMinutes");
+        if(target<1 || target>Math.min(1440,number(route,"durationMinutes")))
+          throw new Fault(422,"VALIDATION_FAILED");
+        snapshot.put("studyTargetMinutes",target);
+      }
       String id=s.id(),name=str(b,"name",60);
       if (name.chars().anyMatch(Character::isISOControl)) throw new Fault(422,"VALIDATION_FAILED");
       s.db.update("INSERT INTO study_flight(id,host_id,name,capacity,zone,departure,arrival,snapshot) VALUES(?,?,?,?,?,?,?,?)",
-          id,uid,name,capacity,str(b,"zone",80),start,start+number(route,"routeDurationMs"),s.encode(route));
+          id,uid,name,capacity,str(b,"zone",80),start,start+number(route,"routeDurationMs"),s.encode(snapshot));
       s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,System.currentTimeMillis());
       invites.create(id);
       alarms(id);
@@ -155,7 +178,9 @@ class StudyFlights {
     j.cabin((String)p.get("layoutVersion"),(String)p.get("seat"));
     var route=s.decode(s.encode(r.get("route")));
     String draft=s.id(),journey=s.id();
-    var f=focus.start(uid,obj("targetMinutes",Math.min(1440,Math.max(1,(number(r,"arrival")-number(r,"serverMs")+59999)/60000)),"timezone",r.get("zone")));
+    long target=route.containsKey("studyTargetMinutes")?number(route,"studyTargetMinutes"):1440;
+    long remaining=Math.max(1,(number(r,"arrival")-number(r,"serverMs")+59999)/60000);
+    var f=focus.start(uid,obj("targetMinutes",Math.min(target,remaining),"timezone",r.get("zone")));
     s.db.update("""
         INSERT INTO trip_draft(id,user_id,route_id,route_version,seat_id,layout_version,ticket_id,expires_ms,consumed)
         VALUES(?,?,?,?,?,?,?,?,TRUE)

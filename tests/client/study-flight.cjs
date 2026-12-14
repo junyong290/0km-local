@@ -122,8 +122,12 @@ if(require.main===module)(async()=>{
     await routeSelect.selectOption(jeju.id)
     assert.equal(await routeSelect.inputValue(),jeju.id)
     const delay=Number(process.env.ZERO_STUDY_SECONDS||(light?150:360))
-    const start=new Date(Math.ceil((Date.now()+delay*1000)/60000)*60000).toISOString().slice(0,16)
-    await host.locator('.sf-page form input[type=datetime-local]').fill(start)
+    const start=require('./study-slot.cjs')(Date.now()+delay*1000)
+    await click(host,'직접 선택')
+    await host.locator('.dt-days [aria-label="'+start.slice(0,10)+'"]').click()
+    await host.locator('.dt-grid').first().getByText(start.slice(11,13),{exact:true}).click()
+    await host.locator('.dt-grid').last().getByText(start.slice(14),{exact:true}).click()
+    await click(host,'선택 완료')
     await screen(host,'create')
     await click(host,'비행방 만들기')
     await host.getByRole('heading',{name:'탑승 대기실'}).waitFor()
@@ -169,7 +173,7 @@ if(require.main===module)(async()=>{
     if(light){
       const r=await call(host,room)
       if(r.phase==='SCHEDULED' && r.departure-r.serverMs<45000){
-        const local=new Date(r.serverMs+90000).toISOString().slice(0,19)
+        const local=require('./study-slot.cjs')(r.serverMs+90000)
         await call(host,room+'/reschedule',{revision:r.revision,zone:'UTC',local})
         result.checks.push('rescheduled before readiness due to setup latency')
       }

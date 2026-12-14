@@ -93,7 +93,7 @@ async function run(){
  mark('스튜디오 취소, 503 후 재저장, 재로그인, 프로필, 모바일 메뉴')
  const route=(await api(a,'/routes')).find(x=>x.arrivalAirport==='CJU')
  const t=Date.now()+24000
- const flight=await api(a,'/study-flights',{name:'노을을 함께 건너는 시간',zone:'UTC',local:new Date(t).toISOString().slice(0,19),capacity:2,routeId:route.id,routeVersion:route.routeVersion})
+ const flight=await api(a,'/study-flights',{name:'노을을 함께 건너는 시간',zone:'UTC',local:require('./study-slot.cjs')(t),capacity:2,routeId:route.id,routeVersion:route.routeVersion})
  room='/study-flights/'+flight.id
  const info=await api(a,room)
  await api(g,room+'/accept',{revision:1,invite:info.inviteToken})
@@ -105,7 +105,7 @@ async function run(){
    await p.goto(origin+'/#'+room)
  }
  mark('두 좌석 준비 완료. 서버 예약 시각 대기')
- for(const p of pages)await p.locator('.sf-companions').waitFor({timeout:350000})
+ for(const p of pages)await p.locator('.sf-companions').waitFor({timeout:420000})
  const active=p=>api(p,'/me/active-state')
  const [aa,gg]=await Promise.all(pages.map(active))
  assert.equal(aa.journey.startedMs,gg.journey.startedMs);assert.equal(aa.journey.startedMs,info.departure)

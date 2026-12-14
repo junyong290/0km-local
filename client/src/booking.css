@@ -1,0 +1,108 @@
+/* Shared reservation form and boarding-pass preview */
+.hero-page > #flight-modes,.sf-new{max-width:1030px;margin-inline:auto}
+.sf-page.sf-new{padding:0 0 52px}
+.sf-steps{display:flex;justify-content:space-between;gap:8px;align-items:center;list-style:none;padding:0;margin:0 0 22px}
+.sf-steps li{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:650;white-space:nowrap}
+.sf-steps li:not(:last-child){flex:1}
+.sf-steps li:not(:last-child)::after{content:"";height:1px;background:var(--border);flex:1;margin-inline:6px}
+.sf-steps span{display:grid;place-items:center;width:26px;aspect-ratio:1;background:var(--subtle);border:1px solid var(--border);border-radius:50%;font-size:12px}
+.sf-steps [aria-current]{color:var(--ink)}
+.sf-steps [aria-current] span{color:var(--graphite);background:var(--apricot);border-color:transparent}
+.sf-steps .past span{border-color:var(--apricot);color:var(--ink)}
+.sf-planner{gap:24px}
+.sf-planner .sf-sheet,.sf-summary{padding:clamp(20px,2.3vw,32px);min-width:0}
+.sf-planner .sf-sheet form{gap:19px}
+.sf-group{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.sf-group+.sf-group{padding-top:18px;border-top:1px solid var(--border)}
+.sf-sheet .sf-date-heading,.sf-cap,.sf-counter{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sf-date-heading label{max-width:65%}
+.sf-date-heading strong{font-size:.92rem}
+#content .sf-date-heading select{font-size:13px;padding:6px;min-height:36px}
+.sf-cap small{margin:0}
+#content .sf-counter button{width:40px;height:40px;font-size:19px;padding:0}
+#content .sf-counter input{width:52px;min-height:40px;text-align:center;padding:4px;appearance:textfield;font-variant-numeric:tabular-nums}
+.sf-counter input::-webkit-inner-spin-button{appearance:none}
+.sf-upcoming{display:grid;gap:18px;min-width:0}
+.sf-summary{display:grid;background:linear-gradient(125deg,#ffb08a30,transparent),var(--paper-glass);border:var(--paper-edge);border-radius:23px;box-shadow:var(--paper-depth)}
+.sf-summary>span{color:var(--muted);font-size:14px;word-break:keep-all}
+.sf-summary .sf-label{margin:0}
+.sf-summary .sf-route{margin-block:20px}
+.sf-booking{display:grid;gap:3px;text-decoration:none;color:var(--ink);padding:14px 0;border-top:1px dashed var(--border);overflow-wrap:anywhere}
+.sf-booking small{margin:0}
+.sf-booking .sf-eta{color:var(--copper);font-variant-numeric:tabular-nums;font-size:14px}
+.sf-booking .sf-actions{margin-top:9px}
+.sf-booking a:not(.sf-primary){padding:9px;font-size:14px;color:var(--ink);text-underline-offset:4px}
+#content .sf-planner .sf-primary{background:var(--action);color:var(--graphite);border-color:transparent;min-height:48px}
+#content .sf-planner .sf-primary:enabled:hover{box-shadow:0 4px 14px #b9613230}
+#content .sf-sheet form{grid-template-columns:minmax(0,1fr)}
+#content .depart button,html body .dt-panel button{
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid var(--border);color:var(--ink);background:var(--field);font:inherit;
+  font-weight:640;line-height:1.25;font-size:14px;cursor:pointer;border-radius:13px;padding:0;min-width:0
+}
+#content .depart .dt-current{display:flex;width:100%;padding:10px 13px;min-height:54px;gap:10px;font-size:16px}
+.dt-current strong{margin-left:auto;font-size:21px;font-variant-numeric:tabular-nums}
+.dt-fast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+#content .depart .dt-fast button{flex-direction:column;padding:8px 2px;font-size:13px;min-height:58px}
+.dt-fast span{font-weight:520;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#content .depart button:hover,html body .dt-panel button:enabled:hover{border-color:var(--copper)}
+/* The modal lives on the top layer, outside #content. */
+html body dialog.dt-panel{
+  position:fixed;inset:0;margin:auto;width:min(770px,calc(100vw - 24px));max-width:none;
+  padding:0;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;
+  background:var(--paper-glass);color:var(--ink);border:var(--paper-edge);border-radius:26px;
+  backdrop-filter:blur(32px) saturate(130%);box-shadow:0 22px 90px #15162040;
+  font-variant-numeric:tabular-nums
+}
+html:not([data-still]) body dialog.dt-panel[open]{animation:dt-show .2s ease-out both}
+html:not([data-still]) body dialog.dt-panel[open].closing{animation:dt-hide .15s ease-in both}
+.dt-panel::backdrop{background:#16161c62}
+html:has(.dt-panel[open]){overflow:hidden;scrollbar-gutter:stable}
+@keyframes dt-show{from{opacity:0;transform:translateY(8px)}}
+@keyframes dt-hide{to{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){html body dialog.dt-panel[open]{animation:none!important}}
+.dt-body{padding:22px 26px 0}
+.dt-body :is(header,footer),.dt-month,.dt-time h3{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dt-body header h2{font-size:22px;letter-spacing:-.04em;margin:0}
+.dt-columns{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:18px 0 22px}
+.dt-columns section{min-width:0}
+.dt-days,.dt-grid{display:grid;gap:5px;grid-template-columns:repeat(7,minmax(0,1fr));align-items:center;text-align:center}
+.dt-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dt-days span,.dt-time span,.dt-body footer span{font-size:12px;font-weight:540;color:var(--muted)}
+.dt-days span{padding:8px 0}
+.dt-time h3{margin:0 0 8px;min-height:32px;justify-content:start;font-size:15px}
+.dt-time h3:not(:first-child){margin-top:15px}
+.dt-time span{margin-left:auto}
+html body .dt-panel button{height:40px;min-width:0;position:relative}
+html body .dt-panel :is(header,.dt-month) button{width:40px;border-radius:50%}
+html body .dt-panel .dt-days button{background:transparent;border-color:transparent}
+html body .dt-panel .outside{font-weight:430;color:var(--muted)}
+html body .dt-panel button:disabled{cursor:default;color:var(--muted);opacity:.46}
+html body .dt-panel [aria-current=date]::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:currentColor}
+html body .dt-panel button[aria-pressed=true]:enabled,html body .dt-panel button.dt-apply:enabled,#content .depart button[aria-pressed=true]{background:var(--action);color:var(--graphite);border-color:transparent}
+.dt-body footer{border-top:1px solid var(--border);padding:16px 0;line-height:1.45}
+.dt-body footer span{display:block;overflow-wrap:anywhere}
+html body .dt-panel .dt-apply{padding:0 24px;height:46px;border-radius:24px;flex:none}
+#content :is(.sf-page,#flight-modes) :focus-visible,.dt-panel button:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
+@media(max-width:760px){
+ .sf-upcoming:has(.sf-booking .sf-eta){display:contents}
+ .sf-upcoming:has(.sf-eta)>.sf-sheet{order:-1}
+ .sf-steps li{font-size:12px;flex-direction:column;gap:4px;flex:1}
+ .sf-steps li:not(:last-child)::after{display:none}
+ .dt-columns{grid-template-columns:1fr;gap:10px;margin:10px 0}
+ .dt-body{padding:14px 14px 0}
+ .dt-days,.dt-grid{gap:3px}
+ html body .dt-panel .dt-columns button{height:clamp(35px,4.7dvh,43px)}
+ .dt-days span{padding:3px 0}
+ .dt-time h3,.dt-time h3:not(:first-child){min-height:23px;margin:5px 0}
+ .dt-body footer{position:sticky;bottom:0;background:var(--popup-surface);padding:12px 14px;margin-inline:-14px;font-size:14px}
+ html body .dt-panel .dt-apply{padding:0 16px}
+}
+@media(max-width:470px){
+ .sf-planner .sf-sheet{padding:16px}
+ .dt-fast{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ #content .depart .dt-fast button:last-child{grid-column:1/-1;min-height:42px}
+ #content .depart .dt-current{gap:6px;font-size:14px;padding-inline:9px}
+ .dt-current strong{font-size:18px}
+ .dt-fast span{font-size:11px}
+}

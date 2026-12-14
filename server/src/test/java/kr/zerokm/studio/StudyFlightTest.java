@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.time.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +43,41 @@ class StudyFlightTest {
       if(f.has("id"))p.call("POST","/focus-sessions/"+f.path("id").asText()+"/end",b("expectedVersion",f.get("version")),200);
     }
   }
-  static String future(int minutes){return LocalDateTime.now(ZoneOffset.UTC).plusMinutes(minutes).withNano(0).toString();}
+  static String future(int minutes){
+    long slot=Math.floorDiv(System.currentTimeMillis()+minutes*60_000L+299_999L,300_000L);
+    return LocalDateTime.ofInstant(Instant.ofEpochMilli(slot*300_000L),ZoneOffset.UTC).toString();
+  }
+
+  @Test void validateOnlyNewSchedules() throws Exception {
+    var host=synthetic();
+    var clock=host.call("GET",BASE_PATH+"clock",null,200);
+    assertTrue(clock.path("serverMs").asLong()>0);
+    assertEquals(366L*86_400_000,clock.path("horizonMs").asLong());
+    var route=host.call("GET","/routes",null,200).get(0);
+    var start=LocalDateTime.parse(future(20));
+    for(var invalid:List.of(start.plusMinutes(1),start.plusSeconds(1),start.plusNanos(1000000),
+                             start.minusDays(1),start.plusDays(367))){
+      host.call("POST","/study-flights",b("name","검증","zone","UTC","local",invalid.toString(),
+        "capacity",2,"routeId",route.get("id"),"routeVersion",route.get("routeVersion")),422);
+    }
+    var id=create(host,30,3).path("id").asText();
+    var room=BASE_PATH+id;
+    long legacy=start.plusMinutes(2).toInstant(ZoneOffset.UTC).toEpochMilli();
+    db.update("UPDATE study_flight SET departure=?,arrival=? WHERE id=?",legacy,legacy+3600000,id);
+    assertEquals(legacy,host.call("GET",room,null,200).path("departure").asLong());
+    var list=host.call("GET","/study-flights",null,200).get(0);
+    assertEquals(1,list.path("count").asInt());
+    assertEquals(3,list.path("capacity").asInt());
+    assertEquals(legacy,list.path("departure").asLong());
+    for(var invalid:List.of(start.plusMinutes(3),start.plusSeconds(9),start.minusDays(1))){
+      host.call("POST",room+"/reschedule",b("revision",1,"zone","UTC","local",invalid.toString()),422);
+      assertEquals(legacy,host.call("GET",room,null,200).path("departure").asLong());
+    }
+    var midnight=LocalDate.now(ZoneOffset.UTC).plusDays(1).atStartOfDay();
+    var changed=host.call("POST",room+"/reschedule",b("revision",1,"zone","UTC","local",midnight.toString()),200);
+    assertEquals(midnight.toInstant(ZoneOffset.UTC).toEpochMilli(),changed.path("departure").asLong());
+    host.call("POST",room+"/cancel",b("revision",2),200);
+  }
   static JsonNode create(Person a,int minutes,int capacity)throws Exception{
     var routes=a.call("GET","/routes",null,200);
     var route=routes.get(0);
@@ -162,7 +197,7 @@ class StudyFlightTest {
 
   @Test void scheduleRevisionAndStudyConflict()throws Exception{
     Person a=synthetic(),b=synthetic(),c=synthetic();
-    String id=create(a,8,2).path("id").asText(),room=BASE_PATH+id;
+    String id=create(a,4,2).path("id").asText(),room=BASE_PATH+id;
     var f=b.call("POST","/focus-sessions",b("timezone","UTC","targetMinutes",25),200);
     String token=a.call("GET",room,null,200).path("inviteToken").asText();
     b.call("POST",room+"/accept",b("invite",token),200);

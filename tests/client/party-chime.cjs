@@ -70,7 +70,7 @@ async function main(){
     }
     const [a,b]=pages
     const route=(await call(a,'/routes')).find(r=>r.arrivalAirport==='CJU')
-    const r=await call(a,'/study-flights',{name:'QA chimes',routeId:route.id,routeVersion:route.routeVersion,capacity:2,zone:'UTC',local:new Date(Date.now()+900000).toISOString().slice(0,19)})
+    const r=await call(a,'/study-flights',{name:'QA chimes',routeId:route.id,routeVersion:route.routeVersion,capacity:2,zone:'UTC',local:require('./study-slot.cjs')(Date.now()+900000)})
     const room='/study-flights/'+r.id
     setBooking(room)
     const invitation=await call(a,room)

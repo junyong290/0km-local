@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plane, ArrowRight, Users, Clock3, Ticket, RefreshCw, CalendarDays, LogOut, ChevronRight } from 'lucide-vue-next'
 import { api } from './api'
@@ -10,37 +10,87 @@ import {guestRoom} from './guest'
 import StudyShare from './StudyShare.vue'
 import StudyPeople from './StudyPeople.vue'
 import StudyPush from './StudyPush.vue'
+import FlightModes from './FlightModes.vue'
+import DeparturePicker from './DeparturePicker.vue'
+import {instant,wall,nextSlot,countdown as durationClock} from './departure'
 import './study-flights.css'
+import './booking.css'
+
+type Booking=Pick<Party,'id'|'name'|'zone'|'departure'|'arrival'|'phase'|'count'|'capacity'|'host'>&{destination:string;origin:string;airport:string}
 
 const route=useRoute(),router=useRouter(),store=useStudio()
 const id=computed(()=>String(route.params.id||''))
 const invitation=computed(()=>String(route.query.invite||''))
 const auth=computed(()=>({path:'/auth',query:{next:route.fullPath}}))
-const room=ref<Party>(),routes=ref<FlightRoute[]>([]),mine=ref<(Party & {origin:string;airport:string})[]>([])
+const room=ref<Party>(),routes=ref<FlightRoute[]>([]),mine=ref<Booking[]>([])
 const name=ref(''),routeId=ref(''),capacity=ref(4),busy=ref(false),error=ref(''),edit=ref(false),confirm=ref('')
 const selected=computed(()=>routes.value.find(r=>r.id===routeId.value))
 const zone=ref(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Seoul')
-const zones=[...new Set(['Asia/Seoul',zone.value,...((Intl as any).supportedValuesOf?.('timeZone')||[])])] as string[]
-function wall(ms:number,z:string){
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(ms)
-  const p=Object.fromEntries(parts.map(v=>[v.type,v.value]))
-  return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute
+const zones=[...new Set(['Asia/Seoul',zone.value,'UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])]
+const local=ref(''),target=ref(0),part=ref(0),manual=ref(false)
+const now=ref(0),horizon=ref(366*86400000)
+let sampled=0,received=0
+function sync(serverMs:number){
+  now.value=sampled=serverMs
+  received=performance.now()
 }
-const local=ref(wall(Date.now()+1800000,zone.value))
-const now=ref(performance.now()),sampledAt=ref(now.value)
-const clock=window.setInterval(()=>{if(room.value)now.value=performance.now()},500)
-const remaining=computed(()=>Math.max(0,Math.ceil(((room.value?.departure||0)-(room.value?.serverMs||0)-now.value+sampledAt.value)/1000)))
-const countdown=computed(()=>[Math.floor(remaining.value/3600),Math.floor(remaining.value/60)%60,remaining.value%60].map(n=>String(n).padStart(2,'0')).join(':'))
+function updateTime(){
+  if(!sampled)return
+  now.value=sampled+Math.floor(performance.now()-received)
+  if(!id.value&&!manual.value&&!valid.value)local.value=nextSlot(now.value,zone.value)
+}
+const clock=window.setInterval(updateTime,500)
+const localMs=computed(()=>instant(local.value,zone.value))
+const valid=computed(()=>Number.isFinite(localMs.value)&&localMs.value>now.value&&localMs.value<=now.value+horizon.value)
+const remaining=computed(()=>Math.max(0,Math.ceil(((room.value?.departure||0)-now.value)/1000)))
+const countdown=computed(()=>durationClock(remaining.value*1000))
+function isUpcoming(r:Booking){return r.phase!=='CANCELLED'&&r.phase!=='ARRIVED'&&r.arrival>now.value}
+const upcoming=computed(()=>mine.value.filter(isUpcoming))
+const history=computed(()=>mine.value.filter(r=>!isUpcoming(r)))
+const stages=['노선과 집중','출발 일시','탑승 인원','친구 초대']
+const stage=computed(()=>!id.value?part.value:3)
+const actualTarget=computed(()=>target.value||selected.value?.durationMinutes||0)
+function pick(value:string){
+  manual.value=true;local.value=value
+}
+function changeZone(value:string){
+  const previous=localMs.value
+  zone.value=value
+  if(Number.isFinite(previous))local.value=wall(previous,value)
+}
+async function loadBoard(token:number){
+  const [clock,bookings]=await Promise.all([
+    api<{serverMs:number;horizonMs:number}>('/study-flights/clock').then(data=>({...data,at:performance.now()})),
+    store.me?api<Booking[]>('/study-flights'):Promise.resolve([])])
+  if(token!==epoch||id.value)return
+  horizon.value=clock.horizonMs
+  sync(clock.serverMs+Math.floor(performance.now()-clock.at))
+  mine.value=bookings
+  updateTime()
+}
+let checking=false
+async function recheck(){
+  if(document.hidden||checking||busy.value)return
+  checking=true
+  try{
+    if(id.value)await refresh()
+    else await loadBoard(epoch)
+  }catch{ /* keep the monotonic clock until the next successful sample */ }
+  finally{checking=false}
+}
+const recheckBoard=window.setInterval(()=>{if(!id.value)void recheck()},30000)
+document.addEventListener('visibilitychange',recheck)
+
 const accepting=computed(()=>room.value && ['SCHEDULED','FLYING'].includes(room.value.phase) && room.value.serverMs<=room.value.cutoff)
 const live=computed(()=>room.value && ['SCHEDULED','FLYING'].includes(room.value.phase))
 let epoch=0,timer=0
 const note=ref(''),saved=ref(''),pendingKey=()=> '0km.study.pending.'+store.me?.id
-type Request={name:string;routeId:string;routeVersion:string;capacity:number;local:string;zone:string}
+type Request={name:string;routeId:string;routeVersion:string;capacity:number;local:string;zone:string;targetMinutes?:number}
 function pending():{key:string;body:Request}|null{
   try{return JSON.parse(sessionStorage.getItem(pendingKey())||'null')}catch{return null}
 }
 function adopt(r:Party){
-  sampledAt.value=now.value=performance.now()
+  sync(r.serverMs)
   room.value=r
   if(r.mine?.journeyId && r.journeyState==='ACTIVE')void router.replace('/flight')
   else if(r.mine&&invitation.value)void router.replace(path(r.id))
@@ -51,12 +101,13 @@ async function refresh(init=false){
   try{
     if(!id.value){
       if(!init)return
-      const [list,bookings]=await Promise.all([api<FlightRoute[]>('/routes'),store.me?api<typeof mine.value>('/study-flights'):Promise.resolve([])])
+      const [list]=await Promise.all([api<FlightRoute[]>('/routes'),loadBoard(token)])
       if(token!==epoch)return
-      routes.value=list;mine.value=bookings
+      routes.value=list
       if(!selected.value)routeId.value=list[0]?.id||''
       const last=store.me&&pending()?.body
       if(last){
+        manual.value=true;target.value=last.targetMinutes||0
         name.value=last.name;routeId.value=last.routeId;capacity.value=last.capacity
         local.value=last.local;zone.value=last.zone
         note.value='이전에 저장 확인이 끝나지 않았어요. 같은 내용으로 다시 누르면 같은 예약을 확인합니다.'
@@ -66,12 +117,26 @@ async function refresh(init=false){
     const r=!init&&room.value?.mine?await change(room.value,'presence'):await api<Party>(path(id.value)+(invitation.value?'?invite='+encodeURIComponent(invitation.value):''))
     if(token!==epoch)return
     adopt(r);error.value=''
+    if(init&&r.mine&&route.query.action){
+      const action=route.query.action
+      if(r.host&&r.phase==='SCHEDULED'){
+        if(action==='edit')startEdit()
+        if(action==='cancel')confirm.value='cancel'
+      }
+      await nextTick()
+      document.querySelector(action==='invite'?'.sf-share':action==='edit'?'.sf-pass form':'.sf-pass .sf-actions:last-child')?.scrollIntoView({block:'center'})
+    }
   }catch(e){if(token===epoch)error.value=explain(e)}
   finally{
     if(token===epoch&&id.value)timer=window.setTimeout(()=>refresh(),room.value?.mine&&remaining.value<30?1200:4000)
   }
 }
-watch([id,invitation,()=>store.me?.id],()=>{room.value=undefined;error.value='';note.value='';edit.value=false;confirm.value='';void refresh(true)},{immediate:true})
+watch([id,invitation,()=>store.me?.id],(_,previous)=>{
+  saved.value='';part.value=0;manual.value=false;local.value=''
+  mine.value=[];room.value=undefined;error.value='';note.value='';edit.value=false;confirm.value=''
+  if(previous?.[2]!==store.me?.id){name.value='';capacity.value=4;target.value=0;routeId.value=''}
+  void refresh(true)
+},{immediate:true})
 // Push shortens the wait when a friend joins or gets ready. The regular refresh
 // also covers departures, sleeping phones and unavailable WebSocket networks.
 watch(()=>room.value?.mine?id.value:'',(roomId,_,cleanup)=>{
@@ -90,15 +155,17 @@ watch(()=>room.value?.mine?id.value:'',(roomId,_,cleanup)=>{
   cleanup(()=>{stopped=true;clearTimeout(retry);socket?.close()})
   connect()
 })
-onBeforeUnmount(()=>{epoch++;clearTimeout(timer);clearInterval(clock)})
+onBeforeUnmount(()=>{epoch++;clearTimeout(timer);clearInterval(clock);clearInterval(recheckBoard);document.removeEventListener('visibilitychange',recheck)})
 async function act(action:string){
   if(busy.value)return
   const token=++epoch
   clearTimeout(timer);busy.value=true;error.value='';note.value=''
   try {
+    if((action==='create'||action==='reschedule')&&!valid.value)throw Error('예약 가능한 출발 시각을 선택해 주세요.')
     const schedule={local:local.value,zone:zone.value}
     if(action==='create' && selected.value){
-      const body={...schedule,name:name.value,capacity:capacity.value,routeId:routeId.value,routeVersion:selected.value.routeVersion}
+      const body={...schedule,name:name.value||selected.value.name+'행 스터디 비행',capacity:capacity.value,
+        routeId:routeId.value,routeVersion:selected.value.routeVersion,...(target.value?{targetMinutes:target.value}:{})}
       const last=pending(),key=last&&JSON.stringify(last.body)===JSON.stringify(body)?last.key:crypto.randomUUID()
       const storageKey=pendingKey()
       sessionStorage.setItem(storageKey,JSON.stringify({body,key}))
@@ -121,47 +188,107 @@ async function act(action:string){
 }
 function startEdit(){
   if(!room.value)return
-  zone.value=room.value.zone;local.value=wall(room.value.departure,zone.value);edit.value=!edit.value
+  zone.value=room.value.zone;local.value=wall(room.value.departure,zone.value,true);edit.value=!edit.value
 }
 </script>
 <template>
-  <div class="sf-page wrap">
-    <RouterLink v-if="!guestRoom" class="sf-back" :to="id?'/study-flights':'/flight'">← {{id?'내 스터디 비행':'개인 비행'}}</RouterLink>
+  <div :class="id?'wrap':'hero-page'">
+    <FlightModes v-if="!id" together/>
+    <div class="sf-page" :class="{'sf-new':!id}">
+    <RouterLink v-if="id&&!guestRoom" class="sf-back" to="/study-flights">← 내 스터디 비행</RouterLink>
     <p v-if="error" role="alert" class="sf-error">{{error}}
       <RouterLink v-if="!store.me" :to="auth">로그인</RouterLink>
       <RouterLink v-else to="/journal">내 기록</RouterLink>
     </p>
     <p v-if="note" role="status" class="sf-note">{{note}}</p>
     <RouterLink v-if="saved" :to="path(saved)" class="sf-primary">저장한 대기실 열기 →</RouterLink>
-    <div v-if="!id" class="sf-grid">
+    <ol v-if="(!id&&store.me)||(room?.mine&&room.phase==='SCHEDULED'&&!guestRoom)" class="sf-steps" aria-label="스터디 비행 예약 단계">
+      <li v-for="(title,i) in stages" :key="title" :aria-current="i===stage?'step':undefined" :class="{past:i<stage}">
+        <span>{{i+1}}</span>{{title}}
+      </li>
+    </ol>
+    <div v-if="!id" class="sf-grid sf-planner">
       <section class="sf-sheet">
-        <p class="sf-label"><Plane :size="17"/> 0km &nbsp; / &nbsp; STUDY FLIGHT</p>
-        <h1>함께 떠나는 공부</h1>
-        <p>한 비행기를 타고 각자의 속도로 집중하세요. 출발 시각을 정하고 친구에게 탑승권을 보내세요.</p>
+        <h2>함께 떠나는 공부</h2>
         <form v-if="store.me" @submit.prevent="act('create')">
-          <label>방 이름<input required v-model.trim="name" maxlength="60" placeholder="예) 저녁 도서관 비행"></label>
-          <label>노선<select required v-model="routeId"><option v-for="r in routes" :key="r.id" :value="r.id">{{r.origin}} → {{r.name}} {{r.arrivalAirport}} · {{flightTime(r.durationMinutes)}}</option></select></label>
-          <div class="sf-pair"><label>출발 날짜와 시각<input required type="datetime-local" v-model="local"></label><label>정원<input required type="number" min="2" max="30" v-model.number="capacity"></label></div>
-          <label>출발 기준 시간대<select v-model="zone"><option v-for="z in zones" :key="z">{{z}}</option></select></label>
-          <small>정원에는 방장도 포함됩니다. 2~8명을 권장하며 최대 30명까지 함께할 수 있어요.</small>
-          <button class="sf-primary" :disabled="busy||!selected||!!saved">{{busy?'대기실을 준비하고 있어요':'비행방 만들기'}} <ArrowRight :size="17"/></button>
+          <div class="sf-group" @focusin="part=0">
+            <label>목적지
+              <select required v-model="routeId" @change="target=0">
+                <option v-for="r in routes" :key="r.id" :value="r.id">{{r.name}} · {{r.origin}} → {{r.arrivalAirport}} · {{flightTime(r.durationMinutes)}}</option>
+              </select>
+            </label>
+            <label>집중 시간
+              <select v-model="target">
+                <option :value="0">비행 내내{{selected?' · '+flightTime(selected.durationMinutes):''}}</option>
+                <option v-for="m in [15,30,45,60,90,120,180,240,300,360].filter(m=>m<(selected?.durationMinutes||0))" :key="m" :value="m">{{flightTime(m)}}</option>
+              </select>
+            </label>
+          </div>
+          <div class="sf-group" @focusin="part=1">
+            <div class="sf-date-heading"><strong>출발 일시</strong><label><select aria-label="출발 기준 시간대" :value="zone" @change="changeZone(($event.target as HTMLSelectElement).value)"><option v-for="z in zones" :key="z">{{z}}</option></select></label></div>
+            <DeparturePicker v-if="now" :now="now" :horizon="horizon" :zone="zone" :local="local" @pick="pick"/>
+            <small v-else>서버 시각을 확인하고 있어요.</small>
+          </div>
+          <div class="sf-group" @focusin="part=2">
+            <div class="sf-cap">
+              <div><label for="passengers">탑승 인원</label><small>방장 포함 2~30명</small></div>
+              <div class="sf-counter">
+                <button type="button" :disabled="capacity<=2" aria-label="한 명 줄이기" @click="capacity--">−</button>
+                <input id="passengers" required type="number" min="2" max="30" step="1" v-model.number="capacity">
+                <button type="button" :disabled="capacity>=30" aria-label="한 명 늘리기" @click="capacity++">+</button>
+              </div>
+            </div>
+            <label>방 이름<input v-model.trim="name" maxlength="60" :placeholder="(selected?.name||'오늘')+'행 스터디 비행'"></label>
+          </div>
+          <button class="sf-primary" :disabled="busy||!selected||!valid||!!saved">{{busy?'대기실을 준비하고 있어요':'비행방 만들기'}} <ArrowRight :size="17"/></button>
         </form>
-        <RouterLink v-else class="sf-primary" :to="auth">로그인하고 비행 예약하기</RouterLink>
+        <template v-else>
+          <p>출발 시간을 정하고 친구에게 탑승권을 보내세요.</p>
+          <RouterLink class="sf-primary" :to="auth">로그인하고 비행 예약하기</RouterLink>
+        </template>
       </section>
-      <section class="sf-sheet">
-        <p class="sf-label"><Users :size="17"/> MY FLIGHTS</p><h2>내 탑승권</h2>
-        <p v-if="!mine.length">참여한 비행이 여기에 표시됩니다.</p>
-        <RouterLink v-for="r in mine" :key="r.id" class="sf-booking" :to="path(r.id)">
-          <small>{{phaseText[r.phase]}} · {{r.origin}} → {{r.airport}}</small><strong>{{r.name}}</strong><small>{{dateText(r.departure,r.zone)}}</small><span>{{r.phase==='FLYING'?'비행 확인':r.phase==='SCHEDULED'?'대기실 열기':'예약 확인'}} <ChevronRight :size="16"/></span>
-        </RouterLink>
-      </section>
+      <aside class="sf-upcoming">
+        <div v-if="store.me&&selected&&valid" class="sf-summary">
+          <p class="sf-label"><Ticket :size="17"/> 탑승권 미리보기</p>
+          <div class="sf-route"><b>{{selected.origin}}</b><span></span><Plane :size="22"/><span></span><b>{{selected.arrivalAirport}}</b></div>
+          <strong>{{selected.name}}행 · {{flightTime(actualTarget)}} 집중</strong>
+          <small>{{dateText(localMs,zone)}}</small>
+          <div class="sf-perf"></div>
+          <span>비행방을 만들면 카카오톡이나 링크로 초대할 수 있어요.</span>
+        </div>
+        <section class="sf-sheet">
+          <h2>내 탑승권</h2>
+          <p v-if="!upcoming.length">참여 예정인 비행이 여기에 표시됩니다.</p>
+          <article v-for="r in upcoming" :key="r.id" class="sf-booking">
+            <small>{{r.destination}}행 · {{r.origin}} → {{r.airport}} · {{r.count}} / {{r.capacity}}명</small>
+            <strong>{{r.name}}</strong>
+            <small>{{dateText(r.departure,r.zone)}}</small>
+            <b class="sf-eta">{{r.departure>now?'출발까지 '+durationClock(r.departure-now):'비행 중'}}</b>
+            <div class="sf-actions">
+              <RouterLink class="sf-primary" :to="path(r.id)">비행방 입장 <ChevronRight :size="16"/></RouterLink>
+              <RouterLink v-if="now<r.departure+300000" :to="{path:path(r.id),query:{action:'invite'}}">초대하기</RouterLink>
+              <template v-if="r.host&&now<r.departure">
+                <RouterLink :to="{path:path(r.id),query:{action:'edit'}}">예약 변경</RouterLink>
+                <RouterLink :to="{path:path(r.id),query:{action:'cancel'}}">예약 취소</RouterLink>
+              </template>
+            </div>
+          </article>
+          <details v-if="history.length" class="sf-tools">
+            <summary>지난 비행과 취소 내역</summary>
+            <RouterLink v-for="r in history" :key="r.id" class="sf-booking" :to="path(r.id)">
+              <strong>{{r.name}}</strong><small>{{phaseText[r.phase]}} · {{dateText(r.departure,r.zone)}}</small>
+            </RouterLink>
+          </details>
+        </section>
+      </aside>
     </div>
+
     <div v-else-if="room" class="sf-grid">
       <section class="sf-sheet sf-pass">
         <p class="sf-label"><Plane :size="17"/> 0km &nbsp; / &nbsp; {{room.mine?'STUDY FLIGHT':'INVITATION'}}</p>
         <h1>{{room.name}}</h1>
         <div class="sf-route"><b>{{room.route.origin}}</b><span></span><Plane :size="22"/><span></span><b>{{room.route.arrivalAirport}}</b></div>
-        <p>{{room.route.origin==='GMP'?'서울 김포':room.route.origin==='ICN'?'인천':room.route.originAirportInfo?.name||room.route.origin}} 출발 · {{room.route.name}} 도착 · {{flightTime(room.route.durationMinutes)}}</p>
+        <p>{{room.route.origin==='GMP'?'서울 김포':room.route.origin==='ICN'?'인천':room.route.originAirportInfo?.name||room.route.origin}} 출발 · {{room.route.name}} 도착 · {{flightTime(room.route.durationMinutes)}}<span v-if="room.route.studyTargetMinutes"> · {{flightTime(room.route.studyTargetMinutes)}} 집중</span></p>
         <div class="sf-perf"></div>
         <small>예정 출발</small><strong>{{dateText(room.departure,room.zone)}}</strong>
         <p class="sf-clock"><Clock3 :size="17"/> {{phaseText[room.phase]}} <b v-if="remaining>0 && live">· 출발까지 {{countdown}}</b> <span>{{room.count}} / {{room.capacity}}명</span></p>
@@ -172,10 +299,11 @@ function startEdit(){
         <template v-if="room.host && room.phase==='SCHEDULED'">
           <div class="sf-actions"><button @click="startEdit"><CalendarDays :size="15"/>일정 변경</button><button @click="confirm='rotate'"><RefreshCw :size="15"/>초대 링크 재발급</button><button @click="confirm='cancel'">비행 취소</button></div>
           <form v-if="edit" @submit.prevent="act('reschedule')">
-            <label>새 출발 시각<input required type="datetime-local" v-model="local"></label>
-            <label>시간대<select v-model="zone"><option v-for="z in zones" :key="z">{{z}}</option></select></label>
+            <strong>새 출발 시각</strong>
+            <DeparturePicker :now="now" :horizon="horizon" :local="local" :zone="zone" @pick="pick"/>
+            <label>시간대<select :value="zone" @change="changeZone(($event.target as HTMLSelectElement).value)"><option v-for="z in zones" :key="z">{{z}}</option></select></label>
             <small>일정을 바꾸면 모두 좌석을 다시 선택하고 탑승권을 찢어야 해요. 기존 알림은 취소됩니다. 캘린더에 저장한 일정은 다시 추가해 주세요.</small>
-            <button :disabled="busy">일정 변경 확정</button>
+            <button class="sf-primary" :disabled="busy||!valid||(localMs===room.departure&&zone===room.zone)">일정 변경 확정</button>
           </form>
         </template>
         <small v-if="confirm==='rotate'">이전 초대 링크와 QR이 즉시 만료됩니다. 이미 참가한 사람과 예약은 유지됩니다.</small>
@@ -216,5 +344,6 @@ function startEdit(){
       </section>
     </div>
     <p v-else-if="!error" role="status">탑승권을 확인하고 있어요.</p>
+    </div>
   </div>
 </template>

@@ -51,7 +51,7 @@ async function run(){
    assert(r)
    await api(a,'/auth/signup',host)
    await api(g,'/auth/signup',guest)
-   const f=await api(a,'/study-flights',{name:'함께 떠나는 제주 공부 여행',routeId:r.id,routeVersion:r.routeVersion,capacity:4,local:new Date(Date.now()+86400000).toISOString().slice(0,16),zone:'UTC'})
+   const f=await api(a,'/study-flights',{name:'함께 떠나는 제주 공부 여행',routeId:r.id,routeVersion:r.routeVersion,capacity:4,local:require('./study-slot.cjs')(Date.now()+86400000),zone:'UTC'})
    room='/study-flights/'+f.id
    const info=await api(a,room)
    assert(info.inviteToken)

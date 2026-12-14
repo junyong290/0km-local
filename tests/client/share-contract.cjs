@@ -20,7 +20,7 @@ async function main(){
    await api('/auth/signup',{nickname:'하늘'+randomUUID().slice(0,6),email:randomUUID()+'@test.invalid',password:randomUUID()})
    const route=(await api('/routes')).find(r=>r.arrivalAirport==='CJU')
    const name='저녁 제주 공부 비행'
-   const f=await api('/study-flights',{name,zone:'UTC',local:new Date(Date.now()+450000).toISOString().slice(0,19),capacity:4,routeId:route.id,routeVersion:route.routeVersion})
+   const f=await api('/study-flights',{name,zone:'UTC',local:require('./study-slot.cjs')(Date.now()+180000),capacity:4,routeId:route.id,routeVersion:route.routeVersion})
    room='/study-flights/'+f.id
    const r=await api(room)
    assert(!r.shareUrl,'Only use local unconfigured -Check')
@@ -65,7 +65,7 @@ async function main(){
    await button('카카오톡으로 초대').click()
    const payload=await p.evaluate(()=>window.payload)
    assert.equal(payload.objectType,'feed')
-   assert.equal(payload.buttons[0].title,'함께 탑승하기')
+   assert.equal(payload.buttons[0].title,'비행방 보기')
    assert.equal(payload.buttons[0].link.webUrl,link)
    assert.equal(payload.buttons[0].link.mobileWebUrl,link)
    assert(payload.content.title.includes(name))

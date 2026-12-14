@@ -48,6 +48,7 @@ async function main(){
       dropped=true
       await route.abort('failed')
     })
+    await host.locator('.dt-fast button').nth(2).click()
     const create=host.getByRole('button',{name:'비행방 만들기'})
     await create.click()
     await host.locator('.sf-error').waitFor()

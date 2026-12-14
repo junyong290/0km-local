@@ -30,7 +30,7 @@ async function main(){
     pass('Google Chrome '+browser.version()+' / isolated MySQL / local TLS / mobile emulation, no Kakao delivery')
     await host('/auth/signup',A)
     const routes=await host('/routes'),r=routes.find(x=>x.origin==='GMP'&&x.arrivalAirport==='CJU')||routes[0]
-    const schedule=ms=>({zone:'Asia/Seoul',local:new Date(Date.now()+9*3600000+ms).toISOString().slice(0,19)})
+    const schedule=ms=>({zone:'Asia/Seoul',local:require('./study-slot.cjs')(Date.now()+9*3600000+ms)})
     const created=await host('/study-flights',{name:'제주로 떠나는 저녁 공부',routeId:r.id,routeVersion:r.routeVersion,capacity:4,...schedule(1800000)})
     const room='/study-flights/'+created.id,f=await host(room),link=origin+'/api/v1/study-invites/'+f.inviteToken
     for(const url of ['/','/.env','/api/v1/admin','/api/v1/me','/@vite/client','/ws','/api/v1/auth/csrf'])
@@ -171,7 +171,7 @@ async function main(){
     // an individual study record when a ready passenger is actually online.
     const lobby=await a.newPage()
     await lobby.goto(local+'/#'+room)
-    await Promise.all([p,lobby].map(page=>page.waitForURL(u=>u.hash.startsWith('#/flight'),{timeout:150000,waitUntil:'commit'})))
+    await Promise.all([p,lobby].map(page=>page.waitForURL(u=>u.hash.startsWith('#/flight'),{timeout:520000,waitUntil:'commit'})))
     await p.locator('.air-player').waitFor({timeout:150000})
     const h=await host(room),g=await guest(room)
     assert.equal(h.phase,'FLYING');assert.equal(g.phase,'FLYING')

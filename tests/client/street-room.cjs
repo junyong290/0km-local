@@ -101,7 +101,7 @@ async function flightTest(b){
  const a=await account(b,'croc','바람')
  const route=(await api(a,'/routes')).find(x=>x.arrivalAirport==='CJU')
  const create=page=>api(page,'/study-flights',{name:'한낮의 산책',zone:'UTC',
-   local:new Date(Date.now()+900000).toISOString().slice(0,19),capacity:2,routeId:route.id,routeVersion:route.routeVersion})
+   local:require('./study-slot.cjs')(Date.now()+900000),capacity:2,routeId:route.id,routeVersion:route.routeVersion})
  const flight=await create(a), room='/study-flights/'+flight.id
  const info=await api(a,room)
  await api(p,room+'/accept',{revision:1,invite:info.inviteToken})

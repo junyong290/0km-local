@@ -15,7 +15,7 @@ async function main(){
    for(const name of ['','explore','community','journal','study-flights','mypage','avatar-studio']){
      await p.goto(base+'/#/'+name)
      const heading=({'':'몸은 여기','community':'커뮤니티','journal':'내 기록','study-flights':'함께 떠나는 공부','mypage':'마이페이지','avatar-studio':'아바타 스튜디오'})[name]
-     if(heading)await p.locator('h1:visible').filter({hasText:heading}).first().waitFor()
+     if(heading)await p.locator(name==='study-flights'?'h2:visible':'h1:visible').filter({hasText:heading}).first().waitFor()
      else await p.getByRole('heading',{name:'공간 아틀라스'}).waitFor()
      await p.waitForTimeout(name==='avatar-studio'?2800:name?1050:2100)
      const state=await p.evaluate(()=>({

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import AtlasCover from '../AtlasCover.vue'
+import FlightModes from '../FlightModes.vue'
+import {Plane} from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { filterRoutes, flightTime, recommendRoutes, type FlightRoute, type RouteFilters } from './destinations'
 const props = defineProps<{routes: FlightRoute[]; loading: boolean}>()
@@ -33,9 +34,9 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
 </script>
 <template>
   <section class="destination-picker" aria-labelledby="departure-board">
-    <AtlasCover view="flight"><button class="btn destination-sample" @pointerenter="primeOnHover" @focus="emit('prime')" @click="emit('preview')">항공기 미리보기</button><RouterLink class="btn together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
+    <FlightModes/>
     <slot name="notice" />
-    <div class="flight-intent"><h2>얼마나 집중할까요?</h2><span v-if="valid">목표 {{ flightTime(desired) }} · 가까운 비행시간순</span></div>
+    <div class="flight-intent"><button class="flight-preview" @pointerenter="primeOnHover" @focus="emit('prime')" @click="emit('preview')"><Plane :size="16"/>항공기 미리보기</button><h2>얼마나 집중할까요?</h2><span v-if="valid">목표 {{ flightTime(desired) }} · 가까운 비행시간순</span></div>
     <div class="presets" role="group" aria-label="공부 목표 시간">
       <button v-for="m in [30,60,90,120,180,240]" :key="m" type="button" :aria-pressed="m===240 ? goal>=240 : goal===m" @click="preset(m)">{{ flightTime(m) }}{{ m===240?' 이상':'' }}</button>
       <button type="button" @click="goalInput?.focus()">직접 입력</button>
@@ -78,6 +79,11 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
   </section>
 </template>
 <style scoped>
+.flight-preview{order:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:24px;background:var(--paper-glass);border:var(--paper-edge);padding:8px 15px;color:var(--ink);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.flight-preview:hover{border-color:var(--copper)}
+.flight-intent span{margin-inline-start:auto}
+@media(max-width:660px){.flight-intent span{order:3;margin:0;width:100%}.flight-preview{margin-inline-start:auto;font-size:12px;padding-inline:10px}}
+
 .destination-picker{margin:auto;width:min(100%,68rem);padding:clamp(1rem,3vw,2.7rem);color:var(--graphite)}
 header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1.55rem}
 header small{width:100%;color:var(--copper);letter-spacing:.15em;font-weight:650}
