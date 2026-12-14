@@ -1,0 +1,44 @@
+/* One clock for the flight fade, including the live-CSS fallback. */
+:root {
+  --theme-duration:280ms;
+  --theme-easing:ease;
+  --theme-step:var(--theme-duration) var(--theme-easing);
+  --theme-colors:color var(--theme-step),background-color var(--theme-step),border-color var(--theme-step);
+}
+
+/* A single opaque new palette under the fading old one avoids a white flash
+   and keeps glyphs, gradients, shadows and translucent panels in lockstep.
+   The particle switch stays live above both layers. */
+:root[data-theme-changing=fade] .topbar .theme-switch {view-transition-name:atlas-switch}
+:root[data-theme-changing=fade]::view-transition {pointer-events:none}
+:root[data-theme-changing=fade]::view-transition-group(*),
+:root[data-theme-changing=fade]::view-transition-new(*) {
+  animation:none;
+  mix-blend-mode:normal;
+}
+:root[data-theme-changing=fade]::view-transition-old(atlas-switch) {display:none}
+:root[data-theme-changing=fade]::view-transition-old(root) {
+  animation:atlas-palette var(--theme-step) both;
+  mix-blend-mode:normal;
+  z-index:1;
+}
+@keyframes atlas-palette {from {opacity:1} to {opacity:0}}
+
+/* Don't run hover colour tweens underneath a fade. Keep transforms, scroll
+   motion, the particle switch and the cinematic intro on their own clocks. */
+:root[data-theme-changing=fade],:root[data-still] {--theme-paint:color 0s}
+:root[data-theme-changing=css] {
+  --theme-paint:var(--theme-colors),box-shadow var(--theme-step),text-shadow var(--theme-step),
+    outline-color var(--theme-step),fill var(--theme-step),stroke var(--theme-step);
+}
+@layer palette {
+  :root[data-theme-changing=css],
+  :root[data-theme-changing=css] :not(.theme-switch,.theme-switch *,img,video,canvas,iframe,picture,option,svg *) {
+    transition:var(--theme-paint);
+  }
+}
+:root[data-still] {--theme-duration:0ms}
+@media (prefers-reduced-motion:reduce) {
+  :root {--theme-duration:0ms}
+  :root[data-theme-changing]::view-transition-old(root) {animation:none}
+}

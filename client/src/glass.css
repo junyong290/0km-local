@@ -45,7 +45,7 @@ html body .boarding-viewport .boarding-status{top:22%;bottom:auto;height:auto;wi
 .sky-choice{padding:6px 10px}
 :is(.hud,.air-tools,.boarding-dock,.seat-look-tools,.boarding-bar,.air-settings) :is(button,select,summary):focus-visible{outline:3px solid #ffcd80;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){
- html :is(.hud,.air-tools,.boarding-dock,.seat-look-tools) button{transition:background-color .14s,scale .14s,border-color .14s}
+ html :is(.hud,.air-tools,.boarding-dock,.seat-look-tools) button{transition:scale .14s,var(--theme-paint,background-color .14s,border-color .14s)}
  html :is(.hud,.air-tools,.boarding-dock,.seat-look-tools) button:active{scale:.97}
  html :is(.room-panel,.air-settings,.boarding-popover,.personal[open]>div,.air-mix-panel){animation:hud-in .16s ease-out}
 }

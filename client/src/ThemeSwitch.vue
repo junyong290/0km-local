@@ -42,7 +42,7 @@ onBeforeUnmount(()=>cancelAnimationFrame(raf))
 </script>
 <template>
   <button type="button" class="theme-switch" role="switch" aria-label="다크 모드" :aria-checked="night"
-    :title="night?'라이트 모드로 전환':'다크 모드로 전환'" @click="flip($event.currentTarget as HTMLElement)">
+    :title="night?'라이트 모드로 전환':'다크 모드로 전환'" @click="flip()">
     <span aria-hidden="true"><i><canvas ref="disc" width="72" height="72"/></i></span>
   </button>
 </template>

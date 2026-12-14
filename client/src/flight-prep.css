@@ -12,7 +12,7 @@
 .class-strip button {
   min-height:44px;min-width:95px;border:0;border-radius:24px;padding:0 16px;
   color:white;background:transparent;font-weight:600;font-size:14px;white-space:nowrap;
-  transition:background-color .18s,color .18s
+  transition:var(--theme-paint,background-color .18s,color .18s)
 }
 .class-strip small {margin-left:4px;font-size:11px}
 .class-strip button:hover{background:#ffffff24}
@@ -205,9 +205,7 @@
   font-size: 13px;
   font-weight: 650;
   cursor: pointer;
-  transition:
-    background 0.16s ease,
-    color 0.16s ease;
+  transition: var(--theme-paint,background 0.16s ease,color 0.16s ease);
 }
 .stage-primary {
   background: #f2bd82;

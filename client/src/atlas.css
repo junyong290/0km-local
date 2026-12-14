@@ -21,7 +21,7 @@
 .topbar {
   position: fixed;
   inset: 0 0 auto;
-  transition: background-color .28s, color .28s, border-color .28s;
+  transition: var(--theme-paint,var(--theme-colors));
   color: var(--ink);
 }
 .topbar .topinner {

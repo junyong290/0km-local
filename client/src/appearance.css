@@ -71,10 +71,6 @@ html .look-settings fieldset {max-height:min(62dvh,370px);overflow:auto;backgrou
 html:not([data-still]) .theme-switch i {transition:transform .46s .04s cubic-bezier(.6,0,.15,1),box-shadow .42s,background-color .42s}
 html:not([data-still]) .theme-switch>span {transition:scale .16s,box-shadow .45s}
 .theme-switch:active>span {scale:.94}
-.sky-change::view-transition-old(root),.sky-change::view-transition-new(root) {animation:none;mix-blend-mode:normal}
-.sky-change::view-transition-new(root){animation:sky-fan .64s cubic-bezier(.45,.04,.19,1) both}
-@keyframes sky-fan {from{clip-path:circle(42px at var(--sun-x) var(--sun-y))}to{clip-path:circle(145vmax at var(--sun-x) var(--sun-y))}}
-html.soft-theme :is(body,.topbar,.surface,.sf-sheet,.form-card,.wrap,.atlas-landing,.footer,button,a,input,select):not(.theme-switch){transition:color .28s,background-color .28s,border-color .28s}
 
 /* Reading and action hierarchy. */
 html body .flight-intent {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 14px}
@@ -122,7 +118,7 @@ html body .space-card .card-body {padding:20px}
   html body .mainnav a:hover {color:var(--copper)}
   .chapter-action:hover svg,.landing-links a:hover svg:last-child {transform:translateX(3px)}
 }
-html:not([data-still]) :is(.chapter-action svg,.landing-links svg,.space-card,.destination-board li,.closet .item,.btn,.post-row) {transition:translate .2s,transform .2s,background-color .18s,border-color .18s}
+html:not([data-still]) :is(.chapter-action svg,.landing-links svg,.space-card,.destination-board li,.closet .item,.btn,.post-row) {transition:translate .2s,transform .2s,var(--theme-paint,background-color .18s,border-color .18s)}
 html:not([data-still]) :is(.btn,.chapter-action,.landing-links a,.stage-primary):active {scale:.98}
 html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio,.hero-page)) {animation:arrive .22s ease-out}
 @keyframes arrive {from {opacity:.62}}

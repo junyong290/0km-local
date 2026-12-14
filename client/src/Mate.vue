@@ -32,7 +32,8 @@ function syncTheme(){
   const doc=demoFrame.value?.contentDocument
   if (doc) doc.documentElement.dataset.theme=night.value?'dark':'light'
 }
-watch(night,syncTheme)
+// Include the demo's new palette in the same frame without reloading srcdoc.
+watch(night,syncTheme,{flush:'sync'})
 function fitDemo(){
   syncTheme()
   demoObserver?.disconnect()

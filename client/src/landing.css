@@ -43,7 +43,7 @@
 .atlas-landing .landing-links a,.chapter-action {
   min-height:48px;justify-content:center;
   padding:0 21px;border-radius:30px;font-weight:620;font-size:15px;white-space:nowrap;
-  transition:background-color .2s,color .2s;
+  transition:var(--theme-paint,background-color .2s,color .2s);
 }
 .landing-primary {color:var(--ink);background:var(--ivory)}
 .landing-secondary {color:var(--cloud);background:#241d1866;border:1px solid #fff4dc88}

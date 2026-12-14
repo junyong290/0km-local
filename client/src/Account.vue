@@ -260,7 +260,7 @@ async function submit() {
 .sky-title strong{display:block;margin-top:24px;font-size:clamp(38px,4.6vw,72px);letter-spacing:-.055em;line-height:1.21}
 .access .form-card{display:grid;gap:15px;width:100%;grid-column:2;align-self:center;box-sizing:border-box;padding:clamp(23px,3vw,40px);color:#232329;background:rgba(243,240,234,.91)!important;border:1px solid #ffffffbd;border-radius:26px;box-shadow:inset 0 1px 0 #fff,0 18px 64px #1d13243d;backdrop-filter:blur(22px) saturate(1.12)}
 .access .form-card h1{font-size:clamp(29px,4vw,40px);margin:0 0 5px}
-.access .form-card input:not([type=checkbox]){background:#ffffffbd;color:#232329;width:100%;min-height:46px;font-size:16px;transition:box-shadow .18s}
+.access .form-card input:not([type=checkbox]){background:#ffffffbd;color:#232329;width:100%;min-height:46px;font-size:16px;transition:var(--theme-paint,box-shadow .18s)}
 .access input:focus-visible,.access button:focus-visible{outline:2px solid #232329;outline-offset:2px;box-shadow:0 0 0 5px #ffb08a}
 .access .form-card .btn.dark{background:#232329!important;color:#fff!important;min-height:48px;border-radius:12px}
 .access .form-card small,.access .form-card p{margin:0;color:#45404a}

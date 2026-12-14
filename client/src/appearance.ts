@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { quiet } from './motion'
 
 const root = document.documentElement
@@ -7,12 +7,58 @@ export const night = ref(root.dataset.theme === 'dark')
 let manual = false
 try { manual = /^(dark|light)$/.test(localStorage.getItem('atlas.theme') || '') } catch {}
 
-function apply(value: boolean) {
-  night.value = value
-  root.dataset.theme = root.style.colorScheme = value ? 'dark' : 'light'
-  root.style.backgroundColor = value ? '#141419' : '#F3F0EA'
+// Intent can change before Chrome invokes the paint callback. Never drop a
+// click or let a superseded callback overwrite a newer preference.
+let desired = night.value
+let revision = 0
+let active: ViewTransition | undefined
+let cleanup = 0
+
+function paint() {
+  night.value = desired
+  root.dataset.theme = root.style.colorScheme = desired ? 'dark' : 'light'
+  root.style.backgroundColor = desired ? '#141419' : '#F3F0EA'
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.style.backgroundColor)
 }
+
+function apply(value: boolean) {
+  if (value === desired && !quiet.value) return
+  desired = value
+  const id = ++revision
+  active?.skipTransition()
+  active = undefined
+  clearTimeout(cleanup)
+  const finish = () => {
+    if (id !== revision) return
+    active = undefined
+    delete root.dataset.themeChanging
+  }
+  if (quiet.value || document.hidden || value === night.value) {
+    finish()
+    paint()
+    return
+  }
+
+  // The two rendered palettes blend as a single layer. No navigation, new
+  // component keys, media seeks or changes to canvas backing stores.
+  const update = () => { if (id === revision) paint() }
+  if (document.startViewTransition) {
+    root.dataset.themeChanging = 'fade'
+    try {
+      active = document.startViewTransition(update)
+      // Chrome can skip a capture when the tab is hidden during the switch.
+      active.ready.catch(() => {})
+      active.finished.then(finish, () => { update(); finish() })
+      return
+    } catch { /* use live CSS interpolation if capture is unavailable */ }
+  }
+  root.dataset.themeChanging = 'css'
+  const ms = parseFloat(getComputedStyle(root).getPropertyValue('--theme-duration'))
+  paint()
+  cleanup = window.setTimeout(finish, ms + 100)
+}
+
+watch(quiet, reduced => { if (reduced) apply(desired) })
 media.addEventListener('change', () => { if (!manual) apply(media.matches) })
 window.addEventListener('storage', e => {
   if (e.key !== 'atlas.theme' && e.key !== null) return
@@ -20,36 +66,8 @@ window.addEventListener('storage', e => {
   apply(manual ? e.newValue === 'dark' : media.matches)
 })
 
-let running = false
-export async function flip(button: HTMLElement) {
-  if (running) return
-  const next = !night.value
-  const change = () => {
-    manual = true
-    apply(next)
-    try { localStorage.setItem('atlas.theme', next ? 'dark' : 'light') } catch {}
-  }
-  if (quiet.value) return change()
-  // Don't snapshot the active player's WebGL, iframe or native fullscreen surface.
-  if (!document.startViewTransition || document.fullscreenElement ||
-      document.querySelector('#content canvas, #content iframe, .journey-studio, .is-flying')) {
-    root.classList.add('soft-theme')
-    change()
-    setTimeout(() => root.classList.remove('soft-theme'), 360)
-    return
-  }
-  running = true
-  const rect = button.getBoundingClientRect()
-  root.style.setProperty('--sun-x', rect.left + rect.width/2 + 'px')
-  root.style.setProperty('--sun-y', rect.top + rect.height/2 + 'px')
-  root.classList.add('sky-change')
-  try {
-    const transition = document.startViewTransition(change)
-    await transition.finished
-  } catch {
-    if (night.value !== next) change()
-  } finally {
-    root.classList.remove('sky-change')
-    running = false
-  }
+export function flip() {
+  manual = true
+  apply(!desired)
+  try { localStorage.setItem('atlas.theme', desired ? 'dark' : 'light') } catch {}
 }
