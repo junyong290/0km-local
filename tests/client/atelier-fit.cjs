@@ -51,7 +51,8 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
      const blocked=doc.exclusions[kind][k]?.includes(v)
      if(blocked){rows.push([k,v,'restricted']);continue}
      wear.apply({...o,[k]:v})
-     const mesh=parts.get(kind==='sheep'&&v==='shorts'?'fleece':v);if(!mesh?.visible)throw Error(kind+' missing '+k+' '+v)
+     if(!await wear.ready)throw Error('fit '+kind+' '+v)
+     const mesh=parts.get(kind==='sheep'&&v==='shorts'?'fleece':v)??gltf.scene.getObjectByName(kind+'_'+v);if(!mesh?.visible)throw Error(kind+' missing '+k+' '+v)
      for(const [n,t,a] of [['Idle',.5,0],['Walk',.24,1.35],['Turn',.44,3.14],['SitDown',.73,-1.29],['Study',.55,.23]]){
        motion(n,t);snap('',a)
        if(!mesh.visible||!mesh.matrixWorld.elements.every(Number.isFinite))throw Error(kind+' '+v+' '+n)
@@ -59,12 +60,6 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
      rows.push([k,v,5])
      const hero=kind==='giraffe'&&['eyes','hat','neck'].includes(k)||kind==='snow'&&['hat','eyes'].includes(k)||kind==='siam'&&['eyes','hat'].includes(k)||kind==='gecko'&&['bag','bottom'].includes(k)||kind==='beagle'&&['audio','hat'].includes(k)||kind==='hamster'&&['top','foot'].includes(k)
      if(hero){motion('Idle',.32);snap(v,k==='bag'?2.8:.16,k==='eyes'?1.94:1,k==='eyes'?(kind==='giraffe'?1.65:1.44):1)}
-     if(kind==='boy'||kind==='hamster'&&v==='puff'||kind==='croc'&&['racer','wideCargo','court'].includes(v)||kind==='leopard'&&['washed','wideDenim'].includes(v)){
-       motion('Idle',.32);r.setClearColor(0,0)
-       const head=['eyes','audio','hat'].includes(k),y=head?1.48:k==='foot'?.211:k==='bottom'?.46:.848
-       snap('thumb-'+v,k==='bag'?2.7:.25,head?1.77:k==='foot'?3.5:2.47,y)
-       r.setClearColor(0xeadfd3,1)
-     }
    }
    wear.apply({...o,...doc.sets.STUDY});motion('Walk',.24);snap('walk',.52)
    motion('Study',.5);snap('sit',-1.2)
@@ -73,7 +68,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
  },{kind,doc:catalog})
  for(const [k,v] of Object.entries(result.images)){
     const bytes=Buffer.from(v,'base64')
-    if(k==='card'||k.startsWith('thumb-'))fs.writeFileSync(dir+'/'+(k==='card'?kind:k)+'.webp',bytes)
+    if(k==='card')fs.writeFileSync(dir+'/'+kind+'.webp',bytes)
     else fs.writeFileSync(out+'/'+kind+'-'+k+'.webp',bytes)
  }
  delete result.images

@@ -40,3 +40,33 @@ node tests/client/street-room.cjs flight
 ```
 
 제품 사진은 Blender에서 제작한 메시를 동일 웹 렌더러에서 분리 촬영한다. all은 각 코디의 대기, 걷기, 회전, 앉기, 공부, 일어서기에서 표본 정점 좌표를 검사하고 대표 코디를 렌더링한다. 모든 프레임의 관통 유무를 판정하는 검사가 아니다. 새 라이브러리는 기존 개인 저장 절차에 따라 경로, 외부 자료, 텍스트, 비밀값을 검토한 후에만 허용 해시를 변경한다.
+
+## 카이와 레오의 공용 의상
+
+빈티지 트랙 재킷과 워시드 후디, 와이드 카고와 데님, 코트 스니커즈는 11종 모두 착용한다. 카이와 레오는 원래 모델의 의상을 쓴다. 나머지는 `figure-sheet.json`의 기준점과 `figure.py`의 몸통·팔다리 치수에 따라 `street_kit.py`에서 공용 패턴을 재단한다. 옷깃과 꼬리 여유를 조절한 뒤 착용할 때만 해당 체형의 GLB를 읽어 원래 뼈대에 연결한다. 기존 아이템 ID와 해금 규칙은 유지한다.
+
+상품 카드는 `productPhoto.ts`에서 Blender 의상과 액세서리 메시만 분리해 투명 WebP로 촬영한다. 선택한 아이템의 색상이 바뀌면 미리보기의 렌더러에서 해당 슬롯만 다시 촬영한다. 새 의상은 몸이나 피부와 다른 그룹에 넣고, 별도 소매가 있으면 촬영 대상에 추가한다.
+
+아래 명령은 프로젝트 루트에서 실행한다. 테스트는 개인 DB와 분리된 검증 서버와 임시 계정을 사용한다.
+
+```powershell
+foreach ($kind in 'girl','sheep','hamster','giraffe','beagle','gecko','siam','boy','snow') {
+  blender -b -t 2 --factory-startup --python-exit-code 1 -P assets/tools/figure.py -- $kind --street-kit
+  if ($LASTEXITCODE) { throw $kind }
+}
+node assets/tools/atelier-index.cjs
+./Start-Studio.ps1 -Check -ServeOnly -NoBrowser
+node tests/client/product-photos.cjs
+node tests/client/fashion-fit.cjs cards leopard
+node assets/tools/atelier-index.cjs --check
+node tests/client/street-fit.cjs
+node tests/client/street-closet.cjs
+$env:FASHION=$null
+$env:SHARED_KIT='1'
+node tests/client/street-room.cjs cafe
+node tests/client/street-room.cjs flight
+$env:SHARED_KIT=$null
+./Stop-Studio.ps1 -Check
+```
+
+`street-fit.cjs`는 두 착장의 정면, 측면, 뒷면, 걷기 및 착석 표본을 남긴다. `street-closet.cjs`는 22회 저장과 기존 보유 내역 및 포인트, 염색과 프리셋, 상품 사진 로딩과 화면 폭을 확인한다.

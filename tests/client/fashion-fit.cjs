@@ -37,27 +37,31 @@ fs.mkdirSync(out,{recursive:true})
      mix.update(t*a.getClip().duration);wear.move(t,name==='Walk'?1:0,name==='Study'?1:0)
      gltf.scene.updateMatrixWorld(true)
    }
+   const {productPhoto}=await import('/src/productPhoto.ts')
    async function snap(name,angle,targets){
-     const card=!!targets, group=[]
-     gltf.scene.traverse(n=>{if(n.isMesh&&n.visible&&(card&&!targets.includes(n.parent.name)||n.material.name.startsWith('Skin_')&&card)){group.push(n);n.visible=false}})
+     if(targets){
+       const slots=targets.map(id=>pieces[id].slot)
+       const image=productPhoto(r,gltf.scene,Object.fromEntries(targets.map(id=>[pieces[id].slot,id])),slots)
+       await window.storeImage(name,image.split(',')[1],true)
+       return
+     }
      const target=new T.Vector3(0,height*.5,0)
      let span=height*1.105
-     if(card||name.endsWith('-Study')){
+     if(name.endsWith('-Study')){
        const box=new T.Box3(),p=new T.Vector3()
        gltf.scene.traverseVisible(m=>{if(m.isSkinnedMesh){
          for(let i=0;i<m.geometry.attributes.position.count;i+=3)box.expandByPoint(m.getVertexPosition(i,p))
        }})
        const v=box.getSize(new T.Vector3())
        if(!v.x)throw Error(name+' empty')
-       span=card?Math.max(v.x+.09*v.z,v.y+.18*v.z)*1.115:Math.max(span,v.y*1.2,v.z*1.15)
+       span=Math.max(span,v.y*1.2,v.z*1.15)
        box.getCenter(target)
      }
-     r.setClearColor(0xeee4d9,card?0:1)
-     cam.position.set(Math.sin(angle)*5,card?.94:kind==='croc'?1.36:.42,-Math.cos(angle)*5).add(target)
+     r.setClearColor(0xeee4d9,1)
+     cam.position.set(Math.sin(angle)*5,kind==='croc'?1.36:.42,-Math.cos(angle)*5).add(target)
      cam.lookAt(target);cam.zoom=2/span;cam.updateProjectionMatrix()
      r.render(scene,cam)
-     for(const n of group)n.visible=true
-     await window.storeImage(name,r.domElement.toDataURL('image/webp',.94).split(',')[1],card)
+     await window.storeImage(name,r.domElement.toDataURL('image/webp',.94).split(',')[1],false)
    }
    async function fps(key){
      for(let i=0;i<12;i++){await new Promise(requestAnimationFrame);r.render(scene,cam)}

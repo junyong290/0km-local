@@ -2,10 +2,11 @@
 import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import * as T from 'three'
 import {GLTFLoader,type GLTF} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {productPhoto} from './productPhoto'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {dresser,avatarAsset,crewKind,type Outfit} from './wardrobe'
 import {Minus,Plus} from 'lucide-vue-next'
-const props=defineProps<{outfit:Outfit;motion:string}>()
+const props=defineProps<{outfit:Outfit;motion:string;photoSlots?:string[]}>()
 const host=ref<HTMLDivElement>(),loading=ref(true),error=ref(false),side=ref('정면')
 let controls:OrbitControls,renderer:T.WebGLRenderer,resize:ResizeObserver,active=true,version=0
 let asset:GLTF|undefined,mixer:T.AnimationMixer|undefined,dress:ReturnType<typeof dresser>|undefined,action:T.AnimationAction|undefined
@@ -13,7 +14,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.03,24),clock=new T.C
 import {lightFigure,shadowFigure} from './figureLight'
 let height=1.88,key:T.DirectionalLight|undefined
 const loader=new GLTFLoader()
-const emit=defineEmits<{ready:[id:string]}>()
+const emit=defineEmits<{ready:[id:string];photo:[slot:string,url:string]}>()
 function release(root:T.Object3D){
  root.traverse(n=>{if(n instanceof T.Mesh){n.geometry.dispose();for(const m of [n.material].flat())m.dispose()}
  if(n instanceof T.SkinnedMesh)n.skeleton.dispose()})
@@ -80,6 +81,26 @@ async function updateLook(){
  if(ok)emit('ready',props.outfit.kind)
 }
 watch(()=>props.outfit,updateLook,{deep:true})
+// Reuse the preview context, never the user's pose or camera. Keep only the
+// currently equipped colorways, and coalesce rapid swatch changes.
+const printed=new Map<string,string>()
+watch([loading,fitting,error,()=>props.photoSlots,()=>props.outfit],(_,__,cleanup)=>{
+  if(loading.value||fitting.value||error.value||!props.photoSlots?.length)return
+  const timer=window.setTimeout(()=>{
+    if(!asset||!active||loading.value||fitting.value)return
+    for(const slot of props.photoSlots??[]){
+      const o=props.outfit,channel=({top:'color',bottom:'pants',foot:'shoes'} as Outfit)[slot]
+      const key=[o.kind,o[slot],o[channel],slot==='bottom'?o.top:''].join(':')
+      if(printed.get(slot)===key)continue
+      try{
+        const data=productPhoto(renderer,asset.scene,o,[slot],224)
+        printed.set(slot,key)
+        emit('photo',slot,data)
+      }catch(e){console.warn('Item photo unavailable',e)}
+    }
+  },115)
+  cleanup(()=>clearTimeout(timer))
+},{deep:true,flush:'post'})
 onMounted(()=>{
  try{
   renderer=new T.WebGLRenderer({alpha:true,antialias:true})

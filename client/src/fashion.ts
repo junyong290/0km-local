@@ -179,7 +179,7 @@ export function tailor(root:T.Object3D){
   let pending=Promise.resolve(true)
   return {
     get ready(){return pending},
-    update(look:Outfit,skin:string,commit:()=>void){
+    update(look:Outfit,skin:string,commit:()=>void, supplement?:Promise<void>){
       const token=++revision
       const wanted=Object.keys(channels).map(s=>pieces[look[s]]).filter(Boolean)
       const coat=!!pieces[look.top]?.features.includes('trench')
@@ -190,12 +190,13 @@ export function tailor(root:T.Object3D){
         commit()
         return true
       }
-      if(!missing.length){pending=Promise.resolve(apply());return}
-      pending=Promise.all(missing.map(async p=>{
+      if(!missing.length&&!supplement){pending=Promise.resolve(apply());return}
+      const fitting=Promise.all(missing.map(async p=>{
         const normal=['denim','knit','cord','fleece','leather','wool','mesh','nylon'].includes(p.fabric)?p.fabric:
           ['quilt','metal','rain'].includes(p.fabric)?'nylon':'wool'
         return Promise.all([p,pattern(assetKey(p)),texture(normal)] as const)
-      })).then(entries=>{
+      }))
+      pending=Promise.all([fitting,supplement]).then(([entries])=>{
         if(token!==revision||!anchor)return false
         const target=anchor
         for(const [item,meshes,map] of entries){

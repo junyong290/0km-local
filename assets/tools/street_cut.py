@@ -161,6 +161,9 @@ def drape(t,a,x,y,z):
     f=sin(pi*t)
     ripple=.011*cos(t*25+2.1*cos(a)+.7*sin(3*a))*exp(-((t-.77)/.167)**2)
     puff=f*(.041+.05*t+ripple*1.51)
+    if not g.street:
+        puff*=min(1,g.sleeveR/.114,(g.N-g.C)/.419)
+        if g.pet:z-=.027*f
     return x+puff*(.52+.48*cos(a)),y+f*(.021*cos(a)-.006)+.22*ripple*f,z+sin(a)*puff*.89
 
 
@@ -401,13 +404,13 @@ def markings():
                 me.uv_layers.active.data[i].uv=xy
 
 
-def fabric():
+def fabric(*, garments_only=False):
     tones={'Top':'493e38' if reptile else '373438','Pants':'66432c' if reptile else '536379',
            'Iris':'d28a20' if reptile else '92843f','Skin':'887c42' if reptile else 'f6ac49','Shoes':'352d29'}
     for name,rgb in tones.items():
         bs=next(n for n in g.mats[name].node_tree.nodes if n.type=='BSDF_PRINCIPLED')
         bs.inputs['Base Color'].default_value=(*g.linear(rgb),1)
-    if not reptile:markings()
+    if not reptile and not garments_only:markings()
     y,x=np.mgrid[0:128,0:128];grain=np.random.default_rng(7).normal(0,.065,(128,128))
     weave=np.cos((x*3+y)*pi/4)*.076+grain
     normal=texture('Brushed twill',np.stack([.5+weave,.5+weave.T,.99-weave**2],axis=-1),True)

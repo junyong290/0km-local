@@ -1,5 +1,6 @@
 import {tailor,pieces,channels} from './fashion'
 import * as T from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 export type Outfit = Record<string, string>;
 export type Catalog = {
   slots: Record<string, Record<string, string>>;
@@ -36,6 +37,7 @@ export function signature(id:string):Outfit {
   return {kind,color,pants,shoes,top,bottom,foot,iris,skin:'auto',hair:kind==='girl'?'bob':'crop',hairColor:'854326',face:'normal',pin:'none',hat:'none',audio:'none',eyes:'none',neck:'none',bag:'none',study:'Study'}
 }
 export const currentLook=(o:Outfit):Outfit=>({...signature(o.kind),...o,kind:crewKind(o.kind)})
+export const streetColors:Outfit={racer:'493e38',washed:'373438',wideCargo:'66432c',wideDenim:'536379',court:'352d29'}
 export function selectPart(o:Outfit,k:string,v:string){
   if(k==='kind')Object.assign(o,signature(v))
   else {
@@ -45,7 +47,8 @@ export function selectPart(o:Outfit,k:string,v:string){
     }
     if(channels[k]){
       const tint=channels[k]
-      if(pieces[v])o[tint]='original'
+      if(streetColors[v])o[tint]=streetColors[v]
+      else if(pieces[v])o[tint]='original'
       else if(o[tint]==='original')o[tint]=signature(o.kind)[tint]
     }
     o[k]=v
@@ -56,12 +59,15 @@ export function selectPart(o:Outfit,k:string,v:string){
 export function dresser(root:T.Object3D){
   const tailorRig=tailor(root)
   const parts=new Map<string,T.Object3D>(),mats=new Map<string,T.MeshStandardMaterial>()
-  root.traverse(n=>{
+  let anchor:T.SkinnedMesh|undefined
+  function prepare(n:T.Object3D,extra=false){
+    if(!anchor&&n instanceof T.SkinnedMesh)anchor=n
     if(n.userData.part)parts.set(n.userData.part,n)
     if(!(n instanceof T.Mesh))return
     const old=n.material as T.MeshStandardMaterial
     const key=old.name.replace(/^(Atlas|Crew|Fit)/,'').replace(/_\d+$/,'')
-    if(!mats.has(key)){
+    const id=extra?'street-'+key:key
+    if(!mats.has(id)){
       const m=old.clone()
       m.vertexColors=key==='Detail'||!!old.normalMap
       m.roughness=key==='Lens'?.19:key==='Pants'?.77:key==='Iris'?.26:key==='Hair'?.47:.58
@@ -82,10 +88,47 @@ export function dresser(root:T.Object3D){
             diffuseColor.rgb *= 1.0+grainScale*mix(stitch*.053+pore*.03,pore*.081,hide);`)
         }
       }
-      mats.set(key,m)
+      mats.set(id,m)
     }
-    n.material=mats.get(key)!
-  })
+    n.material=mats.get(id)!
+  }
+  root.traverse(n=>prepare(n))
+  // Native Kai and Leo keep every original mesh. The other rigs load a
+  // clothing-only library once, on demand, in their own rest coordinates.
+  const native=parts.has('racer')
+  let fitting:Promise<void>|undefined,dead=false
+  let kit:T.Object3D|undefined
+  function releaseKit(scene:T.Object3D){
+    scene.removeFromParent()
+    scene.traverse(n=>{
+      if(n instanceof T.Mesh){n.geometry.dispose();n.material.normalMap?.dispose();n.material.dispose()}
+    })
+  }
+  function loadKit(id:string){
+    if(!fitting)fitting=new GLTFLoader().loadAsync('/models/street/'+id+'.glb').then(g=>{
+      if(dead){releaseKit(g.scene);return}
+      const target=anchor!
+      const layers=new T.Group()
+      g.scene.traverse(n=>{if(n.userData.part)layers.add(n.clone())})
+      for(const layer of layers.children){
+        layer.visible=false
+        if(layer.userData.part==='shell')layer.userData.part='streetShell'
+        layer.traverse(n=>{
+          if(n instanceof T.SkinnedMesh){
+            if(!n.skeleton.bones.every((b,i)=>b.name===target.skeleton.bones[i]?.name))
+              throw Error('Street rig mismatch')
+            n.bind(target.skeleton,target.bindMatrix)
+            n.frustumCulled=false;n.castShadow=true;n.receiveShadow=true
+            n.userData.fitted=true
+          }
+          prepare(n,true)
+        })
+      }
+      kit=layers
+      root.add(layers)
+    }).catch(e=>{fitting=undefined;throw e})
+    return fitting
+  }
   const tail=root.getObjectByName('Flick'),left=root.getObjectByName('FlopL'),right=root.getObjectByName('FlopR')
   const rests=[tail,left,right].map(b=>b?.quaternion.clone()),q=new T.Quaternion(),axis=new T.Vector3(0,0,1),up=new T.Vector3(0,1,0)
   let first=true
@@ -98,7 +141,7 @@ export function dresser(root:T.Object3D){
       // signature outfit until the first async outfit can replace it in full.
       if(first){
         first=false
-        if(Object.keys(channels).some(k=>pieces[o[k]]))this.apply(signature(o.kind))
+        if(Object.keys(channels).some(k=>pieces[o[k]]||!native&&streetColors[o[k]]))this.apply(signature(o.kind))
       }
       kind=o.kind
       const top=pieces[o.top]
@@ -109,10 +152,7 @@ export function dresser(root:T.Object3D){
       const base=signature(kind)
       const cloth=(s:string)=>o[channels[s]]==='original'?pieces[o[s]]?.dye??base[channels[s]]:o[channels[s]]
       const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':cloth('top'),Pants:top?.joined?cloth('top'):cloth('bottom'),Shoes:cloth('foot')}
-      for(const [key,m] of mats)if(dyes[key]){
-        m.color.set('#'+dyes[key])
-        if(key==='Top')m.roughness=({washed:.91,racer:.79,leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
-      }
+      const extra=!native&&Object.keys(channels).some(k=>streetColors[o[k]])
       const on=new Set(['core','shell',face,'tail',o.top,o.bottom,o.foot,
         o.top==='racer'?'racerArm':o.top==='washed'?'washedArm':o.top==='varsity'?'contrast':o.top==='tee'||(o.top==='shirt'&&!['siam','giraffe'].includes(kind))?'teeSleeve':'sleeve',
         o.hat,o.neck,o.audio,o.pin,o.bag,o.eyes])
@@ -129,11 +169,17 @@ export function dresser(root:T.Object3D){
         if(o.hat==='none'&&o.audio==='none'&&o.eyes==='none')on.add('goggles')
       }
       if(top){on.delete('shell');on.delete('sleeve')}
+      if(!native&&streetColors[o.top]){on.delete('shell');on.add('streetShell')}
       const skin=({beagle:'fff1dc',siam:'693b28',hamster:'ffdfb7',sheep:'fff0d8'} as Outfit)[kind]||dyes.Skin
       tailorRig.update(o,skin,()=>{
+        for(const [id,m] of mats){
+          const key=id.replace(/^street-/,'')
+          if(dyes[key])m.color.set('#'+dyes[key])
+          if(key==='Top')m.roughness=({washed:.91,racer:.79,leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
+        }
         for(const [key,node] of parts)node.visible=on.has(key)
         this.blink(false)
-      })
+      },extra&&!kit?loadKit(kind):undefined)
       smiling=o.face==='smile'
       this.blink(false)
     },
@@ -151,6 +197,6 @@ export function dresser(root:T.Object3D){
         right?.quaternion.copy(rests[2]!).multiply(q.setFromAxisAngle(axis,-flap))
       }
     },
-    dispose(){tailorRig.dispose();for(const m of mats.values())m.dispose()}
+    dispose(){dead=true;tailorRig.dispose();if(kit)releaseKit(kit);for(const m of mats.values())m.dispose()}
   }
 }

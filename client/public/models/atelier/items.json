@@ -1,5 +1,43 @@
 {
   "catalogVersion": "2.0",
+  "street": {
+    "giraffe": {
+      "file": "../street/giraffe.glb",
+      "sha256": "49e945a29e6e6de8badaf604e75fccdbea406926935872743716c288ed98b0b3"
+    },
+    "boy": {
+      "file": "../street/boy.glb",
+      "sha256": "00a9cc70762d8952a52c4e78acae30b28056ef0f4f2165010abfc5958cd53e6b"
+    },
+    "girl": {
+      "file": "../street/girl.glb",
+      "sha256": "077ddade898a5ddde5d001efbee7892364b4a682529295008b9bd5f9dbfe5b1e"
+    },
+    "sheep": {
+      "file": "../street/sheep.glb",
+      "sha256": "72447ac1e5bcffbccf9c95a4819552d3a06a2147c4de4517847af5e3e5e28cfd"
+    },
+    "snow": {
+      "file": "../street/snow.glb",
+      "sha256": "5f610ecf5e2491bd8e872333560c553f589f561d8a0ab3827835617d9043d0d5"
+    },
+    "gecko": {
+      "file": "../street/gecko.glb",
+      "sha256": "ab574692a08264ab5b7da0f8713e46640f66afc2f670bc51d603cc4ca3e04713"
+    },
+    "beagle": {
+      "file": "../street/beagle.glb",
+      "sha256": "7f260d5d2a6a365031504d9d554044735ef529c0f678463886cfd20681fd4bc0"
+    },
+    "siam": {
+      "file": "../street/siam.glb",
+      "sha256": "e9fcd32a6c4b6a66740d9572a5680b53f8554024076d75a659037fb3564351ee"
+    },
+    "hamster": {
+      "file": "../street/hamster.glb",
+      "sha256": "d1750ab052601070bd15e5d91b80a3c35e307b6f35f1c4f47958e8442fe353fc"
+    }
+  },
   "models": {
     "giraffe": {
       "model": "giraffe.glb",
@@ -443,6 +481,15 @@
         "shoulderR"
       ],
       "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster",
         "croc",
         "leopard"
       ],
@@ -461,6 +508,15 @@
         "shoulderR"
       ],
       "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster",
         "croc",
         "leopard"
       ],
@@ -624,6 +680,15 @@
         "tail"
       ],
       "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster",
         "croc",
         "leopard"
       ],
@@ -641,6 +706,15 @@
         "tail"
       ],
       "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster",
         "croc",
         "leopard"
       ],
@@ -788,6 +862,15 @@
         "footR"
       ],
       "compatible": [
+        "giraffe",
+        "boy",
+        "girl",
+        "sheep",
+        "snow",
+        "gecko",
+        "beagle",
+        "siam",
+        "hamster",
         "croc",
         "leopard"
       ],

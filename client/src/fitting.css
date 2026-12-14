@@ -31,7 +31,7 @@
 .sets{flex-wrap:wrap;gap:5px}
 .sets button,.tabs button,.equipped button,.fitting .pill,.fitting select{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;border:1px solid var(--line);border-radius:24px;padding:8px 12px;font-size:13px;background:var(--tile);font-weight:600}
 .sets button,.equipped button{padding:6px 8px;font-size:11px}
-.sets i,.product i{display:block;height:10px;width:10px;border-radius:50%}
+.product i{display:block;height:10px;width:10px;border-radius:50%}
 .studio{position:relative;overflow:hidden;color:#232329}
 .studio .tag{position:absolute;top:22px;left:24px;pointer-events:none}
 .tag h2{font-size:28px;margin:3px 0}
@@ -51,8 +51,8 @@
 .product img{height:67px;max-height:90px}
 .fitting .product{width:100%;min-height:64px;height:100%;padding-bottom:10px}
 .product i{width:22px;height:22px}
-.fitting .purchase{position:relative;font-size:11px;bottom:7px;transform:translateY(-100%);background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:15px}
-.rack>div:has(.purchase) .product{padding-bottom:36px}
+.fitting .purchase{position:absolute;left:50%;white-space:nowrap;font-size:11px;bottom:7px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:4px 8px;border-radius:15px}
+
 .summary{display:flex;flex-direction:column;gap:7px;min-width:0;max-width:60%}
 .equipped{overflow:auto;scrollbar-width:thin}
 .fitting .pill{min-height:42px;padding:10px 14px}
@@ -97,8 +97,6 @@
 .rack.looks{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fitting .looks .product{height:auto;min-height:148px;padding:6px 4px 10px}
 .fitting .looks .product img{height:98px;max-height:none;flex:none}
-.fitting .product[data-piece^=T] img,.fitting .product[data-piece^=B] img,.fitting .product[data-piece^=F] img{height:88px;flex:none;padding:5px}
-.fitting .product[data-piece^=F] img{padding:8px}
 .fitting .rack .product b{padding:0 3px}
 .rack .product b{font-size:11px;max-width:96%;line-height:1.35;word-break:keep-all}
 .rack .product small{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -109,3 +107,27 @@
 .fitting .rack{min-height:122px}
 @media(min-width:981px){.fitting .tabs{max-height:74px;overflow:auto;scrollbar-width:thin}}
 @media(max-width:450px){.filters{grid-template-columns:1fr 1fr}.fitting .rack{min-height:144px}}
+
+/* Each cut has the same optical margin in its transparent studio render. */
+.fitting .sets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;flex-shrink:0}
+.fitting .sets button{display:flex;flex-direction:column;padding:4px 0 6px;gap:3px;border:0;border-radius:10px;background:var(--subtle);font-size:10px}
+.sets img{width:100%;height:40px;object-fit:contain}
+.rack.merch{--product-size:clamp(92px,7.3vw,116px);grid-auto-rows:calc(var(--product-size) + 64px);gap:8px}
+.rack.merch.shop{grid-auto-rows:calc(var(--product-size) + 92px)}
+.merch>div{position:relative;min-width:0}
+.fitting .merch .product{justify-content:flex-start;gap:0;padding:5px 4px 6px;border:1px solid var(--line)}
+.fitting .merch .product[aria-pressed=true]{border-color:transparent}
+.fitting .merch .product img,.merch .remove{width:100%;height:var(--product-size);max-height:none;flex:none;border-radius:11px}
+.merch .remove{padding:30%;color:var(--muted)}
+.merch .product img,.looks .product img,.sets img{filter:drop-shadow(0 4px 3px #33221621)}
+.fitting .merch .product b{font-size:12px;letter-spacing:-.025em;min-height:32px;display:grid;place-items:center;line-height:1.27;text-wrap:balance;overflow-wrap:anywhere}
+.merch .product small{font-size:10.5px;display:flex;align-items:center;gap:3px}
+.merch .product[aria-pressed=true] small{color:var(--ink)}
+.fitting .merch .product:disabled{opacity:.68}
+.fitting .merch .product:disabled img{opacity:.65}
+[data-theme=dark] .fitting .merch .product img,[data-theme=dark] .fitting .looks .product img,[data-theme=dark] .fitting .sets img{background:radial-gradient(ellipse at 50% 43%,#f6eee15c,#e8dacc1c)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .fitting .product:hover:not(:disabled) img{transform:translateY(-1px) scale(1.035)}
+}
+@media(max-width:965px){.family .sets{grid-column:1/-1}.family h3{grid-column:1/-1}.sets img{height:33px}}
+@media(max-width:680px){.rack.merch{--product-size:clamp(78px,24vw,108px)}.fitting .merch .product b{font-size:11px}.shelf:has(.merch){max-height:630px}.fitting .merch{min-height:155px}}

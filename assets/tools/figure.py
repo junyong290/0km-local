@@ -14,8 +14,8 @@ from pack_crew import compact
 from cinematic_avatar import make_pose
 kind=sys.argv[sys.argv.index('--')+1]
 street=kind in ('croc','leopard')
+import street_cut as streetFit
 if street:
-    import street_cut as streetFit
     out=root/'work/street/build'
     out.mkdir(exist_ok=True,parents=True)
 bpy.ops.wm.open_mainfile(filepath=str(root/'assets/blender/atelier-20.blend'))
@@ -354,7 +354,7 @@ def tailoring(section):
             du,dv=[(1,0),(0,-1),(-1,0),(0,1)][((j+4)//8)%4]
             rim.append(ix[((0 if s>0 else 24)+s*(u+du*(j%4)))%cols,16+v+dv*(j%4)])
         assert len(set(rim))==32
-        for part in ['sleeve','contrast','teeSleeve','trimSleeve','puffSleeve','woolArm']+(['racerArm','washedArm'] if street else []):
+        for part in ['sleeve','contrast','teeSleeve','trimSleeve','puffSleeve','woolArm']+(['racerArm','washedArm'] if street or '--street-kit' in sys.argv else []):
             if (part=='woolArm' and not wool) or (part=='trimSleeve' and not human) or (part=='puffSleeve' and not roundbody):continue
             bone='Arm'+l
             short=part=='teeSleeve'
@@ -455,7 +455,9 @@ def coat():
         _,a,b=min(section,key=lambda q:abs(q[0]-t))
         loft([(y+u*h,A*a+ext+.006*v,B*b+ext+.006*v) for u,v in [(-1,-1),(-.88,.3),(-.54,1),(.54,1),(.88,.3),(1,-1)]],paint,n=42,e=.896,w=torso)
     tailoring(section)
-    if street:streetFit.finish(row,seam)
+    if '--street-kit' in sys.argv:
+        street_kit.trim(sys.modules[__name__],row,seam)
+    elif street:streetFit.finish(row,seam)
     stripe(.069,min(.027,(N-H)*.053),'Top',.001)
     bone='Spine'
     for part in ['basic','hood','coat','zip','varsity','leather','shirt','knit','denim','pilot','tee','star']:
@@ -1127,7 +1129,10 @@ def bake():
     for name,ns in saved.items():bpy.data.objects[kind+'_'+name].data.normals_split_custom_set_from_vertices(ns)
 if street:streetFit.init(sys.modules[__name__])
 rebind()
-if '--fashion' in sys.argv:
+if '--street-kit' in sys.argv:
+    import street_kit
+    street_kit.export(sys.modules[__name__])
+elif '--fashion' in sys.argv:
     import fashion
     fashion.build(sys.modules[__name__])
 else:

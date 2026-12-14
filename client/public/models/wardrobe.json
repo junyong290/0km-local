@@ -412,9 +412,7 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
+        "puff"
       ],
       "audio": [
         "aviator",
@@ -425,41 +423,16 @@
         "beret",
         "roll",
         "bucket"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
       ]
     },
     "boy": {
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
+        "puff"
       ]
     },
     "girl": {
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
+        "puff"
       ]
     },
     "sheep": {
@@ -468,20 +441,11 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
+        "puff"
       ],
       "audio": [
         "aviator",
         "headset"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
       ]
     },
     "snow": {
@@ -490,20 +454,11 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
+        "puff"
       ],
       "audio": [
         "aviator",
         "headset"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
       ]
     },
     "gecko": {
@@ -512,16 +467,7 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
+        "puff"
       ]
     },
     "beagle": {
@@ -530,16 +476,7 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
+        "puff"
       ]
     },
     "siam": {
@@ -548,9 +485,7 @@
         "braid"
       ],
       "bottom": [
-        "puff",
-        "wideCargo",
-        "wideDenim"
+        "puff"
       ],
       "audio": [
         "aviator",
@@ -560,13 +495,6 @@
         "beanie",
         "beret",
         "bucket"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "foot": [
-        "court"
       ]
     },
     "hamster": {
@@ -577,17 +505,6 @@
       "audio": [
         "aviator",
         "headset"
-      ],
-      "top": [
-        "racer",
-        "washed"
-      ],
-      "bottom": [
-        "wideCargo",
-        "wideDenim"
-      ],
-      "foot": [
-        "court"
       ]
     },
     "croc": {

@@ -2,7 +2,9 @@
 const { chromium }=require('playwright-core')
 const { randomUUID }=require('node:crypto')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const base='http://127.0.0.1:18390', dir=process.env.FASHION?'work/fashion/':'work/street/'
+const shared=!!process.env.SHARED_KIT
+const hostKind=shared?'girl':'croc',guestKind=shared?'giraffe':'leopard'
+const base='http://127.0.0.1:18390', dir=shared?'work/look/':process.env.FASHION?'work/fashion/':'work/street/'
 fs.mkdirSync(dir,{recursive:true})
 const path=require('node:path'), out=path.resolve(dir)
 const phase=process.argv[2]||'after'
@@ -29,6 +31,7 @@ async function account(b,kind,nick,light=false){
  const outfit={...w.outfit,...(kind==='croc'
     ?{kind,top:'racer',bottom:'wideCargo',foot:'court',color:'493e38',pants:'66432c',shoes:'352d29',iris:'d28a20',skin:'auto',eyes:'none',hat:'none'}
     :{kind,top:'washed',bottom:'wideDenim',foot:'court',color:'373438',pants:'536379',shoes:'352d29',iris:'92843f',skin:'auto',eyes:'reader',hat:'none'})}
+ if(shared)outfit.kind=kind==='croc'?hostKind:guestKind
  if(process.env.FASHION){
    Object.assign(outfit,kind==='croc'?{top:'T034',bottom:'B034',foot:'F034'}:{top:'T063',bottom:'B052',foot:'F032'})
    Object.assign(outfit,{color:kind==='croc'?'original':'225847',pants:'original',shoes:'original'})
@@ -59,15 +62,15 @@ async function cafeTest(b){
  await p.route(/\/scene\.ts(?:\?|$)/,async route=>{
    const r=await route.fetch(),src=await r.text(),i=src.lastIndexOf('renderer.render(scene, camera)')
    assert(i>0)
-   await route.fulfill({response:r,body:src.slice(0,i)+'window.renderedCrew=[...avatars.values()].map(a=>[a.model.getObjectByName("Study_rig")?.userData.character,(a.style.top.startsWith("T")&&!a.model.getObjectByName(a.style.top)?null:a.style.top),a.style.eyes,!!a.seatId,a.model.getObjectByName(a.style.top)?.children.find(c=>c.material?.name.startsWith("Dye"))?.material.color.getHexString()]);\n'+src.slice(i)})
+   await route.fulfill({response:r,body:src.slice(0,i)+'window.renderedCrew=[...avatars.values()].map(a=>[a.model.getObjectByName("Study_rig")?.userData.character,(a.style.top.startsWith("T")?a.model.getObjectByName(a.style.top):a.model.getObjectByName(a.style.kind+"_"+a.style.top)?.visible)?a.style.top:null,a.style.eyes,!!a.seatId,a.model.getObjectByName(a.style.top)?.children.find(c=>c.material?.name.startsWith("Dye"))?.material.color.getHexString()]);\n'+src.slice(i)})
  })
  await cafe(p)
  await cafe(a,true)
  await p.bringToFront()
  const [first,second]=process.env.FASHION?['T063','T034']:['washed','racer']
- await p.waitForFunction(expected=>window.renderedCrew?.some(([id,top,eyes])=>id==='leopard'&&top===expected&&eyes==='reader'),first)
- await p.waitForFunction(expected=>window.renderedCrew.some(([id,top])=>id==='croc'&&top===expected),second)
- if(process.env.FASHION)await p.waitForFunction(()=>window.renderedCrew.some(([id,,,,hex])=>id==='leopard'&&hex==='225847'))
+ await p.waitForFunction(([expected,guest,host])=>window.renderedCrew?.some(([id,top,eyes])=>id===guest&&top===expected&&eyes==='reader'),[first,guestKind,hostKind])
+ await p.waitForFunction(([expected,guest,host])=>window.renderedCrew.some(([id,top])=>id===host&&top===expected),[second,guestKind,hostKind])
+ if(process.env.FASHION)await p.waitForFunction(guest=>window.renderedCrew.some(([id,,,,hex])=>id===guest&&hex==='225847'),guestKind)
  console.log('cafe',await p.evaluate(()=>window.renderedCrew))
  await fps(p,'cafe-pair')
  // Walk out of the narrow entrance, then orbit to see the other account.
@@ -78,9 +81,9 @@ async function cafeTest(b){
  await p.mouse.up()
  const next=(await api(a,'/me/wardrobe')).outfit
  await api(a,'/me/wardrobe',{outfit:{...next,top:second}},'PUT')
- await p.waitForFunction(expected=>window.renderedCrew.some(([id,top])=>id==='leopard'&&top===expected),second,{timeout:14000})
+ await p.waitForFunction(([expected,guest,host])=>window.renderedCrew.some(([id,top])=>id===guest&&top===expected),[second,guestKind,hostKind],{timeout:14000})
  await api(a,'/me/wardrobe',{outfit:next},'PUT')
- await p.waitForFunction(expected=>window.renderedCrew.some(([id,top])=>id==='leopard'&&top===expected),first,{timeout:14000})
+ await p.waitForFunction(([expected,guest,host])=>window.renderedCrew.some(([id,top])=>id===guest&&top===expected),[first,guestKind,hostKind],{timeout:14000})
  console.log('remote outfit changed twice')
  const here=(await api(a,'/me/active-state')).membership.position
  const seats=await (await a.request.get(base+'/models/hangang-sunset.json')).json()
@@ -89,7 +92,7 @@ async function cafeTest(b){
  await button(a,'좌석 목록').click()
  await button(a,seat+' 좌석').click()
  await button(a,'일어나기').waitFor({timeout:30000})
- await p.waitForFunction(()=>window.renderedCrew.some(([id,,,seated])=>id==='leopard'&&seated))
+ await p.waitForFunction(guest=>window.renderedCrew.some(([id,,,seated])=>id===guest&&seated),guestKind)
  await p.bringToFront();await wait(1400);await shot(p,'study-pair')
  console.log('seated',await p.evaluate(()=>window.renderedCrew))
 }
@@ -112,6 +115,7 @@ async function flightTest(b){
  await p.goto(base+'/#/flight?party='+flight.id+'&view=seated&seat=10C')
  await p.locator('.cabin-chat-toggle').waitFor({timeout:85000})
  await p.locator('.model-frame[data-companions="1"]').waitFor()
+ if(shared)await p.waitForFunction(ids=>ids.every(id=>performance.getEntriesByType('resource').some(e=>e.name.includes('/street/'+id+'.glb')&&e.decodedBodySize>0)),[hostKind,guestKind])
  if(process.env.FASHION)await p.waitForFunction(()=>['T034','T063'].every(id=>performance.getEntriesByType('resource').some(e=>e.name.includes('/fashion/'+id+'.glb')&&e.decodedBodySize>0)))
  await wait(1800);await fps(p,'shared-cabin')
  await p.mouse.move(615,362);await p.mouse.down()
