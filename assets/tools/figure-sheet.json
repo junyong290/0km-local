@@ -1,6 +1,8 @@
 {
   "columns": "height_m top sole chin headW eyeY eyeGap noseY mouthY earY earGap collarY reachW wristY hemY legY shoeY shoeW coatW headDepth tailReach frontCenter sideCenter backCenter bodyDepth",
   "rows": {
+    "croc": [1.76,114,849,332,382,183,136,230,275,199,337,332,453,550,588,697,748,171,302,506,270,296,891,1499,261],
+    "leopard": [1.78,80,812,389,378,260,117,305,351,141,289,377,411,582,598,696,711,151,275,337,233,326,868,1429,259],
     "hamster": [
       1.56,
       110,

@@ -1,6 +1,6 @@
 // Usage: node tests/client/atelier-fit.cjs [character ...] (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/figure22',dir='client/public/models/atelier'
+const out=process.env.ATELIER_PROOF||'work/figure22',dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)
@@ -59,7 +59,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
      rows.push([k,v,5])
      const hero=kind==='giraffe'&&['eyes','hat','neck'].includes(k)||kind==='snow'&&['hat','eyes'].includes(k)||kind==='siam'&&['eyes','hat'].includes(k)||kind==='gecko'&&['bag','bottom'].includes(k)||kind==='beagle'&&['audio','hat'].includes(k)||kind==='hamster'&&['top','foot'].includes(k)
      if(hero){motion('Idle',.32);snap(v,k==='bag'?2.8:.16,k==='eyes'?1.94:1,k==='eyes'?(kind==='giraffe'?1.65:1.44):1)}
-     if(kind==='boy'||kind==='hamster'&&v==='puff'){
+     if(kind==='boy'||kind==='hamster'&&v==='puff'||kind==='croc'&&['racer','wideCargo','court'].includes(v)||kind==='leopard'&&['washed','wideDenim'].includes(v)){
        motion('Idle',.32);r.setClearColor(0,0)
        const head=['eyes','audio','hat'].includes(k),y=head?1.48:k==='foot'?.211:k==='bottom'?.46:.848
        snap('thumb-'+v,k==='bag'?2.7:.25,head?1.77:k==='foot'?3.5:2.47,y)

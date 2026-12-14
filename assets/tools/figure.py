@@ -13,6 +13,11 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pack_crew import compact
 from cinematic_avatar import make_pose
 kind=sys.argv[sys.argv.index('--')+1]
+street=kind in ('croc','leopard')
+if street:
+    import street_cut as streetFit
+    out=root/'work/street/build'
+    out.mkdir(exist_ok=True,parents=True)
 bpy.ops.wm.open_mainfile(filepath=str(root/'assets/blender/atelier-20.blend'))
 bpy.context.preferences.filepaths.save_version=0
 bpy.context.preferences.filepaths.file_preview_type='NONE'
@@ -119,25 +124,26 @@ pet=roundbody or wool
 ink='43281c';dark='393334'
 skin={'snow':'Skin','gecko':'Skin','siam':'693b28','beagle':'fff1dc','hamster':'ffdfb7','sheep':'fff0d8'}.get(kind,'Skin')
 # Width and depth are independent, even at similar standing heights.
-B={'hamster':.383,'sheep':.339,'snow':.271,'beagle':.239,'siam':.227,'gecko':.235,'giraffe':.164,'boy':.176,'girl':.168}[kind]
+B={'croc':.308,'leopard':.286,'hamster':.383,'sheep':.339,'snow':.271,'beagle':.239,'siam':.227,'gecko':.235,'giraffe':.164,'boy':.176,'girl':.168}[kind]
 # Optical centre, crown, allowed millinery radius and temple width.
 front,r,earZ,crown,cap,cheek={
+'croc':(-.382,.101,.012,1.731,.313,.454),'leopard':(-.449,.121,.047,1.726,.251,.454),
 'hamster':(-.43,.098,.04,1.488,.132,.456),'sheep':(-.445,.115,-.08,1.638,.354,.507),
 'snow':(-.428,.122,.043,1.761,.176,.522),'gecko':(-.467,.146,.02,1.72,.407,.496),
 'beagle':(-.435,.119,-.052,1.788,.341,.498),'siam':(-.39,.129,.044,1.646,.162,.423),
 'boy':(-.384,.107,-.026,1.76,.377,.36),'girl':(-.39,.116,-.02,1.779,.393,.395),
 'giraffe':(-.275,.088,.018,1.913,.199,.227)}[kind]
 D=A-.24
-sleeveR={'hamster':.132,'sheep':.128,'snow':.12,'gecko':.112,'siam':.109,'beagle':.115,'boy':.099,'girl':.1,'giraffe':.088}[kind]
+sleeveR={'croc':.129,'leopard':.119,'hamster':.132,'sheep':.128,'snow':.12,'gecko':.112,'siam':.109,'beagle':.115,'boy':.099,'girl':.1,'giraffe':.088}[kind]
 wrist=reach-sleeveR*(.922 if pet else 1.011)
-pawZ=-.243 if roundbody else -.157 if wool else -.079 if kind in ("snow","beagle","gecko","siam") else -.04
+pawZ=-.092 if street else -.243 if roundbody else -.157 if wool else -.079 if kind in ("snow","beagle","gecko","siam") else -.04
 shoulder=min(wrist-.053,A*.868)
 legX=fwidth*1.018
 hip=.424 if roundbody else .451 if wool else H-.012
 knee=(hip+.102)*.476
 armY=N-.069
 elbow=(C+armY)*.49
-gait={'hamster':.53,'sheep':.605,'giraffe':1.045,'boy':1.01,'girl':1.056,'snow':.91,'siam':.798,'beagle':.846,'gecko':.862}[kind]
+gait={'croc':.884,'leopard':.812,'hamster':.53,'sheep':.605,'giraffe':1.045,'boy':1.01,'girl':1.056,'snow':.91,'siam':.798,'beagle':.846,'gecko':.862}[kind]
 torso=joint('Spine','Hip',H+.104,.214)
 handH=.076 if pet else .105 if kind in ('beagle','snow','giraffe') else .096
 def anchors():
@@ -150,6 +156,8 @@ def anchors():
         table['shoulder'+l]=('Arm'+l,s*shoulder,armY,0)
         table['hand'+l]=('Hand'+l,s*wrist,C-handH,pawZ)
         table['foot'+l]=('Foot'+l,s*legX,.092,-.046)
+    if street:
+        table['nose']=('Head',0,nose,-.865 if kind=='croc' else -.513)
     result={}
     for name,(bone,x,y,z) in table.items():
         size=r if name.startswith('eye') else cap if name=='crown' else B if name in ['back','chest','waist'] else 1
@@ -169,11 +177,11 @@ def glasses():
             path=[]
             for i in range(41):
                 u=i*tau/40;t=sp(cos(u),e)
-                path.append((s*(x+rx*t),ey+lift+ry*sp(sin(u),e),front+.017*t-(.106*max(0,-sin(u))**.64 if kind=='giraffe' else 0),thick if part!='reader' or sin(u)>0 else .002))
+                path.append((s*(x+rx*t),ey+lift+ry*sp(sin(u),e),front+.017*t-(.106*max(0,-sin(u))**.64 if kind=='giraffe' else .066*max(0,-sin(u)) if kind=='croc' else 0),thick if part!='reader' or sin(u)>0 else .002))
             cord(path,tone,8)
             if part in ['shade','visor']:
                 oval(s*x,ey+lift,front+.003,rx,ry,.009,'283042' if part=='shade' else '556f89',e=e,n=26,k=12)
-            end=ear+.016 if kind not in ('gecko','siam') else cheek-.036
+            end=cheek-.03 if street else ear+.016 if kind not in ('gecko','siam') else cheek-.036
             sweep([(s*(x+rx),ey+lift+.005,front+.017,thick),(s*(cheek*.95),ey+.025,front*.58,.008),
                 (s*end,min(ey+.072,earY+.052),earZ,.009),(s*end,min(ey+.068,earY+.019),earZ+.078,.006)],tone,8)
             oval(s*(x+rx),ey+.018,front+.009,.014,.012,.009,gold,n=8,k=5)
@@ -282,6 +290,7 @@ def clothes():
             for j in range(2 if part=='trainer' else 1):
                 sweep([(x+s*a*.933,.082,-.073+j*.042,.011),(x+s*a*.891,.135,-.051+j*.042,.011),(x+s*a*.782,.166,-.025+j*.042,.01)],cream)
     coat()
+    if street:streetFit.outfit()
 
 # Set-in sleeve blocks. A changing top never changes the armhole. The 32
 # boundary points (and all influences) are identical on each side of the cut.
@@ -345,7 +354,7 @@ def tailoring(section):
             du,dv=[(1,0),(0,-1),(-1,0),(0,1)][((j+4)//8)%4]
             rim.append(ix[((0 if s>0 else 24)+s*(u+du*(j%4)))%cols,16+v+dv*(j%4)])
         assert len(set(rim))==32
-        for part in ['sleeve','contrast','teeSleeve','trimSleeve','puffSleeve','woolArm']:
+        for part in ['sleeve','contrast','teeSleeve','trimSleeve','puffSleeve','woolArm']+(['racerArm','washedArm'] if street else []):
             if (part=='woolArm' and not wool) or (part=='trimSleeve' and not human) or (part=='puffSleeve' and not roundbody):continue
             bone='Arm'+l
             short=part=='teeSleeve'
@@ -384,8 +393,10 @@ def tailoring(section):
                 elif kind=='boy':
                     px+=outer*.018*sin(pi*t)
                     py+=.007*outer*sin(pi*t)
+                if part in ('racerArm','washedArm'):
+                    px,py,pz=streetFit.drape(t,a,px,py,pz)
                 return (s*px,py,pz)
-            loops=21
+            loops=35 if part in ('washedArm','racerArm') else 21
             layer=[[pattern(j,i/loops) for j in range(32)] for i in range(loops+1)]
             start=len(parts[part][0]) if part in parts else 0
             for j,q in enumerate(rim):
@@ -402,6 +413,8 @@ def tailoring(section):
                     idx=start+i*32+j
                     a,b=ws[q],sw[idx]
                     sw[idx]={k:v for k in sorted(set(a)|set(b)) if (v:=(1-t)*a.get(k,0)+t*b.get(k,0))>1e-6}
+            if part in ('racerArm','washedArm'):
+                streetFit.piping(s,layer,start,sw)
             if short:
                 forearm=[(C-.046,.53,.54,wrist,pawZ),(C+.009,.728,.695,wrist,pawZ),(end-.018,.77,.806,wx,wz),(end+.061,.627,.675,wx,wz)]
                 if kind=='gecko':
@@ -442,6 +455,7 @@ def coat():
         _,a,b=min(section,key=lambda q:abs(q[0]-t))
         loft([(y+u*h,A*a+ext+.006*v,B*b+ext+.006*v) for u,v in [(-1,-1),(-.88,.3),(-.54,1),(.54,1),(.88,.3),(1,-1)]],paint,n=42,e=.896,w=torso)
     tailoring(section)
+    if street:streetFit.finish(row,seam)
     stripe(.069,min(.027,(N-H)*.053),'Top',.001)
     bone='Spine'
     for part in ['basic','hood','coat','zip','varsity','leather','shirt','knit','denim','pilot','tee','star']:
@@ -938,6 +952,7 @@ def accessories():
         base=crown-min(.137,a*.43)
         if human:a=.411;d=.423;base=crown-.137
         if kind=='giraffe':base=crown-.022
+        if street:base=crown-.046 if kind=='leopard' else crown-.073
         if part=='roll':a=min(a,.133);d=.131;base=crown-.035
         loft([(base,a,d),(base+.024,a*1.036,d*1.034),(crown,a*(1.09 if part in ('pilotHat','beret') else .96),d),
             (crown+.058,a*.91,d*.91,.041 if part=='beret' else 0,0),
@@ -954,7 +969,7 @@ def accessories():
     for part,m in [('headset','79503d'),('aviator','293541')]:
         if kind in ('giraffe','siam','snow','hamster','sheep'):continue
         x=cheek+.063 if kind!='beagle' else .587
-        y=earY
+        y=ey if street else earY
         sweep([(x*cos(t),y+(crown-y+.044)*sin(t),earZ,.027) for t in [i*pi/16 for i in range(17)]],m)
         for s in [-1,1]:
             oval(s*x,y,earZ,.069,.133,.112,'383133',e=.71)
@@ -1075,14 +1090,16 @@ def bake():
     for name,(vs,fs,ws,cs) in parts.items():
         me=bpy.data.meshes.new(name);me.from_pydata(vs,[],fs);me.update()
         o=bpy.data.objects.new(kind+'_'+name,me);group.objects.link(o);o.parent=rig;o['part']=name
-        bm=bmesh.new();bm.from_mesh(me);bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(me);bm.free()
+        bm=bmesh.new();bm.from_mesh(me)
+        if street:bmesh.ops.triangulate(bm,faces=[face for face in bm.faces if len(face.verts)>4])
+        bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bm.to_mesh(me);bm.free()
         roles=[c if c in colors else 'Detail' for c in cs]
         keys=sorted(set(roles))
         for k in keys:me.materials.append(mats[k])
         for f in me.polygons:f.use_smooth=True;f.material_index=keys.index(roles[f.vertices[0]])
         attr=me.color_attributes.new(name='Pigment',type='BYTE_COLOR',domain='POINT')
         for i,c in enumerate(cs):attr.data[i].color=(*linear('ffffff' if c in colors else c),1)
-        if name in ('face','shell','tail','sleeve','cap','pilotHat','shirt','varsity','zip','contrast','woolArm','trimSleeve','puffSleeve'):
+        if street or name in ('face','shell','tail','sleeve','cap','pilotHat','shirt','varsity','zip','contrast','woolArm','trimSleeve','puffSleeve'):
             uv=me.uv_layers.new(name='Cut')
             for loop in me.loops:
                 x,y,z=vs[loop.vertex_index];uv.data[loop.index].uv=(.5+math.atan2(x,y)/tau,z/2.22)
@@ -1108,16 +1125,24 @@ def bake():
             assert (me.vertices[start+j].co-shell.vertices[k].co).length<1e-6
     shell.normals_split_custom_set_from_vertices(mid)
     for name,ns in saved.items():bpy.data.objects[kind+'_'+name].data.normals_split_custom_set_from_vertices(ns)
+if street:streetFit.init(sys.modules[__name__])
 rebind()
 manifest={'sockets':anchors(),'face':[ex,ey,front,r,ear,earY,earZ,crown,cap,cheek],'body':[A,B,H,D,C,L],'height':height,'stride':gait,'version':'2.2.0'}
-face();clothes();glasses();accessories();bake()
+if street:
+    manifest['version']='2.3.0'
+    streetFit.head()
+else:face()
+clothes();glasses();accessories();bake()
+if street:streetFit.fabric()
 f=out/(kind+'.glb')
-bpy.ops.export_scene.gltf(filepath=str(f),export_format='GLB',export_extras=True,use_visible=True,export_cameras=False,export_animations=True,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_vertex_color='ACTIVE')
+bpy.ops.export_scene.gltf(filepath=str(f),export_format='GLB',export_tangents=street,export_extras=True,use_visible=True,export_cameras=False,export_animations=True,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_vertex_color='ACTIVE')
 compact(f)
 manifest.update(parts=sorted(parts),sha256=hashlib.sha256(f.read_bytes()).hexdigest())
 (out/(kind+'.json')).write_text(json.dumps(manifest,indent=2)+'\n')
 print('Silhouette',kind,f.stat().st_size,flush=True)
-look={'hamster':('858459','ffc271','c6602a','zip','puff','classic','puffSleeve'),
+look={'croc':('493e38','66432c','352d29','racer','wideCargo','court','racerArm'),
+      'leopard':('373438','536379','352d29','washed','wideDenim','court','washedArm'),
+      'hamster':('858459','ffc271','c6602a','zip','puff','classic','puffSleeve'),
       'snow':('ac4835','423c39','3a3634','leather','cargo','classic','sleeve'),
       'gecko':('25474a','654633','355754','shirt','shorts','trainer','teeSleeve'),
       'siam':('ae849b','85715f','f9debb','shirt','shorts','classic','sleeve'),
@@ -1126,7 +1151,7 @@ look={'hamster':('858459','ffc271','c6602a','zip','puff','classic','puffSleeve')
       'boy':('3155ab','b55727','ffe4bf','basic','cargo','classic','trimSleeve'),
       'sheep':('225847','fff0d7','573b2d','zip','shorts','classic','woolArm'),
       'giraffe':('344e88','ed9027','ffe4bf','shirt','cargo','classic','sleeve')}[kind]
-for k,h in {'Top':look[0],'Pants':look[1],'Shoes':look[2],'Iris':{'siam':'2665a1','snow':'85b6c8','gecko':'301c14'}.get(kind,'49291c'),'Skin':{'snow':'fff0df','gecko':'ffc252','giraffe':'ffb536','sheep':'c68f67'}.get(kind,'ffcc9e')}.items():
+for k,h in {'Top':look[0],'Pants':look[1],'Shoes':look[2],'Iris':{'croc':'d28a20','leopard':'92843f','siam':'2665a1','snow':'85b6c8','gecko':'301c14'}.get(kind,'49291c'),'Skin':{'croc':'887c42','leopard':'f6ac49','snow':'fff0df','gecko':'ffc252','giraffe':'ffb536','sheep':'c68f67'}.get(kind,'ffcc9e')}.items():
     next(n for n in mats[k].node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'].default_value=(*linear(h),1)
 for ob in group.objects:
     if ob.type!='MESH':continue

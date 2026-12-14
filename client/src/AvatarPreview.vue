@@ -37,7 +37,9 @@ function pose(name:string){
 function view(label:string,angle:number){
  side.value=label
  const d=2.33*height+.16
- cam.position.set(d*Math.sin(angle),height*.63,-d*Math.cos(angle));controls.target.set(0,height*.512,0)
+ // The long bill hides the eyes from the usual low portrait angle.
+ const eyeLevel=props.outfit.kind==='croc'&&angle===0 ? .835 : .63
+ cam.position.set(d*Math.sin(angle),height*eyeLevel,-d*Math.cos(angle));controls.target.set(0,height*.512,0)
  controls.update()
 }
 function zoom(f:number){

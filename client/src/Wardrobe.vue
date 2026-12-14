@@ -135,7 +135,7 @@ const motionNames: Outfit = {
 const history=ref<Outfit[]>([]),group=ref('전체'),only=ref(false),ready=ref('')
 const equipment=['top','bottom','foot','eyes','hat','neck','bag','pin','audio']
 const tone:Outfit={top:'color',bottom:'pants',foot:'shoes'}
-const order=['snow','gecko','beagle','siam','hamster','giraffe','boy','girl','sheep']
+const order=['croc','leopard','snow','gecko','beagle','siam','hamster','giraffe','boy','girl','sheep']
 const roster=computed(()=>order.filter(k=>group.value==='전체'||animal(k)===(group.value==='동물')))
 const worn=computed(()=>equipment.filter(k=>o.value[k]&&o.value[k]!=='none'))
 const slots=computed(()=>Object.keys(names).filter(k=>!['pants','color','shoes'].includes(k)&&(!animal(o.value.kind)||!['hair','hairColor'].includes(k))&&(!['beagle','hamster','siam','gecko'].includes(o.value.kind)||k!=='skin')&&(o.value.kind!=='hamster'||k!=='iris')))
@@ -147,10 +147,20 @@ function set(look:Outfit){
  if(!slots.value.includes(slot.value))slot.value='top'
 }
 function undo(){const prev=history.value.pop();if(prev){o.value=prev;note.value='';motion.value='Idle';if(!slots.value.includes(slot.value))slot.value='top'}}
-function explain(k:string){
+const streetPieces=new Set(['racer','washed','wideCargo','wideDenim','court'])
+function explain(k:string,v:string){
+ if(streetPieces.has(v))return '악어·표범 전용'
  return k==='bottom'?'햄스터 전용':k==='audio'?'귀·뿔과 간섭':k==='hat'?'귀·뿔과 간섭':'전용 체형'
 }
-const visibleItems=computed(()=>items.value.filter(i=>!only.value||allowed(i.k,i.v)))
+const visibleItems=computed(()=>{
+ const list=items.value.filter(i=>!only.value||allowed(i.k,i.v))
+ if(tab.value==='꾸미기'&&['croc','leopard'].includes(o.value.kind)){
+   const initial=signature(o.value.kind)[slot.value]
+   const rank=(v:string)=>streetPieces.has(v)?(v===initial?2:1):0
+   list.sort((a,b)=>rank(b.v)-rank(a.v))
+ }
+ return list
+})
 const labels:Outfit={AIRWAYS:'에어웨이즈',STUDY:'스터디',SEASONAL:'시즌'}
 const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.value&&!locked.value)
 </script>
@@ -207,7 +217,7 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
          <img v-else-if="equipment.includes(i.k)" :src="'/models/atelier/thumb-'+i.v+'.webp'" alt="" loading="lazy"/>
          <i v-else-if="/^[a-f0-9]{6}$/.test(i.v)" :style="{background:'#'+i.v}"></i>
          <b>{{i.label}}</b>
-         <small v-if="!allowed(i.k,i.v)">{{explain(i.k)}}</small>
+         <small v-if="!allowed(i.k,i.v)">{{explain(i.k,i.v)}}</small>
          <small v-else-if="!owned(i.v)"><LockKeyhole :size="11"/> {{catalog.rules[i.v].label}}</small>
          <Check class="tick" v-if="o[i.k]===i.v" :size="16"/>
         </button>

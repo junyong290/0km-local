@@ -9,7 +9,9 @@
       "gecko": "점이",
       "beagle": "보리",
       "siam": "미유",
-      "hamster": "콩이"
+      "hamster": "콩이",
+      "croc": "카이",
+      "leopard": "레오"
     },
     "hair": {
       "crop": "숏컷",
@@ -39,7 +41,9 @@
       "49291c": "에스프레소",
       "85b6c8": "빙하",
       "2665a1": "바다",
-      "301c14": "흑갈색"
+      "301c14": "흑갈색",
+      "d28a20": "골든 앰버",
+      "92843f": "올리브"
     },
     "face": {
       "normal": "차분한 눈",
@@ -57,10 +61,13 @@
       "shirt": "여행 셔츠",
       "knit": "골지 니트",
       "denim": "데님 재킷",
-      "pilot": "기장 유니폼"
+      "pilot": "기장 유니폼",
+      "racer": "빈티지 트랙 재킷",
+      "washed": "워시드 후디"
     },
     "color": {
       "225847": "소나무",
+      "373438": "워시드 블랙",
       "384469": "밤하늘",
       "858459": "올리브",
       "936491": "자두",
@@ -72,11 +79,13 @@
       "ac4835": "벽돌",
       "25474a": "청록",
       "e5a426": "머스터드",
-      "ae849b": "라벤더"
+      "ae849b": "라벤더",
+      "493e38": "빈티지 차콜"
     },
     "pants": {
       "313348": "네이비",
       "344457": "남색",
+      "536379": "블루 데님",
       "638075": "세이지",
       "654633": "밤색",
       "805542": "갈색",
@@ -85,7 +94,8 @@
       "fff0d7": "양털",
       "423c39": "차콜",
       "85715f": "카키",
-      "ffc271": "살구빛"
+      "ffc271": "살구빛",
+      "66432c": "월넛"
     },
     "shoes": {
       "273243": "먹색",
@@ -97,7 +107,8 @@
       "573b2d": "코코아",
       "3a3634": "그래파이트",
       "f9debb": "크림",
-      "c6602a": "감귤"
+      "c6602a": "감귤",
+      "352d29": "에스프레소"
     },
     "hat": {
       "none": "벗기",
@@ -152,14 +163,17 @@
       "jeans": "스트레이트 진",
       "jogger": "조거 팬츠",
       "slacks": "슬랙스",
-      "puff": "포근한 털복숭이"
+      "puff": "포근한 털복숭이",
+      "wideCargo": "와이드 카고",
+      "wideDenim": "와이드 데님"
     },
     "foot": {
       "classic": "클래식 스니커즈",
       "high": "하이탑",
       "trainer": "트랙 운동화",
       "loafer": "로퍼",
-      "slides": "슬리퍼"
+      "slides": "슬리퍼",
+      "court": "코트 스니커즈"
     }
   },
   "rules": {
@@ -231,7 +245,9 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
       ],
       "audio": [
         "aviator",
@@ -242,16 +258,41 @@
         "beret",
         "roll",
         "bucket"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "boy": {
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "girl": {
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "sheep": {
@@ -260,11 +301,20 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
       ],
       "audio": [
         "aviator",
         "headset"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "snow": {
@@ -273,11 +323,20 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
       ],
       "audio": [
         "aviator",
         "headset"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "gecko": {
@@ -286,7 +345,16 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "beagle": {
@@ -295,7 +363,16 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "siam": {
@@ -304,7 +381,9 @@
         "braid"
       ],
       "bottom": [
-        "puff"
+        "puff",
+        "wideCargo",
+        "wideDenim"
       ],
       "audio": [
         "aviator",
@@ -314,6 +393,13 @@
         "beanie",
         "beret",
         "bucket"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "foot": [
+        "court"
       ]
     },
     "hamster": {
@@ -324,6 +410,35 @@
       "audio": [
         "aviator",
         "headset"
+      ],
+      "top": [
+        "racer",
+        "washed"
+      ],
+      "bottom": [
+        "wideCargo",
+        "wideDenim"
+      ],
+      "foot": [
+        "court"
+      ]
+    },
+    "croc": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
+      ]
+    },
+    "leopard": {
+      "hair": [
+        "bob",
+        "braid"
+      ],
+      "bottom": [
+        "puff"
       ]
     }
   },

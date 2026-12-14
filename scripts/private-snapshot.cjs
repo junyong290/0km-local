@@ -41,6 +41,8 @@ function include(e,b){
  if(/\.blend\.gz$/i.test(f)){
   const approved = new Map(Object.entries({
     "assets/atelier/collection.blend.gz": "6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee",
+    "assets/atelier/figures/croc.blend.gz": "4d2fab1aeac0d1a3a675fb2c19252e943bd69c750c228f922cf55db21da89ee7",
+    "assets/atelier/figures/leopard.blend.gz": "c6f4341ab3fc36af6f477b4e9d5abb51ad438a1a7d244c3f9d95f34443262c47",
     "assets/atelier/figures/hamster.blend.gz": "74ed72fa110c7ebd6914d34eeff7a92e8d4eb4070c59b44aa59456bd8acae9b6",
     "assets/atelier/figures/siam.blend.gz": "9791fb3ecc02d559731d77deb363403567792d55d8b5346338914ec0a3b04663",
     "assets/atelier/figures/beagle.blend.gz": "b7c8285fd8a2caae913ecd7cb20c6fa24620af1c91a6b7eb76cf6ecc894afdb8",

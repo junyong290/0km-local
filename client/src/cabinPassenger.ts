@@ -13,7 +13,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
   const figure = model.getObjectByName('Study_rig')?.userData;
   const id = String(figure?.character ?? '');
   // Fit the widest part (ears or cheeks included) within the aisle clearance.
-  const scale = ({snow:.49,gecko:.51,hamster:.53,beagle:.49,sheep:.485,giraffe:.58,siam:.607,boy:.61,girl:.56} as Record<string,number>)[id] ?? .57;
+  const scale = ({croc:.445,leopard:.49,snow:.49,gecko:.51,hamster:.53,beagle:.49,sheep:.485,giraffe:.58,siam:.607,boy:.61,girl:.56} as Record<string,number>)[id] ?? .57;
   const stepLength = Number(figure?.stride) || 1.12;
   // Measured on the final skinned pose and the front slope of the cushion.
   const pelvisBottom = 0.424, surface = 0.529, depth = -0.246;

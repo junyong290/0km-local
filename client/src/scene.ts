@@ -427,7 +427,7 @@ export async function createRoomScene(
       actor = {
         height:Number(dimensions?.height)||1.88,
         stride:Number(dimensions?.stride)||1.12,
-        girth:({hamster:.537,sheep:.524,gecko:.478,snow:.531,beagle:.457,siam:.421,boy:.414,girl:.406,giraffe:.362} as Record<string,number>)[modelId] || .4,
+        girth:({croc:.548,leopard:.505,hamster:.537,sheep:.524,gecko:.478,snow:.531,beagle:.457,siam:.421,boy:.414,girl:.406,giraffe:.362} as Record<string,number>)[modelId] || .4,
         model: obj,
         head: headAnchor(obj),
         detail: () => {},

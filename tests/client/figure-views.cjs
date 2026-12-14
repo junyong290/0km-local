@@ -1,6 +1,6 @@
 // Usage: node tests/client/figure-views.cjs [character ...] (isolated Vite)
 const {chromium}=require('playwright-core'),fs=require('fs'),assert=require('node:assert/strict')
-const out='work/figure22/'+(process.env.BASELINE?'before':'after'),dir='client/public/models/atelier'
+const out=(process.env.ATELIER_PROOF||'work/figure22')+'/'+(process.env.BASELINE?'before':'after'),dir='client/public/models/atelier'
 fs.mkdirSync(out,{recursive:true})
 const catalog=JSON.parse(fs.readFileSync('client/public/models/wardrobe.json'))
 const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slots.kind)
@@ -77,7 +77,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
     const jacket=edges('shell')
     const at=([n,i])=>n.applyBoneTransform(i,new T.Vector3().fromBufferAttribute(n.geometry.attributes.position,i)).applyMatrix4(n.matrixWorld)
     const joints={}
-    for(const name of ['sleeve','contrast','teeSleeve','puffSleeve','trimSleeve','woolArm']){
+    for(const name of ['sleeve','contrast','teeSleeve','puffSleeve','trimSleeve','woolArm','racerArm','washedArm']){
       if(!parts.has(name))continue
       const common=[...edges(name)].filter(([k])=>jacket.has(k))
       if(common.length<64)throw Error(kind+' '+name+' rim '+common.length)

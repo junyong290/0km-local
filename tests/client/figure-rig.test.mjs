@@ -7,7 +7,7 @@ const dir=new URL('../../client/public/models/atelier/',import.meta.url)
 const rigs=JSON.parse(readFileSync(new URL('sockets.json',dir)))
 const catalog=JSON.parse(readFileSync(new URL('../wardrobe.json',dir)))
 test('All saved kind IDs retain their rig, fit anchors and study animations',()=>{
-  assert.equal(Object.keys(rigs).length,9)
+  assert.equal(Object.keys(rigs).length,11)
   assert.deepEqual(Object.keys(rigs).sort(),Object.keys(catalog.slots.kind).sort())
   for(const [kind,{height,stride,sha256,sockets}] of Object.entries(rigs)){
     const glb=readFileSync(new URL(kind+'.glb',dir))
@@ -41,4 +41,24 @@ test('A wide figure eases into a shelf, can still walk along it and back away',(
     assert.ok(p[0]<=-.26)
   }
   assert.ok(p[2]>.5)
+})
+
+test('Street rigs keep the new garments, tail and embedded PBR maps',()=>{
+  for (const id of ['croc','leopard']){
+    const file=readFileSync(new URL(id+'.glb',dir))
+    const model=JSON.parse(file.subarray(20,20+file.readUInt32LE(12)))
+    for (const part of ['open','closed','tail','racer','racerArm','washed','washedArm','wideCargo','wideDenim','court']){
+      assert.ok(model.nodes.some(n=>n.extras?.part===part),id+' missing '+part)
+    }
+    assert.equal(rigs[id].sockets.tail.bone,'Flick')
+    assert.ok(rigs[id].sockets.nose.position[2]<rigs[id].sockets.bridge.position[2])
+    assert.ok(model.images.every(image=>image.bufferView!==undefined&&!image.uri))
+    for(const name of ['FitTop','FitPants'])assert.ok(model.materials.find(m=>m.name===name)?.normalTexture)
+    if(id==='leopard')assert.ok(model.materials.find(m=>m.name==='FitSkin').pbrMetallicRoughness.baseColorTexture)
+    for(const mesh of model.meshes)for(const p of mesh.primitives){
+      for(const field of ['NORMAL','TANGENT','TEXCOORD_0','WEIGHTS_0','JOINTS_0']){
+        assert.equal(model.accessors[p.attributes[field]]?.count,model.accessors[p.attributes.POSITION].count,mesh.name+' '+field)
+      }
+    }
+  }
 })

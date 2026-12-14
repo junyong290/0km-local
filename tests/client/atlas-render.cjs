@@ -80,9 +80,14 @@ const names=process.argv.slice(2)
      const grad=cc.createRadialGradient(64,64,1,64,64,64);grad.addColorStop(0,'#4a261acc');grad.addColorStop(1,'#4a261a00')
      cc.fillStyle=grad;cc.fillRect(0,0,128,128)
      const sh=new T.MeshBasicMaterial({map:new T.CanvasTexture(cn),transparent:true,depthWrite:false})
-     const line=[['giraffe',-2.79,1.05,1.28],['boy',-1.47,1.05,1.26],['siam',-.14,1.1,1.26],['girl',1.21,.98,1.26],['gecko',2.65,.72,1.26],['snow',-2.18,.17,-.29],['beagle',-.81,.085,-.5],['hamster',.54,.13,-.6],['sheep',1.96,.19,-.37]]
+     const line=[
+       ['giraffe',-2.84,1.07,1.28],['boy',-1.7,1.14,1.26],['siam',-.56,1.21,1.26],
+       ['girl',.58,1.14,1.26],['gecko',1.72,1.09,1.26],['sheep',2.86,.98,1.26],
+       ['snow',-2.36,.12,-.29],['leopard',-1.18,.084,-.53],['hamster',0,.105,-.64],
+       ['croc',1.18,.084,-.53],['beagle',2.36,.12,-.29],
+     ]
      for(const [id,x,y,z] of line){
-       solid(new T.CylinderGeometry(.707,.711,y,64),0xf2cba4,x,y/2,z)
+       solid(new T.CylinderGeometry(.571,.574,y,64),0xf2cba4,x,y/2,z)
        const spot=new T.Mesh(new T.PlaneGeometry(1.33,1.24),sh);spot.position.set(x,y+.005,z);spot.rotation.x=-Math.PI/2;scene.add(spot)
        await actor(id,[x,y,z],x*.105-.13,'Idle')
      }

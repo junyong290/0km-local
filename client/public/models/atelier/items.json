@@ -45,12 +45,23 @@
       "model": "hamster.glb",
       "version": "2.2.0",
       "anchors": "sockets.json#/hamster/sockets"
+    },
+    "croc": {
+      "model": "croc.glb",
+      "version": "2.3.0",
+      "anchors": "sockets.json#/croc/sockets"
+    },
+    "leopard": {
+      "model": "leopard.glb",
+      "version": "2.3.0",
+      "anchors": "sockets.json#/leopard/sockets"
     }
   },
   "fit": "Baked per rig in rest space. Read offsets from the anchor tables and skin weights from each GLB. Do not reapply offsets.",
   "palettes": {
     "color": {
       "225847": "소나무",
+      "373438": "워시드 블랙",
       "384469": "밤하늘",
       "858459": "올리브",
       "936491": "자두",
@@ -62,11 +73,13 @@
       "ac4835": "벽돌",
       "25474a": "청록",
       "e5a426": "머스터드",
-      "ae849b": "라벤더"
+      "ae849b": "라벤더",
+      "493e38": "빈티지 차콜"
     },
     "pants": {
       "313348": "네이비",
       "344457": "남색",
+      "536379": "블루 데님",
       "638075": "세이지",
       "654633": "밤색",
       "805542": "갈색",
@@ -75,7 +88,8 @@
       "fff0d7": "양털",
       "423c39": "차콜",
       "85715f": "카키",
-      "ffc271": "살구빛"
+      "ffc271": "살구빛",
+      "66432c": "월넛"
     },
     "shoes": {
       "273243": "먹색",
@@ -87,7 +101,8 @@
       "573b2d": "코코아",
       "3a3634": "그래파이트",
       "f9debb": "크림",
-      "c6602a": "감귤"
+      "c6602a": "감귤",
+      "352d29": "에스프레소"
     }
   },
   "items": [
@@ -109,7 +124,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-basic.webp",
       "palette": "color",
@@ -134,7 +151,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-hood.webp",
       "palette": "color",
@@ -159,7 +178,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-coat.webp",
       "palette": "color",
@@ -184,7 +205,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-star.webp",
       "palette": null,
@@ -209,7 +232,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-tee.webp",
       "palette": "color",
@@ -234,7 +259,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-zip.webp",
       "palette": "color",
@@ -259,7 +286,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-varsity.webp",
       "palette": "color",
@@ -284,7 +313,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-leather.webp",
       "palette": "color",
@@ -309,7 +340,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-shirt.webp",
       "palette": "color",
@@ -334,7 +367,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-knit.webp",
       "palette": "color",
@@ -359,7 +394,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-denim.webp",
       "palette": "color",
@@ -384,9 +421,47 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-pilot.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "racer",
+      "label": "빈티지 트랙 재킷",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "croc",
+        "leopard"
+      ],
+      "thumbnail": "thumb-racer.webp",
+      "palette": "color",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "washed",
+      "label": "워시드 후디",
+      "slot": "top",
+      "sockets": [
+        "chest",
+        "shoulderL",
+        "shoulderR"
+      ],
+      "compatible": [
+        "croc",
+        "leopard"
+      ],
+      "thumbnail": "thumb-washed.webp",
       "palette": "color",
       "excludes": null,
       "unlock": null
@@ -408,7 +483,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-cargo.webp",
       "palette": "pants",
@@ -432,7 +509,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-shorts.webp",
       "palette": "pants",
@@ -456,7 +535,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-jeans.webp",
       "palette": "pants",
@@ -480,7 +561,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-jogger.webp",
       "palette": "pants",
@@ -504,7 +587,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-slacks.webp",
       "palette": "pants",
@@ -528,6 +613,40 @@
       "unlock": null
     },
     {
+      "id": "wideCargo",
+      "label": "와이드 카고",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "croc",
+        "leopard"
+      ],
+      "thumbnail": "thumb-wideCargo.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "wideDenim",
+      "label": "와이드 데님",
+      "slot": "bottom",
+      "sockets": [
+        "waist",
+        "tail"
+      ],
+      "compatible": [
+        "croc",
+        "leopard"
+      ],
+      "thumbnail": "thumb-wideDenim.webp",
+      "palette": "pants",
+      "excludes": null,
+      "unlock": null
+    },
+    {
       "id": "classic",
       "label": "클래식 스니커즈",
       "slot": "foot",
@@ -544,7 +663,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-classic.webp",
       "palette": "shoes",
@@ -568,7 +689,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-high.webp",
       "palette": "shoes",
@@ -592,7 +715,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-trainer.webp",
       "palette": "shoes",
@@ -616,7 +741,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-loafer.webp",
       "palette": "shoes",
@@ -640,9 +767,28 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-slides.webp",
+      "palette": "shoes",
+      "excludes": null,
+      "unlock": null
+    },
+    {
+      "id": "court",
+      "label": "코트 스니커즈",
+      "slot": "foot",
+      "sockets": [
+        "footL",
+        "footR"
+      ],
+      "compatible": [
+        "croc",
+        "leopard"
+      ],
+      "thumbnail": "thumb-court.webp",
       "palette": "shoes",
       "excludes": null,
       "unlock": null
@@ -663,7 +809,9 @@
         "snow",
         "gecko",
         "beagle",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-beanie.webp",
       "palette": null,
@@ -686,7 +834,9 @@
         "snow",
         "gecko",
         "beagle",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-beret.webp",
       "palette": null,
@@ -710,7 +860,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-roll.webp",
       "palette": null,
@@ -735,7 +887,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-cap.webp",
       "palette": null,
@@ -760,7 +914,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-pilotHat.webp",
       "palette": null,
@@ -783,7 +939,9 @@
         "snow",
         "gecko",
         "beagle",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-bucket.webp",
       "palette": null,
@@ -808,7 +966,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-pack.webp",
       "palette": null,
@@ -833,7 +993,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-college.webp",
       "palette": null,
@@ -858,7 +1020,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-case.webp",
       "palette": null,
@@ -883,7 +1047,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-satchel.webp",
       "palette": null,
@@ -908,7 +1074,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-weekend.webp",
       "palette": null,
@@ -931,7 +1099,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-scarf.webp",
       "palette": null,
@@ -954,7 +1124,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-silk.webp",
       "palette": null,
@@ -977,7 +1149,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-tie.webp",
       "palette": null,
@@ -1000,7 +1174,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-bow.webp",
       "palette": null,
@@ -1027,7 +1203,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-glasses.webp",
       "palette": null,
@@ -1054,7 +1232,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-square.webp",
       "palette": null,
@@ -1081,7 +1261,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-reader.webp",
       "palette": null,
@@ -1108,7 +1290,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-shade.webp",
       "palette": null,
@@ -1135,7 +1319,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-visor.webp",
       "palette": null,
@@ -1155,7 +1341,9 @@
         "boy",
         "girl",
         "gecko",
-        "beagle"
+        "beagle",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-headset.webp",
       "palette": null,
@@ -1175,7 +1363,9 @@
         "boy",
         "girl",
         "gecko",
-        "beagle"
+        "beagle",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-aviator.webp",
       "palette": null,
@@ -1198,7 +1388,9 @@
         "gecko",
         "beagle",
         "siam",
-        "hamster"
+        "hamster",
+        "croc",
+        "leopard"
       ],
       "thumbnail": "thumb-badge.webp",
       "palette": null,

@@ -14,12 +14,14 @@ export type Wardrobe = {
   points: number;
 };
 
-export const kinds:Outfit={giraffe:'기린',boy:'고글 소년',girl:'고글 소녀',sheep:'양',snow:'백호',gecko:'레오파드 게코',beagle:'비글',siam:'샴고양이',hamster:'햄스터'}
+export const kinds:Outfit={giraffe:'기린',boy:'고글 소년',girl:'고글 소녀',sheep:'양',snow:'백호',gecko:'레오파드 게코',beagle:'비글',siam:'샴고양이',hamster:'햄스터',croc:'악어',leopard:'표범'}
 export const crewKind=(id:string)=>Object.hasOwn(kinds,id)?id:id==='white'?'sheep':['tiger','lion'].includes(id)?'giraffe':'boy'
 export const avatarAsset=(id:string)=>'/models/atelier/'+crewKind(id)+'.glb'
 export const animal=(id:string)=>!['boy','girl'].includes(crewKind(id))
 export const names:Outfit={top:'상의',bottom:'하의',foot:'신발',eyes:'안경',hat:'모자',bag:'가방',neck:'목 장식',audio:'헤드셋',pin:'배지',hair:'헤어',hairColor:'머리색',skin:'피부·털',iris:'눈동자',face:'표정',study:'공부 동작',color:'상의 색',pants:'하의 색',shoes:'신발 색'}
 const looks:Record<string,string[]>={
+  croc:['493e38','66432c','352d29','racer','wideCargo','court','d28a20'],
+  leopard:['373438','536379','352d29','washed','wideDenim','court','92843f'],
   giraffe:['344e88','ed9027','ffe4bf','shirt'],boy:['3155ab','b55727','ffe4bf'],
   girl:['3155ab','b55727','29498e','varsity','cargo','high'],sheep:['225847','fff0d7','573b2d','zip','shorts'],
   snow:['ac4835','423c39','3a3634','leather','cargo','classic','85b6c8'],
@@ -48,7 +50,7 @@ export function dresser(root:T.Object3D){
     const key=old.name.replace(/^(Atlas|Crew|Fit)/,'').replace(/_\d+$/,'')
     if(!mats.has(key)){
       const m=old.clone()
-      m.vertexColors=key==='Detail'
+      m.vertexColors=key==='Detail'||!!old.normalMap
       m.roughness=key==='Lens'?.19:key==='Pants'?.77:key==='Iris'?.26:key==='Hair'?.47:.58
       if(key==='Lens'){ m.transparent=true; m.opacity=.61 }
       if(key==='Top'||key==='Pants'){
@@ -80,14 +82,14 @@ export function dresser(root:T.Object3D){
       kind=o.kind
       const human=!animal(kind)
       face=parts.has('open')?'face':human?'human':kind==='sheep'?'wool':kind==='giraffe'?'giraffe':'face'
-      const fur=({snow:'fff0df',gecko:'ffc252',hamster:'f59e42',sheep:'c68f67',giraffe:'ffb536'} as Outfit)[kind]||'ffcc9e'
+      const fur=({croc:'887c42',leopard:'f6ac49',snow:'fff0df',gecko:'ffc252',hamster:'f59e42',sheep:'c68f67',giraffe:'ffb536'} as Outfit)[kind]||'ffcc9e'
       const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':o.color,Pants:o.pants,Shoes:o.shoes}
       for(const [key,m] of mats)if(dyes[key]){
         m.color.set('#'+dyes[key])
-        if(key==='Top')m.roughness=({leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
+        if(key==='Top')m.roughness=({washed:.91,racer:.79,leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
       }
       const on=new Set(['core','shell',face,'tail',o.top,o.bottom,o.foot,
-        o.top==='varsity'?'contrast':o.top==='tee'||(o.top==='shirt'&&!['siam','giraffe'].includes(kind))?'teeSleeve':'sleeve',
+        o.top==='racer'?'racerArm':o.top==='washed'?'washedArm':o.top==='varsity'?'contrast':o.top==='tee'||(o.top==='shirt'&&!['siam','giraffe'].includes(kind))?'teeSleeve':'sleeve',
         o.hat,o.neck,o.audio,o.pin,o.bag,o.eyes])
       if (parts.has('woolArm') || parts.has('trimSleeve') || parts.has('puffSleeve')) {
         if (kind==='sheep' && o.bottom==='shorts') { on.delete('shorts'); on.add('fleece') }
