@@ -482,8 +482,8 @@ defineExpose({
   padding: 12px 16px;
   max-width: 350px;
   text-align: center;
-  background: #fdf9eedf;
-  color: var(--graphite);
+  background: var(--popup-surface);
+  color: var(--popup-ink);
   border: 1px solid #fff8;
   border-radius: 14px;
 }

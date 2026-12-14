@@ -254,24 +254,25 @@ async function submit() {
 </template>
 <style scoped>
 .wrap.centered.access{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);gap:32px;margin:28px auto;min-height:calc(100svh - 150px);padding:clamp(24px,5vw,76px);border-radius:28px;background:#232329;overflow:hidden}
-.access .account-art{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1;background:linear-gradient(100deg,#17192480,transparent 69%),url('/media/cabin-sky.jpg') center/cover;border-radius:0}
+.access .account-art{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:-1;background:linear-gradient(100deg,#171924b5,#17192491 31%,transparent 72%),url('/media/cabin-sky.jpg') center/cover;border-radius:0}
 .sky-title{color:#fff;text-shadow:0 2px 22px #28202f44;align-self:center}
 .sky-title span{font-size:12px;letter-spacing:.19em;font-weight:700;color:#ffe0cb}
 .sky-title strong{display:block;margin-top:24px;font-size:clamp(38px,4.6vw,72px);letter-spacing:-.055em;line-height:1.21}
 .access .form-card{display:grid;gap:15px;width:100%;grid-column:2;align-self:center;box-sizing:border-box;padding:clamp(23px,3vw,40px);color:#232329;background:rgba(243,240,234,.91)!important;border:1px solid #ffffffbd;border-radius:26px;box-shadow:inset 0 1px 0 #fff,0 18px 64px #1d13243d;backdrop-filter:blur(22px) saturate(1.12)}
 .access .form-card h1{font-size:clamp(29px,4vw,40px);margin:0 0 5px}
-.access .form-card input:not([type=checkbox]){background:#ffffffbd;color:#232329;width:100%;min-height:46px;font-size:16px;transition:var(--theme-paint,box-shadow .18s)}
+.access .form-card input:not([type=checkbox]){background:var(--field);color:var(--field-ink);width:100%;min-height:46px;font-size:16px;transition:var(--theme-paint,box-shadow .18s)}
 .access input:focus-visible,.access button:focus-visible{outline:2px solid #232329;outline-offset:2px;box-shadow:0 0 0 5px #ffb08a}
 .access .form-card .btn.dark{background:#232329!important;color:#fff!important;min-height:48px;border-radius:12px}
-.access .form-card small,.access .form-card p{margin:0;color:#45404a}
-.access .form-card [role=alert]{color:#8a2719}
+.access .form-card small,.access .form-card p{margin:0;color:var(--muted)}
+.access .form-card [role=alert]{color:var(--error-ink)}
 @media(max-width:760px){.wrap.centered.access{display:block;padding:32px 15px;margin:12px auto;min-height:0}.access .form-card{max-width:450px;margin:auto}.sky-title{max-width:450px;margin:0 auto 19px}.sky-title strong{display:none}}
 .access .check{display:flex;align-items:center;gap:9px;cursor:pointer;margin:0}
-.access .check input{width:19px;height:19px;padding:0;margin:0;accent-color:#232329;flex:none}
+.access .check input{width:19px;height:19px;padding:0;margin:0;accent-color:var(--control);flex:none}
 .access small{font-size:12px;line-height:1.6}
 .access .kakao{position:relative;display:flex;align-items:center;justify-content:center;background:#fee500!important;color:rgba(0,0,0,.85)!important;width:100%;min-height:48px;border:0;border-radius:12px;font-weight:600;font-size:16px;box-shadow:none;backdrop-filter:none}
 .kakao svg{position:absolute;left:18px;fill:#000}
-.access .kakao:disabled{opacity:.65;cursor:default}
+.access .kakao:disabled{opacity:1;filter:saturate(.48);cursor:not-allowed;border:1px dashed #605019}
+@media(max-width:760px){.access .account-art{background-image:linear-gradient(#171924b8,transparent 33%),url('/media/cabin-sky.jpg')}}
 .access details{line-height:1.7;font-size:14px}
 .recovery-links { display: flex; justify-content: center; gap: 20px; }
 .recovery-links button { width: auto; padding: 10px 0; background: transparent; color: var(--graphite); border: 0; text-decoration: underline; text-underline-offset: 4px; }

@@ -197,8 +197,16 @@
   transform:scale(calc(.66 + .34 * var(--pan)));border-radius:calc(60px * var(--left));overflow:hidden}
 .flight-frame::after {content:'';position:absolute;inset:0;background:linear-gradient(25deg,#15131bf2 1%,#16121b91 32%,transparent 72%)}
 .flight-chapter .chapter-copy {color:var(--cloud);width:var(--atlas-page);margin:0 auto clamp(60px,9vh,112px);
-  transform:translateY(calc(80px * var(--left)));opacity:clamp(0,calc(var(--pan)*2.2 - .84),1)}
+  transform:translateY(calc(80px * var(--left)));opacity:clamp(0,calc(var(--pan)*3.5 - .65),1)}
 .flight-chapter:focus-within {--pan:1!important}
+/* Keep the flight clip and its zoom intact. Shade only the copy, including
+   the small apricot label when a bright frame passes underneath it. */
+.flight-chapter .chapter-copy {position:relative;isolation:isolate}
+.flight-chapter .chapter-copy::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  inset:-130px auto -92px max(-355px,-32%);width:min(1120px,156%);
+  background:radial-gradient(ellipse closest-side at 42% 50%,#15131b9c 26%,#15131b7a 62%,transparent)
+}
 .flight-chapter .chapter-label {color:var(--apricot)}
 .flight-chapter .chapter-copy p {color:inherit}
 .flight-chapter .chapter-action {color:var(--graphite);background:var(--cloud)}
@@ -280,7 +288,7 @@ html[data-still] .atlas-landing * {animation:none!important;transition:none!impo
   @keyframes copy-in {from {transform:translateY(48px)}}
   @keyframes lift-in {from {transform:translateY(78px)}}
   @keyframes expand-film {from {transform:scale(.66);clip-path:inset(0 round 56px)}to {transform:scale(1);clip-path:inset(0 round 0)}}
-  @keyframes copy-over {0%,32% {transform:translateY(72px);opacity:0}to {transform:translateY(0);opacity:1}}
+  @keyframes copy-over {0%,32% {transform:translateY(72px);opacity:0} 53% {opacity:1} to {transform:translateY(0);opacity:1}}
   @keyframes open-view {from {clip-path:inset(0 23% round 24px)}}
   @keyframes window-zoom {from {transform:scale(1.13)}}
   @keyframes board {from {transform:translateY(68px) rotate(-13deg)}}

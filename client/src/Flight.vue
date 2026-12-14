@@ -1239,7 +1239,7 @@ const edge=ref<HTMLElement>()
       </div>
       <div
         v-if="(step==='exterior' || (step==='cabin' && !seat)) && planOpen && !sample"
-        class="boarding-popover plan-popup"
+        class="boarding-popover plan-popup theme-popup"
         @keydown.esc="planOpen = false"
       >
         <div class="popup-title">
@@ -1282,7 +1282,7 @@ const edge=ref<HTMLElement>()
       </div>
       <div
         v-if="step === 'cabin' && seatMapOpen"
-        class="boarding-popover seat-popup"
+        class="boarding-popover seat-popup theme-popup"
         @keydown.esc="seatMapOpen = false"
       >
         <div class="popup-title">
@@ -1441,9 +1441,9 @@ const edge=ref<HTMLElement>()
 .flight-plan select {
   width: 100%;
   padding: 0.6rem;
-  color: inherit;
-  background: #fff;
-  border: 1px solid #d8d3cb;
+  color: var(--field-ink);
+  background: var(--field);
+  border: 1px solid var(--field-line);
   border-radius: 0.5rem;
   font: inherit;
 }

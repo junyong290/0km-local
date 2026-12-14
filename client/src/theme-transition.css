@@ -24,6 +24,18 @@
 }
 @keyframes atlas-palette {from {opacity:1} to {opacity:0}}
 
+/* Reveal the popup as a complete surface. Blending inverse text and paper
+   through the same grey would hide controls during the middle of a fade. */
+:root[data-theme-changing=fade] .look-settings fieldset {view-transition-name:atlas-look}
+:root[data-theme-changing=fade] .look-settings .theme-switch {view-transition-name:atlas-look-switch}
+:root[data-theme-changing=fade]::view-transition-old(atlas-look-switch) {display:none}
+:root[data-theme-changing=fade]::view-transition-old(atlas-look) {
+  mix-blend-mode:normal;z-index:1;animation:atlas-look var(--theme-step) both
+}
+@keyframes atlas-look {from {clip-path:inset(-60px)} to {clip-path:inset(-60px -60px -60px calc(100% + 60px))}}
+:root[data-theme-changing=css] .theme-popup,
+:root[data-theme-changing=css] .theme-popup :not(.theme-switch,.theme-switch *) {transition:none}
+
 /* Don't run hover colour tweens underneath a fade. Keep transforms, scroll
    motion, the particle switch and the cinematic intro on their own clocks. */
 :root[data-theme-changing=fade],:root[data-still] {--theme-paint:color 0s}

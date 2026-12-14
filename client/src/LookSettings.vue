@@ -19,7 +19,7 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
     >
       <SlidersHorizontal :size="16" />
     </button>
-    <fieldset v-if="expanded">
+    <fieldset v-if="expanded" class="theme-popup">
       <legend>시선 설정</legend>
       <button
         class="look-close"
@@ -55,9 +55,9 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
 .look-settings {
   position: relative;
   z-index: 5;
-  color: var(--graphite);
+  color: var(--popup-ink);
 }
-.look-settings button {
+.look-settings :is(.look-toggle,.look-close) {
   display: grid;
   place-items: center;
   min-width: 44px;
@@ -77,10 +77,11 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
   margin: 0;
   min-width: 204px;
   padding: 22px 16px 14px;
-  border: 1px solid #d1d3c5;
+  max-height: min(62dvh,370px);
+  overflow: auto;
   border-radius: 16px;
-  background: #fffaf1;
-  box-shadow: 0 12px 30px #27353020;
+  font-size: 15px;
+  text-align: start;
 }
 .look-settings legend {
   float: left;
@@ -89,8 +90,8 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
 }
 .look-close {
   position: absolute;
-  right: 2px;
-  top: 0;
+  right: 6px;
+  top: 6px;
   background: transparent;
   color: inherit;
 }
@@ -102,8 +103,15 @@ watch(() => store.me?.id, selectLookOwner, { immediate: true });
   min-height: 38px;
   font-size: 13px;
 }
-.look-settings input {
-  accent-color: #41674e;
+.look-settings input[type=checkbox] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.look-settings output {font-weight: 650; font-variant-numeric: tabular-nums}
+.look-settings .theme-option {border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+@media(max-width:420px){
+  .hud-tr .look-settings fieldset{right:-20px}
 }
 .look-settings .speed {
   display: grid;

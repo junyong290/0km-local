@@ -1,4 +1,4 @@
-.sf-page{padding-block:clamp(1.5rem,5vw,4rem);color:var(--graphite);line-height:1.55}
+.sf-page{padding-block:clamp(1.5rem,5vw,4rem);color:var(--ink);line-height:1.55}
 .sf-page .sf-back{display:inline-block;margin-bottom:1.25rem;color:inherit}
 .sf-grid{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.25rem);align-items:start}
 .sf-sheet{padding:clamp(1.35rem,3vw,2.8rem);background:rgba(255,254,249,.88);border:1px solid #d9dfd9;border-radius:1.45rem;box-shadow:0 16px 50px #2c48440a;overflow-wrap:anywhere}
@@ -8,7 +8,7 @@
 .sf-page p{margin:1rem 0}.sf-page small{display:block;color:var(--muted);font-size:.85rem;margin-block:.5rem}
 .sf-sheet form,.sf-sheet label{display:grid;gap:.48rem}.sf-sheet form{gap:1rem;margin-top:1.5rem}
 .sf-sheet label{font-weight:650;font-size:.91rem;min-width:0}
-.sf-sheet input,.sf-sheet select{width:100%;min-width:0;min-height:2.9rem;border:1px solid var(--border);border-radius:.72rem;padding:.64rem;background:#fff;color:var(--graphite);font:inherit;font-weight:450}
+.sf-sheet input,.sf-sheet select{width:100%;min-width:0;min-height:2.9rem;border:1px solid var(--border);border-radius:.72rem;padding:.64rem;background:var(--field);color:var(--field-ink);font:inherit;font-weight:450}
 .sf-pair{display:grid;grid-template-columns:minmax(0,1fr) 5rem;gap:.85rem}
 .sf-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
 .sf-sheet button,.sf-sheet .sf-primary,.sf-start-link{display:inline-flex;align-items:center;justify-content:center;gap:.48rem;font-size:.94rem;line-height:1.25;font-weight:650;padding:.73rem 1rem;border-radius:2rem;background:var(--cloud);border:1px solid var(--border);color:var(--graphite);text-decoration:none;cursor:pointer}
@@ -23,7 +23,7 @@
 .sf-route span{flex:1;border-top:1px dashed #90a59a}.sf-route svg{transform:rotate(45deg)}
 .sf-perf{border-top:1px dashed #9aada4;margin:1.6rem 0}
 .sf-share{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid #ced8d2}
-.sf-error{padding:1rem;background:#ffe9db;color:#722b0c;border-radius:.7rem}
+.sf-error{padding:1rem;background:var(--error-surface);color:var(--error-ink);border-radius:.7rem}
 @media(max-width:760px){.sf-grid{grid-template-columns:1fr}.sf-pair{grid-template-columns:1fr}.sf-sheet{padding:1.25rem}.sf-page{padding-inline:1rem}}
 @media(forced-colors:active){.sf-sheet{border:1px solid CanvasText}}
 .sf-page .sf-clock,.sf-personal,.sf-booking span{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}

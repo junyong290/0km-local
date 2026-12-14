@@ -52,8 +52,8 @@ onBeforeUnmount(()=>{dead=true;finish()})
 </template>
 <style scoped>
 .summary{max-width:670px;padding-block:clamp(40px,10vh,135px);text-align:center}
-article{padding:clamp(25px,5vw,60px);background:linear-gradient(150deg,#fff7e6,#fffdf8 55%,#e5f0eb)}
-small{letter-spacing:.18em;color:#995121;font-weight:700}svg{vertical-align:middle}
+article{padding:clamp(25px,5vw,60px);background:var(--paper-glass);color:var(--ink)}
+small{letter-spacing:.18em;color:var(--copper);font-weight:700}svg{vertical-align:middle}
 h1{font-size:clamp(25px,3vw,38px);letter-spacing:-.05em}strong{display:block;margin:30px auto 15px;font-size:clamp(40px,6vw,62px);font-variant-numeric:tabular-nums}
 .btn{margin:16px 4px 0}
 </style>

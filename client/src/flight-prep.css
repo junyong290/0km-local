@@ -237,8 +237,8 @@
   max-height: calc(100% - 170px);
   overflow: auto;
   border-radius: 18px;
-  color: #232329;
-  background: #faf7edfa;
+  color: var(--popup-ink);
+  background: var(--popup-surface);
   padding: 14px;
 }
 .popup-title {

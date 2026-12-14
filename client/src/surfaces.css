@@ -1,0 +1,79 @@
+/* Keep each foreground paired with the surface that owns it. Root tokens
+   also reach native dialogs, popovers and portals mounted outside #app. */
+html:root {
+  --ui-scheme:light;--field-ink:var(--ink);--placeholder:#625e65;--field-line:#837b75;
+  --control:var(--focus);--icon:var(--ink);
+  --disabled-ink:#59545b;--disabled-surface:#e9e6e0;
+  --selected-ink:var(--graphite);--selected-surface:var(--action);
+  --error-ink:#832f23;--error-surface:#fff0e7;
+  --popup-ink:var(--ink);--popup-body:rgb(255 252 246 / .96);
+  --popup-rim:#6353484d;--popup-glint:#ffffff8a;
+  --popup-surface:linear-gradient(135deg,var(--popup-glint),transparent 52%),var(--popup-body);
+  --popup-shadow:inset 0 1px var(--popup-glint),0 12px 36px #15131d30;
+  --hud-ink:#fff;--hud-sub:#edeaf0;
+}
+html:root[data-theme=dark] {
+  --ui-scheme:dark;--placeholder:#b6b2be;--field-line:#83838f;
+  --disabled-ink:#c3c1cb;--disabled-surface:#35353f;
+  --error-ink:#ffcfbb;--error-surface:#442a2b;
+  --popup-body:rgb(32 32 39 / .96);--popup-rim:#ffffff42;--popup-glint:#ffffff10;
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html:root[data-theme]{--popup-surface:var(--panel);--paper-glass:var(--panel);--hud-surface:var(--graphite);--hud-filter:none}
+}
+
+/* A page surface may change theme. A smoked HUD stays dark over either
+   sky. Popups inside it establish their own foreground and control scheme. */
+html body :is(dialog,[popover],[role=dialog],.theme-popup){
+  color:var(--popup-ink);background:var(--popup-surface);border:1px solid var(--popup-rim);
+  box-shadow:var(--popup-shadow);backdrop-filter:var(--hud-filter);-webkit-backdrop-filter:var(--hud-filter);
+  accent-color:var(--control);color-scheme:var(--ui-scheme)
+}
+html body :is(.theme-popup,dialog,[popover]) :is(legend,output,label){color:inherit}
+html body :is(.theme-popup,dialog,[popover]) :is(input[type=range],input[type=checkbox],input[type=radio]){
+  accent-color:var(--control);color-scheme:var(--ui-scheme)
+}
+html body :is(.theme-popup,dialog,[popover]) button[aria-label$="닫기"]{
+  color:var(--icon);background:var(--subtle);border:1px solid var(--line)
+}
+html body :is(.theme-popup,dialog,[popover]) button[aria-label$="닫기"]:hover{background:var(--selected-surface);color:var(--selected-ink)}
+html body :is(.theme-popup,dialog,[popover]) :focus-visible{outline-color:var(--control)}
+
+/* Inputs, option popups and placeholders must use the same palette. */
+html body :is(input:not([type=range],[type=color],[type=radio],[type=checkbox]),textarea,select){
+  color:var(--field-ink);background-color:var(--field);caret-color:var(--control)
+}
+html body :is(select option,optgroup) {background:var(--field);color:var(--field-ink)}
+html body :is(input,textarea)::placeholder{color:var(--placeholder);opacity:1}
+html body :is(input[type=checkbox],input[type=radio],input[type=range]){accent-color:var(--control)}
+html body :is(.room-panel,.air-player,.boarding-effects,.ticket-mix,.hud) {color-scheme:dark}
+html body :is(.space-chat,dialog,.theme-popup){color-scheme:var(--ui-scheme)}
+html body :is(.room-panel,.air-player,.boarding-effects,.ticket-mix,.hud) :is(input[type=range],input[type=checkbox]):not(.theme-popup *,dialog *){accent-color:var(--apricot)}
+html body :is(.air-settings,.sky-choice) :is(select,option){background:var(--graphite);color:var(--hud-ink);color-scheme:dark}
+html body .skip{color:var(--ink);background:var(--panel)}
+html body :is(.notice[role=alert],.sf-error){color:var(--error-ink);background:var(--error-surface)}
+html body :is(dialog,.theme-popup,.form-card) [role=alert]{color:var(--error-ink)}
+
+html body :is(.surface,.sf-sheet,.form-card,.wrap,.sheet,dialog,.theme-popup)
+ :is(input:not([type=range],[type=checkbox],[type=radio],[type=color]),select,textarea):not(.space-chat *,.air-settings *,.sky-choice *){
+  border-color:var(--field-line)
+}
+html body #content :is(.hud,.room-panel,.air-tools,.boarding-actions) button:disabled{
+  color:var(--hud-sub);background:#232329b8;opacity:1;border-color:#fff4
+}
+html body #content :is(.form-card,.account-main,.surface,.sf-sheet,.fitting,.theme-popup,dialog) button:disabled:not(.sf-kakao,.kakao,.theme-switch){
+  opacity:1;color:var(--disabled-ink);background:var(--disabled-surface);border-color:var(--line);
+  box-shadow:none;cursor:not-allowed
+}
+html body #content :is(.seat-popup .plane-row,.room-panel .seat-grid) button{
+  background:var(--field);color:var(--field-ink);border:1px solid var(--field-line)
+}
+html body #content :is(.seat-popup .plane-row,.room-panel .seat-grid) button:is(:hover,:focus-visible,.selected):enabled{
+  background:var(--selected-surface);color:var(--selected-ink)
+}
+html body #content :is(.seat-popup .plane-row,.room-panel .seat-grid) button:disabled{
+  background:var(--disabled-surface);color:var(--disabled-ink);text-decoration:line-through;opacity:1
+}
+html body #content :is(.seat-grid,.plane-seats) button small{color:inherit}
+html body .room-panel p{color:var(--hud-sub)}
+html body .air-player .air-idtext span{opacity:1;color:var(--hud-sub)}

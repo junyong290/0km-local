@@ -29,10 +29,10 @@ async function copy() {
 .recovery-code {
   display: block;
   padding: 18px;
-  border: 1px solid #c6c9c0;
+  border: 1px solid var(--field-line);
   border-radius: 10px;
-  background: #f5f4ee;
-  color: var(--graphite);
+  background: var(--field);
+  color: var(--field-ink);
   font: 600 18px/1.8 monospace;
   overflow-wrap: anywhere;
   user-select: all;

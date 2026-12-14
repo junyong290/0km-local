@@ -43,11 +43,11 @@ defineExpose({open})
   </dialog>
 </template>
 <style scoped>
-dialog{width:min(460px,92vw);padding:clamp(22px,4vw,36px);border:1px solid #fff9;border-radius:26px;background:#fffdf7;color:var(--graphite);text-align:left;box-shadow:0 24px 100px #23232944;pointer-events:auto}
+dialog{width:min(460px,92vw);padding:clamp(22px,4vw,36px);border-radius:26px;text-align:left;pointer-events:auto}
 dialog::backdrop{background:#23232955;backdrop-filter:blur(6px)}
-small{color:#985323;font-size:11px;letter-spacing:.16em;font-weight:bold}h2{margin:12px 0;font-size:26px}p{line-height:1.7;font-size:15px;white-space:normal}
-dialog label{display:flex;align-items:center;gap:8px;font-size:14px}dialog label input[type=checkbox]{margin:0;width:17px;height:17px;vertical-align:middle;accent-color:var(--graphite);width:auto}
+small{color:var(--copper);font-size:11px;letter-spacing:.16em;font-weight:bold}h2{margin:12px 0;font-size:26px}p{line-height:1.7;font-size:15px;white-space:normal}
+dialog label{display:flex;align-items:center;gap:8px;font-size:14px}dialog label input[type=checkbox]{margin:0;width:17px;height:17px;vertical-align:middle;accent-color:var(--control)}
 footer{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
-dialog button{font:inherit;font-size:14px;padding:13px 16px;border-radius:24px;background:#fff;color:var(--graphite);border:1px solid var(--border)}
-dialog button:last-child{background:var(--graphite);color:white;border-color:var(--graphite)}button:disabled{opacity:.6}
+dialog button{font:inherit;font-size:14px;padding:13px 16px;border-radius:24px;background:var(--field);color:var(--field-ink);border:1px solid var(--border)}
+dialog button:last-child{background:var(--selected-surface);color:var(--selected-ink);border-color:var(--line)}button:disabled{opacity:.6}
 </style>
