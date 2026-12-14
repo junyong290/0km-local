@@ -43,10 +43,9 @@
   position: relative;
   max-width: 1600px;
 }
-/* The timetable and the aircraft share the final canvas width, even before
-   the first route response and after the hidden preview expires. */
+/* Only a visible aircraft may use the wider canvas layout. */
 .journey-studio > .route-chooser { min-height: 100svh }
-.journey-studio:has(> .route-chooser, > .journey-prep) {
+.journey-studio:not(.hero-page):has(> .journey-prep) {
   width: calc(100% - clamp(24px, 5vw, 80px));
   padding-top: clamp(12px, 2vw, 30px);
   padding-bottom: 22px;
@@ -380,7 +379,7 @@
   }
 }
 @media (max-width: 760px) {
-  .journey-studio:has(> .route-chooser, > .journey-prep) {
+  .journey-studio:not(.hero-page):has(> .journey-prep) {
     width: calc(100% - 20px);
   }
   .journey-prep {
@@ -408,7 +407,7 @@
   }
 }
 @media (max-width: 560px) {
-  .journey-studio:has(> .route-chooser, > .journey-prep) {
+  .journey-studio:not(.hero-page):has(> .journey-prep) {
     width: 100%;
     padding-top: 0;
   }

@@ -117,7 +117,7 @@ async function delComment(id: string) {
 onMounted(list);
 </script>
 <template>
-  <section class="wrap subpage narrow column-edition">
+  <section class="wrap subpage column-edition hero-page">
     <AtlasCover view="salon" />
     <div v-if="mode === 'list'" class="surface">
       <div class="panel-heading">

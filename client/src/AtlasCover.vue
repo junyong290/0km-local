@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import HeroBanner from './HeroBanner.vue'
 import { computed } from 'vue'
 import { Send, Plane, UsersRound, Orbit, BookOpen } from 'lucide-vue-next'
 import { flightImage, mailImage, mailSet, mailSizes } from './coverImages'
@@ -12,19 +13,23 @@ const art={
   mate:{src:mailImage,icon:Send,label:'0km MATE',title:'호두의 항공 우편',line:'신청서 작성부터 파일 발송까지, 바탕화면 위 작은 우체국에서 호두가 도와드려요.'},
 }
 const current=computed(()=>art[props.view])
+const responsive = computed(() => {
+  if (props.view === 'mate') return { srcset: mailSet, sizes: mailSizes }
+  if (props.view === 'salon' || props.view === 'collection') {
+    const src = current.value.src
+    return {
+      srcset: `${src.replace('.webp', '-sm.webp')} 880w, ${src} 2400w`,
+      sizes: '(max-width: 660px) max(540px, 100vw), (max-width: 1500px) 90vw, 1400px',
+    }
+  }
+  return {}
+})
 </script>
+
 <template>
-  <div :class="['edition','edition-'+view]">
-    <picture>
-      <source v-if="view==='salon'||view==='collection'" media="(max-width: 580px)" :srcset="current.src.replace('.webp','-sm.webp')"/>
-      <img :src="current.src" :srcset="view==='mate' ? mailSet : undefined"
-           :sizes="view==='mate' ? mailSizes : undefined" class="edition-photo" alt="" fetchpriority="high" decoding="async"/>
-    </picture>
-    <div class="edition-copy">
-      <span class="route-mark"><component :is="current.icon" :size="16"/>{{ current.label }}</span>
-      <h1 :id="view==='flight'?'departure-board':undefined">{{ current.title }}</h1>
-      <p>{{ current.line }}</p>
-      <div v-if="$slots.default" class="edition-actions"><slot /></div>
-    </div>
-  </div>
+  <HeroBanner :class="['edition','edition-'+view]" :src="current.src" v-bind="responsive"
+    :title="current.title" :description="current.line" :heading-id="view==='flight'?'departure-board':undefined">
+    <template #label><component :is="current.icon" :size="14"/>{{ current.label }}</template>
+    <slot />
+  </HeroBanner>
 </template>

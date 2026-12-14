@@ -77,7 +77,7 @@ html:not([data-still]) .theme-switch>span {transition:scale .16s,box-shadow .45s
 html.soft-theme :is(body,.topbar,.surface,.sf-sheet,.form-card,.wrap,.atlas-landing,.footer,button,a,input,select):not(.theme-switch){transition:color .28s,background-color .28s,border-color .28s}
 
 /* Reading and action hierarchy. */
-html body .flight-intent {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:30px 0 14px}
+html body .flight-intent {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .flight-intent h2 {margin:0;letter-spacing:-.04em;font-size:clamp(20px,2vw,26px)}
 .flight-intent span {font-size:14px;color:var(--muted)}
 html body .destination-picker .destination-plan {margin:16px 0 28px}
@@ -107,7 +107,6 @@ html body .atelier .stage .identity {--muted:#59585e;--copper:#86452e}
 html body .mate-wrap .mate-install {background:var(--paper-glass);border:var(--paper-edge);color:var(--ink)}
 html body .sf-page .sf-pass {border-top:4px solid var(--apricot)}
 html body .sf-page .sf-pair,.sf-route {font-variant-numeric:tabular-nums}
-html body .explore .hero {border-radius:24px}
 html body .space-card .cardimage {aspect-ratio:1.52}
 html body .space-card .card-body {padding:20px}
 @media(max-width:620px){
@@ -116,7 +115,6 @@ html body .space-card .card-body {padding:20px}
   html body .destination-picker .presets button {padding-inline:12px}
   html body .focus-summary .actions {padding:0;border:0}
   html body .atelier .slots button {min-height:40px}
-  html body .wrap .atlas-banner {min-height:192px}
 }
 @media(hover:hover) {
   .space-card:hover,.destination-board li:hover,.closet .items .item:hover {translate:0 -3px}
@@ -126,7 +124,7 @@ html body .space-card .card-body {padding:20px}
 }
 html:not([data-still]) :is(.chapter-action svg,.landing-links svg,.space-card,.destination-board li,.closet .item,.btn,.post-row) {transition:translate .2s,transform .2s,background-color .18s,border-color .18s}
 html:not([data-still]) :is(.btn,.chapter-action,.landing-links a,.stage-primary):active {scale:.98}
-html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio)) {animation:arrive .22s ease-out}
+html:not([data-still]) :is(dialog[open],main .wrap:not(.journey-studio,.hero-page)) {animation:arrive .22s ease-out}
 @keyframes arrive {from {opacity:.62}}
 
 /* The bright print of the ticket, literal paints, and the studio cyclorama stay intact. */
@@ -147,8 +145,6 @@ html[data-theme=dark] body :is(.sf-error,.notice[role=alert],[role=alert]:not(.a
 html[data-theme=dark] body .hero-controls button {color:var(--cloud)}
 html[data-theme=dark] body .filters button.selected {color:var(--graphite)}
 html[data-theme=dark] body .sf-sheet .sf-primary,html[data-theme=dark] body .form-card .btn.dark {background:var(--action);color:var(--graphite)}
-html[data-theme=dark] body .destination-picker .atlas-banner small {color:var(--apricot)}
-html[data-theme=dark] body .destination-picker .atlas-banner a.together-link {color:var(--cloud)}
 html[data-theme=dark] body .surface.focus-summary .actions button:first-of-type {color:var(--graphite);background:var(--action)}
 html[data-theme=dark] body .trip-stamp {color:var(--apricot)}
 html[data-theme=dark] body .atelier .items button.item[aria-pressed=true] {background:#ffb08a1a}

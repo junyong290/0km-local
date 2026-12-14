@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import HeroBanner from './HeroBanner.vue';
 import { useRouter } from 'vue-router';
 import {
   ArrowUpRight,
@@ -61,38 +62,35 @@ async function save(slug: string) {
 }
 </script>
 <template>
-  <section class="wrap explore">
-    <div v-if="publicConcepts.length" class="hero" :style="{ '--hero-color': hero.color }">
-      <img class="hero-img" fetchpriority="high" decoding="async" :src="cover(hero.slug)" :srcset="sources(hero.slug)" sizes="(max-width: 680px) 94vw, (max-width: 1500px) 92vw, 1400px" :alt="hero.name + ' 창작 공간 이미지'" />
-      <div class="hero-shade"></div>
-      <div class="hero-content">
-        <span class="hero-location"
-          ><MapPin :size="14" />{{
-            hero.city === '서울' ? 'SEOUL' : hero.city === '부산' ? 'BUSAN' : 'PARIS'
-          }}
-          <i /> {{ hero.country }} {{ hero.city }}</span
-        >
-        <h1>{{ hero.name }}</h1>
-        <p>{{ hero.blurb }}</p>
-        <RouterLink class="btn paper" :to="'/spaces/' + hero.slug"
-          >공간 둘러보기 <ArrowUpRight :size="17"
-        /></RouterLink>
-      </div>
-      <div class="hero-controls">
-        <span v-if="hero.slug === 'hangang-sunset'" class="concept-credit">콘셉트 이미지</span
-        ><span class="slide-no"
-          >{{ String(slide + 1).padStart(2, '0') }} <i />
-          {{ String(publicConcepts.length).padStart(2, '0') }}</span
-        ><button
-          aria-label="이전 공간"
-          @click="slide = (slide + publicConcepts.length - 1) % publicConcepts.length"
-        >
-          <ArrowLeft :size="16" /></button
-        ><button aria-label="다음 공간" @click="slide = (slide + 1) % publicConcepts.length">
-          <ArrowRight :size="16" />
-        </button>
-      </div>
-    </div>
+  <section class="wrap explore hero-page">
+    <HeroBanner v-if="publicConcepts.length" :style="{ '--hero-color': hero.color }"
+      :src="cover(hero.slug)" :srcset="sources(hero.slug)"
+      sizes="(max-width: 680px) 94vw, (max-width: 1500px) 92vw, 1400px"
+      :alt="hero.name + ' 창작 공간 이미지'" :title="hero.name" :description="hero.blurb">
+      <template #label>
+        <MapPin :size="14" />
+        {{ hero.city === '서울' ? 'SEOUL' : hero.city === '부산' ? 'BUSAN' : 'PARIS' }}
+        <i /> {{ hero.country }} {{ hero.city }}
+      </template>
+      <RouterLink class="btn paper" :to="'/spaces/' + hero.slug">
+        공간 둘러보기 <ArrowUpRight :size="17" />
+      </RouterLink>
+      <template #controls>
+        <div class="hero-controls">
+          <span v-if="hero.slug === 'hangang-sunset'" class="concept-credit">콘셉트 이미지</span>
+          <span class="slide-no">
+            {{ String(slide + 1).padStart(2, '0') }} <i />
+            {{ String(publicConcepts.length).padStart(2, '0') }}
+          </span>
+          <button aria-label="이전 공간" @click="slide = (slide + publicConcepts.length - 1) % publicConcepts.length">
+            <ArrowLeft :size="16" />
+          </button>
+          <button aria-label="다음 공간" @click="slide = (slide + 1) % publicConcepts.length">
+            <ArrowRight :size="16" />
+          </button>
+        </div>
+      </template>
+    </HeroBanner>
     <div class="atlas-head">
       <div>
         <span class="eyebrow"><Globe2 :size="14" /> SPACE ATLAS</span>

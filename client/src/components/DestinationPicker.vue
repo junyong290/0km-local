@@ -33,7 +33,8 @@ function choose(r:FlightRoute) { if(valid.value) emit('choose',r,goal.value,incl
 </script>
 <template>
   <section class="destination-picker" aria-labelledby="departure-board">
-    <AtlasCover view="flight"><button class="destination-sample" @pointerenter="primeOnHover" @focus="emit('prime')" @click="emit('preview')">항공기 미리보기</button><RouterLink class="together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
+    <AtlasCover view="flight"><button class="btn destination-sample" @pointerenter="primeOnHover" @focus="emit('prime')" @click="emit('preview')">항공기 미리보기</button><RouterLink class="btn together-link" to="/study-flights">친구와 스터디 비행 →</RouterLink></AtlasCover>
+    <slot name="notice" />
     <div class="flight-intent"><h2>얼마나 집중할까요?</h2><span v-if="valid">목표 {{ flightTime(desired) }} · 가까운 비행시간순</span></div>
     <div class="presets" role="group" aria-label="공부 목표 시간">
       <button v-for="m in [30,60,90,120,180,240]" :key="m" type="button" :aria-pressed="m===240 ? goal>=240 : goal===m" @click="preset(m)">{{ flightTime(m) }}{{ m===240?' 이상':'' }}</button>
@@ -87,8 +88,8 @@ h1{font-size:clamp(2.2rem,4vw,3.6rem);margin:0}
 .destination-plan input:not([type=checkbox]),.filters select{min-height:44px;padding:.5rem .75rem;max-width:100%}
 .destination-plan .break-toggle{display:flex;align-items:center;min-height:44px}
 .filters{width:100%;padding-top:1rem;border-top:1px solid #23232927}
-.presets button,.filters button,.destination-sample{min-height:44px;border:var(--paper-edge);border-radius:24px;background:#ffffff96;color:inherit;padding:.5rem 1rem;cursor:pointer}
-.presets button[aria-pressed=true],.destination-sample{color:var(--graphite);background:var(--action);box-shadow:inset 0 1px #ffffff54}
+.presets button,.filters button{min-height:44px;border:var(--paper-edge);border-radius:24px;background:#ffffff96;color:inherit;padding:.5rem 1rem;cursor:pointer}
+.presets button[aria-pressed=true]{color:var(--graphite);background:var(--action);box-shadow:inset 0 1px #ffffff54}
 .destination-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(25rem,100%),1fr));gap:16px;list-style:none;padding:0;margin-bottom:2rem}
 .destination-board li{background:var(--paper-glass);border:var(--paper-edge);border-radius:20px;padding:14px;box-shadow:var(--paper-depth)}
 .destination-board button{display:grid;grid-template-columns:minmax(0,1fr) auto 1em;align-items:center;gap:.7rem;width:100%;min-height:65px;text-align:left;line-height:1.55;color:inherit;background:transparent;border:0;border-radius:12px;padding:.65rem .5rem;cursor:pointer}

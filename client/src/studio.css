@@ -176,64 +176,7 @@ svg {
   color: var(--ink);
 }
 .explore {
-  padding: 32px 0 54px;
-}
-.hero {
-  position: relative;
-  height: clamp(334px, 29vw, 438px);
-  border-radius: 20px;
-  overflow: hidden;
-  color: white;
-  background: var(--hero-color);
-}
-.hero-img,
-.hero-shade {
-  position: absolute;
-  inset: 0;
-}
-.hero-img {
-  object-position: center 55%;
-}
-.hero-shade {
-  background:
-    linear-gradient(90deg, rgba(22, 26, 20, 0.74), rgba(26, 28, 19, 0.35) 45%, transparent 80%),
-    linear-gradient(0deg, #211a1138, transparent 65%);
-}
-.hero-content {
-  position: relative;
-  height: 100%;
-  padding: clamp(30px, 4.5vw, 75px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.hero-location {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  letter-spacing: 1.25px;
-  font-weight: 650;
-  color: #fbecd1;
-}
-.hero-location i {
-  height: 8px;
-  border-left: 1px solid #f5e9d4a8;
-}
-.hero h1 {
-  font-size: clamp(38px, 4.25vw, 66px);
-  letter-spacing: -0.075em;
-  line-height: 1.16;
-  margin: 16px 0 12px;
-  font-weight: 670;
-}
-.hero-content p {
-  font-size: clamp(13px, 1.2vw, 17px);
-  color: #fff9ee;
-  line-height: 1.7;
-  margin-bottom: 26px;
-  letter-spacing: -0.045em;
+  padding-bottom: 54px;
 }
 .btn,
 .outline,
@@ -322,7 +265,7 @@ svg {
   gap: 12px;
 }
 .atlas-head {
-  margin: 43px 0 20px;
+  margin: 0 0 20px;
   align-items: flex-end;
 }
 .eyebrow,
@@ -836,9 +779,6 @@ textarea {
   .wordmark i {
     display: none;
   }
-  .hero {
-    height: 345px;
-  }
 }
 @media (max-width: 660px) {
   .topinner,
@@ -865,31 +805,7 @@ textarea {
     padding: 6px 11px;
   }
   .explore {
-    padding: 16px 0 36px;
-  }
-  .hero {
-    height: 320px;
-    border-radius: 14px;
-  }
-  .hero-content {
-    padding: 24px;
-    justify-content: flex-end;
-    padding-bottom: 62px;
-  }
-  .hero-content p {
-    max-width: 88%;
-    margin-bottom: 16px;
-  }
-  .hero h1 {
-    font-size: 39px;
-  }
-  .hero-location {
-    font-size: 10px;
-  }
-  .hero-shade {
-    background:
-      linear-gradient(0deg, #171c16ce, transparent 100%),
-      linear-gradient(90deg, #2a221b4d, transparent);
+    padding-bottom: 36px;
   }
   .hero-controls {
     right: 12px;
@@ -900,7 +816,7 @@ textarea {
     height: 39px;
   }
   .atlas-head {
-    margin: 30px 0 15px;
+    margin: 0 0 15px;
   }
   .atlas-head h2 {
     font-size: 29px;
@@ -998,9 +914,6 @@ textarea {
   }
   .footer {
     padding: 16px 0;
-  }
-  .hero .paper {
-    min-height: 42px;
   }
   .plane-seats button {
     min-height: 44px;
@@ -1131,7 +1044,6 @@ textarea {
   font-size: 12px;
   color: var(--muted);
 }
-.hero-content p,
 .detail-panel p,
 .notice {
   word-break: keep-all;
@@ -1153,8 +1065,7 @@ textarea {
   .search-button,
   .atlas-tools .outline,
   .account-link,
-  .back,
-  .hero .paper {
+  .back {
     min-height: 44px;
   }
   .seat-grid button {
@@ -1180,9 +1091,6 @@ textarea {
     flex-wrap: wrap;
     justify-content: flex-end;
     max-width: 155px;
-  }
-  .hero-content p {
-    max-width: 100%;
   }
   .topinner {
     padding-top: 5px;

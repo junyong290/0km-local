@@ -155,8 +155,9 @@ const labels:Outfit={AIRWAYS:'에어웨이즈',STUDY:'스터디',SEASONAL:'시�
 const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.value&&!locked.value)
 </script>
 <template>
- <main class="fitting" v-if="catalog">
+ <main class="fitting hero-page">
   <AtlasCover view="collection" />
+  <template v-if="catalog">
   <div class="headline">
     <div><RouterLink to="/mypage"><ChevronLeft :size="14"/>마이페이지</RouterLink></div>
     <RouterLink v-if="store.journey" to="/flight">비행으로 돌아가기 →</RouterLink>
@@ -230,7 +231,8 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
    </div>
    <p v-if="note||locked" role="status">{{note||'잠긴 아이템은 미리보기에서만 입을 수 있어요.'}}</p>
   </section>
+  </template>
+  <p v-else role="status">{{note||'옷장을 준비하고 있어요.'}}</p>
  </main>
- <p v-else class="wrap" role="status">{{note||'옷장을 준비하고 있어요.'}}</p>
 </template>
 <style scoped src="./fitting.css"></style>

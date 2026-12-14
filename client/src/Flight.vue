@@ -971,7 +971,7 @@ const meter=ref<HTMLElement>()
 const edge=ref<HTMLElement>()
 </script>
 <template>
-  <section ref="studio" class="wrap subpage journey-studio" :class="{ 'is-flying': step === 'flying', 'flight-edge':taking||step==='waiting'||(step==='flying'&&(stage!=='ARRIVED'||finishLanding)), 'departing':taking }">
+  <section ref="studio" class="wrap subpage journey-studio" :class="{ 'hero-page': !partyId && (step === 'routes' || preparingDeparture), 'is-flying': step === 'flying', 'flight-edge':taking||step==='waiting'||(step==='flying'&&(stage!=='ARRIVED'||finishLanding)), 'departing':taking }">
     <section v-if="step==='waiting' && party" class="departure-wait" :style="waitPoster?{backgroundImage:'linear-gradient(#23232955,#232329bf),url('+waitPoster+')'}:{}">
       <div>
         <small>0km　 /　 BOARDING</small>
@@ -991,17 +991,20 @@ const edge=ref<HTMLElement>()
     </div>
     <div v-else-if="step === 'routes' || preparingDeparture" class="route-chooser" :inert="preparingDeparture">
 
-      <p v-if="routeError" class="notice" role="alert">
-        {{ routeError }}
-        <button type="button" class="btn outline" @click="loadRoutes">노선 다시 불러오기</button>
-      </p>
       <DestinationPicker
         :routes="routes"
         :loading="!routesLoaded"
         @choose="planPick"
         @prime="primePreview"
         @preview="begin()"
-      />
+      >
+        <template #notice>
+          <p v-if="routeError" class="notice" role="alert">
+            {{ routeError }}
+            <button type="button" class="btn outline" @click="loadRoutes">노선 다시 불러오기</button>
+          </p>
+        </template>
+      </DestinationPicker>
     </div>
     <div v-if="preparingDeparture" class="air-preparing" role="status">기체와 객실 조명을 준비하고 있어요
       <button type="button" @click="backToRoutes">돌아가기</button>

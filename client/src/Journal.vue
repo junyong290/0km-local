@@ -122,7 +122,7 @@ function remove(p: Plan) {
 }
 </script>
 <template>
-  <section class="wrap subpage narrow column-edition">
+  <section class="wrap subpage column-edition hero-page">
     <AtlasCover view="journal" />
     <div v-if="!store.me" class="surface">
       <h2>내 공부 기록</h2>

@@ -48,11 +48,11 @@ onBeforeUnmount(()=>demoObserver?.disconnect())
 async function copy(){try{await navigator.clipboard.writeText(downloadPage);copied.value='주소를 복사했어요.'}catch{copied.value=downloadPage}}
 </script>
 <template>
-  <article class="mate-wrap">
+  <article class="mate-wrap hero-page">
     <AtlasCover view="mate">
-      <a v-if="!mobile && release" class="mate-primary" :href="release.url" download><Download :size="18"/> Windows 앱 다운로드</a>
-      <button v-else-if="mobile" class="mate-primary" @click="copy"><Copy :size="17"/>{{ copied || 'PC 설치 주소 복사' }}</button>
-      <a v-else class="mate-primary" :href="downloadPage" target="_blank" rel="noopener noreferrer">PC 설치 페이지 <ArrowUpRight :size="15"/></a>
+      <a v-if="!mobile && release" class="btn paper mate-primary" :href="release.url" download><Download :size="18"/> Windows 앱 다운로드</a>
+      <button v-else-if="mobile" class="btn paper mate-primary" @click="copy"><Copy :size="17"/>{{ copied || 'PC 설치 주소 복사' }}</button>
+      <a v-else class="btn paper mate-primary" :href="downloadPage" target="_blank" rel="noopener noreferrer">PC 설치 페이지 <ArrowUpRight :size="15"/></a>
     </AtlasCover>
     <ul class="mail-tools" aria-label="호두가 도와주는 일">
       <li><FilePenLine/><div><strong>AI 서류 작성</strong><span>PDF 빈칸을 채우고 서명해요.</span></div></li>
@@ -96,7 +96,7 @@ async function copy(){try{await navigator.clipboard.writeText(downloadPage);copi
 <style scoped>
 .mate-wrap{margin:auto;color:var(--ink);word-break:keep-all;letter-spacing:-.022em}
 .mate-primary,.mate-install code,.mate-install small{max-width:100%;overflow-wrap:anywhere}
-.mail-tools{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin:clamp(24px,2.3vw,38px) auto}
+.mail-tools{display:grid;grid-template-columns:repeat(3,1fr);list-style:none;padding:0;margin:0 auto clamp(24px,2.3vw,38px)}
 .mail-tools li{display:flex;gap:clamp(10px,1vw,18px);align-items:center;justify-content:center;padding:0 10px}
 .mail-tools li+li{border-left:1px solid var(--line)}
 .mail-tools svg{flex:none;color:var(--copper);stroke-width:1.55}
