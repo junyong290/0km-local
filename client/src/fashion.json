@@ -1,0 +1,3083 @@
+{
+ "styles": {
+  "G": "GORPCORE · 고프코어",
+  "O": "OLD MONEY · 클래식",
+  "S": "STREET · 스트리트",
+  "W": "WORKWEAR · 워크웨어",
+  "M": "MINIMAL · 미니멀",
+  "E": "SEASONAL · 시즌",
+  "P": "SPORTS · 스포츠"
+ },
+ "items": {
+  "T011": {
+   "id": "T011",
+   "slot": "top",
+   "name": "블루 테크웨어",
+   "styles": [
+    "G"
+   ],
+   "dye": "2451ae",
+   "cut": "hood",
+   "fabric": "nylon",
+   "accent": "252d3d",
+   "features": [
+    "hood",
+    "zip",
+    "yoke",
+    "slash",
+    "belt",
+    "cord"
+   ]
+  },
+  "B011": {
+   "id": "B011",
+   "slot": "bottom",
+   "name": "테크 카고 011",
+   "styles": [
+    "G"
+   ],
+   "dye": "474548",
+   "cut": "tech",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F011": {
+   "id": "F011",
+   "slot": "foot",
+   "name": "트레일 011",
+   "styles": [
+    "G"
+   ],
+   "dye": "234593",
+   "cut": "trail",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T012": {
+   "id": "T012",
+   "slot": "top",
+   "name": "올리브 하프집업",
+   "styles": [
+    "G"
+   ],
+   "dye": "696735",
+   "cut": "stand",
+   "fabric": "fleece",
+   "accent": "464425",
+   "features": [
+    "stand",
+    "half",
+    "flap",
+    "inset"
+   ]
+  },
+  "B012": {
+   "id": "B012",
+   "slot": "bottom",
+   "name": "벌룬 팬츠 012",
+   "styles": [
+    "G"
+   ],
+   "dye": "d3b995",
+   "cut": "balloon",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F012": {
+   "id": "F012",
+   "slot": "foot",
+   "name": "하이커 012",
+   "styles": [
+    "G"
+   ],
+   "dye": "a35231",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T013": {
+   "id": "T013",
+   "slot": "top",
+   "name": "오렌지 아노락",
+   "styles": [
+    "G"
+   ],
+   "dye": "c65020",
+   "cut": "stand",
+   "fabric": "nylon",
+   "accent": "ffe5c5",
+   "features": [
+    "stand",
+    "skew",
+    "pipe",
+    "cinch",
+    "short"
+   ]
+  },
+  "B013": {
+   "id": "B013",
+   "slot": "bottom",
+   "name": "러닝 쇼츠 013",
+   "styles": [
+    "G"
+   ],
+   "dye": "312f33",
+   "cut": "run",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F013": {
+   "id": "F013",
+   "slot": "foot",
+   "name": "러너 013",
+   "styles": [
+    "G"
+   ],
+   "dye": "bbb6b2",
+   "cut": "runner",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T014": {
+   "id": "T014",
+   "slot": "top",
+   "name": "퍼플 유틸리티",
+   "styles": [
+    "G"
+   ],
+   "dye": "564659",
+   "cut": "vest",
+   "fabric": "canvas",
+   "accent": "a6988e",
+   "features": [
+    "vest",
+    "zip",
+    "four",
+    "short"
+   ]
+  },
+  "B014": {
+   "id": "B014",
+   "slot": "bottom",
+   "name": "지퍼 카고 014",
+   "styles": [
+    "G"
+   ],
+   "dye": "515054",
+   "cut": "zip",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F014": {
+   "id": "F014",
+   "slot": "foot",
+   "name": "트레일 014",
+   "styles": [
+    "G",
+    "P"
+   ],
+   "dye": "e9dabd",
+   "cut": "trail",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T015": {
+   "id": "T015",
+   "slot": "top",
+   "name": "민트 블록 패딩",
+   "styles": [
+    "G"
+   ],
+   "dye": "a4bfad",
+   "cut": "stand",
+   "fabric": "quilt",
+   "accent": "203739",
+   "features": [
+    "stand",
+    "zip",
+    "yoke",
+    "patch"
+   ]
+  },
+  "B015": {
+   "id": "B015",
+   "slot": "bottom",
+   "name": "테크 카고 015",
+   "styles": [
+    "G"
+   ],
+   "dye": "343235",
+   "cut": "tech",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F015": {
+   "id": "F015",
+   "slot": "foot",
+   "name": "하이커 015",
+   "styles": [
+    "G"
+   ],
+   "dye": "ece3cf",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T021": {
+   "id": "T021",
+   "slot": "top",
+   "name": "머스터드 레인",
+   "styles": [
+    "G"
+   ],
+   "dye": "d49717",
+   "cut": "hood",
+   "fabric": "rain",
+   "accent": "353128",
+   "features": [
+    "hood",
+    "snap",
+    "patch",
+    "flare",
+    "cord"
+   ]
+  },
+  "B021": {
+   "id": "B021",
+   "slot": "bottom",
+   "name": "레인 조거 021",
+   "styles": [
+    "G"
+   ],
+   "dye": "38616b",
+   "cut": "gather",
+   "fabric": "rain",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F021": {
+   "id": "F021",
+   "slot": "foot",
+   "name": "레인부츠 021",
+   "styles": [
+    "G"
+   ],
+   "dye": "344031",
+   "cut": "rain",
+   "fabric": "rain",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T022": {
+   "id": "T022",
+   "slot": "top",
+   "name": "아이보리 플리스",
+   "styles": [
+    "G"
+   ],
+   "dye": "f1d4af",
+   "cut": "stand",
+   "fabric": "fleece",
+   "accent": "253e70",
+   "features": [
+    "stand",
+    "snap",
+    "flap",
+    "edge",
+    "slash"
+   ]
+  },
+  "B022": {
+   "id": "B022",
+   "slot": "bottom",
+   "name": "워크 팬츠 022",
+   "styles": [
+    "G"
+   ],
+   "dye": "aa5227",
+   "cut": "work",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F022": {
+   "id": "F022",
+   "slot": "foot",
+   "name": "하이커 022",
+   "styles": [
+    "G"
+   ],
+   "dye": "854d30",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T023": {
+   "id": "T023",
+   "slot": "top",
+   "name": "라임 윈드브레이커",
+   "styles": [
+    "G"
+   ],
+   "dye": "ccbf26",
+   "cut": "hood",
+   "fabric": "nylon",
+   "accent": "514c52",
+   "features": [
+    "hood",
+    "zip",
+    "block",
+    "flap",
+    "slash",
+    "pipe"
+   ]
+  },
+  "B023": {
+   "id": "B023",
+   "slot": "bottom",
+   "name": "테크 카고 023",
+   "styles": [
+    "G"
+   ],
+   "dye": "383639",
+   "cut": "tech",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F023": {
+   "id": "F023",
+   "slot": "foot",
+   "name": "트레일 023",
+   "styles": [
+    "G"
+   ],
+   "dye": "68644c",
+   "cut": "trail",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T024": {
+   "id": "T024",
+   "slot": "top",
+   "name": "세이지 필드 셔츠",
+   "styles": [
+    "G"
+   ],
+   "dye": "99aa92",
+   "cut": "shirt",
+   "fabric": "canvas",
+   "accent": "ebdabd",
+   "features": [
+    "shirt",
+    "button",
+    "chest",
+    "short"
+   ]
+  },
+  "B024": {
+   "id": "B024",
+   "slot": "bottom",
+   "name": "카고 쇼츠 024",
+   "styles": [
+    "G"
+   ],
+   "dye": "c2a57e",
+   "cut": "shortcargo",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F024": {
+   "id": "F024",
+   "slot": "foot",
+   "name": "스트랩 샌들 024",
+   "styles": [
+    "G"
+   ],
+   "dye": "675331",
+   "cut": "sandal",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T025": {
+   "id": "T025",
+   "slot": "top",
+   "name": "레드 다운 베스트",
+   "styles": [
+    "G"
+   ],
+   "dye": "a42738",
+   "cut": "stand",
+   "fabric": "quilt",
+   "accent": "1f2943",
+   "features": [
+    "stand",
+    "zip",
+    "vest",
+    "slash"
+   ]
+  },
+  "B025": {
+   "id": "B025",
+   "slot": "bottom",
+   "name": "패널 팬츠 025",
+   "styles": [
+    "G"
+   ],
+   "dye": "a99b8e",
+   "cut": "panel",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F025": {
+   "id": "F025",
+   "slot": "foot",
+   "name": "하이커 025",
+   "styles": [
+    "G"
+   ],
+   "dye": "403e46",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T031": {
+   "id": "T031",
+   "slot": "top",
+   "name": "네이비 트위드",
+   "styles": [
+    "O"
+   ],
+   "dye": "272734",
+   "cut": "round",
+   "fabric": "wool",
+   "accent": "f8e5c9",
+   "features": [
+    "round",
+    "open",
+    "pearl",
+    "patch"
+   ]
+  },
+  "B031": {
+   "id": "B031",
+   "slot": "bottom",
+   "name": "롤업 팬츠 031",
+   "styles": [
+    "O"
+   ],
+   "dye": "c6a079",
+   "cut": "roll",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F031": {
+   "id": "F031",
+   "slot": "foot",
+   "name": "메리제인 031",
+   "styles": [
+    "O"
+   ],
+   "dye": "292424",
+   "cut": "mary",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T032": {
+   "id": "T032",
+   "slot": "top",
+   "name": "세이지 카디건",
+   "styles": [
+    "O"
+   ],
+   "dye": "8c8a6c",
+   "cut": "v",
+   "fabric": "knit",
+   "accent": "a6b4cf",
+   "features": [
+    "v",
+    "polo",
+    "button",
+    "pocket",
+    "loose"
+   ]
+  },
+  "B032": {
+   "id": "B032",
+   "slot": "bottom",
+   "name": "벌룬 팬츠 032",
+   "styles": [
+    "O"
+   ],
+   "dye": "252633",
+   "cut": "balloon",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F032": {
+   "id": "F032",
+   "slot": "foot",
+   "name": "로퍼 032",
+   "styles": [
+    "O"
+   ],
+   "dye": "795338",
+   "cut": "moc",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T033": {
+   "id": "T033",
+   "slot": "top",
+   "name": "브라운 코듀로이",
+   "styles": [
+    "O"
+   ],
+   "dye": "735130",
+   "cut": "lapel",
+   "fabric": "cord",
+   "accent": "fee7c6",
+   "features": [
+    "lapel",
+    "open",
+    "button",
+    "pocket"
+   ]
+  },
+  "B033": {
+   "id": "B033",
+   "slot": "bottom",
+   "name": "슬랙스 033",
+   "styles": [
+    "O"
+   ],
+   "dye": "4b4643",
+   "cut": "slack",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F033": {
+   "id": "F033",
+   "slot": "foot",
+   "name": "브로그 033",
+   "styles": [
+    "O"
+   ],
+   "dye": "3c2a23",
+   "cut": "brogue",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T034": {
+   "id": "T034",
+   "slot": "top",
+   "name": "초콜릿 트렌치",
+   "styles": [
+    "O"
+   ],
+   "dye": "4a3027",
+   "cut": "lapel",
+   "fabric": "leather",
+   "accent": "ffead7",
+   "features": [
+    "lapel",
+    "trench",
+    "open",
+    "double",
+    "tie"
+   ]
+  },
+  "B034": {
+   "id": "B034",
+   "slot": "bottom",
+   "name": "슬랙스 034",
+   "styles": [
+    "O"
+   ],
+   "dye": "716760",
+   "cut": "slack",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F034": {
+   "id": "F034",
+   "slot": "foot",
+   "name": "더비 034",
+   "styles": [
+    "O"
+   ],
+   "dye": "633329",
+   "cut": "derby",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T035": {
+   "id": "T035",
+   "slot": "top",
+   "name": "클래식 수트 베스트",
+   "styles": [
+    "O"
+   ],
+   "dye": "363234",
+   "cut": "v",
+   "fabric": "wool",
+   "accent": "b5c1d8",
+   "features": [
+    "v",
+    "vest",
+    "polo",
+    "button",
+    "welt"
+   ]
+  },
+  "B035": {
+   "id": "B035",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 035",
+   "styles": [
+    "O"
+   ],
+   "dye": "242223",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F035": {
+   "id": "F035",
+   "slot": "foot",
+   "name": "첼시 부츠 035",
+   "styles": [
+    "O"
+   ],
+   "dye": "201e20",
+   "cut": "boots",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T041": {
+   "id": "T041",
+   "slot": "top",
+   "name": "인디고 후드 트러커",
+   "styles": [
+    "S"
+   ],
+   "dye": "30364b",
+   "cut": "hood",
+   "fabric": "denim",
+   "accent": "f4dbbc",
+   "features": [
+    "hood",
+    "open",
+    "chest",
+    "button",
+    "loose"
+   ]
+  },
+  "B041": {
+   "id": "B041",
+   "slot": "bottom",
+   "name": "코듀로이 041",
+   "styles": [
+    "S"
+   ],
+   "dye": "8a4120",
+   "cut": "cord",
+   "fabric": "cord",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F041": {
+   "id": "F041",
+   "slot": "foot",
+   "name": "스케이트 041",
+   "styles": [
+    "S"
+   ],
+   "dye": "433530",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T042": {
+   "id": "T042",
+   "slot": "top",
+   "name": "올리브 파일럿",
+   "styles": [
+    "S"
+   ],
+   "dye": "514e3e",
+   "cut": "shirt",
+   "fabric": "canvas",
+   "accent": "785538",
+   "features": [
+    "shirt",
+    "open",
+    "loose",
+    "zip",
+    "slash"
+   ]
+  },
+  "B042": {
+   "id": "B042",
+   "slot": "bottom",
+   "name": "컷오프 데님 042",
+   "styles": [
+    "S"
+   ],
+   "dye": "8291a2",
+   "cut": "cutoff",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F042": {
+   "id": "F042",
+   "slot": "foot",
+   "name": "스케이트 042",
+   "styles": [
+    "S"
+   ],
+   "dye": "252226",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T043": {
+   "id": "T043",
+   "slot": "top",
+   "name": "러스트 트랙",
+   "styles": [
+    "S"
+   ],
+   "dye": "bf5229",
+   "cut": "stand",
+   "fabric": "nylon",
+   "accent": "343239",
+   "features": [
+    "stand",
+    "zip",
+    "racing",
+    "slash",
+    "loose"
+   ]
+  },
+  "B043": {
+   "id": "B043",
+   "slot": "bottom",
+   "name": "테크 카고 043",
+   "styles": [
+    "S"
+   ],
+   "dye": "4a4548",
+   "cut": "tech",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F043": {
+   "id": "F043",
+   "slot": "foot",
+   "name": "러너 043",
+   "styles": [
+    "S"
+   ],
+   "dye": "48403d",
+   "cut": "runner",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T044": {
+   "id": "T044",
+   "slot": "top",
+   "name": "샌드 체크 오버셔츠",
+   "styles": [
+    "S"
+   ],
+   "dye": "b48a61",
+   "cut": "shirt",
+   "fabric": "plaid",
+   "accent": "342827",
+   "features": [
+    "shirt",
+    "open",
+    "button",
+    "flap",
+    "loose"
+   ]
+  },
+  "B044": {
+   "id": "B044",
+   "slot": "bottom",
+   "name": "와이드 카고 044",
+   "styles": [
+    "S"
+   ],
+   "dye": "e0c5a2",
+   "cut": "cargo",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F044": {
+   "id": "F044",
+   "slot": "foot",
+   "name": "스케이트 044",
+   "styles": [
+    "S"
+   ],
+   "dye": "644230",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T045": {
+   "id": "T045",
+   "slot": "top",
+   "name": "슬레이트 퀼팅 베스트",
+   "styles": [
+    "S"
+   ],
+   "dye": "526483",
+   "cut": "stand",
+   "fabric": "quilt",
+   "accent": "454041",
+   "features": [
+    "stand",
+    "open",
+    "zip",
+    "vest",
+    "loose"
+   ]
+  },
+  "B045": {
+   "id": "B045",
+   "slot": "bottom",
+   "name": "워크 팬츠 045",
+   "styles": [
+    "S"
+   ],
+   "dye": "675947",
+   "cut": "work",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F045": {
+   "id": "F045",
+   "slot": "foot",
+   "name": "러너 045",
+   "styles": [
+    "S"
+   ],
+   "dye": "83796a",
+   "cut": "runner",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T051": {
+   "id": "T051",
+   "slot": "top",
+   "name": "워시드 후디",
+   "styles": [
+    "S"
+   ],
+   "dye": "373438",
+   "cut": "hood",
+   "fabric": "cotton",
+   "accent": "383539",
+   "features": [
+    "hood",
+    "pouch",
+    "loose"
+   ]
+  },
+  "B051": {
+   "id": "B051",
+   "slot": "bottom",
+   "name": "와이드 데님 051",
+   "styles": [
+    "S"
+   ],
+   "dye": "536379",
+   "cut": "wide",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F051": {
+   "id": "F051",
+   "slot": "foot",
+   "name": "코트 슈즈 051",
+   "styles": [
+    "S"
+   ],
+   "dye": "352d29",
+   "cut": "court",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T052": {
+   "id": "T052",
+   "slot": "top",
+   "name": "빈티지 트랙",
+   "styles": [
+    "S"
+   ],
+   "dye": "493e38",
+   "cut": "stand",
+   "fabric": "cotton",
+   "accent": "ffe3ba",
+   "features": [
+    "stand",
+    "racing",
+    "zip",
+    "slash",
+    "loose"
+   ]
+  },
+  "B052": {
+   "id": "B052",
+   "slot": "bottom",
+   "name": "와이드 카고 052",
+   "styles": [
+    "S"
+   ],
+   "dye": "66432c",
+   "cut": "cargo",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T053": {
+   "id": "T053",
+   "slot": "top",
+   "name": "버건디 바시티",
+   "styles": [
+    "S"
+   ],
+   "dye": "702534",
+   "cut": "varsity",
+   "fabric": "wool",
+   "accent": "f7dfbd",
+   "features": [
+    "varsity",
+    "snap",
+    "slash",
+    "loose"
+   ]
+  },
+  "B053": {
+   "id": "B053",
+   "slot": "bottom",
+   "name": "와이드 데님 053",
+   "styles": [
+    "S"
+   ],
+   "dye": "453e3b",
+   "cut": "wide",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F053": {
+   "id": "F053",
+   "slot": "foot",
+   "name": "코트 슈즈 053",
+   "styles": [
+    "S"
+   ],
+   "dye": "722431",
+   "cut": "court",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T054": {
+   "id": "T054",
+   "slot": "top",
+   "name": "딥그린 아노락",
+   "styles": [
+    "S"
+   ],
+   "dye": "244247",
+   "cut": "hood",
+   "fabric": "canvas",
+   "accent": "222426",
+   "features": [
+    "hood",
+    "skew",
+    "pouch",
+    "cinch",
+    "cord",
+    "loose"
+   ]
+  },
+  "B054": {
+   "id": "B054",
+   "slot": "bottom",
+   "name": "와이드 카고 054",
+   "styles": [
+    "S"
+   ],
+   "dye": "c7a479",
+   "cut": "cargo",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F054": {
+   "id": "F054",
+   "slot": "foot",
+   "name": "러너 054",
+   "styles": [
+    "S"
+   ],
+   "dye": "294849",
+   "cut": "runner",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T055": {
+   "id": "T055",
+   "slot": "top",
+   "name": "네이비 럭비",
+   "styles": [
+    "S"
+   ],
+   "dye": "242636",
+   "cut": "polo",
+   "fabric": "rugby",
+   "accent": "fce5c9",
+   "features": [
+    "polo",
+    "half",
+    "loose"
+   ]
+  },
+  "B055": {
+   "id": "B055",
+   "slot": "bottom",
+   "name": "버뮤다 055",
+   "styles": [
+    "S"
+   ],
+   "dye": "8b7856",
+   "cut": "bermuda",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F055": {
+   "id": "F055",
+   "slot": "foot",
+   "name": "코트 슈즈 055",
+   "styles": [
+    "S"
+   ],
+   "dye": "f6dfbf",
+   "cut": "court",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T061": {
+   "id": "T061",
+   "slot": "top",
+   "name": "브라운 워크 블루종",
+   "styles": [
+    "W"
+   ],
+   "dye": "99633a",
+   "cut": "shirt",
+   "fabric": "denim",
+   "accent": "4b3023",
+   "features": [
+    "shirt",
+    "button",
+    "chest",
+    "short"
+   ]
+  },
+  "B061": {
+   "id": "B061",
+   "slot": "bottom",
+   "name": "패치 팬츠 061",
+   "styles": [
+    "W"
+   ],
+   "dye": "302a2a",
+   "cut": "patch",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F061": {
+   "id": "F061",
+   "slot": "foot",
+   "name": "워크 부츠 061",
+   "styles": [
+    "W"
+   ],
+   "dye": "784326",
+   "cut": "work",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T062": {
+   "id": "T062",
+   "slot": "top",
+   "name": "히코리 오버롤",
+   "styles": [
+    "W"
+   ],
+   "dye": "354465",
+   "cut": "bib",
+   "fabric": "stripe",
+   "accent": "f8e9d6",
+   "features": [
+    "bib",
+    "henley",
+    "short"
+   ],
+   "joined": "bib"
+  },
+  "F062": {
+   "id": "F062",
+   "slot": "foot",
+   "name": "워크 부츠 062",
+   "styles": [
+    "W"
+   ],
+   "dye": "29221e",
+   "cut": "work",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T063": {
+   "id": "T063",
+   "slot": "top",
+   "name": "코발트 초어",
+   "styles": [
+    "W"
+   ],
+   "dye": "263d80",
+   "cut": "shirt",
+   "fabric": "denim",
+   "accent": "f2e2c5",
+   "features": [
+    "shirt",
+    "open",
+    "button",
+    "pocket",
+    "flap",
+    "short"
+   ]
+  },
+  "B063": {
+   "id": "B063",
+   "slot": "bottom",
+   "name": "와이드 카고 063",
+   "styles": [
+    "W"
+   ],
+   "dye": "e4cfae",
+   "cut": "cargo",
+   "fabric": "canvas",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F063": {
+   "id": "F063",
+   "slot": "foot",
+   "name": "로퍼 063",
+   "styles": [
+    "W"
+   ],
+   "dye": "9e734d",
+   "cut": "moc",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T064": {
+   "id": "T064",
+   "slot": "top",
+   "name": "올리브 워크 셔츠",
+   "styles": [
+    "W"
+   ],
+   "dye": "77704f",
+   "cut": "shirt",
+   "fabric": "wool",
+   "accent": "472f21",
+   "features": [
+    "shirt",
+    "button",
+    "chest",
+    "short"
+   ]
+  },
+  "B064": {
+   "id": "B064",
+   "slot": "bottom",
+   "name": "패치 팬츠 064",
+   "styles": [
+    "W"
+   ],
+   "dye": "66402b",
+   "cut": "patch",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F064": {
+   "id": "F064",
+   "slot": "foot",
+   "name": "하이커 064",
+   "styles": [
+    "W"
+   ],
+   "dye": "514034",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T065": {
+   "id": "T065",
+   "slot": "top",
+   "name": "차콜 점프슈트",
+   "styles": [
+    "W"
+   ],
+   "dye": "454047",
+   "cut": "shirt",
+   "fabric": "denim",
+   "accent": "e1cdae",
+   "features": [
+    "shirt",
+    "zip",
+    "breast",
+    "pipe",
+    "belt",
+    "short"
+   ],
+   "joined": "jumpsuit"
+  },
+  "F065": {
+   "id": "F065",
+   "slot": "foot",
+   "name": "워크 부츠 065",
+   "styles": [
+    "W"
+   ],
+   "dye": "a36125",
+   "cut": "work",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T071": {
+   "id": "T071",
+   "slot": "top",
+   "name": "실버 봄버",
+   "styles": [
+    "E"
+   ],
+   "dye": "aba4b0",
+   "cut": "round",
+   "fabric": "metal",
+   "accent": "29262a",
+   "features": [
+    "round",
+    "open",
+    "zip",
+    "slash",
+    "loose"
+   ]
+  },
+  "B071": {
+   "id": "B071",
+   "slot": "bottom",
+   "name": "트랙 쇼츠 071",
+   "styles": [
+    "E"
+   ],
+   "dye": "242226",
+   "cut": "track",
+   "fabric": "leather",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F071": {
+   "id": "F071",
+   "slot": "foot",
+   "name": "코트 슈즈 071",
+   "styles": [
+    "E"
+   ],
+   "dye": "bdb4bd",
+   "cut": "court",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T072": {
+   "id": "T072",
+   "slot": "top",
+   "name": "블랙 라이더",
+   "styles": [
+    "E"
+   ],
+   "dye": "221f21",
+   "cut": "lapel",
+   "fabric": "leather",
+   "accent": "f2ddc7",
+   "features": [
+    "lapel",
+    "skew",
+    "belt",
+    "stud"
+   ]
+  },
+  "B072": {
+   "id": "B072",
+   "slot": "bottom",
+   "name": "와이드 데님 072",
+   "styles": [
+    "E"
+   ],
+   "dye": "57222d",
+   "cut": "wide",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F072": {
+   "id": "F072",
+   "slot": "foot",
+   "name": "첼시 부츠 072",
+   "styles": [
+    "E"
+   ],
+   "dye": "24201f",
+   "cut": "boots",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T073": {
+   "id": "T073",
+   "slot": "top",
+   "name": "아이비 카디건",
+   "styles": [
+    "E"
+   ],
+   "dye": "455234",
+   "cut": "v",
+   "fabric": "knit",
+   "accent": "f4e1bd",
+   "features": [
+    "v",
+    "polo",
+    "button",
+    "edge",
+    "band",
+    "pocket"
+   ]
+  },
+  "B073": {
+   "id": "B073",
+   "slot": "bottom",
+   "name": "버뮤다 073",
+   "styles": [
+    "E"
+   ],
+   "dye": "283048",
+   "cut": "bermuda",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F073": {
+   "id": "F073",
+   "slot": "foot",
+   "name": "로퍼 073",
+   "styles": [
+    "E"
+   ],
+   "dye": "482b1e",
+   "cut": "moc",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T074": {
+   "id": "T074",
+   "slot": "top",
+   "name": "탠저린 판초",
+   "styles": [
+    "E"
+   ],
+   "dye": "e26523",
+   "cut": "hood",
+   "fabric": "rain",
+   "accent": "462819",
+   "features": [
+    "hood",
+    "snap",
+    "cord",
+    "flare",
+    "short"
+   ]
+  },
+  "B074": {
+   "id": "B074",
+   "slot": "bottom",
+   "name": "레인 조거 074",
+   "styles": [
+    "E"
+   ],
+   "dye": "202a48",
+   "cut": "gather",
+   "fabric": "rain",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F074": {
+   "id": "F074",
+   "slot": "foot",
+   "name": "레인부츠 074",
+   "styles": [
+    "E"
+   ],
+   "dye": "1e3c8a",
+   "cut": "rain",
+   "fabric": "rain",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T075": {
+   "id": "T075",
+   "slot": "top",
+   "name": "크림 셰르파",
+   "styles": [
+    "E"
+   ],
+   "dye": "f2d9b8",
+   "cut": "stand",
+   "fabric": "fleece",
+   "accent": "243f88",
+   "features": [
+    "stand",
+    "zip",
+    "slash",
+    "edge",
+    "loose"
+   ]
+  },
+  "B075": {
+   "id": "B075",
+   "slot": "bottom",
+   "name": "패널 팬츠 075",
+   "styles": [
+    "E"
+   ],
+   "dye": "253c85",
+   "cut": "panel",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F075": {
+   "id": "F075",
+   "slot": "foot",
+   "name": "하이커 075",
+   "styles": [
+    "E"
+   ],
+   "dye": "75513c",
+   "cut": "hike",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T081": {
+   "id": "T081",
+   "slot": "top",
+   "name": "네온 트레일",
+   "styles": [
+    "P"
+   ],
+   "dye": "c7bf35",
+   "cut": "hood",
+   "fabric": "nylon",
+   "accent": "25434a",
+   "features": [
+    "hood",
+    "block",
+    "slash",
+    "zip",
+    "belt",
+    "cord"
+   ]
+  },
+  "B081": {
+   "id": "B081",
+   "slot": "bottom",
+   "name": "테크 카고 081",
+   "styles": [
+    "P"
+   ],
+   "dye": "504748",
+   "cut": "tech",
+   "fabric": "nylon",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T082": {
+   "id": "T082",
+   "slot": "top",
+   "name": "로열 블루 저지",
+   "styles": [
+    "P"
+   ],
+   "dye": "1946a4",
+   "cut": "v",
+   "fabric": "mesh",
+   "accent": "ffeac9",
+   "features": [
+    "v",
+    "polo",
+    "pipe",
+    "short"
+   ]
+  },
+  "B082": {
+   "id": "B082",
+   "slot": "bottom",
+   "name": "버뮤다 082",
+   "styles": [
+    "P"
+   ],
+   "dye": "f0dbb6",
+   "cut": "bermuda",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F082": {
+   "id": "F082",
+   "slot": "foot",
+   "name": "코트 슈즈 082",
+   "styles": [
+    "P"
+   ],
+   "dye": "224998",
+   "cut": "court",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T083": {
+   "id": "T083",
+   "slot": "top",
+   "name": "레드 모토",
+   "styles": [
+    "P"
+   ],
+   "dye": "c32d23",
+   "cut": "stand",
+   "fabric": "leather",
+   "accent": "fde7c7",
+   "features": [
+    "stand",
+    "zip",
+    "racing",
+    "band"
+   ]
+  },
+  "B083": {
+   "id": "B083",
+   "slot": "bottom",
+   "name": "트랙 쇼츠 083",
+   "styles": [
+    "P"
+   ],
+   "dye": "211f21",
+   "cut": "track",
+   "fabric": "leather",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F083": {
+   "id": "F083",
+   "slot": "foot",
+   "name": "트레일 083",
+   "styles": [
+    "P"
+   ],
+   "dye": "a22622",
+   "cut": "trail",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T084": {
+   "id": "T084",
+   "slot": "top",
+   "name": "데님 오버롤",
+   "styles": [
+    "W"
+   ],
+   "dye": "2d394f",
+   "cut": "bib",
+   "fabric": "denim",
+   "accent": "dab995",
+   "features": [
+    "bib",
+    "shirt",
+    "short"
+   ],
+   "joined": "bib"
+  },
+  "F084": {
+   "id": "F084",
+   "slot": "foot",
+   "name": "워크 부츠 084",
+   "styles": [
+    "W"
+   ],
+   "dye": "833e1f",
+   "cut": "work",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T085": {
+   "id": "T085",
+   "slot": "top",
+   "name": "리조트 스트라이프",
+   "styles": [
+    "E"
+   ],
+   "dye": "ffdf9d",
+   "cut": "shirt",
+   "fabric": "resort",
+   "accent": "283557",
+   "features": [
+    "shirt",
+    "button",
+    "flap",
+    "short"
+   ]
+  },
+  "B085": {
+   "id": "B085",
+   "slot": "bottom",
+   "name": "스트링 쇼츠 085",
+   "styles": [
+    "E"
+   ],
+   "dye": "f9e4c4",
+   "cut": "draw",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F085": {
+   "id": "F085",
+   "slot": "foot",
+   "name": "로퍼 085",
+   "styles": [
+    "E"
+   ],
+   "dye": "8a4e2f",
+   "cut": "moc",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T091": {
+   "id": "T091",
+   "slot": "top",
+   "name": "그레이지 트렌치",
+   "styles": [
+    "M"
+   ],
+   "dye": "a49083",
+   "cut": "lapel",
+   "fabric": "wool",
+   "accent": "b0c1db",
+   "features": [
+    "lapel",
+    "trench",
+    "double",
+    "belt",
+    "polo"
+   ]
+  },
+  "B091": {
+   "id": "B091",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 091",
+   "styles": [
+    "M",
+    "O"
+   ],
+   "dye": "272631",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F091": {
+   "id": "F091",
+   "slot": "foot",
+   "name": "더비 091",
+   "styles": [
+    "M",
+    "O"
+   ],
+   "dye": "49302a",
+   "cut": "derby",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T092": {
+   "id": "T092",
+   "slot": "top",
+   "name": "나이트 봄버",
+   "styles": [
+    "M"
+   ],
+   "dye": "262637",
+   "cut": "round",
+   "fabric": "cotton",
+   "accent": "f6e1cb",
+   "features": [
+    "round",
+    "zip",
+    "slash",
+    "inset",
+    "loose"
+   ]
+  },
+  "B092": {
+   "id": "B092",
+   "slot": "bottom",
+   "name": "벌룬 팬츠 092",
+   "styles": [
+    "M"
+   ],
+   "dye": "938874",
+   "cut": "balloon",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F092": {
+   "id": "F092",
+   "slot": "foot",
+   "name": "스케이트 092",
+   "styles": [
+    "M"
+   ],
+   "dye": "d2bdab",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T093": {
+   "id": "T093",
+   "slot": "top",
+   "name": "에스프레소 니트",
+   "styles": [
+    "M"
+   ],
+   "dye": "41302b",
+   "cut": "polo",
+   "fabric": "knit",
+   "accent": "faead7",
+   "features": [
+    "polo",
+    "henley",
+    "edge"
+   ]
+  },
+  "B093": {
+   "id": "B093",
+   "slot": "bottom",
+   "name": "슬랙스 093",
+   "styles": [
+    "M"
+   ],
+   "dye": "494343",
+   "cut": "slack",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F093": {
+   "id": "F093",
+   "slot": "foot",
+   "name": "더비 093",
+   "styles": [
+    "M"
+   ],
+   "dye": "201d20",
+   "cut": "derby",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T094": {
+   "id": "T094",
+   "slot": "top",
+   "name": "월넛 베스트",
+   "styles": [
+    "O"
+   ],
+   "dye": "52372b",
+   "cut": "v",
+   "fabric": "wool",
+   "accent": "e1dcd9",
+   "features": [
+    "v",
+    "vest",
+    "polo",
+    "welt",
+    "button",
+    "stripe"
+   ]
+  },
+  "F094": {
+   "id": "F094",
+   "slot": "foot",
+   "name": "더비 094",
+   "styles": [
+    "O",
+    "M"
+   ],
+   "dye": "552c27",
+   "cut": "derby",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T095": {
+   "id": "T095",
+   "slot": "top",
+   "name": "포레스트 맥코트",
+   "styles": [
+    "M"
+   ],
+   "dye": "454533",
+   "cut": "shirt",
+   "fabric": "canvas",
+   "accent": "f9e9ce",
+   "features": [
+    "shirt",
+    "trench",
+    "open",
+    "slash"
+   ]
+  },
+  "B095": {
+   "id": "B095",
+   "slot": "bottom",
+   "name": "와이드 데님 095",
+   "styles": [
+    "M"
+   ],
+   "dye": "222533",
+   "cut": "wide",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F095": {
+   "id": "F095",
+   "slot": "foot",
+   "name": "스케이트 095",
+   "styles": [
+    "M"
+   ],
+   "dye": "524944",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T101": {
+   "id": "T101",
+   "slot": "top",
+   "name": "스카이 옥스퍼드",
+   "styles": [
+    "M"
+   ],
+   "dye": "9bb4e0",
+   "cut": "shirt",
+   "fabric": "cotton",
+   "accent": "fbf1dc",
+   "features": [
+    "shirt",
+    "button",
+    "tuck",
+    "loose"
+   ]
+  },
+  "B101": {
+   "id": "B101",
+   "slot": "bottom",
+   "name": "벌룬 팬츠 101",
+   "styles": [
+    "M"
+   ],
+   "dye": "312c2b",
+   "cut": "balloon",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T102": {
+   "id": "T102",
+   "slot": "top",
+   "name": "화이트 핀스트라이프",
+   "styles": [
+    "M"
+   ],
+   "dye": "f3e7de",
+   "cut": "shirt",
+   "fabric": "stripe",
+   "accent": "8f7366",
+   "features": [
+    "shirt",
+    "button",
+    "tuck"
+   ]
+  },
+  "B102": {
+   "id": "B102",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 102",
+   "styles": [
+    "M"
+   ],
+   "dye": "48332b",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T103": {
+   "id": "T103",
+   "slot": "top",
+   "name": "그래파이트 베스트",
+   "styles": [
+    "M"
+   ],
+   "dye": "383638",
+   "cut": "v",
+   "fabric": "wool",
+   "accent": "eee4d4",
+   "features": [
+    "v",
+    "bare",
+    "welt",
+    "button"
+   ]
+  },
+  "B103": {
+   "id": "B103",
+   "slot": "bottom",
+   "name": "스티치 쇼츠 103",
+   "styles": [
+    "M"
+   ],
+   "dye": "343132",
+   "cut": "stitch",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T104": {
+   "id": "T104",
+   "slot": "top",
+   "name": "네이비 립 베스트",
+   "styles": [
+    "M"
+   ],
+   "dye": "1d2239",
+   "cut": "round",
+   "fabric": "knit",
+   "accent": "1d2239",
+   "features": [
+    "round",
+    "bare",
+    "edge"
+   ]
+  },
+  "B104": {
+   "id": "B104",
+   "slot": "bottom",
+   "name": "벌룬 팬츠 104",
+   "styles": [
+    "M"
+   ],
+   "dye": "f4dfbf",
+   "cut": "balloon",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F104": {
+   "id": "F104",
+   "slot": "foot",
+   "name": "로퍼 104",
+   "styles": [
+    "M"
+   ],
+   "dye": "674331",
+   "cut": "moc",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T105": {
+   "id": "T105",
+   "slot": "top",
+   "name": "차콜 울코트",
+   "styles": [
+    "M"
+   ],
+   "dye": "39353a",
+   "cut": "lapel",
+   "fabric": "wool",
+   "accent": "f3e5d9",
+   "features": [
+    "lapel",
+    "trench",
+    "open",
+    "button",
+    "welt"
+   ]
+  },
+  "B105": {
+   "id": "B105",
+   "slot": "bottom",
+   "name": "슬랙스 105",
+   "styles": [
+    "M"
+   ],
+   "dye": "303141",
+   "cut": "slack",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F105": {
+   "id": "F105",
+   "slot": "foot",
+   "name": "첼시 부츠 105",
+   "styles": [
+    "M",
+    "O"
+   ],
+   "dye": "211e1d",
+   "cut": "boots",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T111": {
+   "id": "T111",
+   "slot": "top",
+   "name": "라이트블루 드레스 셔츠",
+   "styles": [
+    "M"
+   ],
+   "dye": "b2cee4",
+   "cut": "shirt",
+   "fabric": "cotton",
+   "accent": "eceadc",
+   "features": [
+    "shirt",
+    "button",
+    "tuck",
+    "loose",
+    "turnback"
+   ]
+  },
+  "B111": {
+   "id": "B111",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 111",
+   "styles": [
+    "M"
+   ],
+   "dye": "222122",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T112": {
+   "id": "T112",
+   "slot": "top",
+   "name": "블루 스트라이프",
+   "styles": [
+    "O"
+   ],
+   "dye": "96b1d4",
+   "cut": "shirt",
+   "fabric": "stripe",
+   "accent": "f9f7f6",
+   "features": [
+    "shirt",
+    "button",
+    "tuck",
+    "cuff"
+   ]
+  },
+  "B112": {
+   "id": "B112",
+   "slot": "bottom",
+   "name": "앞트임 스커트 112",
+   "styles": [
+    "O"
+   ],
+   "dye": "434149",
+   "cut": "split",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T113": {
+   "id": "T113",
+   "slot": "top",
+   "name": "블랙 테일러드",
+   "styles": [
+    "M"
+   ],
+   "dye": "222124",
+   "cut": "v",
+   "fabric": "wool",
+   "accent": "c8cbd1",
+   "features": [
+    "v",
+    "bare",
+    "welt",
+    "button",
+    "overlap"
+   ]
+  },
+  "B113": {
+   "id": "B113",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 113",
+   "styles": [
+    "M"
+   ],
+   "dye": "696466",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T114": {
+   "id": "T114",
+   "slot": "top",
+   "name": "아이보리 베스트",
+   "styles": [
+    "O"
+   ],
+   "dye": "f3e2c6",
+   "cut": "round",
+   "fabric": "wool",
+   "accent": "b1875f",
+   "features": [
+    "round",
+    "bare",
+    "dart"
+   ]
+  },
+  "B114": {
+   "id": "B114",
+   "slot": "bottom",
+   "name": "A라인 스커트 114",
+   "styles": [
+    "O"
+   ],
+   "dye": "694634",
+   "cut": "skirt",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F114": {
+   "id": "F114",
+   "slot": "foot",
+   "name": "메리제인 114",
+   "styles": [
+    "O"
+   ],
+   "dye": "53312b",
+   "cut": "mary",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T115": {
+   "id": "T115",
+   "slot": "top",
+   "name": "잉크 롱코트",
+   "styles": [
+    "M"
+   ],
+   "dye": "212123",
+   "cut": "lapel",
+   "fabric": "wool",
+   "accent": "bbb4ab",
+   "features": [
+    "lapel",
+    "trench",
+    "open",
+    "button",
+    "turnback"
+   ]
+  },
+  "B115": {
+   "id": "B115",
+   "slot": "bottom",
+   "name": "슬랙스 115",
+   "styles": [
+    "M"
+   ],
+   "dye": "605b5b",
+   "cut": "slack",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T121": {
+   "id": "T121",
+   "slot": "top",
+   "name": "샌드 트렌치",
+   "styles": [
+    "O"
+   ],
+   "dye": "d5bda5",
+   "cut": "lapel",
+   "fabric": "canvas",
+   "accent": "a2b9d5",
+   "features": [
+    "lapel",
+    "trench",
+    "open",
+    "polo",
+    "epaulet"
+   ]
+  },
+  "T122": {
+   "id": "T122",
+   "slot": "top",
+   "name": "카카오 오버셔츠",
+   "styles": [
+    "M"
+   ],
+   "dye": "603a30",
+   "cut": "shirt",
+   "fabric": "leather",
+   "accent": "e4c9a7",
+   "features": [
+    "shirt",
+    "button",
+    "loose",
+    "short"
+   ]
+  },
+  "B122": {
+   "id": "B122",
+   "slot": "bottom",
+   "name": "스트링 쇼츠 122",
+   "styles": [
+    "M"
+   ],
+   "dye": "f3dfbf",
+   "cut": "draw",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F122": {
+   "id": "F122",
+   "slot": "foot",
+   "name": "첼시 부츠 122",
+   "styles": [
+    "M"
+   ],
+   "dye": "493127",
+   "cut": "boots",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T123": {
+   "id": "T123",
+   "slot": "top",
+   "name": "네이비 터틀넥",
+   "styles": [
+    "M"
+   ],
+   "dye": "212438",
+   "cut": "turtle",
+   "fabric": "knit",
+   "accent": "212438",
+   "features": [
+    "turtle",
+    "short"
+   ]
+  },
+  "B123": {
+   "id": "B123",
+   "slot": "bottom",
+   "name": "랩스커트 123",
+   "styles": [
+    "M"
+   ],
+   "dye": "a9907e",
+   "cut": "wrap",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "T124": {
+   "id": "T124",
+   "slot": "top",
+   "name": "애시 블레이저",
+   "styles": [
+    "O"
+   ],
+   "dye": "69625e",
+   "cut": "lapel",
+   "fabric": "wool",
+   "accent": "f5e8d1",
+   "features": [
+    "lapel",
+    "open",
+    "button",
+    "welt",
+    "short"
+   ]
+  },
+  "B124": {
+   "id": "B124",
+   "slot": "bottom",
+   "name": "와이드 데님 124",
+   "styles": [
+    "O"
+   ],
+   "dye": "262836",
+   "cut": "wide",
+   "fabric": "denim",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F124": {
+   "id": "F124",
+   "slot": "foot",
+   "name": "더비 124",
+   "styles": [
+    "O"
+   ],
+   "dye": "632e28",
+   "cut": "derby",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  },
+  "T125": {
+   "id": "T125",
+   "slot": "top",
+   "name": "미드나이트 폴로",
+   "styles": [
+    "M"
+   ],
+   "dye": "1d233a",
+   "cut": "polo",
+   "fabric": "knit",
+   "accent": "ebe0cf",
+   "features": [
+    "polo",
+    "v",
+    "loose"
+   ]
+  },
+  "B125": {
+   "id": "B125",
+   "slot": "bottom",
+   "name": "핀턱 슬랙스 125",
+   "styles": [
+    "M"
+   ],
+   "dye": "3c3736",
+   "cut": "pleat",
+   "fabric": "wool",
+   "accent": "bc906a",
+   "features": []
+  },
+  "F125": {
+   "id": "F125",
+   "slot": "foot",
+   "name": "스케이트 125",
+   "styles": [
+    "M"
+   ],
+   "dye": "b0a396",
+   "cut": "skate",
+   "fabric": "leather",
+   "accent": "f6e2c7",
+   "features": []
+  }
+ },
+ "looks": [
+  {
+   "id": "011",
+   "ref": "162631",
+   "pos": 1,
+   "style": "G",
+   "name": "블루 테크웨어",
+   "top": "T011",
+   "bottom": "B011",
+   "foot": "F011"
+  },
+  {
+   "id": "012",
+   "ref": "162631",
+   "pos": 2,
+   "style": "G",
+   "name": "올리브 하프집업",
+   "top": "T012",
+   "bottom": "B012",
+   "foot": "F012"
+  },
+  {
+   "id": "013",
+   "ref": "162631",
+   "pos": 3,
+   "style": "G",
+   "name": "오렌지 아노락",
+   "top": "T013",
+   "bottom": "B013",
+   "foot": "F013"
+  },
+  {
+   "id": "014",
+   "ref": "162631",
+   "pos": 4,
+   "style": "G",
+   "name": "퍼플 유틸리티",
+   "top": "T014",
+   "bottom": "B014",
+   "foot": "F014"
+  },
+  {
+   "id": "015",
+   "ref": "162631",
+   "pos": 5,
+   "style": "G",
+   "name": "민트 블록 패딩",
+   "top": "T015",
+   "bottom": "B015",
+   "foot": "F015"
+  },
+  {
+   "id": "021",
+   "ref": "162638",
+   "pos": 1,
+   "style": "G",
+   "name": "머스터드 레인",
+   "top": "T021",
+   "bottom": "B021",
+   "foot": "F021"
+  },
+  {
+   "id": "022",
+   "ref": "162638",
+   "pos": 2,
+   "style": "G",
+   "name": "아이보리 플리스",
+   "top": "T022",
+   "bottom": "B022",
+   "foot": "F022"
+  },
+  {
+   "id": "023",
+   "ref": "162638",
+   "pos": 3,
+   "style": "G",
+   "name": "라임 윈드브레이커",
+   "top": "T023",
+   "bottom": "B023",
+   "foot": "F023"
+  },
+  {
+   "id": "024",
+   "ref": "162638",
+   "pos": 4,
+   "style": "G",
+   "name": "세이지 필드 셔츠",
+   "top": "T024",
+   "bottom": "B024",
+   "foot": "F024"
+  },
+  {
+   "id": "025",
+   "ref": "162638",
+   "pos": 5,
+   "style": "G",
+   "name": "레드 다운 베스트",
+   "top": "T025",
+   "bottom": "B025",
+   "foot": "F025"
+  },
+  {
+   "id": "031",
+   "ref": "162640",
+   "pos": 1,
+   "style": "O",
+   "name": "네이비 트위드",
+   "top": "T031",
+   "bottom": "B031",
+   "foot": "F031"
+  },
+  {
+   "id": "032",
+   "ref": "162640",
+   "pos": 2,
+   "style": "O",
+   "name": "세이지 카디건",
+   "top": "T032",
+   "bottom": "B032",
+   "foot": "F032"
+  },
+  {
+   "id": "033",
+   "ref": "162640",
+   "pos": 3,
+   "style": "O",
+   "name": "브라운 코듀로이",
+   "top": "T033",
+   "bottom": "B033",
+   "foot": "F033"
+  },
+  {
+   "id": "034",
+   "ref": "162640",
+   "pos": 4,
+   "style": "O",
+   "name": "초콜릿 트렌치",
+   "top": "T034",
+   "bottom": "B034",
+   "foot": "F034"
+  },
+  {
+   "id": "035",
+   "ref": "162640",
+   "pos": 5,
+   "style": "O",
+   "name": "클래식 수트 베스트",
+   "top": "T035",
+   "bottom": "B035",
+   "foot": "F035"
+  },
+  {
+   "id": "041",
+   "ref": "162650",
+   "pos": 1,
+   "style": "S",
+   "name": "인디고 후드 트러커",
+   "top": "T041",
+   "bottom": "B041",
+   "foot": "F041"
+  },
+  {
+   "id": "042",
+   "ref": "162650",
+   "pos": 2,
+   "style": "S",
+   "name": "올리브 파일럿",
+   "top": "T042",
+   "bottom": "B042",
+   "foot": "F042"
+  },
+  {
+   "id": "043",
+   "ref": "162650",
+   "pos": 3,
+   "style": "S",
+   "name": "러스트 트랙",
+   "top": "T043",
+   "bottom": "B043",
+   "foot": "F043"
+  },
+  {
+   "id": "044",
+   "ref": "162650",
+   "pos": 4,
+   "style": "S",
+   "name": "샌드 체크 오버셔츠",
+   "top": "T044",
+   "bottom": "B044",
+   "foot": "F044"
+  },
+  {
+   "id": "045",
+   "ref": "162650",
+   "pos": 5,
+   "style": "S",
+   "name": "슬레이트 퀼팅 베스트",
+   "top": "T045",
+   "bottom": "B045",
+   "foot": "F045"
+  },
+  {
+   "id": "051",
+   "ref": "162652",
+   "pos": 1,
+   "style": "S",
+   "name": "워시드 후디",
+   "top": "T051",
+   "bottom": "B051",
+   "foot": "F051"
+  },
+  {
+   "id": "052",
+   "ref": "162652",
+   "pos": 2,
+   "style": "S",
+   "name": "빈티지 트랙",
+   "top": "T052",
+   "bottom": "B052",
+   "foot": "F051"
+  },
+  {
+   "id": "053",
+   "ref": "162652",
+   "pos": 3,
+   "style": "S",
+   "name": "버건디 바시티",
+   "top": "T053",
+   "bottom": "B053",
+   "foot": "F053"
+  },
+  {
+   "id": "054",
+   "ref": "162652",
+   "pos": 4,
+   "style": "S",
+   "name": "딥그린 아노락",
+   "top": "T054",
+   "bottom": "B054",
+   "foot": "F054"
+  },
+  {
+   "id": "055",
+   "ref": "162652",
+   "pos": 5,
+   "style": "S",
+   "name": "네이비 럭비",
+   "top": "T055",
+   "bottom": "B055",
+   "foot": "F055"
+  },
+  {
+   "id": "061",
+   "ref": "162701",
+   "pos": 1,
+   "style": "W",
+   "name": "브라운 워크 블루종",
+   "top": "T061",
+   "bottom": "B061",
+   "foot": "F061"
+  },
+  {
+   "id": "062",
+   "ref": "162701",
+   "pos": 2,
+   "style": "W",
+   "name": "히코리 오버롤",
+   "top": "T062",
+   "bottom": "",
+   "foot": "F062"
+  },
+  {
+   "id": "063",
+   "ref": "162701",
+   "pos": 3,
+   "style": "W",
+   "name": "코발트 초어",
+   "top": "T063",
+   "bottom": "B063",
+   "foot": "F063"
+  },
+  {
+   "id": "064",
+   "ref": "162701",
+   "pos": 4,
+   "style": "W",
+   "name": "올리브 워크 셔츠",
+   "top": "T064",
+   "bottom": "B064",
+   "foot": "F064"
+  },
+  {
+   "id": "065",
+   "ref": "162701",
+   "pos": 5,
+   "style": "W",
+   "name": "차콜 점프슈트",
+   "top": "T065",
+   "bottom": "",
+   "foot": "F065"
+  },
+  {
+   "id": "071",
+   "ref": "162709",
+   "pos": 1,
+   "style": "E",
+   "name": "실버 봄버",
+   "top": "T071",
+   "bottom": "B071",
+   "foot": "F071"
+  },
+  {
+   "id": "072",
+   "ref": "162709",
+   "pos": 2,
+   "style": "E",
+   "name": "블랙 라이더",
+   "top": "T072",
+   "bottom": "B072",
+   "foot": "F072"
+  },
+  {
+   "id": "073",
+   "ref": "162709",
+   "pos": 3,
+   "style": "E",
+   "name": "아이비 카디건",
+   "top": "T073",
+   "bottom": "B073",
+   "foot": "F073"
+  },
+  {
+   "id": "074",
+   "ref": "162709",
+   "pos": 4,
+   "style": "E",
+   "name": "탠저린 판초",
+   "top": "T074",
+   "bottom": "B074",
+   "foot": "F074"
+  },
+  {
+   "id": "075",
+   "ref": "162709",
+   "pos": 5,
+   "style": "E",
+   "name": "크림 셰르파",
+   "top": "T075",
+   "bottom": "B075",
+   "foot": "F075"
+  },
+  {
+   "id": "081",
+   "ref": "162715",
+   "pos": 1,
+   "style": "P",
+   "name": "네온 트레일",
+   "top": "T081",
+   "bottom": "B081",
+   "foot": "F014"
+  },
+  {
+   "id": "082",
+   "ref": "162715",
+   "pos": 2,
+   "style": "P",
+   "name": "로열 블루 저지",
+   "top": "T082",
+   "bottom": "B082",
+   "foot": "F082"
+  },
+  {
+   "id": "083",
+   "ref": "162715",
+   "pos": 3,
+   "style": "P",
+   "name": "레드 모토",
+   "top": "T083",
+   "bottom": "B083",
+   "foot": "F083"
+  },
+  {
+   "id": "084",
+   "ref": "162715",
+   "pos": 4,
+   "style": "W",
+   "name": "데님 오버롤",
+   "top": "T084",
+   "bottom": "",
+   "foot": "F084"
+  },
+  {
+   "id": "085",
+   "ref": "162715",
+   "pos": 5,
+   "style": "E",
+   "name": "리조트 스트라이프",
+   "top": "T085",
+   "bottom": "B085",
+   "foot": "F085"
+  },
+  {
+   "id": "091",
+   "ref": "162721",
+   "pos": 1,
+   "style": "M",
+   "name": "그레이지 트렌치",
+   "top": "T091",
+   "bottom": "B091",
+   "foot": "F091"
+  },
+  {
+   "id": "092",
+   "ref": "162721",
+   "pos": 2,
+   "style": "M",
+   "name": "나이트 봄버",
+   "top": "T092",
+   "bottom": "B092",
+   "foot": "F092"
+  },
+  {
+   "id": "093",
+   "ref": "162721",
+   "pos": 3,
+   "style": "M",
+   "name": "에스프레소 니트",
+   "top": "T093",
+   "bottom": "B093",
+   "foot": "F093"
+  },
+  {
+   "id": "094",
+   "ref": "162721",
+   "pos": 4,
+   "style": "O",
+   "name": "월넛 베스트",
+   "top": "T094",
+   "bottom": "B035",
+   "foot": "F094"
+  },
+  {
+   "id": "095",
+   "ref": "162721",
+   "pos": 5,
+   "style": "M",
+   "name": "포레스트 맥코트",
+   "top": "T095",
+   "bottom": "B095",
+   "foot": "F095"
+  },
+  {
+   "id": "101",
+   "ref": "162729",
+   "pos": 1,
+   "style": "M",
+   "name": "스카이 옥스퍼드",
+   "top": "T101",
+   "bottom": "B101",
+   "foot": "F093"
+  },
+  {
+   "id": "102",
+   "ref": "162729",
+   "pos": 2,
+   "style": "M",
+   "name": "화이트 핀스트라이프",
+   "top": "T102",
+   "bottom": "B102",
+   "foot": "F094"
+  },
+  {
+   "id": "103",
+   "ref": "162729",
+   "pos": 3,
+   "style": "M",
+   "name": "그래파이트 베스트",
+   "top": "T103",
+   "bottom": "B103",
+   "foot": "F093"
+  },
+  {
+   "id": "104",
+   "ref": "162729",
+   "pos": 4,
+   "style": "M",
+   "name": "네이비 립 베스트",
+   "top": "T104",
+   "bottom": "B104",
+   "foot": "F104"
+  },
+  {
+   "id": "105",
+   "ref": "162729",
+   "pos": 5,
+   "style": "M",
+   "name": "차콜 울코트",
+   "top": "T105",
+   "bottom": "B105",
+   "foot": "F105"
+  },
+  {
+   "id": "111",
+   "ref": "162731",
+   "pos": 1,
+   "style": "M",
+   "name": "라이트블루 드레스 셔츠",
+   "top": "T111",
+   "bottom": "B111",
+   "foot": "F093"
+  },
+  {
+   "id": "112",
+   "ref": "162731",
+   "pos": 2,
+   "style": "O",
+   "name": "블루 스트라이프",
+   "top": "T112",
+   "bottom": "B112",
+   "foot": "F105"
+  },
+  {
+   "id": "113",
+   "ref": "162731",
+   "pos": 3,
+   "style": "M",
+   "name": "블랙 테일러드",
+   "top": "T113",
+   "bottom": "B113",
+   "foot": "F093"
+  },
+  {
+   "id": "114",
+   "ref": "162731",
+   "pos": 4,
+   "style": "O",
+   "name": "아이보리 베스트",
+   "top": "T114",
+   "bottom": "B114",
+   "foot": "F114"
+  },
+  {
+   "id": "115",
+   "ref": "162731",
+   "pos": 5,
+   "style": "M",
+   "name": "잉크 롱코트",
+   "top": "T115",
+   "bottom": "B115",
+   "foot": "F105"
+  },
+  {
+   "id": "121",
+   "ref": "162736",
+   "pos": 1,
+   "style": "O",
+   "name": "샌드 트렌치",
+   "top": "T121",
+   "bottom": "B091",
+   "foot": "F091"
+  },
+  {
+   "id": "122",
+   "ref": "162736",
+   "pos": 2,
+   "style": "M",
+   "name": "카카오 오버셔츠",
+   "top": "T122",
+   "bottom": "B122",
+   "foot": "F122"
+  },
+  {
+   "id": "123",
+   "ref": "162736",
+   "pos": 3,
+   "style": "M",
+   "name": "네이비 터틀넥",
+   "top": "T123",
+   "bottom": "B123",
+   "foot": "F105"
+  },
+  {
+   "id": "124",
+   "ref": "162736",
+   "pos": 4,
+   "style": "O",
+   "name": "애시 블레이저",
+   "top": "T124",
+   "bottom": "B124",
+   "foot": "F124"
+  },
+  {
+   "id": "125",
+   "ref": "162736",
+   "pos": 5,
+   "style": "M",
+   "name": "미드나이트 폴로",
+   "top": "T125",
+   "bottom": "B125",
+   "foot": "F125"
+  }
+ ]
+}

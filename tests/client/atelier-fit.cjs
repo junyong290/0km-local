@@ -47,7 +47,7 @@ const chars=process.argv.length>2?process.argv.slice(2):Object.keys(catalog.slot
    for(let i=0;i<90;i++){await new Promise(requestAnimationFrame);mix.update(.016);r.render(scene,cam)}
    stats.fps=90000/(performance.now()-t0)
    for(const k of ['top','bottom','foot','hat','bag','neck','eyes','audio','pin'])for(const v of Object.keys(doc.slots[k])){
-     if(v==='none')continue
+     if(v==='none'||/^[TBF]\d{3}$/.test(v))continue // tested by fashion-fit.cjs
      const blocked=doc.exclusions[kind][k]?.includes(v)
      if(blocked){rows.push([k,v,'restricted']);continue}
      wear.apply({...o,[k]:v})

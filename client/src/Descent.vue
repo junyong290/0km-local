@@ -10,6 +10,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.05,40)
 let renderer:T.WebGLRenderer|undefined,dead=false,ended=false,resize:ResizeObserver|undefined
 const mixers:T.AnimationMixer[]=[]
 function finish(){if(!ended&&!dead){ended=true;emit('done')}}
+let outfitRig:ReturnType<typeof dresser>|undefined
 function release(obj:T.Object3D){
   obj.traverse(n=>{if(n instanceof T.Mesh){
     n.geometry.dispose()
@@ -36,7 +37,7 @@ onMounted(async()=>{
     if(dead || !host.value)return
     const outfit=props.outfit ?? (await (await fetch('/models/wardrobe.json')).json()).defaults
     if(dead)return
-    dresser(body.scene).apply(outfit)
+    outfitRig=dresser(body.scene);outfitRig.apply(outfit)
     const rig=kit.scene.getObjectByName('Descent') || kit.scene
     rig.add(body.scene)
     for(const [g,name] of [[body,'Idle'],[kit,'Drift']] as const){
@@ -93,7 +94,7 @@ onBeforeUnmount(()=>{
   dead=true;resize?.disconnect();renderer?.setAnimationLoop(null)
   if(sky.value){sky.value.pause();sky.value.removeAttribute('src');sky.value.load()}
   for(const m of mixers){m.stopAllAction();m.uncacheRoot(m.getRoot())}
-  release(scene);renderer?.dispose();renderer?.forceContextLoss()
+  outfitRig?.dispose();release(scene);renderer?.dispose();renderer?.forceContextLoss()
 })
 </script>
 <template>

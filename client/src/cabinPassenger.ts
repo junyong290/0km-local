@@ -6,7 +6,7 @@ import type { BodyPose } from './cabinWalk';
 // The SD head is wider than the shoulders. Match the seat surface and keep
 // the whole rig uniformly scaled, including the giraffe ears and the fleece.
 // The virtual camera retains its original booking anchor after this handoff.
-export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shared=false, dress?:{move:(time:number,walk:number,sit:number)=>void}) {
+export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shared=false, dress?:{move:(time:number,walk:number,sit:number)=>void;ready?:Promise<boolean>;dispose?:()=>void}) {
   const find=(name:string)=>clips.find(c=>c.name===name);
   const sit = find('CabinSitDown') ?? find('SitDown');
   if (!sit) throw Error('Missing Atlas SitDown');
@@ -61,6 +61,16 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       materials.add(m);
     }
   });
+  let disposed=false
+  void dress?.ready?.then(ok=>{
+    if(disposed||!ok)return
+    model.traverse(n=>{
+      if(n instanceof T.Mesh&&n.userData.fitted){
+        n.material.transparent=true
+        materials.add(n.material)
+      }
+    })
+  })
   const idle=mixer.clipAction(find('Idle')!).play(), gait=mixer.clipAction((find('CabinWalk')??find('Walk'))!).play();
   const turn=mixer.clipAction(find('Turn')!).play();
   for(const a of [idle,gait,turn])a.setEffectiveWeight(0);
@@ -125,6 +135,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       for(const m of materials)m.opacity=opacity;
     },
     dispose() {
+      disposed=true;dress?.dispose?.()
       root.visible = false;
       root.removeFromParent();
       mixer.stopAllAction();

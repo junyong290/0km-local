@@ -40,6 +40,12 @@ function include(e,b){
  // sessions. A new library must be separately audited before updating the pin.
  if(/\.blend\.gz$/i.test(f)){
   const approved = new Map(Object.entries({
+    "assets/atelier/figures/fashion-1.blend.gz": "4283c2acd302cefeab486c4b1e7f07876a3ece8f6f9b7539847a582931f5da0d",
+    "assets/atelier/figures/fashion-2.blend.gz": "405c289677f2c42f1829ffd9c404d8d07d1e95b05e72b71b65c68364e3becf40",
+    "assets/atelier/figures/fashion-3.blend.gz": "049a6e6456b3c1cbe7cb2c9bbeaf6bc170f67e3f9c6c1cf0b4e1a3e4d2a06329",
+    "assets/atelier/figures/fashion-4.blend.gz": "ae6ce892a6cac7bd3d095b2b2a6147912c42c56b077f12c8224ddfffd5aa167c",
+    "assets/atelier/figures/fashion-bottom.blend.gz": "54b1531ca0c2f93b0d3e56a500df2c86eda5927e39f03857f92f4f432876488b",
+    "assets/atelier/figures/fashion-foot.blend.gz": "e7e4d868ce9e07af87ac2b5d34b4ab05079e03e685460c4b0603446337e8e486",
     "assets/atelier/collection.blend.gz": "6c739311f418e0ecb15fe67805f254e6c44a3b3458277ded4f19239c2c4e1aee",
     "assets/atelier/figures/croc.blend.gz": "4d2fab1aeac0d1a3a675fb2c19252e943bd69c750c228f922cf55db21da89ee7",
     "assets/atelier/figures/leopard.blend.gz": "c6f4341ab3fc36af6f477b4e9d5abb51ad438a1a7d244c3f9d95f34443262c47",

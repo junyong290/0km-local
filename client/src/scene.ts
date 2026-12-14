@@ -457,8 +457,12 @@ export async function createRoomScene(
       actor.unbatch();
       actor.dress.apply(actor.style);
       actor.head.fit()
-      actor.unbatch = batchTrims(actor.model);
-      actor.detail = levels.bind(actor.model);
+      const current=actor
+      void current.dress.ready.then(ok=>{
+        if(!ok||avatars.get(m.userId)!==current||current.style!==style)return
+        current.unbatch=batchTrims(current.model)
+        current.detail=levels.bind(current.model)
+      })
     }
     const seat = seats.get(m.seatId ?? '');
     const id = m.seatId ?? '';

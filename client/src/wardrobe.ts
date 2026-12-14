@@ -1,3 +1,4 @@
+import {tailor,pieces,channels} from './fashion'
 import * as T from 'three';
 export type Outfit = Record<string, string>;
 export type Catalog = {
@@ -37,11 +38,23 @@ export function signature(id:string):Outfit {
 export const currentLook=(o:Outfit):Outfit=>({...signature(o.kind),...o,kind:crewKind(o.kind)})
 export function selectPart(o:Outfit,k:string,v:string){
   if(k==='kind')Object.assign(o,signature(v))
-  else o[k]=v
+  else {
+    if(k==='bottom'&&pieces[o.top]?.joined){
+      const base=signature(o.kind)
+      o.top=base.top;o.color=base.color
+    }
+    if(channels[k]){
+      const tint=channels[k]
+      if(pieces[v])o[tint]='original'
+      else if(o[tint]==='original')o[tint]=signature(o.kind)[tint]
+    }
+    o[k]=v
+  }
   if(k==='hat'&&v!=='none')o.audio='none'
   if(k==='audio'&&v!=='none')o.hat='none'
 }
 export function dresser(root:T.Object3D){
+  const tailorRig=tailor(root)
   const parts=new Map<string,T.Object3D>(),mats=new Map<string,T.MeshStandardMaterial>()
   root.traverse(n=>{
     if(n.userData.part)parts.set(n.userData.part,n)
@@ -75,15 +88,27 @@ export function dresser(root:T.Object3D){
   })
   const tail=root.getObjectByName('Flick'),left=root.getObjectByName('FlopL'),right=root.getObjectByName('FlopR')
   const rests=[tail,left,right].map(b=>b?.quaternion.clone()),q=new T.Quaternion(),axis=new T.Vector3(0,0,1),up=new T.Vector3(0,1,0)
+  let first=true
   let smiling=false,face='human',kind='boy'
   return {
+    get ready(){return tailorRig.ready},
     apply(outfit:Outfit){
       const o=currentLook(outfit)
+      // On entry the file contains every legacy accessory. Hold a complete
+      // signature outfit until the first async outfit can replace it in full.
+      if(first){
+        first=false
+        if(Object.keys(channels).some(k=>pieces[o[k]]))this.apply(signature(o.kind))
+      }
       kind=o.kind
+      const top=pieces[o.top]
+      if(top?.joined)o.bottom=''
       const human=!animal(kind)
       face=parts.has('open')?'face':human?'human':kind==='sheep'?'wool':kind==='giraffe'?'giraffe':'face'
       const fur=({croc:'887c42',leopard:'f6ac49',snow:'fff0df',gecko:'ffc252',hamster:'f59e42',sheep:'c68f67',giraffe:'ffb536'} as Outfit)[kind]||'ffcc9e'
-      const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':o.color,Pants:o.pants,Shoes:o.shoes}
+      const base=signature(kind)
+      const cloth=(s:string)=>o[channels[s]]==='original'?pieces[o[s]]?.dye??base[channels[s]]:o[channels[s]]
+      const dyes:Outfit={Skin:o.skin==='auto'?fur:o.skin,Hair:o.hairColor,Iris:o.iris,Top:o.top==='star'?'523b91':cloth('top'),Pants:top?.joined?cloth('top'):cloth('bottom'),Shoes:cloth('foot')}
       for(const [key,m] of mats)if(dyes[key]){
         m.color.set('#'+dyes[key])
         if(key==='Top')m.roughness=({washed:.91,racer:.79,leather:.448,knit:.93,denim:.84,shirt:.73,zip:.81,hood:.88} as Record<string,number>)[o.top]??.68
@@ -103,7 +128,12 @@ export function dresser(root:T.Object3D){
         else {on.add('fringe');on.add(o.hair==='bob'?'bob':'short')}
         if(o.hat==='none'&&o.audio==='none'&&o.eyes==='none')on.add('goggles')
       }
-      for(const [key,node] of parts)node.visible=on.has(key)
+      if(top){on.delete('shell');on.delete('sleeve')}
+      const skin=({beagle:'fff1dc',siam:'693b28',hamster:'ffdfb7',sheep:'fff0d8'} as Outfit)[kind]||dyes.Skin
+      tailorRig.update(o,skin,()=>{
+        for(const [key,node] of parts)node.visible=on.has(key)
+        this.blink(false)
+      })
       smiling=o.face==='smile'
       this.blink(false)
     },
@@ -121,6 +151,6 @@ export function dresser(root:T.Object3D){
         right?.quaternion.copy(rests[2]!).multiply(q.setFromAxisAngle(axis,-flap))
       }
     },
-    dispose(){for(const m of mats.values())m.dispose()}
+    dispose(){tailorRig.dispose();for(const m of mats.values())m.dispose()}
   }
 }

@@ -21,7 +21,7 @@ function release(root:T.Object3D){
 function clear(){
  if(!asset)return
  mixer?.stopAllAction();mixer?.uncacheRoot(asset.scene)
- scene.remove(asset.scene);release(asset.scene);dress?.dispose();asset=undefined;action=undefined
+ scene.remove(asset.scene);dress?.dispose();release(asset.scene);asset=undefined;action=undefined
 }
 function pose(name:string){
  const clip=asset?.animations.find(c=>c.name===name)
@@ -55,18 +55,31 @@ async function load(){
   const g=await loader.loadAsync(avatarAsset(id))
   if(!active||token!==version){release(g.scene);return}
   clear()
-  asset=g;dress=dresser(g.scene);dress.apply(props.outfit)
+  asset=g;dress=dresser(g.scene)
   height=Number(g.scene.getObjectByName('Study_rig')?.userData.height)||1.88
   view('정면',0);shadowFigure(g.scene)
   scene.add(g.scene);mixer=new T.AnimationMixer(g.scene)
   mixer.addEventListener('finished',e=>{if(e.action===action)pose(action.getClip().name==='SitDown'?'Study':'Idle')})
   pose(props.motion);mixer.update(.01)
-  loading.value=false;emit('ready',id)
+  loading.value=false;void updateLook()
  }catch{if(token===version){error.value=true;loading.value=false}}
 }
 watch(()=>props.motion,pose)
 watch(()=>props.outfit.kind,load)
-watch(()=>props.outfit,o=>{if(!loading.value)dress?.apply(o)},{deep:true})
+const fitting=ref(false)
+let selection=0
+async function updateLook(){
+ if(loading.value||!dress)return
+ const rev=++selection,token=version
+ emit('ready','')
+ dress.apply(props.outfit)
+ fitting.value=true
+ const ok=await dress.ready
+ if(!active||rev!==selection||token!==version)return
+ error.value=!ok;fitting.value=false
+ if(ok)emit('ready',props.outfit.kind)
+}
+watch(()=>props.outfit,updateLook,{deep:true})
 onMounted(()=>{
  try{
   renderer=new T.WebGLRenderer({alpha:true,antialias:true})
@@ -110,7 +123,7 @@ onBeforeUnmount(()=>{
 </script>
 <template>
  <div class="portrait">
-  <div ref="host" class="orbit" :aria-busy="loading" aria-label="드래그로 회전, 휠로 확대"></div>
+  <div ref="host" class="orbit" :aria-busy="loading||fitting" aria-label="드래그로 회전, 휠로 확대"></div>
   <p v-if="error" role="alert">모델을 불러오지 못했어요. <button @click="load">다시 열기</button></p>
   <span v-else-if="loading" role="status">피팅 준비 중…</span>
   <div class="lens"><button aria-label="축소" @click="zoom(1.15)"><Minus :size="16"/></button>

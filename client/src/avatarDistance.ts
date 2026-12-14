@@ -135,7 +135,7 @@ export function distanceModels() {
           if (next && !cache.has(full)) {
             const low=distantGeometry(full,41)
             cache.set(full,low)
-            if(mesh.userData.batched)full.addEventListener('dispose',()=>{
+            if(mesh.userData.batched||mesh.userData.fitted)full.addEventListener('dispose',()=>{
               cache.delete(full)
               if(low!==full)low.dispose()
             })

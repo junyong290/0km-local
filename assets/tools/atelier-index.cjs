@@ -20,7 +20,7 @@ for(const [kind, rig] of Object.entries(rigs)){
 }
 for(const [slot,sockets] of Object.entries(points)){
   for(const [id,label] of Object.entries(doc.slots[slot])){
-    if(id==='none') continue
+    if(id==='none' || /^[TBF]\d{3}$/.test(id)) continue // indexed with cuts and looks in fashion.json
     const compatible = Object.keys(doc.slots.kind).filter(k=>!doc.exclusions[k][slot]?.includes(id))
     for(const kind of compatible)assert.ok(byKind[kind].has(id), kind+' '+id)
     const thumbnail = 'thumb-'+id+'.webp'

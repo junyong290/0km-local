@@ -13,6 +13,7 @@ import {
   type Outfit,
   type Wardrobe,
 } from './wardrobe';
+import {pieces,looks,collections,preview} from './fashion'
 import AvatarPreview from './AvatarPreview.vue';
 const store = useStudio(),
   catalog = ref<Catalog>(),
@@ -40,7 +41,7 @@ const items = computed(() =>
     .flatMap(([k, values]) => Object.entries(values).map(([v, label]) => ({ k, v, label })))
     .filter((i) =>
       tab.value === '꾸미기'
-        ? i.k === slot.value
+        ? slot.value==='suit'?!!pieces[i.v]?.joined:i.k === slot.value&&!pieces[i.v]?.joined
         : tab.value === '상점'
           ? !!catalog.value?.rules[i.v]
           : owned(i.v) &&
@@ -65,7 +66,7 @@ function random() {
   if (!catalog.value) return;
   remember()
   for (const [k, choices] of Object.entries(catalog.value.slots)) {
-    if(k==='kind'||['skin','face','study'].includes(k))continue
+    if(k==='kind'||['color','pants','shoes','skin','face','study'].includes(k))continue
     const values = Object.keys(choices).filter((v) => allowed(k, v) && owned(v));
     selectPart(o.value, k, values[Math.floor(Math.random() * values.length)]);
   }
@@ -134,11 +135,11 @@ const motionNames: Outfit = {
 
 const history=ref<Outfit[]>([]),group=ref('전체'),only=ref(false),ready=ref('')
 const equipment=['top','bottom','foot','eyes','hat','neck','bag','pin','audio']
-const tone:Outfit={top:'color',bottom:'pants',foot:'shoes'}
-const order=['croc','leopard','snow','gecko','beagle','siam','hamster','giraffe','boy','girl','sheep']
+const tone:Outfit={suit:'color',top:'color',bottom:'pants',foot:'shoes'}
+const order=['sheep','croc','leopard','snow','gecko','beagle','siam','hamster','giraffe','boy','girl']
 const roster=computed(()=>order.filter(k=>group.value==='전체'||animal(k)===(group.value==='동물')))
-const worn=computed(()=>equipment.filter(k=>o.value[k]&&o.value[k]!=='none'))
-const slots=computed(()=>Object.keys(names).filter(k=>!['pants','color','shoes'].includes(k)&&(!animal(o.value.kind)||!['hair','hairColor'].includes(k))&&(!['beagle','hamster','siam','gecko'].includes(o.value.kind)||k!=='skin')&&(o.value.kind!=='hamster'||k!=='iris')))
+const worn=computed(()=>equipment.filter(k=>!(k==='bottom'&&joined.value)&&o.value[k]&&o.value[k]!=='none'))
+const slots=computed(()=>['top','bottom','foot','suit',...Object.keys(names).slice(3)].filter(k=>!['pants','color','shoes'].includes(k)&&(!animal(o.value.kind)||!['hair','hairColor'].includes(k))&&(!['beagle','hamster','siam','gecko'].includes(o.value.kind)||k!=='skin')&&(o.value.kind!=='hamster'||k!=='iris')))
 function remember(){
  history.value=[...history.value.slice(-19),{...o.value}]
 }
@@ -152,8 +153,55 @@ function explain(k:string,v:string){
  if(streetPieces.has(v))return '악어·표범 전용'
  return k==='bottom'?'햄스터 전용':k==='audio'?'귀·뿔과 간섭':k==='hat'?'귀·뿔과 간섭':'전용 체형'
 }
+const query=ref(''),style=ref(''),shade=ref(''),sort=ref(''),myOnly=ref(false)
+const rack=ref<HTMLElement>()
+const filtering=computed(()=>tab.value==='프리셋'||tab.value==='보관함'||tab.value==='꾸미기'&&!!tone[slot.value])
+const recommended:Outfit={sheep:'011',croc:'034',leopard:'063',snow:'123',gecko:'112',beagle:'052',siam:'062',hamster:'015',giraffe:'074',boy:'043',girl:'111'}
+const swatches:Outfit={블랙:'222028',그레이:'857975',블루:'395b90',네이비:'252940',레드:'a82925',오렌지:'ce581f',그린:'436046',옐로우:'cea037',브라운:'764835',크림:'efe1cc'}
+function family(hex:string){
+ const rgb=(s:string)=>[0,2,4].map(i=>parseInt(s.slice(i,i+2),16))
+ const channels=rgb(hex)
+ const difference=(s:string)=>rgb(swatches[s]).reduce((v,t,i)=>v+(t-channels[i])**2,0)
+ return Object.keys(swatches).sort((a,b)=>difference(a)-difference(b))[0]
+}
+function matches(label:string,id:string){
+ const item=pieces[id]
+ if(style.value&&!item?.styles.includes(style.value))return false
+ if(shade.value&&(!item||family(item.dye)!==shade.value))return false
+ if(myOnly.value&&!owned(id))return false
+ return [label,id,...(item?.styles??[]).map(s=>collections[s])].join(' ').toLowerCase().includes(query.value.trim().toLowerCase())
+}
+const collection=computed(()=>{
+ const list=looks.filter(l=>matches([l.name,l.ref,pieces[l.bottom]?.name,pieces[l.foot]?.name].join(' '),l.top))
+ if(sort.value==='new')list.reverse()
+ if(sort.value==='pick')list.sort((a,b)=>Number(b.id===recommended[o.value.kind])-Number(a.id===recommended[o.value.kind]))
+ return list
+})
+function clearFilters(){
+ query.value='';style.value='';shade.value='';sort.value='';myOnly.value=false
+}
+watch([tab,slot],clearFilters)
+watch([tab,slot,query,style,shade,sort,myOnly,only],()=>rack.value?.scrollTo(0,0),{flush:'post'})
+const joined=computed(()=>pieces[o.value.top]?.joined)
+const palettes=computed(()=>{
+ const s=slot.value==='suit'?'top':slot.value
+ return Object.entries(catalog.value?.slots[tone[s]]??{}).filter(([v])=>v!=='original'||pieces[o.value[s]])
+})
+function applyLook(l:typeof looks[number]){
+ const copy={...o.value}
+ for(const k of ['top','bottom','foot'] as const)if(l[k])selectPart(copy,k,l[k])
+ set(copy)
+}
+function wearing(l:typeof looks[number]){
+ return l.top===o.value.top&&(!l.bottom||l.bottom===o.value.bottom)&&l.foot===o.value.foot
+}
 const visibleItems=computed(()=>{
- const list=items.value.filter(i=>!only.value||allowed(i.k,i.v))
+ const list=items.value.filter(i=>(!only.value||allowed(i.k,i.v))&&(!filtering.value||matches(i.label,i.v)))
+ if(filtering.value&&sort.value==='new')return list.reverse()
+ if(filtering.value&&sort.value==='pick'){
+   const fav=looks.find(l=>l.id===recommended[o.value.kind])!
+   return list.sort((a,b)=>Number(Object.values(fav).includes(b.v))-Number(Object.values(fav).includes(a.v)))
+ }
  if(tab.value==='꾸미기'&&['croc','leopard'].includes(o.value.kind)){
    const initial=signature(o.value.kind)[slot.value]
    const rank=(v:string)=>streetPieces.has(v)?(v===initial?2:1):0
@@ -184,7 +232,7 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
         <small>{{kinds[id]}}</small><Check v-if="o.kind===id" :size="17"/>
        </button>
      </div>
-     <h3>추천 코디</h3>
+     <h3>추천 코디 <button class="lookbook" @click="tab='프리셋'">전체 {{looks.length}}벌 →</button></h3>
      <div class="sets"><button v-for="(style,id) in catalog.sets" :key="id" @click="set({...signature(o.kind),...style})"><i :style="{background:'#'+style.color}"/>{{labels[id]}}</button></div>
     </section>
     <section class="studio">
@@ -197,29 +245,53 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
     <section class="shelf sheet">
      <div class="segments"><button v-for="t in ['꾸미기','보관함','상점','프리셋']" :key="t" :aria-pressed="tab===t" @click="tab=t">{{t}}</button></div>
      <template v-if="tab==='프리셋'">
-      <h2>내 코디 세 벌</h2>
+      <details class="saved">
+      <summary>내 코디 세 벌 · 저장 및 불러오기</summary>
       <label>저장 위치 <select v-model="preset"><option v-for="n in 3" :key="n" :value="String(n)">{{n}}</option></select></label>
       <button class="pill" :disabled="!readyToSave" @click="save(undefined,true)">현재 코디와 프리셋 저장</button>
       <button v-for="(look,id) in state?.presets" :key="id" class="pill" @click="set(look)">{{id}} · {{catalog.slots.kind[look.kind]}} 불러오기</button>
       <p>프리셋 저장 시 지금 입은 코디도 적용됩니다.</p>
+      </details>
+      <div class="caption"><h2>컬렉션 <small>{{collection.length}}</small></h2><span class="hint">한 번에 입기</span></div>
+      <div v-if="filtering" class="filters">
+       <input type="search" v-model="query" placeholder="이름 · 번호" aria-label="컬렉션 검색"/>
+       <select v-model="style" aria-label="패션 스타일"><option value="">모든 스타일</option><option v-for="(label,id) in collections" :value="id" :key="id">{{label}}</option></select>
+       <select v-model="shade" aria-label="원단 색상"><option value="">색상</option><option v-for="(_,id) in swatches" :key="id" :value="id">{{id}}</option></select>
+       <select v-model="sort" aria-label="정렬"><option value="">기본순</option><option value="pick">추천순</option><option value="new">최신순</option></select>
+      </div>
+      <div class="rack looks" ref="rack">
+       <button v-for="l in collection" :key="l.id" :data-look="l.id" class="product" :aria-pressed="wearing(l)" :disabled="busy" @click="applyLook(l)">
+        <img :src="preview(l.id)" alt="" loading="lazy"/>
+        <small>{{l.id.slice(0,2)}} · {{l.pos}} {{l.id===recommended[o.kind]?'추천':''}}</small>
+        <b>{{l.name}}</b><Check v-if="wearing(l)" class="tick" :size="16"/>
+       </button>
+       <button v-if="!collection.length" class="clear" @click="clearFilters">결과 없음 · 필터 초기화</button>
+      </div>
      </template>
      <template v-else>
-      <div class="tabs" v-if="tab==='꾸미기'"><button v-for="k in slots" :key="k" :aria-pressed="k===slot" @click="slot=k">{{names[k]}}</button></div>
-      <div class="caption"><h2>{{tab==='꾸미기'?names[slot]:tab==='상점'?'여행과 공부 보상':'내 아이템'}}</h2><label><input type="checkbox" v-model="only"> 착용 가능만</label></div>
+      <div class="tabs" v-if="tab==='꾸미기'"><button v-for="k in slots" :key="k" :aria-pressed="k===slot" @click="slot=k">{{k==='suit'?'올인원':names[k]}}</button></div>
+      <div class="caption"><h2>{{tab==='꾸미기'?(slot==='suit'?'올인원':names[slot]):tab==='상점'?'여행과 공부 보상':'내 아이템'}}</h2><label v-if="filtering&&tab!=='보관함'"><input type="checkbox" v-model="myOnly"> 보유만</label><label><input type="checkbox" v-model="only"> 착용 가능만</label></div>
+      <div v-if="filtering" class="filters">
+       <input type="search" v-model="query" placeholder="이름 · 번호" aria-label="컬렉션 검색"/>
+       <select v-model="style" aria-label="패션 스타일"><option value="">모든 스타일</option><option v-for="(label,id) in collections" :value="id" :key="id">{{label}}</option></select>
+       <select v-model="shade" aria-label="원단 색상"><option value="">색상</option><option v-for="(_,id) in swatches" :key="id" :value="id">{{id}}</option></select>
+       <select v-model="sort" aria-label="정렬"><option value="">기본순</option><option value="pick">추천순</option><option value="new">최신순</option></select>
+      </div>
       <div v-if="tab==='꾸미기'&&tone[slot]" class="swatches">
-       <button v-for="(name,hex) in catalog.slots[tone[slot]]" :key="hex" :aria-label="name" :title="name" :aria-pressed="o[tone[slot]]===hex" :style="{background:'#'+hex}" @click="choose(tone[slot],hex)"></button>
+       <button v-for="[hex,name] in palettes" :key="hex" :aria-label="name" :title="name" :aria-pressed="o[tone[slot]]===hex" :style="{background:hex==='original'?'conic-gradient(#ffb08a,#6688a3,#c3b99a,#ffb08a)':'#'+hex}" @click="choose(tone[slot],hex)"></button>
       </div>
       <p v-if="tab==='상점'">공부 10분당 1P · 여행 완료 시 20P</p>
-      <div class="rack">
+      <p v-if="joined&&tab==='꾸미기'&&['bottom','suit'].includes(slot)" class="hint">올인원 착용 중 · 하의를 고르면 기본 상의로 바뀝니다.</p>
+      <div class="rack" ref="rack">
        <div v-for="i in visibleItems" :key="i.k+i.v">
-        <button class="product" :disabled="busy||!allowed(i.k,i.v)" :aria-pressed="o[i.k]===i.v" @click="choose(i.k,i.v)">
+        <button class="product" :data-piece="i.v" :disabled="busy||!allowed(i.k,i.v)" :aria-pressed="o[i.k]===i.v&&!(joined&&i.k==='bottom')" @click="choose(i.k,i.v)">
          <X v-if="i.v==='none'" :size="21"/>
-         <img v-else-if="equipment.includes(i.k)" :src="'/models/atelier/thumb-'+i.v+'.webp'" alt="" loading="lazy"/>
+         <img v-else-if="equipment.includes(i.k)" :src="pieces[i.v]?preview(i.v):'/models/atelier/thumb-'+i.v+'.webp'" alt="" loading="lazy"/>
          <i v-else-if="/^[a-f0-9]{6}$/.test(i.v)" :style="{background:'#'+i.v}"></i>
          <b>{{i.label}}</b>
          <small v-if="!allowed(i.k,i.v)">{{explain(i.k,i.v)}}</small>
          <small v-else-if="!owned(i.v)"><LockKeyhole :size="11"/> {{catalog.rules[i.v].label}}</small>
-         <Check class="tick" v-if="o[i.k]===i.v" :size="16"/>
+         <Check class="tick" v-if="o[i.k]===i.v&&!(joined&&i.k==='bottom')" :size="16"/>
         </button>
         <button class="purchase" v-if="!owned(i.v)&&catalog.rules[i.v]?.price" :disabled="busy||!state||state.points<catalog.rules[i.v].price!" @click="save(i.v)">포인트로 받기</button>
        </div>
@@ -230,7 +302,7 @@ const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.
   </div>
   <section class="toolbar sheet">
    <div class="summary"><strong>{{dirty?'미리보기 · 저장 전':state?'저장된 모습':'미리보기'}}</strong>
-   <div class="equipped"><button v-for="k in worn" :key="k" @click="equipment.indexOf(k)>2?choose(k,'none'):(tab='꾸미기',slot=k)">{{catalog.slots[k]?.[o[k]]}} <X v-if="equipment.indexOf(k)>2" :size="11"/></button></div></div>
+   <div class="equipped"><button v-for="k in worn" :key="k" @click="equipment.indexOf(k)>2?choose(k,'none'):(tab='꾸미기',slot=k==='top'&&joined?'suit':k)">{{catalog.slots[k]?.[o[k]]}} <X v-if="equipment.indexOf(k)>2" :size="11"/></button></div></div>
    <div class="actions">
     <button class="pill" aria-label="랜덤 코디" title="랜덤 코디" @click="random"><Shuffle :size="16"/></button>
     <button class="pill" aria-label="한 단계 취소" title="한 단계 취소" :disabled="!history.length" @click="undo"><Undo2 :size="16"/></button>

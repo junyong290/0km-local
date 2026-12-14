@@ -1127,35 +1127,39 @@ def bake():
     for name,ns in saved.items():bpy.data.objects[kind+'_'+name].data.normals_split_custom_set_from_vertices(ns)
 if street:streetFit.init(sys.modules[__name__])
 rebind()
-manifest={'sockets':anchors(),'face':[ex,ey,front,r,ear,earY,earZ,crown,cap,cheek],'body':[A,B,H,D,C,L],'height':height,'stride':gait,'version':'2.2.0'}
-if street:
-    manifest['version']='2.3.0'
-    streetFit.head()
-else:face()
-clothes();glasses();accessories();bake()
-if street:streetFit.fabric()
-f=out/(kind+'.glb')
-bpy.ops.export_scene.gltf(filepath=str(f),export_format='GLB',export_tangents=street,export_extras=True,use_visible=True,export_cameras=False,export_animations=True,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_vertex_color='ACTIVE')
-compact(f)
-manifest.update(parts=sorted(parts),sha256=hashlib.sha256(f.read_bytes()).hexdigest())
-(out/(kind+'.json')).write_text(json.dumps(manifest,indent=2)+'\n')
-print('Silhouette',kind,f.stat().st_size,flush=True)
-look={'croc':('493e38','66432c','352d29','racer','wideCargo','court','racerArm'),
-      'leopard':('373438','536379','352d29','washed','wideDenim','court','washedArm'),
-      'hamster':('858459','ffc271','c6602a','zip','puff','classic','puffSleeve'),
-      'snow':('ac4835','423c39','3a3634','leather','cargo','classic','sleeve'),
-      'gecko':('25474a','654633','355754','shirt','shorts','trainer','teeSleeve'),
-      'siam':('ae849b','85715f','f9debb','shirt','shorts','classic','sleeve'),
-      'beagle':('e5a426','313348','f9debb','varsity','shorts','trainer','contrast'),
-      'girl':('3155ab','b55727','29498e','varsity','cargo','high','contrast'),
-      'boy':('3155ab','b55727','ffe4bf','basic','cargo','classic','trimSleeve'),
-      'sheep':('225847','fff0d7','573b2d','zip','shorts','classic','woolArm'),
-      'giraffe':('344e88','ed9027','ffe4bf','shirt','cargo','classic','sleeve')}[kind]
-for k,h in {'Top':look[0],'Pants':look[1],'Shoes':look[2],'Iris':{'croc':'d28a20','leopard':'92843f','siam':'2665a1','snow':'85b6c8','gecko':'301c14'}.get(kind,'49291c'),'Skin':{'croc':'887c42','leopard':'f6ac49','snow':'fff0df','gecko':'ffc252','giraffe':'ffb536','sheep':'c68f67'}.get(kind,'ffcc9e')}.items():
-    next(n for n in mats[k].node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'].default_value=(*linear(h),1)
-for ob in group.objects:
-    if ob.type!='MESH':continue
-    active=ob['part'] in {'core','face','open','tail','shell','fleece','short' if kind=='boy' else 'bob','goggles','fringe',*look[3:]}
-    if wool and ob['part']=='shorts':active=False
-    ob.hide_render=not active;ob.hide_set(not active)
-bpy.ops.wm.save_as_mainfile(filepath=str(out/(kind+'.blend')),compress=True)
+if '--fashion' in sys.argv:
+    import fashion
+    fashion.build(sys.modules[__name__])
+else:
+    manifest={'sockets':anchors(),'face':[ex,ey,front,r,ear,earY,earZ,crown,cap,cheek],'body':[A,B,H,D,C,L],'height':height,'stride':gait,'version':'2.2.0'}
+    if street:
+        manifest['version']='2.3.0'
+        streetFit.head()
+    else:face()
+    clothes();glasses();accessories();bake()
+    if street:streetFit.fabric()
+    f=out/(kind+'.glb')
+    bpy.ops.export_scene.gltf(filepath=str(f),export_format='GLB',export_tangents=street,export_extras=True,use_visible=True,export_cameras=False,export_animations=True,export_animation_mode='ACTIONS',export_optimize_animation_size=True,export_vertex_color='ACTIVE')
+    compact(f)
+    manifest.update(parts=sorted(parts),sha256=hashlib.sha256(f.read_bytes()).hexdigest())
+    (out/(kind+'.json')).write_text(json.dumps(manifest,indent=2)+'\n')
+    print('Silhouette',kind,f.stat().st_size,flush=True)
+    look={'croc':('493e38','66432c','352d29','racer','wideCargo','court','racerArm'),
+          'leopard':('373438','536379','352d29','washed','wideDenim','court','washedArm'),
+          'hamster':('858459','ffc271','c6602a','zip','puff','classic','puffSleeve'),
+          'snow':('ac4835','423c39','3a3634','leather','cargo','classic','sleeve'),
+          'gecko':('25474a','654633','355754','shirt','shorts','trainer','teeSleeve'),
+          'siam':('ae849b','85715f','f9debb','shirt','shorts','classic','sleeve'),
+          'beagle':('e5a426','313348','f9debb','varsity','shorts','trainer','contrast'),
+          'girl':('3155ab','b55727','29498e','varsity','cargo','high','contrast'),
+          'boy':('3155ab','b55727','ffe4bf','basic','cargo','classic','trimSleeve'),
+          'sheep':('225847','fff0d7','573b2d','zip','shorts','classic','woolArm'),
+          'giraffe':('344e88','ed9027','ffe4bf','shirt','cargo','classic','sleeve')}[kind]
+    for k,h in {'Top':look[0],'Pants':look[1],'Shoes':look[2],'Iris':{'croc':'d28a20','leopard':'92843f','siam':'2665a1','snow':'85b6c8','gecko':'301c14'}.get(kind,'49291c'),'Skin':{'croc':'887c42','leopard':'f6ac49','snow':'fff0df','gecko':'ffc252','giraffe':'ffb536','sheep':'c68f67'}.get(kind,'ffcc9e')}.items():
+        next(n for n in mats[k].node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'].default_value=(*linear(h),1)
+    for ob in group.objects:
+        if ob.type!='MESH':continue
+        active=ob['part'] in {'core','face','open','tail','shell','fleece','short' if kind=='boy' else 'bob','goggles','fringe',*look[3:]}
+        if wool and ob['part']=='shorts':active=False
+        ob.hide_render=not active;ob.hide_set(not active)
+    bpy.ops.wm.save_as_mainfile(filepath=str(out/(kind+'.blend')),compress=True)
