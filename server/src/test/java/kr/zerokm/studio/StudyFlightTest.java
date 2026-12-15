@@ -48,6 +48,29 @@ class StudyFlightTest {
     return LocalDateTime.ofInstant(Instant.ofEpochMilli(slot*300_000L),ZoneOffset.UTC).toString();
   }
 
+  @Test void boardingGateIsPassengerOnlyAndDoesNotReticket() throws Exception {
+    var a=synthetic();var friend=synthetic();var stranger=synthetic();
+    String room=BASE_PATH+create(a,20,2).path("id").asText();
+    String token=a.call("GET",room,null,200).path("inviteToken").asText();
+    var accepted=friend.call("POST",room+"/accept",b("invite",token),200);
+    var body=b("revision",1,"text","안녕 <3","clientId","one");
+    stranger.call("POST",room+"/chat",body,403);
+    assertFalse(stranger.call("GET",room+"?invite="+token,null,200).has("messages"));
+    for(int i=0;i<2;i++)friend.call("POST",room+"/chat",body,200);
+    var messages=a.call("GET",room,null,200).path("messages");
+    assertEquals(2,messages.size());
+    assertEquals(accepted.at("/people/1/speaker"),messages.at("/1/author"));
+    assertEquals("안녕 <3",messages.at("/1/text").asText());
+    var ticket=seat(friend,room,"04F",200).at("/mine/ticket");
+    ready(friend,room);
+    var standby=friend.call("POST",room+"/standby",b("revision",1,"ticket",ticket),200);
+    assertEquals(ticket,standby.at("/mine/ticket"));
+    assertFalse(standby.at("/mine/readyMs").isNumber());
+    assertTrue(ready(friend,room).at("/mine/readyMs").isNumber());
+    friend.call("POST",room+"/leave",b("revision",1),200);
+    friend.call("POST",room+"/chat",body,403);
+    a.call("POST",room+"/cancel",b("revision",1),200);
+  }
   @Test void validateOnlyNewSchedules() throws Exception {
     var host=synthetic();
     var clock=host.call("GET",BASE_PATH+"clock",null,200);
@@ -99,15 +122,25 @@ class StudyFlightTest {
     friend.call("POST",room+"/accept",b("invite",token),200);
     seat(a,room,"08C",200);
     seat(friend,room,"09C",200);
-    var walk=b("x",0,"z",1.5,"yaw",1.2,"motion","walk","sit",0,"seat","09C");
+    var walk=b("x",-.4,"z",3.645,"yaw",1.2,"motion","walk","sit",0,"seat","09C");
+    var run=b("x",-.4,"z",4.765,"yaw",0,"motion","run","sit",0,"jump",.04);
     var still=b("motion","seated");
     visitor.call("POST",room+"/cabin",still,403);
     a.call("POST",room+"/cabin",b("x",2,"z",9,"yaw",0,"motion","walk","sit",0),422);
+    var claim=b("motion","seated","requestAisle",true);
+    for(var rider : java.util.List.of(a,friend))
+      assertEquals(1,rider.call("POST",room+"/cabin",claim,200).path("aislePlace").asInt());
+    Thread.sleep(500); // Elapsed wall time for the first validated metre to the aisle.
     assertEquals("09C",a.call("POST",room+"/cabin",walk,200).path("people").get(0).path("seat").asText());
-    var other=friend.call("POST",room+"/cabin",still,200).path("people").get(0);
+    var other=friend.call("POST",room+"/cabin",run,200).path("people").get(0);
     assertEquals("08C",other.path("seat").asText());
     assertEquals("walk",other.path("motion").asText());
-    assertEquals(1.5,other.path("z").asDouble());
+    assertEquals(3.645,other.path("z").asDouble());
+    assertEquals("run",a.call("POST",room+"/cabin",walk,200).path("people").get(0).path("motion").asText());
+    var resume=a.call("POST",room+"/cabin",b("motion","seated","resume",true),200);
+    assertEquals(3.645,resume.path("resume").path("z").asDouble());
+    var teleport=b("x",.4,"z",-8,"yaw",0,"motion","run","sit",0);
+    assertTrue(friend.call("POST",room+"/cabin",teleport,200).path("reset").asBoolean());
     assertTrue(other.path("outfit").has("kind"));
     assertFalse(other.has("ticket"));
     seat(friend,room,"08C",409);

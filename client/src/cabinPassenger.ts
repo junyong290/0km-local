@@ -1,3 +1,4 @@
+import { stridePose } from './stridePose'
 import { headAnchor } from './headAnchor'
 import * as T from 'three';
 import type { CabinSeat } from './aircraftAssets';
@@ -74,7 +75,8 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
   const idle=mixer.clipAction(find('Idle')!).play(), gait=mixer.clipAction((find('CabinWalk')??find('Walk'))!).play();
   const turn=mixer.clipAction(find('Turn')!).play();
   for(const a of [idle,gait,turn])a.setEffectiveWeight(0);
-  let last:BodyPose|undefined, pace=0, turning=0;
+  const dynamics=stridePose(model)
+  let last:BodyPose|undefined, pace=0, turning=0, run=0;
   const shadow=new T.Mesh(new T.PlaneGeometry(.72,.56),new T.ShaderMaterial({
     vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'varying vec2 p;void main(){gl_FragColor=vec4(.025,.019,.015,.36*(1.-smoothstep(.03,.49,length(p))));}',
@@ -86,6 +88,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
     root, head: headAnchor(model),
     hide() { root.visible = false; },
     pose(seat: CabinSeat, progress: number, camera: T.Vector3) {
+      dynamics.reset();run=0;
       support.visible=true;support.position.z=0;shadow.visible=false;
       root.rotation.y=0;model.position.y=floor;
       action.reset().play().setEffectiveWeight(1);
@@ -113,8 +116,10 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       pace+=(Math.min(1,dist/dt/.48)-pace)*a;
       turning+=(Math.min(1,spin/1.5)-turning)*a;
       const dir=dx*Math.sin(p.yaw)+dz*Math.cos(p.yaw)>0?-1:1;
+      dynamics.reset()
+      run+=((p.motion==='run'?1:0)-run)*a
       const cycle=gait.getClip().duration;
-      const stride=stepLength*(gait.getClip().name==='CabinWalk'?.82:1);
+      const stride=stepLength*(gait.getClip().name==='CabinWalk'?.82:1)*(1+.40*run);
       gait.time=T.MathUtils.euclideanModulo(gait.time+dir*cycle*dist/(stride*scale),cycle);
       turn.time=(turn.time+dt)%turn.getClip().duration;
       const seated=T.MathUtils.smoothstep(p.sit,0,.21);
@@ -125,6 +130,7 @@ export function cabinPassenger(model: T.Object3D, clips: T.AnimationClip[], shar
       turn.setEffectiveWeight((1-seated)*(1-pace)*turning);
       idle.setEffectiveWeight((1-seated)*(1-pace)*(1-turning));
       mixer.update(0);
+      dynamics.apply(run*pace,gait.time/cycle,p.jump??-1,.225/scale);
       dress?.move(performance.now()/1000,pace,p.sit);
       last={...p};
       root.visible=opacity>.01;

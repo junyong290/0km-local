@@ -11,7 +11,7 @@ import { batchCabinSeats } from './aircraftSeats';
 import { windowRanges,distanceIndices } from './windowRanges';
 import type { Project } from './headAnchor'
 import { cabinTraffic } from './cabinTraffic';
-import { seatPose, type WalkState } from './cabinWalk';
+import { seatPose, type BodyPose, type WalkState } from './cabinWalk';
 import { classOf, premiumAsset } from './cabinLayout';
 import {avatarAsset,type Outfit} from './wardrobe';
 import { prepareTicket, type BoardingPaper, type PassDetails } from './boardingTicket';
@@ -364,7 +364,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     const rows=accentZone?[...seats.values()].filter(s=>s.cabinClass===accentZone):[]
     if(!rows.length){lighting.focus(emptyPool);return}
     const zs=rows.map(r=>r.camera[2]),a=Math.min(...zs),b=Math.max(...zs)
-    lighting.focus(new THREE.Vector4(0,(a+b)/2,2.4,(b-a)/2+.45))
+    lighting.focus(new THREE.Vector4(0,(a+b)/2,2.4+(layout?.aisle?.bankShift??0),(b-a)/2+.45))
   }
   function accent(zone:string){
     accentZone=zone
@@ -393,7 +393,8 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       // the class strip and dock on short displays without changing seat IDs.
       const usable=Math.max(.52,1-(portrait?262:158)/Math.max(1,host.clientHeight))
       let distance=0
-      for(const x of [-2.42,2.42])for(const y of [.38,1.38])
+      const edge=2.42+(layout?.aisle?.bankShift??0)
+      for(const x of [-edge,edge])for(const y of [.38,1.38])
         for(const z of [bounds.min.z-.78,bounds.max.z+.68]){
           const p=new THREE.Vector3(x,y,z).sub(target)
           distance=Math.max(distance,p.dot(direction)+Math.max(
@@ -521,9 +522,10 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       height: ((top.y - end.y) * hpx) / 2 + 44,
     });
   }
+  let suspended=false;
   function draw(time: number) {
     raf = 0;
-    if (disposed) return;
+    if (disposed || suspended) return;
     const delta = time - lastFrame,
       dt = Math.min(0.12, Math.max(0.001, delta / 1000));
     lastFrame = time;
@@ -617,7 +619,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     if (peerMotion || move || paperStart || active || (instruments !== parked && time < cacheAfter)) schedule();
   }
   function schedule() {
-    if (!raf && !disposed) raf = requestAnimationFrame(draw);
+    if (!raf && !disposed && !suspended) raf = requestAnimationFrame(draw);
   }
   // At rest only the distant cloud deck moves. Avoid a full-rate cabin
   // redraw and never wake a detached, cached preview or a study session.
@@ -664,7 +666,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     if (seated && rec) {
       if (!world) return;
       cache.invalidate();
-      world.place(rec);
+      world.place(rec,layout?.aisle?.bankShift);
       // The seat number changes a 1536 × 816 canvas. Rasterize and submit it
       // before descent instead of flushing the canvas at the roof threshold.
       world.update(0,instruments,controls,false,0)
@@ -676,12 +678,12 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       neutral.setFromQuaternion(targetCamera.quaternion, 'YXZ');
       neutral.z = 0;
       // A portrait crop between the screen and window shows only the wall.
-      if(rec.cabinClass && Math.abs(rec.camera[0])>=1.45){
+      if(rec.cabinClass && Math.abs(rec.camera[0])>=1.45+(layout?.aisle?.bankShift??0)){
         neutral.y=-Math.sign(rec.camera[0])*1.14
         neutral.x=-.085
       }
       if (camera.aspect < 0.83 && rec.cabinClass) {
-        const windowSeat = Math.abs(rec.camera[0]) > 1.38;
+        const windowSeat = Math.abs(rec.camera[0]) > 1.38+(layout?.aisle?.bankShift??0);
         neutral.y = windowSeat ? -Math.sign(rec.camera[0]) * 1.43 : 0;
         neutral.x = windowSeat ? -0.055 : -0.3;
       }
@@ -753,9 +755,10 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
   }
   const life = new AbortController();
   const keyboard=(e:KeyboardEvent)=>{
-    if(e.type==='keydown'&&(events.chatting?.()||document.querySelector('dialog[open]')||host.closest('[inert]'))) {traffic.blur();return;}
+    if(e.type==='keydown'&&(suspended || document.documentElement.classList.contains('break-open') || events.chatting?.()||document.querySelector('dialog[open]')||host.closest('[inert]'))) {traffic.blur();return;}
     if(e.type==='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||
       (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]'))))return;
+    if(e.type==='keydown'&&e.repeat){if(traffic.moving&&e.code==='Space')e.preventDefault();return;}
     if(traffic.key(e.code,e.type==='keydown'))e.preventDefault();
   };
   window.addEventListener('keydown',keyboard,{signal:life.signal});
@@ -935,7 +938,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     renderer.setScissor(0,0,2,2)
     for(const seat of new Set([rec,seats.get('01A'),seats.get('02A')])){
       if(!seat)continue
-      world.place(seat)
+      world.place(seat,layout?.aisle?.bankShift)
       world.update(0,instruments,controls,true,0)
       probe.position.fromArray(seat.camera)
       probe.lookAt(new THREE.Vector3().fromArray(seat.look))
@@ -1132,6 +1135,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       lighting.install(
         root,
         [...seats.values()].map((s) => s.windowZ ?? s.camera[2]),
+        layout?.aisle?.bankShift,
       );
       mark('batched')
       await ready;
@@ -1213,6 +1217,14 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       input.stop();goalYaw=yaw;goalPitch=pitch;
       return traffic.stand(s,layout.aisle);
     },
+    suspend(value:boolean){
+      suspended=value;traffic.blur();input.stop();
+      if(!value){lastFrame=performance.now();schedule();}
+    },
+    resume(p:BodyPose){
+      const s=seats.get(state.seat);
+      return !!s && !!layout?.aisle && mode==='seated' && !move && !preparing && traffic.resume(s,layout.aisle,p);
+    },
     returnHome:traffic.back,restoreSeat:traffic.restoreSeat,
     changing:traffic.redress,
     nearExit(){
@@ -1232,6 +1244,7 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
     chooseView,
     accent,reserved,
     interrupt(){
+      traffic.blur();
       move=undefined
       input.stop()
       clearHighlight()

@@ -19,12 +19,12 @@ class BreakGames {
   final Map<String,Table> playing=new HashMap<>();
   final Random random=new java.security.SecureRandom();
   static final List<String> WORDS=List.of("비행기","구름","커피","여행 가방","고양이","나무","우산","시계","산","강아지","기차","모자","책","피자","태양","눈사람","바다","자전거","연필","별","풍선","유리컵","물고기","꽃");
-  static final int GRACE=750, DURATION=20000;
+  static final int GRACE=750, DURATION=20000, CAPACITY=8, ONLINE_MS=7000;
 
   BreakGames(Store db,Focus focus,RoomSocket rooms,StudySignals flights){
     this.db=db;this.focus=focus;this.rooms=rooms;this.flights=flights;
   }
-  record Place(String uid,String scope,String key,String tab,String name,String avatar){}
+  record Place(String uid,String scope,String key,String tab,String name,String avatar,String outfit){}
   Place place(String uid,String key,String tab){
     String room=null;
     if(!tab.isEmpty()){
@@ -40,16 +40,17 @@ class BreakGames {
     }
     if(room==null)throw new Fault(403,"BREAK_ACCESS");
     var member=db.require("""
-      SELECT m.nickname, JSON_UNQUOTE(JSON_EXTRACT(o.outfit,'$.kind')) AS kind
+      SELECT m.nickname, CAST(o.outfit AS CHAR) AS outfit, JSON_UNQUOTE(JSON_EXTRACT(o.outfit,'$.kind')) AS kind
       FROM member m LEFT JOIN atlas_outfit o ON o.user_id=m.id WHERE m.id=?
       """,uid);
-    return new Place(uid,room,key,tab,(String)member.get("nickname"),(String)member.get("kind"));
+    return new Place(uid,room,key,tab,(String)member.get("nickname"),(String)member.get("kind"),(String)member.get("outfit"));
   }
 
   static final class Player {
-    final Place place;
+    Place place;
+    Map<String,Object> outfit;
     final String id=UUID.randomUUID().toString().substring(0,12);
-    long seen,seq;
+    long seen,seq,lastMessage;
     boolean ready,record;
     int last=-1000, total,solves;
     BreakBoard board;
@@ -59,7 +60,7 @@ class BreakGames {
     void reset(){total=solves=0;ready=record=false;results.clear();board=null;}
   }
   static final class Table {
-    final String id=UUID.randomUUID().toString(),scope,mode;
+    final String id=UUID.randomUUID().toString(),scope,mode,code;
     final boolean group;
     final LinkedHashMap<String,Player> seats=new LinkedHashMap<>();
     final List<String> order=new ArrayList<>(),turns=new ArrayList<>();
@@ -69,8 +70,9 @@ class BreakGames {
     List<String> options=List.of();
     final Map<String,Long> solved=new HashMap<>();
     final List<Map<String,Object>> ink=new ArrayList<>();
-    Table(String game,boolean group,Place p,long now){
-      scope=p.scope;mode=game;this.group=group;host=p.uid;created=now;
+    final Deque<Map<String,Object>> messages=new ArrayDeque<>();
+    Table(String game,boolean group,Place p,long now,String code){
+      this.code=code;scope=p.scope;mode=game;this.group=group;host=p.uid;created=now;
     }
     boolean drawing(){return mode.equals("draw");}
     boolean challenge(){return mode.equals("trio");}
@@ -84,8 +86,44 @@ class BreakGames {
     if(scope.startsWith("room:"))rooms.send(scope.substring(5),"BREAK",Map.of(),0);
     if(scope.startsWith("party:"))flights.gameChanged(scope.substring(6));
   }
+  Table byCode(String scope,String code){
+    for(var t:tables.values())if(t.group&&t.scope.equals(scope)&&t.code.equals(code))return t;
+    return null;
+  }
+  String newCode(String scope){
+    String code;
+    do{code=Integer.toString(random.nextInt(100000,1000000));}while(byCode(scope,code)!=null);
+    return code;
+  }
+  // The code only selects an existing table inside a verified room or flight.
+  Table target(Place place,Map<String,Object> body){
+    Table t=body.containsKey("code")?byCode(place.scope,str(body,"code",6)):tables.get(str(body,"match",36));
+    if(t==null||!t.group||!t.scope.equals(place.scope))throw new Fault(404,"BREAK_GONE");
+    return t;
+  }
+  void line(Table t,Player p,String text,long now,String clientId){
+    t.messages.addLast(obj("id",UUID.randomUUID().toString(),"author",p.id,"name",p.place.name,"text",text,
+      "at",now,"system",clientId==null,"clientId",clientId));
+    if(t.messages.size()>48)t.messages.removeFirst();
+  }
+  void chat(Table t,Player p,Map<String,Object> body,long now){
+    if(!t.group||!t.phase.equals("lobby"))throw new Fault(409,"BREAK_STARTED");
+    String clientId=str(body,"clientId",64);
+    if(t.messages.stream().anyMatch(m->p.id.equals(m.get("author"))&&clientId.equals(m.get("clientId"))))return;
+    if(now-p.lastMessage<450)throw new Fault(429,"BREAK_CHAT_RATE");
+    String text=str(body,"text",300).replaceAll("[\\p{Cntrl}&&[^\\n]]","").strip();
+    if(text.isBlank())throw new Fault(422,"VALIDATION_FAILED");
+    p.lastMessage=now;
+    line(t,p,text,now,clientId);
+  }
+  void bind(Player p,Place place){
+    p.place=place;
+    p.outfit=place.outfit==null?null:db.decode(place.outfit);
+  }
   void add(Table table,Place place,long now){
     var p=new Player(place,now);
+    bind(p,place);
+    if(table.group)line(table,p,place.name+"님이 입장했어요.",now,null);
     p.ready=place.uid.equals(table.host);
     table.seats.put(place.uid,p);playing.put(place.uid,table);
   }
@@ -94,9 +132,12 @@ class BreakGames {
     if(p==null)return;
     playing.remove(uid,table);
     if(table.seats.isEmpty()){tables.remove(table.id);return;}
+    if(table.group)line(table,p,p.place.name+"님이 나갔어요.",now,null);
     if(table.host.equals(uid)){
       table.host=table.seats.firstEntry().getKey();
-      table.seats.get(table.host).ready=true;
+      var next=table.seats.get(table.host);
+      next.ready=true;
+      line(table,next,next.place.name+"님이 방장이 되었어요.",now,null);
     }
     if(table.drawing()&&table.running()&&table.seats.size()<2){
       table.phase="done";table.finish=now;
@@ -106,8 +147,9 @@ class BreakGames {
   // or waiting in an unstarted lobby does not touch focus intervals.
   void start(Table table,long now){
     if(!table.phase.equals("lobby"))throw new Fault(409,"BREAK_STARTED");
-    var ready=table.seats.values().stream().filter(p->p.ready).sorted(Comparator.comparing(p->p.place.uid)).toList();
-    if(table.group&&ready.size()<2)throw new Fault(409,"BREAK_READY");
+    var ready=table.seats.values().stream().sorted(Comparator.comparing(p->p.place.uid)).toList();
+    if(table.group&&(ready.size()<2||ready.stream().anyMatch(p->!p.ready||now-p.seen>=ONLINE_MS)))
+      throw new Fault(409,"BREAK_READY");
     var paused=new HashMap<String,String>();
     db.tx.executeWithoutResult(status->{
       for(var p:ready){
@@ -122,10 +164,7 @@ class BreakGames {
         }
       }
     });
-    for(var p:List.copyOf(table.seats.values())){
-      if(!p.ready)leave(table,p.place.uid,now);
-      else if(paused.containsKey(p.place.uid))p.paused=paused.get(p.place.uid);
-    }
+    for(var p:ready)if(paused.containsKey(p.place.uid))p.paused=paused.get(p.place.uid);
     table.run=db.id();table.round=0;table.order.clear();table.turns.clear();
     table.correct=table.finishedTurns=0;table.played=0;
     if(table.challenge()){
@@ -285,17 +324,19 @@ class BreakGames {
     long now=System.currentTimeMillis();
     for(var t:List.copyOf(tables.values())){
       for(var p:List.copyOf(t.seats.values())){
+        if(t.phase.equals("lobby")&&now-p.seen>=ONLINE_MS&&!t.host.equals(p.place.uid))p.ready=false;
         if(now-p.seen>(t.phase.equals("lobby")?30000:90000))leave(t,p.place.uid,now);
       }
       if(!t.seats.isEmpty())advance(t,now);
     }
   }
   Map<String,Object> view(Table t,Player self,long now,Map<String,Object> req){
+    boolean lounge=t.group&&(t.phase.equals("lobby")||(t.phase.equals("play")&&t.round==0&&now<t.start));
     List<Map<String,Object>> roster=new ArrayList<>();
     for(var p:t.seats.values()){
       int live=p.board!=null&&t.phase.equals("play")?(t.challenge()?p.board.score():p.board.raw):0;
       roster.add(obj("id",p.id,"me",p==self,"name",p.place.name,"avatar",p.place.avatar,
-        "ready",p.ready,"host",p.place.uid.equals(t.host),"online",now-p.seen<7000,
+        "outfit",lounge?p.outfit:null,"ready",p.ready,"host",p.place.uid.equals(t.host),"online",now-p.seen<ONLINE_MS,
         "points",p.total+live,"hits",p.board==null?p.solves:p.board.hits,
         "solved",t.solved.containsKey(p.place.uid),"artist",p.place.uid.equals(t.artist()),
         "record",p.record,"results",List.copyOf(p.results)));
@@ -303,6 +344,7 @@ class BreakGames {
     var out=obj("id",t.id,"run",t.run,"mode",t.mode,"group",t.group,"phase",t.phase,
       "order",List.copyOf(t.order),"game",t.game(),"round",t.round,"start",t.start,"end",t.end,
       "roster",roster,"ack",self.seq,"paused",self.paused,"forever",t.endless());
+    if(lounge)out.putAll(obj("code",t.code,"messages",List.copyOf(t.messages),"capacity",CAPACITY));
     if(self.board!=null){
       int elapsed=(int)Math.max(0,now-t.start);
       out.put("board",self.board.snapshot(t.endless()?elapsed:Math.min(elapsed,DURATION)));
@@ -323,9 +365,12 @@ class BreakGames {
   }
 
   @PostMapping
-  Object command(Principal principal,@RequestBody Map<String,Object> req){
+  Object command(Principal principal,@RequestBody Map<String,Object> req,
+                 @RequestHeader(value="X-Study-Room",required=false) String guestRoom){
+    if(principal==null)throw new Fault(401,"LOGIN_REQUIRED");
     String uid=principal.getName(),op=str(req,"op",16);
     Place place=place(uid,str(req,"key",36),req.containsKey("tab")?str(req,"tab",80):"");
+    if(guestRoom!=null&&!place.scope.equals("party:"+guestRoom))throw new Fault(403,"BREAK_ACCESS");
     Map<String,Object> response;
     synchronized(this){response=run(place,op,req,System.currentTimeMillis());}
     if(Set.of("create","again","join","leave","start","ready").contains(op)&&!Boolean.FALSE.equals(req.get("group")))
@@ -339,59 +384,76 @@ class BreakGames {
   }
   Map<String,Object> run(Place v,String op,Map<String,Object> b,long now){
     String uid=v.uid;
-    Table t=op.equals("list")?null:playing.get(uid);
-    if(t!=null&&!t.seats.get(uid).place.key.equals(v.key)){
+    Table active=playing.get(uid);
+    Table t=op.equals("list")?null:active;
+    if(t!=null&&!t.scope.equals(v.scope)){
+      if(b.get("match")!=null&&!op.equals("join"))throw new Fault(404,"BREAK_GONE");
       leave(t,uid,now);t=null;
     }
-    if(t!=null){advance(t,now);t.seats.get(uid).seen=now;}
+    if(t!=null){
+      Player self=t.seats.get(uid);
+      // Membership tokens and controlling tabs may rotate on reconnect. The authenticated
+      // user and the server-derived place still identify the same seat and board.
+      if(!self.place.key.equals(v.key)||!self.place.tab.equals(v.tab))bind(self,v);
+      advance(t,now);self.seen=now;
+    }
     if(op.equals("create")&&t==null){
       String mode=str(b,"game",12);
       if(!BreakBoard.GAMES.contains(mode)&&!Set.of("draw","trio").contains(mode))throw new Fault(422,"BAD_GAME");
       boolean group=Boolean.TRUE.equals(b.get("group"));
       if(group&&v.scope.startsWith("solo:"))throw new Fault(403,"BREAK_SOLO");
-      t=new Table(mode,group,v,now);tables.put(t.id,t);add(t,v,now);
+      t=new Table(mode,group,v,now,group?newCode(v.scope):"");tables.put(t.id,t);add(t,v,now);
       if(!group){
         try{start(t,now);}catch(RuntimeException ex){leave(t,uid,now);throw ex;}
       }
-    }else if(op.equals("join")&&t==null){
-      t=tables.get(str(b,"match",36));
-      if(t==null||!t.group||!t.scope.equals(v.scope))throw new Fault(404,"BREAK_GONE");
-      if(!t.phase.equals("lobby"))throw new Fault(409,"BREAK_STARTED");
-      if(t.seats.size()>=8)throw new Fault(409,"BREAK_FULL");
-      add(t,v,now);
-    }else if(t!=null&&t.id.equals(b.get("match"))&&t.run.equals(b.get("run"))){
+    }else if(op.equals("join")){
+      Table requested=target(v,b);
+      if(t!=null&&t!=requested)throw new Fault(409,"BREAK_BUSY");
+      if(t==null){
+        t=requested;
+        if(!t.phase.equals("lobby"))throw new Fault(409,"BREAK_STARTED");
+        if(t.seats.size()>=CAPACITY)throw new Fault(409,"BREAK_FULL");
+        add(t,v,now);
+      }
+    }else if(t!=null&&t.id.equals(b.get("match"))&&
+        // A leave targets the table, even when start or replay just rotated the run.
+        (op.equals("leave")||t.run.equals(b.get("run")))){
       Player self=t.seats.get(uid);
       boolean host=uid.equals(t.host);
       switch(op){
-        case "ready" -> {if(t.phase.equals("lobby")&&!host)self.ready=Boolean.TRUE.equals(b.get("ready"));}
+        case "chat" -> chat(t,self,b,now);
+        case "ready" -> {
+          if(!t.phase.equals("lobby"))throw new Fault(409,"BREAK_STARTED");
+          if(host)throw new Fault(409,"BREAK_HOST");
+          self.ready=Boolean.TRUE.equals(b.get("ready"));
+        }
         case "leave" -> {leave(t,uid,now);t=null;}
         case "input" -> {inputs(t,self,b,now);advance(t,now);}
         case "start" -> {
           if(!host)throw new Fault(403,"BREAK_HOST");
-          if(tableReady(t,now))start(t,now);
+          start(t,now);
         }
         case "again" -> {
           if(!host||!t.phase.equals("done"))throw new Fault(409,"BREAK_HOST");
           for(var p:t.seats.values())p.reset();
-          self.ready=true;t.phase="lobby";t.run=db.id();t.order.clear();t.turns.clear();
+          self.ready=true;t.phase="lobby";t.run=db.id();t.order.clear();t.turns.clear();t.messages.clear();
           if(!t.group)start(t,now);
         }
         default -> {}
       }
+    }else if(Set.of("chat","ready","start","again").contains(op)){
+      throw new Fault(409,"BREAK_GONE");
     }
-    var out=obj("match",t==null?null:view(t,t.seats.get(uid),now,b));
+    var out=obj("match",t==null?null:view(t,t.seats.get(uid),now,b),"canGroup",!v.scope.startsWith("solo:"));
+    if(op.equals("list")&&active!=null&&active.scope.equals(v.scope))out.put("resumeId",active.id);
     if(t==null){
       var open=new ArrayList<Map<String,Object>>();
       for(var other:tables.values())if(other.group&&other.scope.equals(v.scope)&&!other.phase.equals("done")){
         open.add(obj("id",other.id,"game",other.mode,"host",other.seats.get(other.host).place.name,
-          "count",other.seats.size(),"running",other.running()));
+          "count",other.seats.size(),"capacity",CAPACITY,"running",other.running()));
       }
       out.put("rooms",open);
     }
     return out;
-  }
-  boolean tableReady(Table t,long now){
-    for(var p:List.copyOf(t.seats.values()))if(now-p.seen>10000)leave(t,p.place.uid,now);
-    return !t.seats.isEmpty();
   }
 }

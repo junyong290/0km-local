@@ -83,6 +83,19 @@ class Rooms {
     boolean indicating;
     long movementVersion;
     double dx, dz;
+    boolean run;
+    long jumpAt;
+
+    double jump(long now) {
+      return jumpAt>0 && now>=jumpAt && now-jumpAt<660 ? (now-jumpAt)*.001 : -1;
+    }
+
+    synchronized void movement(long next, double dx, double dz, boolean sprint, boolean jump) {
+      if(next<=seq || seat!=null)return;
+      input(next,dx,dz);
+      run=sprint && (dx!=0 || dz!=0);
+      if(jump && jump(lastInput)<0)jumpAt=lastInput;
+    }
     Double yaw;
     boolean connected;
     boolean compactMovement;
@@ -111,10 +124,11 @@ class Rooms {
 
     synchronized void tick(long now) {
       if (!connected || seat != null || now - lastInput > 250) return;
-      double x = position.get(0), z = position.get(2), nx = x + dx * .24, nz = z + dz * .24;
+      double step = run ? .408 : .24;
+      double x = position.get(0), z = position.get(2), nx = x + dx * step, nz = z + dz * step;
       int steps=Math.max(1,(int)Math.ceil(Math.hypot(nx-x,nz-z)/.045));
       for(int i=0;i<steps;i++){
-        double sx=x+dx*.24/steps, sz=z+dz*.24/steps;
+        double sx=x+dx*step/steps, sz=z+dz*step/steps;
         if(free(sx,z)) x=sx;
         if(free(x,sz)) z=sz;
       }
@@ -322,6 +336,8 @@ class Rooms {
             a.seat = id;
             a.seatVersion = seatVersion;
             a.position = loc;
+            a.run = false;
+            a.jumpAt = 0;
             a.dx = 0;
             a.dz = 0;
             a.movementVersion = movementClock.incrementAndGet();

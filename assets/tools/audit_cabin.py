@@ -78,7 +78,7 @@ def sightlines(model):
         if r['seatId'] not in (row[0],row[-1]):continue
         if model.meta['cabinDesign']['pilot'] and r['seatId']!='08A':continue
         x,y,z=r['camera']
-        centre=np.array([np.sign(x)*2.459,1.175,r['windowZ']-.02])
+        centre=np.array([np.sign(x)*model.meta['cabinDesign']['glazingX'],1.175,r['windowZ']-.02])
         seat=model.triangles(r['seatNode'])
         # Sample the central part of each window. Other scene layers (wing,
         # animated blind, avatar and dynamic desk) require a browser check.
@@ -95,7 +95,14 @@ def check(path,baseline=None):
     new=Model(path)
     aligned=new.meta.get('cabinDesign',{}).get('physicalWindows',False)
     # Walking added an aisle station after the original booking layout.
-    assert [{k:v for k,v in r.items() if k!='aisleZ'} for r in new.meta['seats']]==src.meta['seats']
+    shift=new.meta.get('aisle',{}).get('bankShift',0)
+    expected_seats=json.loads(json.dumps(src.meta['seats']))
+    if shift:
+        for row in expected_seats:
+            dx=shift*np.sign(row['camera'][0])
+            for pt in [row['camera'],row['look'],*row['cameraApproach']]:
+                pt[0]=round(pt[0]+dx,6)
+    assert [{k:v for k,v in r.items() if k!='aisleZ'} for r in new.meta['seats']]==expected_seats
     for key in ['physicalRows','layoutVersion']:
         assert src.meta[key]==new.meta[key],key
     expected=dict(src.meta['cinematic'])
@@ -105,23 +112,34 @@ def check(path,baseline=None):
     for r in src.meta['seats']:
         for key in ['seatNode','cameraNode','cameraApproachNode']:
             for attr in ['translation','rotation','scale','matrix']:
-                assert src.nodes[r[key]].get(attr)==new.nodes[r[key]].get(attr),(r[key],attr)
+                v=src.nodes[r[key]].get(attr)
+                if shift and attr=='translation':
+                    expected=np.array(v)+[np.sign(r['camera'][0])*shift,0,0]
+                    assert np.allclose(expected,new.nodes[r[key]][attr],rtol=0,atol=2e-6),(r[key],attr)
+                else:
+                    assert v==new.nodes[r[key]].get(attr),(r[key],attr)
     exterior={k:new.signature(k) for k in new.nodes if k.startswith('Airframe_') or k=='Daylight • wing inspection panels'}
     assert len(exterior)==7
     changed={'Airframe_Belly','Airframe_NoseTailAndSills','Airframe_HullDecals'} if aligned else set()
-    if new.meta['assetVersion']=='7.6.0':
+    if shift:
+        from audit_windows import expanded
+        for key in ['Airframe_CutEdge','Airframe_OpeningCrown']:
+            a=expanded(src.triangles(key),shift)
+            assert np.allclose(a,new.triangles(key),rtol=0,atol=2e-5),key
+            changed.add(key)
+    if new.meta['assetVersion'] in ('7.6.0','7.7.0'):
         changed.add('Airframe_WingsEnginesAndTail')
         for node in ('Airframe_WingsEnginesAndTail','Airframe_HullDecals'):
             # Catch even large faces whose corners are all outside the cabin.
             tri=new.triangles(node)
             lo,hi=tri.min(1),tri.max(1)
-            tri=tri[(lo[:,0]<2.44)&(hi[:,0]>-2.44)&(lo[:,1]<1)&(hi[:,1]>0)&(lo[:,2]<10)&(hi[:,2]>-10)]
+            tri=tri[(lo[:,0]<2.44+shift)&(hi[:,0]>-2.44-shift)&(lo[:,1]<1)&(hi[:,1]>0)&(lo[:,2]<10)&(hi[:,2]>-10)]
             for side in (-1,1):
                 for z in np.linspace(-9.75,9.75,79):
                     for y in (.04,.23,.4,.55,.69,.78,.88,.98):
                         a=np.array([0.,y,z])
-                        assert not len(intersections(tri,a,np.array([side*2.44,y,z]))),(node,side,y,z)
-    if new.meta['assetVersion'] in ('7.5.0','7.6.0'):
+                        assert not len(intersections(tri,a,np.array([side*(2.44+shift),y,z]))),(node,side,y,z)
+    if new.meta['assetVersion'] in ('7.5.0','7.6.0','7.7.0'):
         key='Daylight • wing inspection panels'
         assert len(new.vertices(key,'Flush wing panel joints'))<len(src.vertices(key,'Flush wing panel joints'))/4
         assert all('Brushed leading edge' not in new.doc['materials'][p['material']]['name'] for p in new.parts(key))
@@ -133,7 +151,7 @@ def check(path,baseline=None):
     for s in [-1,1]:
         for z in stations:
             ring=pane[(s*pane[:,0]>0)&(abs(pane[:,2]-z)<.30)]
-            assert np.allclose((ring.min(axis=0)+ring.max(axis=0))/2,[s*2.459,1.175,z-.020],atol=.0001)
+            assert np.allclose((ring.min(axis=0)+ring.max(axis=0))/2,[s*(2.459+shift),1.175,z-.020],atol=.0001)
     shell=src.vertices('Airframe_HullDecals','Smoked flight deck glazing')
     # Count the legacy exterior decal groups for comparison with the new skin.
     zs=np.unique(np.round(shell[shell[:,0]>0,2],4))

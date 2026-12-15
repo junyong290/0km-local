@@ -4,6 +4,7 @@ import { parseModel, roomFile, surround } from './roomAssets'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Layout, Seat, Vec3, Membership } from './types';
 import { bindLook } from './look';
+import { stridePose } from './stridePose';
 import { passable, slide, walkingInput } from './walk';
 import { ease, RoomHeading, shortest } from './roomHeading';
 import { headAnchor, type Anchor, type Project } from './headAnchor'
@@ -110,6 +111,8 @@ export async function createRoomScene(
         lastYaw: number;
         animationTime: number;
         speed: number;
+        stridePose: ReturnType<typeof stridePose>;
+        run:number;
       }
     >();
   const models=new Map<string,Awaited<ReturnType<GLTFLoader['loadAsync']>>>()
@@ -343,6 +346,7 @@ export async function createRoomScene(
     candidate[2] = to.z;
     return passable(origin, candidate, layout);
   }
+  let jumpStart=-Infinity, running=false
   function predict(dt: number, now: number) {
     if (seated) {
       visual.copy(pos);
@@ -446,6 +450,8 @@ export async function createRoomScene(
         lastYaw: 0,
         animationTime: 0,
         speed: 0,
+        stridePose: stridePose(obj),
+        run:0,
       };
       avatars.set(m.userId, actor);
       obj.position.fromArray(m.position);
@@ -559,7 +565,7 @@ export async function createRoomScene(
     actor.lastYaw = actor.model.rotation.y;
     const vx = actor.model.position.x - actor.lastPosition.x,
       vz = actor.model.position.z - actor.lastPosition.z;
-    const speed = Math.min(2.6, Math.hypot(vx, vz) / Math.max(delta, 0.001));
+    const speed = Math.min(4.2, Math.hypot(vx, vz) / Math.max(delta, 0.001));
     actor.speed += (speed - actor.speed) * (1 - Math.exp(-16 * delta));
     actor.lastPosition.copy(actor.model.position);
     const mode = seat
@@ -593,10 +599,12 @@ export async function createRoomScene(
       }
       actor.mode = mode;
     }
+    const sprint=(own?running:m.run) && actor.speed>1.3 && mode==='Walk'
+    actor.run+=((sprint?1:0)-actor.run)*(1-Math.exp(-15*delta))
     if (actor.action && mode === 'Walk') {
       const backwards = vx * Math.sin(actor.lastYaw) + vz * Math.cos(actor.lastYaw) > 0;
       actor.action.timeScale =
-        ((backwards ? -1 : 1) * actor.speed * actor.action.getClip().duration) / actor.stride;
+        ((backwards ? -1 : 1) * actor.speed * actor.action.getClip().duration) / (actor.stride*(1+.4*actor.run));
     }
     const range = own ? 0 : camera.position.distanceToSquared(actor.model.position);
     actor.detail(range);
@@ -604,7 +612,11 @@ export async function createRoomScene(
     actor.animationTime += delta;
     if ((!far && actor.model.visible) || actor.animationTime >= (actor.model.visible?.08:.25)) {
       actor.dress.move((now + actor.at % 2700)/1000,Math.min(1,actor.speed),seat?1:0);
+      actor.stridePose.reset()
       actor.mixer.update(actor.animationTime);
+      const age=(now-(own?jumpStart:(m.jumpStart??-Infinity)))/1000
+      actor.stridePose.apply(actor.run,actor.action?actor.action.time/actor.action.getClip().duration:0,
+        !seat && age>=0 && age<.66 ? age : -1, .245)
       actor.animationTime = 0;
     }
   }
@@ -808,8 +820,11 @@ export async function createRoomScene(
       const actor=avatars.get(selfId)
       return actor ? walkingInput(p,dx,dz,layout,actor.stride,actor.girth) : [dx,dz]
     },
-    input(dx: number, dz: number) {
-      selfInput.set(dx, dz);
+    jump(){jumpStart=performance.now()},
+    input(dx: number, dz: number, run=false) {
+      running=run
+      const factor=run?1.7:1
+      selfInput.set(dx*factor, dz*factor);
     },
     stopLook() {
       input.stop();

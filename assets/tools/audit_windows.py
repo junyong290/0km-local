@@ -34,7 +34,7 @@ def compare_seats(before,after):
             assert np.all(new>=old*.84-.006),(key,mat,'overdarkened')
             checked+=len(old)
             changed+=int(np.count_nonzero(np.max(old-new,axis=1)>.0001))
-    if after.meta['assetVersion'] in ('7.5.0','7.6.0'):
+    if after.meta['assetVersion'] in ('7.5.0','7.6.0','7.7.0'):
         assert checked>0 and changed==0 # 7.4 baked AO retained exactly
     else:
         assert 0<changed<checked
@@ -43,7 +43,19 @@ def compare_seats(before,after):
 def local(tri,s,z):
     return tri[(s*tri[:,:,0].mean(1)>0)&(tri[:,:,2].min(1)<z+.5)&(tri[:,:,2].max(1)>z-.5)]
 
+def expanded(points,shift):
+    # Verify the sidewall extension in world space, including falloff at
+    # the nose, tail and wingtips. No change to vertical or row stations.
+    def ease(t):
+        t=np.clip(t,0,1)
+        return t*t*(3-2*t)
+    x,z=points[...,0],points[...,2]
+    result=points.copy()
+    result[...,0]+=shift*np.clip(x/.33,-1,1)*ease((19-abs(z))/7)*ease((12-abs(x))/8)
+    return result
+
 def check_windows(old,new,stations,pane,intersections):
+    shift=new.meta.get('aisle',{}).get('bankShift',0)
     assert not new.meta['cinematic']['seatedHideNodes']
     assert new.meta['bounds']==old.meta['bounds']
     assert 'Smoked flight deck glazing' not in new.meta['materials']
@@ -52,8 +64,13 @@ def check_windows(old,new,stations,pane,intersections):
     for name in ['Graphite pearl sweep','Obsidian flight deck laminate','Window silicone and structural pillars']:
         def points(model):
             v=model.vertices('Airframe_HullDecals',name)
+            if shift:
+                xyz=expanded(v,shift) if model is old else v
+                unique=np.unique(xyz,axis=0)
+                # Sort by unchanged z,y before translated x to avoid float32 ties.
+                return unique[np.lexsort(unique.T)]
             return np.unique(v.round(5),axis=0)
-        assert np.array_equal(points(old),points(new)),name
+        assert np.allclose(points(old),points(new),rtol=0,atol=2e-6),name
     outer=new.vertices(SLEEVE,FILM)
     skin=np.concatenate([new.triangles(key) for key in SKINS])
     blocking=np.concatenate([skin,new.triangles('Airframe_HullDecals'),new.triangles('Airframe_WingsEnginesAndTail'),new.triangles(SLEEVE),
@@ -63,7 +80,7 @@ def check_windows(old,new,stations,pane,intersections):
     smooth={}
     if 'AtelierWindowTrim' in new.nodes:
         blocking=np.concatenate([blocking,new.triangles('AtelierWindowTrim')])
-    if new.meta['assetVersion'] in ('7.1.1','7.2.0','7.3.0','7.4.0','7.5.0','7.6.0'):
+    if new.meta['assetVersion'] in ('7.1.1','7.2.0','7.3.0','7.4.0','7.5.0','7.6.0','7.7.0'):
         assert min(w['samples'] for w in new.meta['cabinDesign']['windows'])>=80
         # A cylindrical UV seam may split one point on export. All copies
         # of every point in the composite liner must still share the normal
@@ -91,7 +108,7 @@ def check_windows(old,new,stations,pane,intersections):
     for side in [-1,1]:
         for station in stations:
             z=station-.02
-            seat=next(r for r in new.meta['seats'] if r['windowZ']==station and side*r['camera'][0]>1.4)
+            seat=next(r for r in new.meta['seats'] if r['windowZ']==station and side*r['camera'][0]>1.4+shift)
             def box(v):
                 ring=v[(side*v[:,0]>0)&(abs(v[:,2]-z)<.36)]
                 return (ring.min(0)+ring.max(0))/2,ring.max(0)-ring.min(0)
@@ -104,19 +121,19 @@ def check_windows(old,new,stations,pane,intersections):
             tri=local(blocking,side,z)
             for dy,dz in [(0,0),(.17,0),(-.17,0),(0,.145),(0,-.145),
                           (.12,.11),(.12,-.11),(-.12,.11),(-.12,-.11)]:
-                end=[side*2.95,1.175+dy,z+dz]
+                end=[side*(2.95+shift),1.175+dy,z+dz]
                 assert not len(intersections(tri,seat['camera'],end)),(seat['seatId'],dy,dz)
                 rays+=1
             # The four immediate neighbours of each opening must still be
             # solid. Check the two enamel skins alone to catch an overcut.
             enamel=local(skin,side,z)
             for dy,dz in [(.325,0),(-.325,0),(0,.29),(0,-.29)]:
-                assert len(intersections(enamel,[side*2.42,1.175+dy,z+dz],[side*2.95,1.175+dy,z+dz]))
+                assert len(intersections(enamel,[side*(2.42+shift),1.175+dy,z+dz],[side*(2.95+shift),1.175+dy,z+dz]))
                 guard+=1
             # The outermost return terminates exactly on the cut enamel.
             rim=local(sleeve,side,z).reshape(-1,3)
             q=np.abs((rim[:,1]-1.175)/.308)**(2/.84)+np.abs((rim[:,2]-z)/.264)**(2/.84)
-            rim=np.unique(rim[(q>.985)&(side*rim[:,0]>2.6)],axis=0)
+            rim=np.unique(rim[(q>.985)&(side*rim[:,0]>2.6+shift)],axis=0)
             assert len(rim)>=48,(side,z,len(rim))
             metal=enamel.reshape(-1,3)
             gap=max(float(np.min(np.linalg.norm(metal-v,axis=1))) for v in rim)
@@ -130,10 +147,10 @@ def check_windows(old,new,stations,pane,intersections):
     for side in [-1,1]:
         for z in [-9.0325,9.355]:
             tri=local(lining,side,z)
-            origin=np.array([side*(1.46 if z<0 else 1.95),1.22,-8.3075 if z<0 else 8.76])
+            origin=np.array([side*(shift+(1.46 if z<0 else 1.95)),1.22,-8.3075 if z<0 else 8.76])
             for q in np.linspace(-.9,.9,19):
                 x=(2.389-.035*abs(q)+2.390-.036*q*q)/2
-                target=np.array([side*x,1.175+.495*q,z])
+                target=np.array([side*(x+shift),1.175+.495*q,z])
                 assert len(intersections(tri,origin,origin+1.2*(target-origin))),(side,z,q)
                 sealed+=1
     return dict(clearRaysThroughBothSkins=rays,solidSkinChecks=guard,sealedEndPanelRays=sealed,

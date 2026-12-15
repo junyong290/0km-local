@@ -8,6 +8,7 @@ const props = defineProps<{
   arrival: string
   progress: number
   expanded: boolean
+  preview?: boolean
 }>()
 const emit = defineEmits<{ expand: [] }>()
 const chart = computed(() => chartRoute(props.route))
@@ -101,7 +102,7 @@ function move(e: PointerEvent) {
 </script>
 <template>
   <section class="route-chart" :class="{ 'route-expanded': expanded }" aria-label="전체 항로 지도" @pointerdown.stop @click.stop @wheel.stop>
-    <header>
+    <header v-if="!preview">
       <strong>{{ origin }} <span>→</span> {{ arrival }}</strong
       ><button @click="emit('expand')" :aria-expanded="expanded">
         {{ expanded ? '축소' : '지도 확대' }}
@@ -181,7 +182,7 @@ function move(e: PointerEvent) {
     </svg>
     </div>
     <p v-else>공항 좌표를 확인할 수 없습니다</p>
-    <footer>
+    <footer v-if="!preview">
       <span>{{ label }} · {{ Math.floor(progress * 100) }}%</span><span>Natural Earth</span>
     </footer>
     <p v-if="expanded && chart.published"><a :href="route?.routePath?.sourceUrl" target="_blank" rel="noopener noreferrer">{{ route?.routePath?.name }}</a> 구간을 참고했습니다. 공항 연결부는 추정하며 실제 항적과 다를 수 있습니다.</p>

@@ -242,3 +242,16 @@
   font-size:clamp(17px,2vw,28px);letter-spacing:-.035em;color:#f3f0ea;
 }
 .room-loading span{color:#ffb08a;font:600 11px system-ui;letter-spacing:.22em}
+
+.room-motion{display:none}
+@media (pointer:coarse),(max-width:768px){
+  .room-motion{
+    display:flex;position:absolute;z-index:2;gap:8px;
+    right:max(12px,env(safe-area-inset-right));bottom:135px;
+  }
+  .room-motion button{
+    height:52px;min-width:52px;border-radius:50%;background:#232329d9;color:#fff;
+    border:1px solid #ffffff70;touch-action:none;user-select:none;font-size:12px;
+  }
+  .room-motion button:active{background:var(--apricot);color:var(--graphite)}
+}

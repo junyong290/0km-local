@@ -28,6 +28,30 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 
 class RoomDeliveryTest {
+  @Test void sprintJumpAndSeatAreValidatedIndependently() {
+    var layout=new ObjectMapper().createObjectNode();
+    layout.putArray("spawn").add(0).add(0).add(0);
+    layout.putObject("walkBounds").put("minX",-2).put("maxX",2).put("minZ",-2).put("maxZ",2);
+    var actor=new Rooms.Actor(row("m","room","tab",1),layout);
+    actor.connected=true;
+    actor.movement(1,1,0,true,true);
+    long start=actor.jumpAt;
+    actor.tick(actor.lastInput+100);
+    assertEquals(.408,actor.position.get(0),1e-9);
+    assertEquals(.3,actor.jump(start+300),1e-8);
+    assertEquals(-1.,actor.jump(start+660));
+    actor.movement(1,0,1,false,true);
+    assertTrue(actor.run);
+    assertEquals(start,actor.jumpAt);
+    assertThrows(Fault.class,()->actor.movement(2,1,1,true,true));
+    actor.movement(2,1,0,false,false);
+    actor.tick(actor.lastInput+100);
+    assertEquals(.648,actor.position.get(0),1e-9);
+    actor.seat="01A";
+    actor.movement(3,0,1,true,true);
+    assertEquals(2,actor.seq);
+  }
+
   @Test void compactMovementPreservesNullableSeatAndVersions() {
     var position = List.of(1.25, 0.0, -3.45);
     for (String seat : new String[]{null, "06A"}) {

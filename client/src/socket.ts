@@ -80,7 +80,7 @@ export function roomSocket(
                   movementVersion,
                   seatVersion,
                   seatId,
-                    yaw,
+                  yaw, run, jump,
                 ]: unknown[]) => ({
                   userId,
                   membershipId,
@@ -89,7 +89,7 @@ export function roomSocket(
                   movementVersion,
                   seatVersion,
                   seatId,
-                    yaw,
+                  yaw, run, jump,
                 }),
               );
               delete evt.payload.rows1;

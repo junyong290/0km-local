@@ -57,7 +57,11 @@ async function main(){
       }else await p.locator('form button.btn.dark').click()
       await button('함께 탑승하기').waitFor()
     }
+    const media=origin+'/boarding-media/'+created.id+'/'
+    const warm=media+'departure-web.mp4'
+    assert.equal((await b.request.head(warm)).status(),403)
     await loginPage(true)
+    assert.equal((await b.request.head(warm)).status(),403)
     assert.equal((await host(room)).count,1)
     pass('Invitation survived signup and recovery-code acknowledgement. No automatic join.')
     await b.close();b=await mobile()
@@ -124,6 +128,7 @@ async function main(){
     await button('함께 탑승하기').click()
     await p.locator('.sf-people li').nth(1).waitFor()
     await shot('joined')
+    assert.equal((await b.request.head(warm)).status(),403)
     assert.equal((await guest(room)).id,created.id)
     assert.equal((await host(room)).count,2)
     pass('Second Chrome session logged in via the same link, accepted and joined the original room')
@@ -151,7 +156,7 @@ async function main(){
         console.log('issued, tapping ready')
         await button('탑승권 절취 · 준비 완료').tap({timeout:15000})
         console.log('tapped')
-        await p.locator('.departure-wait').waitFor({timeout:20000})
+        await p.locator('.departure-wait-room').waitFor({timeout:20000})
         await shot('ready')
         console.log('immersive wait visible')
         assert(!(await guest(room)).mine.journeyId)
@@ -178,7 +183,30 @@ async function main(){
     assert.equal(h.departure,g.departure);assert.equal(h.inviteToken,f.inviteToken)
     assert(h.mine.journeyId&&g.mine.journeyId&&h.mine.journeyId!==g.mine.journeyId)
     pass('Real scheduled departure, unchanged token, same room and time, two distinct journeys')
-    await p.locator('canvas:visible').first().waitFor()
+    for(const name of ['departure','cruise','landing']){
+      for(const suffix of ['','-web']){
+        const file=name+suffix+'.mp4'
+        const url=media+file
+        const head=await b.request.head(url)
+        assert.equal(head.status(),200,file)
+        assert.match(head.headers()['cache-control'],/no-store/)
+        const localFile=name==='cruise'&&!suffix?'assets/source-media/cruise-original.mp4':'client/public/media/'+file
+        const size=fs.statSync(localFile).size
+        assert.equal(Number(head.headers()['content-length']),size)
+        const part=await b.request.get(url,{headers:{Range:'bytes=321-413'}})
+        assert.equal(part.status(),206,file)
+        assert.equal(part.headers()['content-range'],'bytes 321-413/'+size)
+        const buf=Buffer.alloc(93),fd=fs.openSync(localFile,'r')
+        try{fs.readSync(fd,buf,0,93,321)} finally{fs.closeSync(fd)}
+        assert(buf.equals(await part.body()))
+        assert.equal((await b.request.head(origin+'/media/'+file)).status(),404)
+      }
+    }
+    assert.equal((await b.request.head(media+'departure.mp4',{headers:{Range:'bytes=1000000000000-'}})).status(),416)
+    assert.equal((await b.request.head(origin+'/boarding-media/'+randomUUID()+'/departure.mp4')).status(),403)
+    assert.equal((await b.request.head(media+'intro-flight.mp4')).status(),403)
+    pass('The six room-scoped video sources match disk bytes. Direct and cross-room requests denied.')
+    await p.locator('.flight-film video:visible').first().waitFor()
     await p.waitForTimeout(12000);await shot('departed')
     await p.reload()
     await p.locator('.air-player').waitFor()

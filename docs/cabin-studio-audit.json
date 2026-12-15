@@ -1,6 +1,6 @@
 {
-  "sha256": "7c6bb18c971c26c268f17b0fceffe560ded290914fa5f77c0b95b643c38465d3",
-  "bytes": 14413160,
+  "sha256": "47ce8fa79d55b47c782f9d163c0214e0cf7dd395a1e03f48b6ee13c9dcf3b3db",
+  "bytes": 14412088,
   "triangles": 323285,
   "seats": 72,
   "sharedSeatMeshes": 5,
@@ -68,14 +68,14 @@
   "solidSkinChecks": 120,
   "sealedEndPanelRays": 76,
   "maxCentreErrorMm": 0.00049,
-  "maxRimGapMm": 0.00106,
+  "maxRimGapMm": 0.00109,
   "alignment": [
     {
       "seat": "01A",
       "side": -1,
       "station": -8.2925,
       "centreErrorMm": 0.00049,
-      "rimGapMm": 0.00081,
+      "rimGapMm": 0.00085,
       "glazingDepthMm": 336.02
     },
     {
@@ -83,7 +83,7 @@
       "side": -1,
       "station": -6.6125,
       "centreErrorMm": 0.00024,
-      "rimGapMm": 0.00071,
+      "rimGapMm": 0.00075,
       "glazingDepthMm": 337.01
     },
     {
@@ -91,7 +91,7 @@
       "side": -1,
       "station": -4.9325,
       "centreErrorMm": 0.00024,
-      "rimGapMm": 0.00062,
+      "rimGapMm": 0.00066,
       "glazingDepthMm": 336.69
     },
     {
@@ -99,7 +99,7 @@
       "side": -1,
       "station": -3.545,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.00044,
+      "rimGapMm": 0.0005,
       "glazingDepthMm": 335.49
     },
     {
@@ -107,7 +107,7 @@
       "side": -1,
       "station": -2.425,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.0004,
+      "rimGapMm": 0.00046,
       "glazingDepthMm": 333.93
     },
     {
@@ -115,7 +115,7 @@
       "side": -1,
       "station": -1.305,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.00033,
+      "rimGapMm": 0.00041,
       "glazingDepthMm": 331.91
     },
     {
@@ -123,7 +123,7 @@
       "side": -1,
       "station": -0.185,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.0003,
+      "rimGapMm": 0.00039,
       "glazingDepthMm": 329.47
     },
     {
@@ -131,7 +131,7 @@
       "side": -1,
       "station": 0.935,
       "centreErrorMm": 4e-05,
-      "rimGapMm": 0.00031,
+      "rimGapMm": 0.0004,
       "glazingDepthMm": 326.66
     },
     {
@@ -139,7 +139,7 @@
       "side": -1,
       "station": 2.055,
       "centreErrorMm": 7e-05,
-      "rimGapMm": 0.00035,
+      "rimGapMm": 0.00043,
       "glazingDepthMm": 323.55
     },
     {
@@ -147,7 +147,7 @@
       "side": -1,
       "station": 3.175,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.00045,
+      "rimGapMm": 0.00051,
       "glazingDepthMm": 320.17
     },
     {
@@ -155,7 +155,7 @@
       "side": -1,
       "station": 4.295,
       "centreErrorMm": 0.0,
-      "rimGapMm": 0.0006,
+      "rimGapMm": 0.00064,
       "glazingDepthMm": 316.59
     },
     {
@@ -163,7 +163,7 @@
       "side": -1,
       "station": 5.415,
       "centreErrorMm": 0.00024,
-      "rimGapMm": 0.00065,
+      "rimGapMm": 0.00069,
       "glazingDepthMm": 312.85
     },
     {
@@ -171,7 +171,7 @@
       "side": -1,
       "station": 6.535,
       "centreErrorMm": 6e-05,
-      "rimGapMm": 0.0007,
+      "rimGapMm": 0.00073,
       "glazingDepthMm": 309.01
     },
     {
@@ -179,7 +179,7 @@
       "side": -1,
       "station": 7.655,
       "centreErrorMm": 0.00024,
-      "rimGapMm": 0.00078,
+      "rimGapMm": 0.00081,
       "glazingDepthMm": 305.11
     },
     {
@@ -187,7 +187,7 @@
       "side": -1,
       "station": 8.775,
       "centreErrorMm": 0.00048,
-      "rimGapMm": 0.00106,
+      "rimGapMm": 0.00109,
       "glazingDepthMm": 301.22
     },
     {
@@ -195,7 +195,7 @@
       "side": 1,
       "station": -8.2925,
       "centreErrorMm": 0.00048,
-      "rimGapMm": 0.0008,
+      "rimGapMm": 0.00084,
       "glazingDepthMm": 336.02
     },
     {
@@ -203,7 +203,7 @@
       "side": 1,
       "station": -6.6125,
       "centreErrorMm": 0.00025,
-      "rimGapMm": 0.00074,
+      "rimGapMm": 0.00078,
       "glazingDepthMm": 337.01
     },
     {
@@ -211,7 +211,7 @@
       "side": 1,
       "station": -4.9325,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.00063,
+      "rimGapMm": 0.00068,
       "glazingDepthMm": 336.69
     },
     {
@@ -219,7 +219,7 @@
       "side": 1,
       "station": -3.545,
       "centreErrorMm": 0.00013,
-      "rimGapMm": 0.00043,
+      "rimGapMm": 0.00049,
       "glazingDepthMm": 335.49
     },
     {
@@ -227,7 +227,7 @@
       "side": 1,
       "station": -2.425,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.00037,
+      "rimGapMm": 0.00044,
       "glazingDepthMm": 333.93
     },
     {
@@ -235,7 +235,7 @@
       "side": 1,
       "station": -1.305,
       "centreErrorMm": 7e-05,
-      "rimGapMm": 0.00033,
+      "rimGapMm": 0.00041,
       "glazingDepthMm": 331.91
     },
     {
@@ -243,7 +243,7 @@
       "side": 1,
       "station": -0.185,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.0003,
+      "rimGapMm": 0.00039,
       "glazingDepthMm": 329.47
     },
     {
@@ -251,7 +251,7 @@
       "side": 1,
       "station": 0.935,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.00031,
+      "rimGapMm": 0.0004,
       "glazingDepthMm": 326.66
     },
     {
@@ -259,7 +259,7 @@
       "side": 1,
       "station": 2.055,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.00037,
+      "rimGapMm": 0.00044,
       "glazingDepthMm": 323.55
     },
     {
@@ -267,7 +267,7 @@
       "side": 1,
       "station": 3.175,
       "centreErrorMm": 0.00012,
-      "rimGapMm": 0.00044,
+      "rimGapMm": 0.0005,
       "glazingDepthMm": 320.17
     },
     {
@@ -275,7 +275,7 @@
       "side": 1,
       "station": 4.295,
       "centreErrorMm": 0.0,
-      "rimGapMm": 0.00054,
+      "rimGapMm": 0.00059,
       "glazingDepthMm": 316.59
     },
     {
@@ -283,7 +283,7 @@
       "side": 1,
       "station": 5.415,
       "centreErrorMm": 0.00025,
-      "rimGapMm": 0.00067,
+      "rimGapMm": 0.00071,
       "glazingDepthMm": 312.85
     },
     {
@@ -291,7 +291,7 @@
       "side": 1,
       "station": 6.535,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.00074,
+      "rimGapMm": 0.00077,
       "glazingDepthMm": 309.01
     },
     {
@@ -299,7 +299,7 @@
       "side": 1,
       "station": 7.655,
       "centreErrorMm": 0.00048,
-      "rimGapMm": 0.00078,
+      "rimGapMm": 0.00082,
       "glazingDepthMm": 305.11
     },
     {
@@ -307,7 +307,7 @@
       "side": 1,
       "station": 8.775,
       "centreErrorMm": 3e-05,
-      "rimGapMm": 0.00103,
+      "rimGapMm": 0.00106,
       "glazingDepthMm": 301.22
     }
   ],
@@ -318,13 +318,13 @@
   "checkedSeatColourCorners": 56742,
   "darkenedSeatColourCorners": 0,
   "exteriorSignatures": {
-    "Airframe_Belly": "706e664236de45239b354bf5e97e80a3ba1cf876d51a0782706204f4742f6c30",
-    "Airframe_CutEdge": "54ee8be0a7c0fc46ccc7dfc89024aa2345a4e955b26ee16a14aff047f63f8521",
-    "Airframe_HullDecals": "a5657f7bc84c3dd9ac0d3bea6e37d00a57a0dbc4a3974ec0a395ce22c03539f7",
-    "Airframe_NoseTailAndSills": "e9fd95a32a4c3320f23b45250fd340a1df6d38b91bdc79339d841dc37a7ba208",
-    "Airframe_OpeningCrown": "7a6eff707eec42f2917f3e272aa80ca91512c421101ca58420af4814b52ac919",
-    "Airframe_WingsEnginesAndTail": "a52d257ca293324b92afdb9b155ec3e773751de9f3f1fe01d037f7f521bbbc62",
-    "Daylight \u2022 wing inspection panels": "98723f20a5fd6bd1415c54952d656b6774b5973048e508412df27f4406eae0f8"
+    "Airframe_Belly": "376f2b025632306d08b3d985a5e5b928ec03943b67051ddca6561e1a4be3fd6b",
+    "Airframe_CutEdge": "281063fb5737754faf5458ab919f70a22e8fb4330d0e7a44ec44a181c383433b",
+    "Airframe_HullDecals": "9960a5c9a1fe6c89f368aae03572d59dbece31b7c24e33efc09a0886e24de15d",
+    "Airframe_NoseTailAndSills": "40c5b25af1e74d453e1de6e4e92caa90d3d8e15a5eca4ba930c9cc3f21422549",
+    "Airframe_OpeningCrown": "4bedef501a98c16cb44597a0d058dfc686ef09673476f7dd0d064805cbbf8a07",
+    "Airframe_WingsEnginesAndTail": "04b7c0199da12b3c511763cfd4dbb72c2bffc822941e875d1f82c19960b049ed",
+    "Daylight \u2022 wing inspection panels": "5df1cd4af774dd2ffb4321aabd34b5145eeac90f9e63eacb1e721e14ef56bcee"
   },
   "images": [
     "satin",

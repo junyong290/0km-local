@@ -2,7 +2,7 @@
 const {chromium}=require('playwright-core'),fs=require('node:fs'),path=require('node:path'),
  assert=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{execFileSync}=require('node:child_process')
 const origin='http://127.0.0.1:18390',out=path.resolve(process.argv[2]),ff=process.argv[3]||'ffmpeg'
-const queueTest=process.env.AISLE_TEST==='1'
+const parallelTest=process.env.AISLE_TEST==='1'
 const samples=[]
 const report={steps:[],errors:[],peer:[],passed:false}
 fs.mkdirSync(out,{recursive:true})
@@ -37,11 +37,11 @@ async function record(p){
  }
 }
 async function run(){
- const b=await chromium.launch({channel:'chrome',headless:queueTest,timeout:120000,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required']})
+ const b=await chromium.launch({channel:'chrome',headless:parallelTest,timeout:120000,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows','--autoplay-policy=no-user-gesture-required']})
  report.chrome=b.version()
  // Fit both clients side by side on a single test PC. Never change the
- // renderer, DPR, queue timing, or assertions to accommodate slower runs.
- const compact=queueTest && process.env.AISLE_COMPACT==='1'
+ // renderer, DPR, interaction timing, or assertions to accommodate slower runs.
+ const compact=parallelTest && process.env.AISLE_COMPACT==='1'
  const viewport=report.viewport=compact?{width:828,height:532}:{width:1360,height:850}
  const pages=[],shot=(p,n)=>p.screenshot({path:path.join(out,n+'.png'),timeout:50000})
  let stop,room
@@ -55,13 +55,13 @@ async function run(){
      if(!r.ok()){report.errors.push('cabin '+r.status());return}
      try{
        const reply=await r.json(),peer=reply.people[0]
-       if(queueTest&&peer){
+       if(parallelTest&&peer){
          const me=r.request().postDataJSON()
          samples.push({at:Date.now(),nick,place:reply.aislePlace,waiting:reply.aisleWaiting,
-           motion:me.motion,x:me.x,z:me.z,peer:peer.motion,otherX:peer.x,otherZ:peer.z})
+           motion:me.motion,x:me.x,z:me.z,jump:me.jump??-1,peer:peer.motion,otherX:peer.x,otherZ:peer.z,peerJump:peer.jump??-1})
        }
        if(!peer)return
-       if(queueTest&&peer.outfit){
+       if(parallelTest&&peer.outfit){
          const look=typeof peer.outfit==='string'?JSON.parse(peer.outfit):peer.outfit
          if(look.eyes==='reader'&&look.bag==='college'&&look.top==='hood'&&look.kind===(nick==='하늘'?'beagle':'snow'))(report.looks??={})[nick]=look.kind
        }
@@ -73,7 +73,7 @@ async function run(){
    await api(p,'/auth/signup',{email:id+'@test.invalid',nickname:nick+id,password:randomUUID()})
  }
  const [a,g]=pages
- if(queueTest)for(const [p,name] of [[a,'백호'],[g,'비글']]){
+ if(parallelTest)for(const [p,name] of [[a,'백호'],[g,'비글']]){
    const loaded=p.waitForResponse(r=>r.url().endsWith('/me/wardrobe')&&r.request().method()==='GET')
    await p.goto(origin+'/#/avatar-studio');await loaded
    await p.locator('.fitting button.apply').waitFor()
@@ -95,7 +95,7 @@ async function run(){
  room='/study-flights/'+flight.id
  const info=await api(a,room)
  await api(g,room+'/accept',{revision:1,invite:info.inviteToken})
- const hostSeat=process.env.SIDE_VIEW==='1'?'10D':'08C'
+ const hostSeat=parallelTest?'01A':process.env.SIDE_VIEW==='1'?'10D':'08C'
  for(const [p,seat] of [[a,hostSeat],[g,'10C']]){
    const seatInfo=await api(p,room+'/seat',{revision:1,seat,layoutVersion:'6.0.0'})
    const ready=await api(p,room+'/ready',{revision:1,ticket:seatInfo.mine.ticket})
@@ -142,47 +142,63 @@ async function run(){
  await wait(700);if(!compact)await shot(g,'friend-seated')
  await a.bringToFront()
  const button=(p,name)=>p.getByRole('button',{name})
- if(queueTest){
+ if(parallelTest){
    const state=(p,s)=>p.locator('[data-walk="'+s+'"]').waitFor({timeout:30000})
    await Promise.all(pages.map(p=>p.locator('.walk-start').click()))
-   const first=await Promise.race(pages.map(p=>state(p,'aisle').then(()=>p)))
-   const second=first===a?g:a
-   await button(second,'대기 취소').waitFor({timeout:10000})
-   assert.equal((await active(second)).focus.state,'FOCUS')
-   if(!compact)await shot(second,'queued')
-   mark('동시 요청 중 한 명만 진입하고 대기자는 집중 유지')
-   await button(second,'대기 취소').click()
-   await second.locator('.walk-start').click()
-   for(const [i,p] of [first,second].entries()){
-     await state(p,'aisle')
-     await p.bringToFront()
-     const nick=p===a?'하늘':'노을'
-     await p.keyboard.down('w')
+   const both=fn=>Promise.all(pages.map(fn))
+   await both(p=>state(p,'aisle'))
+   for(const v of await both(active))assert.equal(v.focus.state,'PAUSED')
+   mark('두 이용자 동시에 통로 진입, 개인 집중 정지')
+   const until=async(test,ms)=>{
+     const end=Date.now()+ms
+     do{
+       const left=samples.findLast(s=>s.nick==='하늘'),right=samples.findLast(s=>s.nick==='노을')
+       if(left&&right&&test(left,right))return
+       await wait(100)
+     }while(Date.now()<end)
+     assert.fail('통로 교행 중 시간 초과')
+   }
+   const cross=async(key,run)=>{
+     if(run)await both(p=>p.keyboard.down('Shift'))
+     await both(p=>p.keyboard.down(key))
      try{
-       for(let j=0;j<50;j++){
-         await wait(120)
-         const walking=samples.filter(s=>s.nick===nick&&s.motion==='walk'&&s.place===1)
-         if(walking.length>=2 && Math.abs(walking[0].z-walking.at(-1).z)>.45)break
+       if(run){
+         await wait(360)
+         await both(p=>p.keyboard.press('Space'))
        }
-     }finally{await p.keyboard.up('w')}
-     await wait(500);await shot(p,'walker-'+i)
-     await button(p,'내 좌석으로').click()
-     await state(p,'seated')
-     mark((i+1)+'번째 이용자 이동 후 귀환')
+       await until((a,g)=>Math.abs(a.z-g.z)<1.6,45000)
+       await until((a,g)=>run ? a.z<g.z-1.4 : a.z>g.z+2.5,20000)
+     }finally{
+       await both(p=>p.keyboard.up(key))
+       if(run)await both(p=>p.keyboard.up('Shift'))
+     }
+     await wait(500)
+     await shot(a,run?'parallel-run':'parallel-walk')
    }
-   await wait(1200)
-   assert(samples.some(s=>s.place===2))
+   await cross('w',false)
+   await cross('s',true)
    for(const nick of ['하늘','노을']){
-     assert(samples.some(s=>s.nick===nick&&s.motion==='walk'&&s.place===1))
-     assert(samples.some(s=>s.nick===nick&&s.motion==='return'&&s.place===1))
+     const own=samples.filter(s=>s.nick===nick)
+     for(const motion of ['walk','run']){
+       assert(own.some(s=>s.motion===motion&&s.place===1))
+       assert(own.some(s=>s.peer===motion))
+     }
+     assert(own.some(s=>s.jump>=0))
+     assert(own.some(s=>s.peerJump>=0))
    }
-   assert(samples.every(s=>s.motion==='seated'||s.peer==='seated'))
-   assert(samples.every(s=>Math.abs(s.x)<=.69&&s.z>=-9.16&&s.z<=9))
+   assert(!samples.some(s=>s.place>1||s.waiting))
+   assert(samples.every(s=>!['idle','walk','run'].includes(s.motion)||Math.abs(s.x)<=.511))
+   mark('두 화면에 걷기, 달리기, 점프 수신, 양방향 교행')
+   for(const p of pages){
+     await p.locator('.walk-pad .front-view').click()
+     await state(p,'seated')
+     if(p===a)await state(g,'aisle')
+   }
    assert.equal((await api(a,room)).mine.seat,hostSeat)
    assert.equal((await api(g,room)).mine.seat,'10C')
    assert.deepEqual(report.looks,{'하늘':'beagle','노을':'snow'});assert.deepEqual(report.errors,[])
    report.samples=samples.length;report.passed=true
-   mark('동시 통로 점유 0건, 양쪽 좌석 유지')
+   mark('통로 동시 이용 후 양쪽 예약 좌석 유지')
    return
  }
  const walk=button(a,'휴식하며 둘러보기')
@@ -223,7 +239,7 @@ async function run(){
  }finally{
    if(stop)await stop().catch(e=>console.error(e))
    save()
-   if(queueTest)put('samples.json',JSON.stringify(samples,null,2))
+   if(parallelTest)put('samples.json',JSON.stringify(samples,null,2))
    for(const p of pages){
      try{const s=await api(p,'/me/active-state')
        if(s.journey)await api(p,'/journeys/'+s.journey.id+'/cancel',{expectedVersion:s.journey.version})

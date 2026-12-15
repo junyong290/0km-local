@@ -16,7 +16,7 @@ export interface CabinSeat {
 }
 export interface CabinLayout {
   exit?: {anchor:string;camera:string;reach:number};
-  aisle?: { minZ:number; maxZ:number; halfWidth:number; cameraHalfWidth:number };
+  aisle?: { minZ:number; maxZ:number; halfWidth:number; cameraHalfWidth:number; bankShift?:number };
   seats: CabinSeat[];
   cinematic?: {
     canopyNodes: string[];

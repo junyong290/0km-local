@@ -7,12 +7,14 @@ import { api, ApiError, errorText } from "./api";
 import { useStudio } from "./store";
 import type { Focus, Space } from "./types";
 import {prepareSound,unlockSound,stopSound,rip,sound,blockedSound} from './flightSound'
+import BoardingLounge from './BoardingLounge.vue'
 import FlightMix from './FlightMix.vue'
 import { TearGesture } from "./tear";
 import { useInteractionAudio } from "./interactionAudio";
 import EffectControls from "./EffectControls.vue";
 import { cabins, classOf, type CabinName } from './cabinLayout'
 import ModelView from "./ModelView.vue";
+import {guestRoom} from './guest'
 import FlightPlayer from "./FlightPlayer.vue";
 import { flightClips } from "./flightMedia";
 import DestinationPicker from "./components/DestinationPicker.vue";
@@ -65,7 +67,7 @@ let partyPoll = 0;
 async function prepareParty(generation: number) {
   const r = await api<Party>(partyPath(partyId));
   if (destroyed || generation !== recovery) return;
-  if(r.mine?.readyMs && (r.phase==='SCHEDULED'||r.phase==='FLYING')){
+  if(r.mine && (r.mine.readyMs || route.query.lounge==='1') && (r.phase==='SCHEDULED'||r.phase==='FLYING')){
     waitForParty(r,r.phase==='FLYING')
     return
   }
@@ -99,43 +101,18 @@ async function prepareParty(generation: number) {
     } catch (e) { error.value = explain(e); }
   }, 4500);
 }
-let waitingEpoch=0
-const remaining=ref(0), waitPoster=ref('')
+const waitPoster=ref('')
 function waitForParty(room:Party, restored=false){
   clearInterval(partyPoll)
-  const epoch=++waitingEpoch
   party.value=room
+  restoredTrip.value=restored
   step.value='waiting'
   taking.value=false
-  let pending=false,last=0,received=performance.now()
-  const tick=async()=>{
-    if(destroyed||epoch!==waitingEpoch||document.hidden)return
-    const old=party.value!
-    const ms=old.departure-old.serverMs-(performance.now()-received)
-    remaining.value=Math.max(0,Math.ceil(ms/1000))
-    if(pending||performance.now()-last<(ms>5000?4000:450))return
-    pending=true
-    last=performance.now()
-    try{
-      const fresh=await change(old,'presence')
-      if(destroyed||epoch!==waitingEpoch)return
-      received=performance.now()
-      party.value=fresh
-      error.value=''
-      if(!fresh.mine?.readyMs||fresh.phase==='CANCELLED'||fresh.phase==='ARRIVED'){
-        await router.replace(partyPath(partyId));return
-      }
-      if(fresh.phase==='FLYING'&&fresh.mine.journeyId){
-        const trip=await api<any>('/journeys/'+fresh.mine.journeyId)
-        if(destroyed||epoch!==waitingEpoch)return
-        clearInterval(partyPoll)
-        beginFilm(trip,restored || trip.phase!=='DEPARTURE',false)
-      }
-    }catch(e){if(!destroyed)error.value=explain(e)+' · 연결을 다시 확인하고 있어요.'}
-    finally{pending=false}
-  }
-  partyPoll=window.setInterval(tick,250)
-  void tick()
+}
+async function selectPartySeat(){
+  const {lounge,...query}=route.query
+  if(lounge)await router.replace({query})
+  if(!destroyed)await recover()
 }
 const boardingModel = ref<InstanceType<typeof ModelView>>(),
   handoff = ref(false),
@@ -335,7 +312,7 @@ watch(step, async (state) => {
   if(state!=='waiting'||!readyDeparture)finishPreload()
   if ((state !== "ticket" && state!=='waiting') || sample.value) return;
   prepareSound(String(store.me?.id||'guest'))
-  if(readyDeparture)return
+  if(readyDeparture || (guestRoom && state==="waiting" && !party.value?.mine?.ticket))return
   void routeLand(ticketRoute.value?.origin==='GMP').catch(()=>{})
   try {
     const clips = await flightClips();
@@ -372,7 +349,7 @@ async function readPlan() {
   targetMinutes.value = draft.value.targetMinutes ?? 25;
   breakMinutes.value = draft.value.plannedBreakMinutes ?? 0;
   preferredSpace.value = draft.value.destinationSpaceId ?? "";
-  destinationOptions.value = draft.value.destinationId
+  destinationOptions.value = !guestRoom && draft.value.destinationId
     ? await api<Space[]>(
         "/destinations/" + encodeURIComponent(draft.value.destinationId) + "/spaces",
       )
@@ -605,7 +582,7 @@ async function recover() {
       if (trip.state === "ARRIVED") {
         journey.value = trip;
         step.value = "flying";
-        arrivalSpaces.value = await api("/destinations/" + trip.destinationId + "/spaces");
+        if(!guestRoom)arrivalSpaces.value = await api("/destinations/" + trip.destinationId + "/spaces");
       } else sessionStorage.removeItem(lastJourneyKey.value);
     }
   } catch (e) {
@@ -671,9 +648,9 @@ function startClock() {
         finishLanding.value = flightPlayer.value?.landingIsPlaying(true) ?? false;
       journey.value = next;
       if (next.state === "ARRIVED") {
-        arrivalSpaces.value = await api("/destinations/" + next.destinationId + "/spaces");
-        await store.restore();
         clearInterval(interval);
+        await store.restore();
+        if(!guestRoom)arrivalSpaces.value = await api("/destinations/" + next.destinationId + "/spaces");
       }
       syncError.value = "";
     } catch (e) {
@@ -683,6 +660,7 @@ function startClock() {
     }
   }, 1250);
 }
+const guestExited=ref(false)
 let leaving=false
 async function showExit(id:string,animate=true){
   if(leaving || destroyed)return
@@ -692,6 +670,7 @@ async function showExit(id:string,animate=true){
   if(store.journey?.id===id)store.journey=null
   if(store.focus?.id===journey.value?.focusId)store.setFocus(null)
   if(document.fullscreenElement)void document.exitFullscreen().catch(()=>{})
+  if(guestRoom){guestExited.value=true;return}
   await router.replace({path:'/flight-summary/'+encodeURIComponent(id),state:{descent:animate?id:null}})
 }
 let focusBusy=false;
@@ -972,20 +951,11 @@ const meter=ref<HTMLElement>()
 const edge=ref<HTMLElement>()
 </script>
 <template>
-  <section ref="studio" class="wrap subpage journey-studio" :class="{ 'hero-page': !partyId && (step === 'routes' || preparingDeparture), 'is-flying': step === 'flying', 'flight-edge':taking||step==='waiting'||(step==='flying'&&(stage!=='ARRIVED'||finishLanding)), 'departing':taking }">
-    <section v-if="step==='waiting' && party" class="departure-wait" :style="waitPoster?{backgroundImage:'linear-gradient(#23232955,#232329bf),url('+waitPoster+')'}:{}">
-      <div>
-        <small>0km　 /　 BOARDING</small>
-        <h1>{{party.name}}</h1>
-        <p>탑승 준비 완료 · {{party.route.origin}} → {{party.route.arrivalAirport}}</p>
-        <strong>{{remaining?'출발까지 '+Math.floor(remaining/60)+'분 '+remaining%60+'초':'예약 출발 확인 중'}}</strong>
-        <p v-for="person in party.people" :key="person.nickname">{{person.nickname}} · {{person.seat||'좌석 선택 중'}} {{person.readyMs?' · 준비 완료':''}}</p>
-        <details><summary>비행 사운드</summary><FlightMix/></details>
-        <button @click="sceneFullscreen">{{sceneFull?'전체화면 종료':'전체화면'}}</button>
-        <RouterLink :to="partyPath(partyId)">대기실로</RouterLink>
-        <p role="status">{{error}}</p>
-      </div>
-    </section>
+  <section v-if="guestExited" class="wrap subpage"><p class="surface" role="status">비행에서 나왔어요. 이 창을 닫아도 됩니다.</p></section>
+  <section v-else ref="studio" class="wrap subpage journey-studio" :class="{ 'hero-page': !partyId && (step === 'routes' || preparingDeparture), 'is-flying': step === 'flying', 'flight-edge':taking||step==='waiting'||(step==='flying'&&(stage!=='ARRIVED'||finishLanding)), 'departing':taking }">
+    <BoardingLounge v-if="step==='waiting' && party" :initial="party" :full="sceneFull"
+      @fullscreen="sceneFullscreen" @seats="selectPartySeat"
+      @fly="trip=>beginFilm(trip,restoredTrip || trip.phase!=='DEPARTURE',false)" />
     <div v-if="partyId && step === 'routes'" class="surface">
       <p>{{error || '스터디 비행 탑승권을 확인하고 있어요.'}}</p>
       <RouterLink :to="partyPath(partyId)">대기실로 돌아가기</RouterLink>
@@ -1338,6 +1308,7 @@ const edge=ref<HTMLElement>()
           @expand="arrivalMapOpen = !arrivalMapOpen"
         />
       </div>
+      <template v-if="!guestRoom">
       <p>
         {{
           arrivalSpaces.length
@@ -1351,8 +1322,9 @@ const edge=ref<HTMLElement>()
       ><RouterLink class="btn outline" to="/explore">다른 공간 탐색</RouterLink>
       <RouterLink v-if="store.focus" class="btn outline" to="/journal">집중 계속</RouterLink>
       <PassportNotice v-if="journey?.focusId && store.focus?.id !== journey.focusId" :id="journey.focusId"/>
+      </template>
       <RouterLink v-if="journey?.partyId" class="btn outline" :to="partyPath(journey.partyId)">동행과 도착 요약 보기</RouterLink>
-      <button class="btn outline" @click="dismissArrival">새 비행 찾기</button>
+      <button v-if="!guestRoom" class="btn outline" @click="dismissArrival">새 비행 찾기</button>
     </div>
     <div v-if="taking" class="boarding-pending" role="status">탑승을 확인하고 있어요</div>
     <FlightPlayer

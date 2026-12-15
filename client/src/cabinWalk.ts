@@ -4,7 +4,8 @@ import type { Outfit } from './wardrobe';
 export type Bounds = NonNullable<CabinLayout['aisle']>;
 export type BodyPose = {
   x: number; z: number; yaw: number; sit: number;
-  motion: 'seated' | 'walk' | 'idle' | 'return' | 'rise';
+  jump?: number;
+  motion: 'seated' | 'run' | 'walk' | 'idle' | 'return' | 'rise';
 };
 export type Neighbour = BodyPose & { seat:string; nickname:string; outfit:Outfit };
 export type WalkState = 'seated' | 'leaving' | 'aisle' | 'returning';
@@ -24,7 +25,8 @@ export function seatPose(seat:CabinSeat):BodyPose {
 export function cabinWalk(seat:CabinSeat, bounds:Bounds) {
   const home=seatPose(seat), p={...home};
   const row=clamp(seat.aisleZ ?? home.z-.405,bounds.minZ,bounds.maxZ);
-  const side=Math.sign(home.x), acrossTime=Math.abs(home.x)/1.03;
+  const side=Math.sign(home.x), lane=Math.min(.40,bounds.halfWidth);
+  const approach=side*lane, acrossTime=Math.abs(home.x-approach)/1.03;
   const initial=row<bounds.minZ+1.5 ? Math.PI : 0;
   const total=.74+acrossTime+.32;
   let elapsed=0, stage:WalkState='seated', inAisle=false;
@@ -33,7 +35,7 @@ export function cabinWalk(seat:CabinSeat, bounds:Bounds) {
     const outward=stage==='leaving';
     elapsed=clamp(elapsed+(outward?dt:-dt),0,total);
     const stand=ease(elapsed/.74), lateral=clamp((elapsed-.74)/acrossTime,0,1);
-    p.x=home.x*(1-lateral);
+    p.x=home.x+(approach-home.x)*lateral;
     p.z=home.z+(row-home.z)*stand;
     p.sit=1-stand;
     p.motion=outward?'rise':'return';
@@ -54,6 +56,18 @@ export function cabinWalk(seat:CabinSeat, bounds:Bounds) {
     get pitch(){return pitch;},
     get railBlend(){return ease((elapsed-.74)/acrossTime);},
     stand(){if(stage==='seated'){stage='leaving';p.motion='rise';}},
+    resume(pose:BodyPose){
+      if(!['walk','idle','run'].includes(pose.motion) || Math.abs(pose.x)>bounds.halfWidth ||
+         pose.z<bounds.minZ || pose.z>bounds.maxZ)return false;
+      stage='aisle';inAisle=true;elapsed=total;
+      Object.assign(p,{x:pose.x,z:pose.z,yaw:pose.yaw,sit:0,motion:'idle'});
+      heading=pose.yaw;
+      return true;
+    },
+    jump(){
+      if(stage==='aisle' && p.jump===undefined)p.jump=0;
+    },
+    stop(){held=false;turn=speed=0;if(stage==='aisle')p.motion='idle';},
     returnHome(){if(stage!=='seated'){stage='returning';held=false;speed=turn=0;}},
     hold(){held=true;yawGoal=heading;pitchGoal=pitch;},
     release(){held=false;},
@@ -61,16 +75,20 @@ export function cabinWalk(seat:CabinSeat, bounds:Bounds) {
       yawGoal=wrap(yawGoal-dx*.006);
       pitchGoal=clamp(pitchGoal-dy*.005,-.64,.77);
     },
-    tick(dt:number,forward:number,steer:number) {
+    tick(dt:number,forward:number,steer:number,run=false,peers:ReadonlyArray<Neighbour>=[]) {
       // Substep at low rendering rates. All speeds use world units per second.
       const n=Math.max(1,Math.ceil(dt*120)), h=dt/n;
       for(let i=0;i<n;i++){
         if(stage==='seated')break;
+        if(p.jump!==undefined){
+          p.jump+=h;
+          if(p.jump>=.66 || stage!=='aisle')delete p.jump;
+        }
         if(!inAisle)rail(h);
         else if(stage==='returning'){
-          const dx=-p.x,dz=row-p.z,d=Math.hypot(dx,dz);
+          const dx=approach-p.x,dz=row-p.z,d=Math.hypot(dx,dz);
           p.motion='return';
-          if(d<.012){inAisle=false;p.x=0;p.z=row;}
+          if(d<.012){inAisle=false;p.x=approach;p.z=row;}
           else {
             const f=Math.min(1,h*1.55/d);
             p.x+=dx*f;p.z+=dz*f;
@@ -78,13 +96,37 @@ export function cabinWalk(seat:CabinSeat, bounds:Bounds) {
           }
         }else{
           turn+=(steer*2.27-turn)*(-Math.expm1(-16*h));
-          speed+=(forward*1.20-speed)*(-Math.expm1(-13*h));
+          speed+=(clamp(forward,-1,1)*1.20*(run?1.7:1)-speed)*(-Math.expm1(-13*h));
           if(!steer)turn=0; // Releasing turn preserves the exact last bearing.
           p.yaw=wrap(p.yaw+turn*h);
           const x=p.x,z=p.z;
-          p.x=clamp(x-Math.sin(p.yaw)*speed*h,-bounds.halfWidth,bounds.halfWidth);
-          p.z=clamp(z-Math.cos(p.yaw)*speed*h,bounds.minZ,bounds.maxZ);
-          p.motion=Math.hypot(p.x-x,p.z-z)>h*.025?'walk':'idle';
+          // Hold the lateral ordering on close encounters. Only the local
+          // capsule yields, never push or overwrite a remote sample. A and D
+          // rotate the longitudinal vector, so diagonal input cannot add speed.
+          let vx=-Math.sin(p.yaw)*speed, vz=-Math.cos(p.yaw)*speed;
+          let clearance=3.50, target:number|undefined, ahead:Neighbour|undefined;
+          for(const other of peers){
+            if(other.sit>0 || Math.abs(other.x)>bounds.halfWidth+.05)continue;
+            const gap=Math.abs(other.z-z);
+            if(gap>=clearance || Math.abs(other.x-x)>.78)continue;
+            const order=Math.abs(x-other.x)>.03?Math.sign(x-other.x):(seat.seatId<other.seat?-1:1);
+            target=lane*order;clearance=gap;ahead=other;
+          }
+          if(target!==undefined && ahead){
+            const amount=1-ease((clearance-1.55)/1.95);
+            const pass=clamp((target-x)*9,-1.65,1.65);
+            vx+=(pass-vx)*amount;
+            const limit=Math.sqrt(Math.max(0,2.04**2-vx**2));
+            vz=clamp(vz,-limit,limit);
+            // Brake before overtaking a slow client, but never block backing
+            // away. Once lateral clearance exists, release immediately.
+            if((ahead.z-z)*vz>0 && Math.abs(x-ahead.x)<.72)
+              vz*=ease((clearance-.98)/.56);
+          }
+          p.x=clamp(x+vx*h,-bounds.halfWidth,bounds.halfWidth);
+          p.z=clamp(z+vz*h,bounds.minZ,bounds.maxZ);
+          const pace=Math.hypot(p.x-x,p.z-z)/h;
+          p.motion=pace>1.32?'run':pace>.025?'walk':'idle';
         }
         // The transverse step turns the body through a half-turn on the way
         // out. Keep the lens on the row's own sightline during that step.

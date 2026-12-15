@@ -28,6 +28,9 @@ export interface Space {
   reviewCount?: number
 }
 export interface Membership {
+  jump?: number
+  jumpStart?: number
+  run?: boolean
   yaw?: number | null
   outfit?: string | null
   studyState?: string | null

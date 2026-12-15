@@ -203,7 +203,7 @@ class RoomSocket {
       if(seq<=a.seq || a.seat!=null)return;
       Double yaw=b.get("yaw") instanceof Number n?n.doubleValue():null;
       if(yaw!=null && (!Double.isFinite(yaw)||Math.abs(yaw)>Math.PI+.001))throw new Fault(422,"INVALID_PATH");
-      a.input(seq, x.doubleValue(), z.doubleValue());
+      a.movement(seq, x.doubleValue(), z.doubleValue(), Boolean.TRUE.equals(b.get("run")), Boolean.TRUE.equals(b.get("jump")));
       if(yaw!=null)a.yaw=yaw;
     }
   }
@@ -338,7 +338,7 @@ class RoomSocket {
     for (var a : rooms.actors.values())
       synchronized (a) {
         updates.computeIfAbsent(a.room, k -> new ArrayList<>()).add(new Object[]{
-            a.user, a.member, a.position, a.seq, a.movementVersion, a.seatVersion, a.seat, a.yaw});
+            a.user, a.member, a.position, a.seq, a.movementVersion, a.seatVersion, a.seat, a.yaw, a.run && System.currentTimeMillis()-a.lastInput<250, a.jump(System.currentTimeMillis())});
       }
     updates.forEach((room, members) -> deliver(room, "MOVEMENT_BATCH", version(room),
         () -> obj("members", members.stream().map(RoomSocket::expandMovement).toList()),
@@ -346,7 +346,9 @@ class RoomSocket {
   }
 
   static Map<String, Object> expandMovement(Object[] row) {
-    return obj("userId", row[0], "membershipId", row[1], "position", row[2], "seq", row[3],
+    var result = obj("userId", row[0], "membershipId", row[1], "position", row[2], "seq", row[3],
         "movementVersion", row[4], "seatVersion", row[5], "seatId", row[6],"yaw",row.length>7?row[7]:null);
+    if(row.length>9){result.put("run",row[8]);result.put("jump",row[9]);}
+    return result;
   }
 }

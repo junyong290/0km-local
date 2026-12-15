@@ -72,7 +72,7 @@ async function prepare(page,seat){
   const [ready]=await Promise.all([response,click(page,'탑승권 절취 · 준비 완료')])
   assert(ready.ok(),'readiness returned HTTP '+ready.status())
   mark('readiness accepted for '+seat)
-  await page.locator('.departure-wait').waitFor({timeout:150000})
+  await page.locator('.departure-wait-room').waitFor({timeout:150000})
   const state=await ready.json()
   assert.equal(state.mine.seat,seat)
   assert(state.mine.readyMs)
@@ -185,7 +185,7 @@ if(require.main===module)(async()=>{
     else await prepare(guest,'04F')
     await guest.waitForFunction(light=>{
       const people=light?[...document.querySelectorAll('.sf-people b')]:
-        [...document.querySelectorAll('.departure-wait p')].filter(n=>/04[AF]/.test(n.textContent))
+        [...document.querySelectorAll('.departure-wait-room .lounge-state')].filter(n=>/04[AF]/.test(n.textContent))
       return people.length===2 && people.every(n=>n.textContent.includes('준비 완료'))
     },Boolean(light))
     await dismissAlerts(guest)

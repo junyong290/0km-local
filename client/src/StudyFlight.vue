@@ -357,6 +357,7 @@ function startEdit(){
             <button v-if="room.mine.readyMs&&room.phase==='SCHEDULED'" :disabled="busy" @click="act('unready')">준비 취소 · 좌석 풀기</button>
             <small>새 탑승은 출발 후 5분까지 가능해요. 준비를 마친 분은 도착 전까지 다시 입장할 수 있습니다. 집중은 실제 탑승 때 시작해요.</small>
           </template>
+          <RouterLink v-if="live && accepting && !room.mine.journeyId" class="sf-primary" :to="{path:'/flight',query:{party:room.id,lounge:'1'}}"><Users :size="16"/> 탑승 라운지 · 함께 대기</RouterLink>
           <StudyPeople :room="room"/>
           <template v-if="live && !room.mine.journeyId">
             <div v-if="confirm==='leave'" class="sf-actions"><button :disabled="busy" @click="act('leave')">예약 해제하고 나가기</button><button @click="confirm=''">돌아가기</button></div>

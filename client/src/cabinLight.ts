@@ -26,7 +26,7 @@ export function cabinLight() {
     blind = { value: new T.Vector3() },
     pitch = { value: new T.Vector4() },
     sun = { value: 0 };
-  function install(root: T.Object3D, stations: number[]) {
+  function install(root: T.Object3D, stations: number[], shift = 0) {
     const z = [...new Set(stations)].sort((a, b) => a - b);
     if (z.length !== 15) return;
     pitch.value.set(z[0], z[1] - z[0], z[3], z[4] - z[3]);
@@ -47,7 +47,7 @@ export function cabinLight() {
             s.uniforms.atlasSky=reflectionMap
           }
           const reveal = { value: /satin[ _]moulding|brushed[ _]alloy/i.test(mat.name) ? 1 : 0 };
-          Object.assign(s.uniforms, { focusA,focusB,focusMix,cabinOn: active, period, blind, stations: pitch, highSun: sun, wingSkin, reveal });
+          Object.assign(s.uniforms, { focusA,focusB,focusMix,bankShift:{value:shift},cabinOn: active, period, blind, stations: pitch, highSun: sun, wingSkin, reveal });
           s.vertexShader =
             'varying vec3 cabinP;\n' +
             s.vertexShader.replace(
@@ -63,7 +63,7 @@ export function cabinLight() {
             );
           s.fragmentShader =
             '#ifdef ATLAS_ENAMEL\nuniform sampler2D atlasSky;\n#endif\n'+
-            'varying vec3 cabinP; uniform float cabinOn,highSun,period,wingSkin,reveal; uniform vec3 blind; uniform vec4 stations;\n' +
+            'varying vec3 cabinP; uniform float bankShift,cabinOn,highSun,period,wingSkin,reveal; uniform vec3 blind; uniform vec4 stations;\n' +
             `uniform vec4 focusA,focusB;uniform float focusMix;
              float pool(vec4 area){
                if(area.z<=0.)return 1.;
@@ -74,7 +74,7 @@ export function cabinLight() {
             s.fragmentShader.replace(
               '#include <opaque_fragment>',
               `
-           float span=abs(cabinP.x);
+           float span=max(0.,abs(cabinP.x)-bankShift*(1.-smoothstep(4.,12.,abs(cabinP.x))));
            vec3 worldN=inverseTransformDirection(normal,viewMatrix);
            // Smooth enamel and reflected sky on the upper wing skin.
            #ifdef ATLAS_WING
@@ -135,7 +135,7 @@ export function cabinLight() {
            if(cabinOn>.5 && reveal<.5) outgoingLight*=mix(1.,.24,step(1.5,period)*smoothstep(2.46,2.86,span));
            if(cabinOn>.5 && span<mix(2.46,2.86,reveal) && cabinP.y>-.02 && cabinP.y<2.6){
              vec3 p=cabinP;
-             float dx=max(0.,2.4-abs(p.x));
+             float dx=max(0.,2.4+bankShift-abs(p.x));
              // The direct key comes from +X and slightly forward. Port windows
              // admit sky fill, never a second beam from the opposite direction.
              float litSide=smoothstep(-.1,.35,p.x);

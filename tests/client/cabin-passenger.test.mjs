@@ -7,7 +7,7 @@ import { cabinPassenger } from '../../client/src/cabinPassenger.ts';
 import { dresser } from '../../client/src/wardrobe.ts';
 
 const file = name => readFileSync(new URL('../../client/public/models/' + name, import.meta.url));
-const seats = JSON.parse(file('aircraft-cabin-studio.json')).seats;
+const {seats, aisle} = JSON.parse(file('aircraft-cabin-studio.json'));
 const loader = new GLTFLoader();
 
 // Keep real chair geometry and transforms, omitting image decoding in Node.
@@ -71,7 +71,7 @@ test('local Atlas rig sits on all three seat types and clears the fixed camera',
         if (!n.isSkinnedMesh) return;
         for (let i = 0; i < n.geometry.attributes.position.count; i++) {
           n.getVertexPosition(i, v).applyMatrix4(n.matrixWorld);
-          assert.ok(Math.abs(v.x) < 2.32, id + ' wall clearance');
+          assert.ok(Math.abs(v.x) < 2.32 + aisle.bankShift, id + ' wall clearance');
           assert.ok(v.z < seat.windowZ + 0.10, id + ' headrest clearance');
         }
       });

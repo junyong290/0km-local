@@ -6,10 +6,31 @@ import java.util.*;
 import org.junit.jupiter.api.Test;
 
 class BreakBoardTest {
+  @Test void delayedLobbyLeaveSurvivesStartButCannotLeaveAnotherTable(){
+    var service=new BreakGames(null,null,null,null);
+    var host=new BreakGames.Place("a","room:test","k","t","A","boy",null);
+    var guest=new BreakGames.Place("b","room:test","l","u","B","girl",null);
+    var table=new BreakGames.Table("gate",true,host,0,"123456");
+    service.tables.put(table.id,table);
+    service.add(table,host,0);
+    service.add(table,guest,0);
+    var leave=obj("match",table.id,"run",table.run);
+    table.run="new-round";
+    service.begin(table,3000);
+    assertNull(service.run(guest,"leave",leave,100).get("match"));
+    assertFalse(table.seats.containsKey(guest.uid()));
+    assertTrue(table.seats.containsKey(host.uid()));
+    var next=new BreakGames.Table("tower",true,guest,110,"654321");
+    service.tables.put(next.id,next);
+    service.add(next,guest,110);
+    service.run(guest,"leave",leave,120);
+    assertSame(next,service.playing.get(guest.uid()));
+  }
+
   @Test void lastMomentInputCountsOnceAndLateInputIsIgnored(){
     var service=new BreakGames(null,null,null,null);
-    var loc=new BreakGames.Place("a","room:test","k","t","A","boy");
-    var table=new BreakGames.Table("gate",true,loc,0);
+    var loc=new BreakGames.Place("a","room:test","k","t","A","boy",null);
+    var table=new BreakGames.Table("gate",true,loc,0,"123456");
     var player=new BreakGames.Player(loc,0);
     table.seats.put("a",player);
     service.begin(table,10000);
@@ -24,10 +45,10 @@ class BreakBoardTest {
   }
   @Test void threePeopleDrawPrivatelyAndRecoverFromArtistDisconnect(){
     var service=new BreakGames(null,null,null,null);
-    var loc=new BreakGames.Place("a","room:test","k","t","A","boy");
-    var table=new BreakGames.Table("draw",true,loc,0);
+    var loc=new BreakGames.Place("a","room:test","k","t","A","boy",null);
+    var table=new BreakGames.Table("draw",true,loc,0,"123456");
     for(String id:List.of("a","b","c")){
-      var p=new BreakGames.Place(id,"room:test",id,"tab",id,"boy");
+      var p=new BreakGames.Place(id,"room:test",id,"tab",id,"boy",null);
       service.add(table,p,0);table.order.add("draw");table.turns.add(id);
     }
     service.begin(table,3000);
@@ -137,8 +158,8 @@ class BreakBoardTest {
   }
   @Test void droppedFrameUsesDisplayedPositionWithoutExtendingTheRound(){
     var service=new BreakGames(null,null,null,null);
-    var loc=new BreakGames.Place("a","room:test","k","t","A","boy");
-    var table=new BreakGames.Table("tower",true,loc,0);
+    var loc=new BreakGames.Place("a","room:test","k","t","A","boy",null);
+    var table=new BreakGames.Table("tower",true,loc,0,"123456");
     var p=new BreakGames.Player(loc,0);
     table.seats.put("a",p);
     service.begin(table,10000);

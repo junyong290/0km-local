@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AirborneView from './AirborneView.vue'
 import StudyTasks from './StudyTasks.vue'
 import BreakDoor from './break/BreakDoor.vue'
 import LeaveFlight from './LeaveFlight.vue'
@@ -36,6 +37,7 @@ import type { WalkState } from './cabinWalk';
 import { flightClips, type FlightPhase, type MediaAsset } from "./flightMedia";
 interface Journey {
   partyId?: string;
+  boardingClock?: number;
   partyName?: string;
   id: string;
   phase: FlightPhase | "ARRIVED" | "CANCELLED";
@@ -84,7 +86,10 @@ const now = ref(Date.parse(props.trip.serverNow) || Date.now()),
         : props.trip.phase,
   ),
   selected = ref(""),
-  cabin = ref(!!guestRoom),
+  cabin = ref(false),
+  visited = ref(false), gameOpen = ref(false),
+  angle = ref<'profile'|'chase'>('profile'),
+  exteriorReady = ref(false), exteriorFailed = ref(false),
   show = ref(true),
   mapOpen = ref(false),
   settings = ref(false),
@@ -117,6 +122,8 @@ watch(instrumentsReady, ready => {
 const restoredPhase=props.recover && !props.liveBoarding ? phase.value : undefined
 let presented: FlightPhase | undefined
 let cabinReady=false
+const aerial = computed(()=>loaded.value && (!active.value || selected.value==='profile' || selected.value==='chase'))
+function outsideReady(){exteriorReady.value=true;presentScene()}
 function firstFrame(){
   const v=clip.value
   if(presented===phase.value || disposed || cabin.value || !v || v.paused || v.readyState<2)return
@@ -146,7 +153,7 @@ function sampleBells(){
   lastCueTick=tick
   if(disposed || phase.value!=='CRUISE' || presented!=='CRUISE')return
   const v=clip.value
-  const inside=cabin.value && cabinReady
+  const inside=cabin.value ? cabinReady : aerial.value && exteriorReady.value && !paused.value
   if(!inside && (!v || v.paused || v.seeking || v.readyState<2 || !source.value ||
     v.currentSrc!==new URL(source.value,document.baseURI).href))return
   if(cruiseProgress>=0){
@@ -165,8 +172,11 @@ function cabinStatus(status:string){
   cabinReady=status==='ready'
   if(cabin.value && cabinReady)presentScene()
 }
-watch(cabin,inside=>{if(!inside)cabinReady=false})
-watch(phase,()=>{if(cabin.value && cabinReady)presentScene()},{flush:'post'})
+watch(cabin,inside=>{
+  if(inside){visited.value=true;exteriorReady.value=false}
+  if(inside && cabinReady)presentScene()
+},{immediate:true})
+watch(phase,()=>{if(cabin.value ? cabinReady : aerial.value && exteriorReady.value)presentScene()},{flush:'post'})
 let visuallyReady = false;
 function visualReady() {
   if (!visuallyReady) {
@@ -217,7 +227,7 @@ const active = computed(
 );
 const quality = ref<"web" | "original">("web");
 const source = computed(() =>
-  quality.value === "web" && active.value?.webPath ? active.value.webPath : active.value?.path,
+  aerial.value ? undefined : quality.value === "web" && active.value?.webPath ? active.value.webPath : active.value?.path,
 );
 
 let waitingTimer = 0,
@@ -235,14 +245,9 @@ const mediaTime = ref(0),
 const cabinView=ref<InstanceType<typeof ModelView>>(),walk=ref<WalkState>('seated');
 const canWalk=computed(()=>props.trip.phase==='CRUISE' && phase.value==='CRUISE' &&
   !landingPending.value && now.value<props.trip.endsMs-(library.value.LANDING[0]?.durationMs??14051)-18000);
-let pendingView:string|undefined;
 function walkChanged(state:WalkState){
   walk.value=state;
-  if(state!=='seated'){mapOpen.value=false;return;}
-  if(pendingView!==undefined){
-    const value=pendingView;pendingView=undefined;
-    switchView(library.value[phase.value].some(a=>a.id===value)?value:active.value?.id??'');
-  }
+  if(state!=='seated')mapOpen.value=false;
 }
 const routeKm = computed(() => chartRoute(props.route).km);
 const remainingKm = computed(() =>
@@ -268,12 +273,14 @@ const cabinSeconds = computed(() =>
     ? ((active.value?.durationMs ?? 14051) + now.value - props.trip.endsMs) / 1000
     : (now.value - props.trip.startedMs) / 1000,
 );
+const exteriorSeconds=computed(()=>Math.max(0,cabinSeconds.value-
+  (phase.value==='CRUISE'?(library.value.DEPARTURE[0]?.durationMs??19274)/1000:0)))
 const gauges = computed(() =>
   instrument(
     phase.value,
-    cabin.value
+    cabin.value || aerial.value
       ? phase.value === "CRUISE"
-        ? cabinSeconds.value % 63.9
+        ? exteriorSeconds.value % 63.874
         : cabinSeconds.value
       : mediaTime.value,
     phase.value === "LANDING"
@@ -309,7 +316,7 @@ function fallbackTime() {
   const el = clip.value;
   if (el && typeof el.requestVideoFrameCallback !== "function") mediaTime.value = el.currentTime;
 }
-let clockBase = Date.parse(props.trip.serverNow),
+let clockBase = Math.max(now.value,(props.trip.boardingClock ?? -Infinity)+performance.now()),
   clockTick = performance.now(),
   timer = 0,
   standby: HTMLVideoElement | undefined,
@@ -321,14 +328,14 @@ const storageKey = "zerokm-v51-flight-" + props.trip.id;
 let lastSaved = 0;
 function save() {
   const v = clip.value;
-  if (!v || !active.value || !Number.isFinite(v.currentTime)) return;
+  if (!loaded.value) return;
   try {
     sessionStorage.setItem(
       storageKey,
       JSON.stringify({
         phase: phase.value,
-        asset: active.value.id,
-        time: v.currentTime,
+        asset: aerial.value ? angle.value : active.value?.id,
+        time: v?.currentTime,
         fit: fit.value,
         quality: quality.value,
         cabin: cabin.value,
@@ -357,19 +364,44 @@ watch(phase,p=>{if(p!==restoredPhase)warmCue(props.trip.id,p)},{immediate:true})
 if (saved.phase === props.trip.phase) {
   selected.value = saved.asset ?? "";
   paused.value = !!saved.paused;
-  cabin.value = !!guestRoom || !!saved.cabin;
+  if(saved.asset==='profile' || saved.asset==='chase')angle.value=saved.asset
+  cabin.value = !!saved.cabin;
+}
+let alignedAt=-Infinity
+function filmPosition(v:HTMLVideoElement){
+  const elapsed=(now.value-props.trip.startedMs)/1000
+  if(phase.value==='LANDING')return v.duration-(props.trip.endsMs-now.value)/1000
+  if(phase.value==='CRUISE')return Math.max(0,elapsed-(library.value.DEPARTURE[0]?.durationMs??19274)/1000)%v.duration
+  return elapsed
+}
+// Correct material decoder stalls against the shared clock. Do not keep
+// seeking a stalled or hidden decoder, or replay phase sound cues.
+function alignParty(){
+  const v=clip.value
+  if(!props.trip.partyId || !v || cabin.value || aerial.value || v.paused || v.seeking ||
+    v.readyState<3 || !Number.isFinite(v.duration) || performance.now()-alignedAt<2000)return
+  now.value=Math.max(now.value,clockBase+performance.now()-clockTick)
+  const t=filmPosition(v)
+  if(t>0 && t<v.duration-.25 && Math.abs(v.currentTime-t)>.75){
+    alignedAt=performance.now()
+    v.currentTime=t
+  }
 }
 function advance() {
   now.value = Math.max(now.value, clockBase + (performance.now() - clockTick));
   localNow.value = Date.now();
+  alignParty()
   sampleBells()
   const p = props.trip.phase;
+  if(props.trip.partyId && phase.value==='DEPARTURE' &&
+     (p==='CRUISE'||now.value-props.trip.startedMs>=(library.value.DEPARTURE[0]?.durationMs??19274)))
+    setPhase("CRUISE")
   if (
     props.trip.state === "ARRIVED" ||
     p === "ARRIVED" ||
     p === "LANDING" ||
     (props.trip.state === "ACTIVE" &&
-      now.value >= props.trip.endsMs - (library.value.LANDING[0]?.durationMs ?? 0))
+      now.value >= props.trip.endsMs - (library.value.LANDING[0]?.durationMs ?? 14051))
   ) {
     landingPending.value = true;
     if (
@@ -409,7 +441,7 @@ watch(
   (v) => {
     const n = Date.parse(v);
     if (Number.isFinite(n)) {
-      clockBase = n;
+      clockBase = Math.max(n,clockBase+performance.now()-clockTick);
       clockTick = performance.now();
       advance();
     }
@@ -420,9 +452,9 @@ function setPhase(p: FlightPhase) {
   playSerial++;
   phase.value = p;
   mediaTime.value = 0;
-  selected.value = "";
+  if(!aerial.value)selected.value = "";
   resumePosition = undefined;
-  restoreOnce = false;
+  restoreOnce = !!props.trip.partyId;
   mediaEnded.value = false;
   problem.value = "";
   blocked.value = false;
@@ -457,7 +489,7 @@ function preload() {
 async function play() {
   const v = clip.value,
     id = ++playSerial;
-  if (!v || cabin.value || paused.value) return;
+  if (!v || cabin.value || aerial.value || paused.value) return;
   v.defaultMuted = v.muted = true;
   try {
     await v.play();
@@ -489,8 +521,9 @@ function attach(host:HTMLElement, prepared?:HTMLVideoElement) {
     seeked:()=>{lastCueMedia=v.currentTime},
     loadstart:()=>waiting.value=true, waiting:()=>waiting.value=true,
     stalled:()=>waiting.value=true, canplay:()=>waiting.value=false,
-    error:()=>problem.value='영상을 불러오지 못했습니다.',
+    error:()=>problem.value='영상에 연결하지 못했어요. 인터넷 연결과 탑승 상태를 확인한 뒤 다시 시도해 주세요.',
     playing:()=>{
+      alignParty()
       revealFilm()
       waiting.value=blocked.value=false
       // A playing event also covers delayed compositor callbacks.
@@ -503,7 +536,7 @@ function attach(host:HTMLElement, prepared?:HTMLVideoElement) {
   clip.value=v
 }
 watch([source,filmHost],([url,host])=>{
-  if(!url||!host)return
+  if(!url||!host){clip.value?.pause();return}
   if(standby && standby.src===new URL(url,document.baseURI).href && !standby.error && standby.readyState>=2){
     const next=standby, previous=clip.value
     standby=undefined
@@ -523,7 +556,7 @@ watch([source,filmHost],([url,host])=>{
   if(!poster)v.removeAttribute('poster')
   else if(v.getAttribute('poster')!==poster)v.poster=poster
   if(v.getAttribute('src')!==url)v.src=url
-  if(v.error){problem.value='영상을 불러오지 못했습니다.';return}
+  if(v.error){problem.value='영상에 연결하지 못했어요. 인터넷 연결과 탑승 상태를 확인한 뒤 다시 시도해 주세요.';return}
   if(v.readyState>=1)metadata()
   else {waiting.value=true;void play()}
 },{flush:'post'})
@@ -543,15 +576,9 @@ function metadata() {
     v.currentTime = Math.min(resumePosition, Math.max(0, v.duration - 0.12));
     resumePosition = undefined;
   } else if (restoreOnce) {
-    const elapsed = (now.value - props.trip.startedMs) / 1000;
+    now.value=Math.max(now.value,clockBase+performance.now()-clockTick)
     const previous = !props.trip.partyId && saved.phase === phase.value && saved.asset === a.id ? saved.time : undefined;
-    const t =
-      previous ??
-      (phase.value === "LANDING"
-        ? v.duration - (props.trip.endsMs - now.value) / 1000
-        : phase.value === "CRUISE"
-          ? Math.max(0, elapsed - (library.value.DEPARTURE[0]?.durationMs ?? 0) / 1000) % v.duration
-          : elapsed);
+    const t = previous ?? filmPosition(v);
     if (t > 0.2) v.currentTime = Math.min(Math.max(0, t), Math.max(0, v.duration - 0.12));
     restoreOnce = false;
   }
@@ -592,7 +619,7 @@ function ended() {
     emit("landingFinished");
     return;
   }
-  if (landingPending.value || now.value >= props.trip.endsMs - (library.value.LANDING[0]?.durationMs ?? 0)) {
+  if (landingPending.value || now.value >= props.trip.endsMs - (library.value.LANDING[0]?.durationMs ?? 14051)) {
     setPhase("LANDING");
     return;
   }
@@ -606,6 +633,7 @@ function ended() {
   if (phase.value === "DEPARTURE" && props.trip.phase === "CRUISE") setPhase("CRUISE");
 }
 function togglePlay() {
+  if(aerial.value){paused.value=!paused.value;return}
   const v = clip.value;
   if (!v) return;
   if (!paused.value && !blocked.value) {
@@ -622,51 +650,48 @@ async function retry() {
   problem.value = "";
   blocked.value = false;
   paused.value = false;
+  if(exteriorFailed.value){exteriorFailed.value=false;return}
   if (!v) {
     await load();
     return;
   }
   if (v.error || longWait.value) {
-    restoreOnce = false;
-    resumePosition = v.currentTime;
+    restoreOnce = !!props.trip.partyId;
+    resumePosition = props.trip.partyId ? undefined : v.currentTime;
     v.load();
   }
   await play();
 }
 function switchQuality(q: string) {
   if (q === quality.value || !clip.value) return;
-  resumePosition = clip.value.currentTime;
+  restoreOnce=!!props.trip.partyId;
+  resumePosition = props.trip.partyId ? undefined : clip.value.currentTime;
   quality.value = q === "original" ? "original" : "web";
   problem.value = "";
   blocked.value = false;
 }
 function switchView(value: string) {
-  if(walk.value!=='seated'&&value!=='cabin'){
-    pendingView=value;cabinView.value?.returnHome();return;
+  settings.value=false
+  if(value==='cabin'){
+    cabin.value=true
+    clip.value?.pause()
+    return
   }
-  pendingView=undefined;
-  if (value === "cabin") {
-    cabin.value = true;
-    clip.value?.pause();
-    return;
+  const virtual=value==='profile'||value==='chase'
+  if(virtual)angle.value=value
+  const v=clip.value
+  if(!virtual && value!==active.value?.id && !props.trip.partyId && v)resumePosition=v.currentTime
+  if(props.trip.partyId && (virtual!==aerial.value||value!==active.value?.id))restoreOnce=true
+  selected.value=value
+  problem.value=''
+  blocked.value=false
+  exteriorFailed.value=false
+  if(!virtual && cabin.value && !paused.value && v && Number.isFinite(v.duration)){
+    v.currentTime=phase.value==='CRUISE'?exteriorSeconds.value%v.duration:
+      Math.max(0,Math.min(exteriorSeconds.value,v.duration-.05))
   }
-  if (cabin.value) {
-    if (!paused.value && clip.value && Number.isFinite(clip.value.duration))
-      clip.value.currentTime = Math.max(
-        0,
-        phase.value === "CRUISE"
-          ? cabinSeconds.value % clip.value.duration
-          : Math.min(cabinSeconds.value, clip.value.duration - 0.05),
-      );
-    cabin.value = false;
-    void nextTick(play);
-  }
-  if (value !== active.value?.id) {
-    selected.value = value;
-    restoreOnce = false;
-    problem.value = "";
-    blocked.value = false;
-  }
+  cabin.value=false
+  if(!virtual)void nextTick(play)
 }
 function fullTarget(){return panel.value?.closest<HTMLElement>('.journey-studio')||panel.value}
 function fullChanged() {
@@ -781,11 +806,13 @@ onBeforeUnmount(() => {
     <div ref="filmHost" class="flight-film" v-show="active && source && !cabin"></div>
     <canvas ref="seam" hidden aria-hidden="true" width="1" height="1"
       style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" :style="frameStyle" />
+    <AirborneView v-if="aerial && !cabin && !exteriorFailed" :phase="phase" :seconds="exteriorSeconds"
+      :angle="angle" :paused="paused" :suspended="gameOpen" @ready="outsideReady" @failed="exteriorFailed=true;problem='외부 장면을 열 수 없습니다.'"/>
     <ModelView
-      v-if="cabin"
+      v-if="visited || cabin" v-show="cabin" :suspended="!cabin || gameOpen" :menu-open="settings || audioOpen || mapOpen"
       ref="cabinView"
       @availability="cabinStatus"
-      :party-id="exiting ? undefined : trip.partyId"
+      :party-id="exiting || trip.state!=='ACTIVE' || now>=trip.endsMs-1000 ? undefined : trip.partyId"
       :can-walk="canWalk"
       :allow-exit="trip.state==='ACTIVE'"
       @exit="exitDialog?.open()"
@@ -800,7 +827,7 @@ onBeforeUnmount(() => {
       @preferences="seatPreferences = $event"
       :instruments="{ ...gauges, route: origin + ' → ' + arrival, focus: focusSeconds }"
     />
-    <div v-if="!cabin && (problem || blocked || (loaded && !active))" class="air-message">
+    <div v-if="!cabin && (problem || blocked)" class="air-message">
       <p>
         {{
           problem ||
@@ -811,7 +838,7 @@ onBeforeUnmount(() => {
       </p>
       <button v-if="active || problem" @click="retry">
         <Play :size="15" /> {{ problem ? "다시 시도" : "직접 재생" }}</button
-      ><button @click="switchView('cabin')"><Sight :size="15" />기내 시점</button>
+      ><button v-if="loaded && !aerial" @click="switchView(angle)">3D 외부 시점</button><button @click="switchView('cabin')"><Sight :size="15" />기내 시점</button>
     </div>
     <div v-if="show && audioOpen" class="air-mix-panel"><SoundMixer /></div>
     <button v-if="blockedSound && sound.enabled" class="unlock-flight" @click="toggleSound">소리 켜기</button>
@@ -870,7 +897,7 @@ onBeforeUnmount(() => {
           <StudyTasks v-if="!guestRoom && trip.state==='ACTIVE'" @open="settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()"/>
           <BreakDoor v-if="trip.state==='ACTIVE'" :source="{key:trip.id}" :party="trip.partyId || undefined"
             :volume="sound.enabled ? sound.mix.master * sound.fx : 0" :can-resume="walk==='seated'"
-            @open="settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()" @playing="cabinView?.setPlaying($event)" />
+            @open="gameOpen=true;settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()" @close="gameOpen=false" @playing="cabinView?.setPlaying($event)" />
         </div>
       </div>
       <div class="air-nav">
@@ -888,17 +915,19 @@ onBeforeUnmount(() => {
           <label
             >시점<select
               aria-label="시점"
-              :value="cabin ? 'cabin' : active?.id"
+              :value="cabin ? 'cabin' : aerial ? angle : active?.id"
               @change="switchView(($event.target as HTMLSelectElement).value)"
             >
               <option v-for="a in library[phase]" :key="a.id" :value="a.id">
                 {{ a.label || names[phase] + " 영상" }}
               </option>
+              <option value="profile">외부 · 측면</option>
+              <option value="chase">외부 · 후방</option>
               <option value="cabin">내 좌석 · 기내</option>
             </select></label><button v-if="!cabin" @click="fit = fit === 'contain' ? 'cover' : 'contain'">
             <Ratio :size="15" />{{ fit === "contain" ? "화면 채우기" : "원본 전체 보기" }}</button>
         </div>
-        <div v-if="settings && active?.webPath && !cabin" class="air-settings">
+        <div v-if="settings && active?.webPath && !cabin && !aerial" class="air-settings">
           <label
             >화질<select
               aria-label="화질"
@@ -915,8 +944,8 @@ onBeforeUnmount(() => {
         </button>
         <div class="air-tools">
           <button v-if="trip.state==='ACTIVE'" class="air-exit" @click="exitDialog?.open()">비행 나가기</button>
-          <button v-if="!guestRoom || active" class="air-switch" @click="switchView(cabin ? active?.id || '' : 'cabin')">
-            {{cabin?'비행 영상':'내 좌석 · 기내'}}
+          <button class="air-switch" @click="switchView(cabin ? (aerial ? angle : active?.id || '') : 'cabin')">
+            {{cabin?(aerial?'외부 시점':'비행 영상'):walk==='seated'?'내 좌석 · 기내':'기내 둘러보기'}}
           </button>
           <button
             v-if="!cabin"

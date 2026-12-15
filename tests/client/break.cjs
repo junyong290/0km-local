@@ -43,7 +43,7 @@ const click=(p,sel)=>p.locator(sel).first().click()
 const open=async p=>{await click(p,'.break-trigger');await p.locator('.br-trio').waitFor()}
 const game=async(p,k)=>{await click(p,'[data-game="'+k+'"]');await p.locator('.br-play').waitFor();await p.locator('.br-count').waitFor({state:'detached'})}
 const close=async p=>{await click(p,'.br-top button:last-child');await p.locator('.br').waitFor({state:'detached'})}
-const back=async p=>{await click(p,'.br-top button:first-child');await p.locator('.br-trio').waitFor()}
+const back=async p=>{await button(p,'게임 목록').click();await p.locator('.br-trio').waitFor()}
 async function measure(p){
  const value=await p.evaluate(async()=>{
    const a=[]
@@ -138,11 +138,75 @@ async function trio(p){
  console.log('trio points',sum)
  assert.equal(sum,player.points);await close(p)
 }
+// Two real accounts. Enter with the friend's game menu already open, so the
+// invitation must reach it even when the default Solo tab is still selected.
+async function lounge(browser,p){
+ const q=await account(browser,'croc','바다',true)
+ await cafe(q,true)
+ await open(q);await open(p)
+ await click(p,'.br-modes button:last-of-type');await click(p,'[data-game=gate]')
+ await p.locator('.game-code strong').waitFor()
+ await button(q,'참여하기').tap()
+ await button(q,'준비하기').waitFor()
+ for(const page of [p,q]){
+  await page.locator('.lounge-tag').nth(1).waitFor()
+  await page.locator('.lounge-stage canvas').waitFor()
+  await page.locator('.lounge-wait').first().waitFor({state:'detached',timeout:45000})
+ }
+ assert.deepEqual(p.latest.match.roster.map(r=>r.outfit.kind),['giraffe','croc'])
+ assert.equal(p.latest.match.id,q.latest.match.id)
+ assert(await button(p,'1명으로 시작').isDisabled())
+ const chat=p.locator('.lounge-chat textarea')
+ await chat.fill('같이 공부해요')
+ await chat.dispatchEvent('compositionstart')
+ // Simulate the IME's composing key event. A physical Playwright Enter
+ // here inserts a newline because the operating system has no active IME.
+ await chat.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true})
+ assert.equal(await chat.inputValue(),'같이 공부해요')
+ assert.equal(await q.locator('.lounge-balloon').count(),0)
+ await chat.dispatchEvent('compositionend');await wait(80)
+ await chat.press('Space');await chat.press('Shift+KeyA');await chat.press('Enter')
+ await q.locator('.lounge-balloon').filter({hasText:'같이 공부해요 A'}).waitFor()
+ await q.locator('.lounge-switches button').last().tap()
+ const reply=q.locator('.lounge-chat textarea')
+ await reply.fill('좋아요, 준비됐어요!');await reply.press('Enter')
+ await p.locator('.lounge-balloon').filter({hasText:'좋아요, 준비됐어요!'}).waitFor()
+ await button(q,'채팅 접기').tap()
+ await button(q,'준비하기').tap()
+ await button(p,'2명으로 시작').waitFor()
+ await Promise.all([shot(p,'lounge-host'),shot(q,'lounge-mobile')])
+ console.log('Verified discovery, distinct outfits, two-way chat, Korean composition, ready')
+ await button(p,'2명으로 시작').click()
+ await Promise.all([p,q].map(page=>page.locator('.lounge-countdown').waitFor()))
+ await Promise.all([p,q].map(page=>page.locator('.br-options').waitFor()))
+ assert.equal(p.latest.match.start,q.latest.match.start)
+ assert.equal(p.latest.match.run,q.latest.match.run)
+ assert.equal(p.latest.match.end-p.latest.match.start,20000)
+ await button(q,q.latest.match.board.gate).tap()
+ await wait(800)
+ assert.equal(q.latest.match.board.hits,1)
+ await Promise.all([p,q].map(page=>page.locator('.br-done').waitFor({timeout:28000})))
+ assert.deepEqual(p.latest.match.roster.map(r=>r.points),q.latest.match.roster.map(r=>r.points))
+ await shot(p,'lounge-result')
+ await button(q,'다른 게임').tap();await button(p,'다른 게임').click()
+ await click(q,'[data-game=tower]')
+ await button(p,'참여하기').waitFor()
+ const pin=q.latest.match.code
+ await p.getByLabel('방 코드 6자리').fill(pin)
+ await button(p,'코드로 참가').click()
+ await button(p,'준비하기').waitFor()
+ assert.equal(p.latest.match.id,q.latest.match.id)
+ await back(q)
+ await button(p,'1명으로 시작').waitFor()
+ await back(p)
+ await close(q);await close(p)
+ console.log('Verified countdown, shared gate round, scores, second game by code and host transfer')
+}
 async function group(browser,p){
  const q=await account(browser,'croc','바다',true)
  await cafe(q,true)
  await open(p);await click(p,'.br-modes button:last-of-type');await click(p,'[data-game=draw]')
- await p.locator('.br-report').waitFor()
+ await p.locator('dialog.game-lounge').waitFor()
  await q.locator('.break-trigger em').waitFor()
  await open(q);await shot(q,'mobile')
  await button(q,'참여하기').tap()
@@ -316,10 +380,11 @@ async function sharedTrio(browser,p){
  await button(p,'2명으로 시작').click()
  let order
  for(let i=0;i<3;i++){
-  await p.locator('.br-count').waitFor({timeout:30000})
-  await q.locator('.br-count').waitFor()
-  await p.locator('.br-count').waitFor({state:'detached'})
-  await q.locator('.br-count').waitFor({state:'detached'})
+  const countdown=i?'.br-count':'.lounge-countdown'
+  await p.locator(countdown).waitFor({timeout:30000})
+  await q.locator(countdown).waitFor()
+  await p.locator(countdown).waitFor({state:'detached'})
+  await q.locator(countdown).waitFor({state:'detached'})
   const m=p.latest.match,n=q.latest.match
   if(!i)order=m.order
   assert.equal(m.round,i);assert.equal(n.round,i)
@@ -397,9 +462,9 @@ async function rules(browser,p){
   await click(q,'.br-modes button:last-of-type')
   await button(q,'참여하기').tap();await button(q,'준비하기').tap()
   await button(p,'2명으로 시작').click()
-  await p.locator('.br-count').waitFor();await q.locator('.br-count').waitFor()
-  await p.locator('.br-count').waitFor({state:'detached'})
-  await q.locator('.br-count').waitFor({state:'detached'})
+  await p.locator('.lounge-countdown').waitFor();await q.locator('.lounge-countdown').waitFor()
+  await p.locator('.lounge-countdown').waitFor({state:'detached'})
+  await q.locator('.lounge-countdown').waitFor({state:'detached'})
   const m=p.latest.match, n=q.latest.match
   assert.equal(m.start,n.start);assert.equal(m.end,n.end);assert.equal(m.end-m.start,20000)
   if(k==='mole'){
@@ -599,7 +664,8 @@ let active
  if(phase==='flight')await flight(browser,p)
  else{
  await cafe(p,!full)
- if(phase==='group')await group(browser,p)
+ if(phase==='lounge')await lounge(browser,p)
+ else if(phase==='group')await group(browser,p)
  else if(phase==='records')await records(p)
  else if(phase==='cues')await cues(p)
  else if(['mobile','review'].includes(phase))await tour(p)

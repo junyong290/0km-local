@@ -57,13 +57,21 @@ class StudyFlights {
     r.put("host",Objects.equals(r.remove("hostId"),uid));
     if (p!=null) {
       invites.attach(r,id);
-      r.put("people",s.rows("""
-          SELECT m.nickname,m.avatar,p.seat,p.ready_ms AS readyMs,p.seen,j.state AS journeyState,
+      var people=s.rows("""
+          SELECT p.user_id AS speaker,CAST(o.outfit AS CHAR) AS outfit,m.nickname,m.avatar,p.seat,p.ready_ms AS readyMs,p.seen,j.state AS journeyState,
                  (p.user_id=?) AS mine,(p.user_id=f.host_id) AS host
           FROM study_passenger p JOIN member m ON m.id=p.user_id
+          LEFT JOIN atlas_outfit o ON o.user_id=p.user_id
           JOIN study_flight f ON f.id=p.flight_id LEFT JOIN journey j ON j.id=p.journey_id
           WHERE p.flight_id=? ORDER BY host DESC,m.nickname
-          """,uid,id));
+          """,uid,id);
+      for(var person:people){
+        person.put("speaker",CabinChat.speaker(id,(String)person.get("speaker")));
+        if(person.get("outfit") instanceof String outfit)person.put("outfit",s.decode(outfit));
+      }
+      r.put("people",people);
+      if(p.get("journeyId")==null && ("SCHEDULED".equals(r.get("phase")) || "FLYING".equals(r.get("phase"))))
+        r.put("messages",GateChat.recent(s,id));
       if (p.get("journeyId")!=null) {
         var trip=j.trip(uid,(String)p.get("journeyId"));
         r.put("journeyState",trip.get("state"));
@@ -214,6 +222,7 @@ class StudyFlights {
         int count=s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
         if (count>=number(r,"capacity")) throw new Fault(409,"ROOM_FULL");
         s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,now);
+        GateChat.announce(s,id,uid,true);
         alarms(id);
         return view(id,uid);
       }
@@ -252,12 +261,22 @@ class StudyFlights {
           }
           board(uid,id,r,p);
         }
+        case "chat" -> {
+          if(!open || p.get("journeyId")!=null)throw new Fault(409,"INVITE_CLOSED");
+          GateChat.send(s,id,uid,b);
+        }
+        case "standby" -> {
+          if(!scheduled || p.get("journeyId")!=null)throw new Fault(409,"INVITE_CLOSED");
+          if(!str(b,"ticket",36).equals(p.get("ticket")))throw new Fault(409,"TICKET_REVOKED");
+          s.db.update("UPDATE study_passenger SET ready_ms=NULL WHERE flight_id=? AND user_id=?",id,uid);
+        }
         case "unready" -> {
           if (!scheduled) throw new Fault(409,"INVITE_CLOSED");
           s.db.update("UPDATE study_passenger SET ready_ms=NULL,ticket=NULL,seat=NULL,layout_version=NULL WHERE flight_id=? AND user_id=?",id,uid);
         }
         case "leave" -> {
           if (p.get("journeyId")!=null) throw new Fault(409,"CANNOT_LEAVE");
+          GateChat.announce(s,id,uid,false);
           FlightExit.release(s,id,uid);
         }
         case "cancel","reschedule" -> {

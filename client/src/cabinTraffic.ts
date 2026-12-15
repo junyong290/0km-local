@@ -81,7 +81,7 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
       if(!reserved)continue;
       seen.add(peer.seat);
       const pose=peer.motion==='seated'?seatPose(reserved):{
-        x:peer.x,z:peer.z,yaw:peer.yaw,sit:peer.sit,motion:peer.motion,
+        x:peer.x,z:peer.z,yaw:peer.yaw,sit:peer.sit,motion:peer.motion,jump:peer.jump??-1,
       };
       if(!Number.isFinite(pose.x+pose.z+pose.yaw+pose.sit))continue;
       const outfit=peer.outfit||{},style=JSON.stringify(outfit);
@@ -95,7 +95,7 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
         peers.set(peer.seat,{actor,style,current:{...pose},from:pose,to:pose,age:0,period:.2,received:now});
         dirty=true;
       }else{
-        old.period=clamp((now-old.received)/1000,.12,.38);
+        old.period=clamp((now-old.received)/1000,.07,.18);
         old.received=now;
         if(Object.entries(pose).some(([k,v])=>old.to[k as keyof BodyPose]!==v)){
           old.from={...old.current};old.to=pose;old.age=0;dirty=true;
@@ -115,6 +115,9 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
       v.x=T.MathUtils.lerp(p.from.x,p.to.x,t);v.z=T.MathUtils.lerp(p.from.z,p.to.z,t);
       v.yaw=p.from.yaw+wrap(p.to.yaw-p.from.yaw)*t;
       v.sit=T.MathUtils.lerp(p.from.sit,p.to.sit,t);v.motion=p.to.motion;
+      const start=p.from.jump??-1,end=p.to.jump??-1;
+      v.jump=end>=0 ? T.MathUtils.lerp(start>=0?start:0,end,t)
+        : start>=0 && t<1 ? T.MathUtils.lerp(start,.66,t) : -1;
       const alpha=ease((Math.hypot(camera.position.x-v.x,camera.position.z-v.z)-.20)/.23);
       if(p.age<p.period+.4||!p.actor.root.visible||trip||t<1)p.actor.move(v,dt,alpha);
       moving ||= p.age<p.period+.4;
@@ -125,7 +128,7 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     if(!trip||!bounds||!seat||!local)return;
     const down=(a:string,b:string)=>Number(keys.has(a)||keys.has(b));
     trip.tick(dt,down('KeyW','ArrowUp')-down('KeyS','ArrowDown'),
-      down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'));
+      down('KeyA','ArrowLeft')-down('KeyD','ArrowRight'),!!down('ShiftLeft','ShiftRight'),latest);
     if(trip.stage==='seated'){
       camera.position.fromArray(seat.camera);camera.quaternion.copy(eye);stop();return;
     }
@@ -170,6 +173,13 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
       keys.clear();seat=s;bounds=b;eye.copy(camera.quaternion);
       trip=cabinWalk(s,b);trip.stand();notify();wake();return true;
     },
+    resume(s:CabinSeat,b:Bounds,p:BodyPose){
+      if(!local||trip)return false;
+      const walk=cabinWalk(s,b);
+      if(!walk.resume(p))return false;
+      keys.clear();seat=s;bounds=b;eye.copy(camera.quaternion);
+      trip=walk;notify();wake();return true;
+    },
     restoreSeat(){
       if(!seat)return;
       camera.position.fromArray(seat.camera);camera.quaternion.copy(eye);stop();wake();
@@ -178,11 +188,13 @@ export function cabinTraffic(scene:T.Scene, camera:T.PerspectiveCamera,
     hold(){trip?.hold();}, release(){trip?.release();},
     drag(dx:number,dy:number){trip?.drag(dx,dy);},
     key(code:string,pressed:boolean){
-      if(!trip||!['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))return false;
+      if(!trip)return false;
+      if(code==='Space' && pressed && !keys.has(code))trip.jump();
+      if(!['Space','ShiftLeft','ShiftRight','KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(code))return false;
       if(pressed)keys.add(code);else keys.delete(code);
       return true;
     },
-    blur(){keys.clear();trip?.release();},
+    blur(){keys.clear();trip?.stop();},
     advance,passengers,sync,stop,dispose,
   };
 }

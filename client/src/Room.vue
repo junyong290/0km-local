@@ -178,6 +178,10 @@ async function snapshot() {
     const previous = new Map(actors.value.map((member) => [member.id, member]));
     for (const member of s.members) {
       const current = previous.get(member.id);
+      if (current) {
+        member.jumpStart=current.jumpStart
+        member.run=current.run
+      }
       if (!acceptMovement(member.id, member) && current) member.position = current.position;
       seatVersions.set(member.id, s.roomVersion);
       previous.delete(member.id);
@@ -280,6 +284,11 @@ function event(e: EventFrame) {
       if (Array.isArray(update.position) && acceptMovement(actor.id, update)) {
         actor.position = update.position;
         actor.yaw = update.yaw;
+        actor.run=update.run;
+        if(update.jump!=null && update.jump>=0){
+          const start=performance.now()-update.jump*1000
+          if(!actor.jumpStart || start-actor.jumpStart>440)actor.jumpStart=start
+        }
         if (actor.userId === store.me?.id) position.value = update.position;
       }
     }
@@ -474,7 +483,9 @@ function controlKey(e: KeyboardEvent) {
 }
 function refreshAppearance(){if(!preview)void queueSnapshot()}
 function down(e: KeyboardEvent) {
-  if(stage.value?.closest('[inert]')){stop();return}
+  if(stage.value?.closest('[inert]') || document.documentElement.classList.contains('break-open') ||
+     document.querySelector('dialog[open]')){stop();return}
+  if(e.defaultPrevented || e.isComposing)return
   const k = controlKey(e);
   if (k === 'escape') {
     stop();
@@ -490,8 +501,18 @@ function down(e: KeyboardEvent) {
     (e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable=true]')
   )
     return;
-  if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
-    e.preventDefault();
+  if(!preview && k==='enter' && !(e.target instanceof HTMLElement && e.target.matches('button:focus-visible'))){
+    e.preventDefault()
+    if(!e.repeat){hud.value=true;panel.value='chat'}
+    return
+  }
+  if(e.code==='Space' && !current.value){
+    e.preventDefault()
+    if(!e.repeat)jump()
+    return
+  }
+  if (['shift', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) {
+    if(k!=='shift')e.preventDefault();
     if (e.repeat || current.value) return;
     goal = undefined;
     path = [];
@@ -505,6 +526,25 @@ function down(e: KeyboardEvent) {
 }
 function up(e: KeyboardEvent) {
   if (keys.delete(controlKey(e))) driveNow();
+}
+let lastJump=-Infinity
+function sprint(){return !goal && keys.has('shift')}
+function touchRun(event:PointerEvent) {
+  if(event.type==='pointerdown'){
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+    keys.add('shift')
+  }else keys.delete('shift')
+  driveNow()
+}
+function jump(){
+  const now=performance.now()
+  if(now-lastJump<660 || current.value || busy.value || panel.value || goal || !scene ||
+    readonly.value || (!preview && !online.value) || document.querySelector('dialog[open]') ||
+    document.documentElement.classList.contains('break-open'))return
+  const [dx,dz]=velocity
+  if(!preview && !socket?.send('move',{dx,dz,yaw:Math.atan2(Math.sin(angle.value),Math.cos(angle.value)),seq:++seq,run:sprint(),jump:true}))return
+  scene.jump()
+  lastJump=now
 }
 let velocity: [number, number] = [0, 0];
 let sentYaw = NaN;
@@ -545,7 +585,8 @@ function driveFrame(now: number) {
     heading = m.yaw;
     velocity = scene?.manualStep(p,m.dx,m.dz) ?? [m.dx, m.dz];
     if (preview && travel.speed) {
-      p = slide(p, velocity[0] * dt * 2.4, velocity[1] * dt * 2.4, layout.value);
+      const step=dt*(sprint()?4.08:2.4)
+      p = slide(p, velocity[0] * step, velocity[1] * step, layout.value);
     }
   }
   angle.value = heading;
@@ -553,13 +594,15 @@ function driveFrame(now: number) {
     position.value = p;
     scene?.pose(p);
   }
-  scene?.input(...velocity);
+  scene?.input(...velocity,sprint());
   if (turn || throttle || travel.speed) previewFrame = requestAnimationFrame(driveFrame);
 }
 let routeStarted = 0,
   lastRouteCheck = 0;
 function step() {
   if (preview) return;
+  if ((keys.size || goal || lastMove) && (document.documentElement.classList.contains('break-open') ||
+    document.querySelector('dialog[open]') || stage.value?.closest('[inert]')))stop()
   clock.value = Date.now();
   const f = store.focus;
   if (f && !preview) {
@@ -630,10 +673,10 @@ function step() {
     dz *= scale;
   }
   if (goal && size) angle.value = Math.atan2(-dx, -dz);
-  scene?.input(dx, dz);
+  scene?.input(dx, dz, sprint());
   if (size || lastMove || angle.value !== sentYaw) {
     const yaw = Math.atan2(Math.sin(angle.value), Math.cos(angle.value));
-    if (socket?.send('move', { dx, dz, yaw, seq: ++seq })) sentYaw = angle.value;
+    if (socket?.send('move', { dx, dz, yaw, seq: ++seq, run:sprint() })) sentYaw = angle.value;
     lastMove = !!size;
   }
 }
@@ -679,7 +722,7 @@ async function perform<T>(path: string, method: string, body: object) {
   }
 }
 async function sit(s: Seat) {
-  if (busy.value) return;
+  if (busy.value || performance.now()-lastJump<660) return;
   if (preview) {
     previewEnter(s);
     return;
@@ -1046,6 +1089,10 @@ function releaseStick(e: PointerEvent) {
       @lostpointercapture="releaseStick"
     >
       <span aria-hidden="true"></span>
+    </div>
+    <div v-if="hud && !fallback && !panel && !current && layout && !loading" class="room-motion">
+      <button @pointerdown.prevent="touchRun" @lostpointercapture="touchRun" @contextmenu.prevent>달리기</button>
+      <button @click="jump" @contextmenu.prevent>점프</button>
     </div>
     <aside v-show="panel && panel!=='chat' && hud" class="room-panel">
       <div class="panel-heading">

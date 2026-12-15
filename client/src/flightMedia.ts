@@ -1,3 +1,4 @@
+import {guestRoom} from './guest'
 export type FlightPhase = "DEPARTURE" | "CRUISE" | "LANDING";
 export interface MediaAsset {
   id: string;
@@ -50,6 +51,13 @@ export function visibleAsset(asset: MediaAsset, scene?: MediaScene) {
 export async function flightClips() {
   const m = await readFlightMedia();
   function approved(list: MediaAsset[], scene: MediaScene) {
+    if(guestRoom){
+      // Only the invite gateway can mint a response for this specific room.
+      // Keep public metadata and the release tree independent of private playback.
+      const base='/boarding-media/'+encodeURIComponent(guestRoom)+'/'
+      return list.filter(a=>['departure','cruise','landing'].includes(a.id))
+        .map(a=>({...a,path:base+a.id+'.mp4',webPath:base+a.id+'-web.mp4'}))
+    }
     return list
       .filter((a) => visibleAsset(a, scene))
       .map((a) => {

@@ -1,3 +1,4 @@
+import {guestRoom} from './guest'
 import { reactive, ref, watch } from 'vue'
 import {
   acquireAudio,
@@ -39,10 +40,23 @@ let pending: { token: number; expires: number; buffer: AudioBuffer; mark: string
 
 // Decode the supplied file once. Never trim, loop, resample for an effect,
 // or change playbackRate. Web Audio handles the output device sample rate.
+// The invitation build does not redistribute the local preview recording.
+// Play the same two-note cue through the existing volume, ducking and once-per-phase bus.
+function boardingBell(audio:BaseAudioContext){
+  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*1.55),audio.sampleRate)
+  const data=buffer.getChannelData(0)
+  for(const [start,hz] of [[0,784],[.38,622.25]]){
+    for(let i=Math.floor(start*audio.sampleRate);i<data.length;i++){
+      const t=Math.max(0,i/audio.sampleRate-start), a=t*hz*2*Math.PI
+      data[i]+=.34*(Math.sin(a)+.18*Math.sin(2.01*a))*Math.min(t*140,1)*Math.exp(-4.6*t)
+    }
+  }
+  return buffer
+}
 function loadChime() {
   if (!bell) {
     const { audio } = sharedAudioOutput()
-    bell = fetch('/audio/cabin-chime.mp3')
+    bell = guestRoom ? Promise.resolve(boardingBell(audio)) : fetch('/audio/cabin-chime.mp3')
       .then(r => {
         if (!r.ok) throw Error('chime')
         return r.arrayBuffer()

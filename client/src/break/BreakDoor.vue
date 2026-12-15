@@ -1,44 +1,89 @@
 <script setup lang="ts">
-import { defineAsyncComponent,onMounted,onBeforeUnmount,ref } from 'vue'
+import { defineAsyncComponent,onMounted,onBeforeUnmount,ref,shallowRef,watch } from 'vue'
 import { Gamepad2 } from 'lucide-vue-next'
 import { api } from '../api'
 import type { Reply,Source } from './games'
 const Panel=defineAsyncComponent(()=>import('./Panel.vue'))
 const props=defineProps<{source:Source;volume:number;party?:string;canResume?:boolean}>()
-const emit=defineEmits<{open:[];playing:[boolean]}>()
-const open=ref(false),invited=ref(false)
-let socket:WebSocket|undefined, retry=0, disposed=false
+const emit=defineEmits<{open:[];close:[];playing:[boolean]}>()
+const open=ref(false),invited=ref(false),returning=ref(false)
+let socket:WebSocket|undefined,retry=0,refresh=0,disposed=false,checking=false,recheck=false
+const target=shallowRef<Element>(document.body)
+function enter(){
+  if(open.value)return
+  // Put the dialog in the active fullscreen subtree before mounting. Keeping
+  // that target until close avoids detaching an open native modal on Escape.
+  target.value=document.fullscreenElement||document.body
+  emit('open');open.value=true
+}
+function close(){
+  if(!open.value)return
+  open.value=false
+  emit('close')
+  sessionStorage.removeItem('0km:break:active')
+  invited.value=returning.value=false
+  void notice()
+}
+// Never join from an invalidation. On reload only a previously opened, server-confirmed
+// seat in this exact place may restore the dialog, including a game in progress.
 async function notice(){
-  if(open.value||localStorage.getItem('0km:chat:quiet')==='1')return
+  if(disposed||open.value||document.hidden)return
+  if(checking){recheck=true;return}
+  const source=props.source
+  const last=sessionStorage.getItem('0km:break:active')
+  const quiet=localStorage.getItem('0km:chat:quiet')==='1'
+  if(quiet&&!last){invited.value=false;return}
+  checking=true
   try{
-    const data=await api<Reply>('/break','POST',{...props.source,op:'list'})
-    invited.value=!!data.rooms?.some(room=>!room.running&&room.count<8)
-  }catch{invited.value=false}
+    const data=await api<Reply>('/break','POST',{...source,op:'list'},undefined,3000)
+    if(disposed||open.value||source.key!==props.source.key)return
+    returning.value=!!data.resumeId
+    invited.value=!quiet&&!!data.rooms?.some(room=>!room.running&&room.count<room.capacity)
+    if(last&&data.resumeId===last)enter()
+  }catch{invited.value=returning.value=false}
+  finally{checking=false;if(recheck){recheck=false;void notice()}}
 }
 function connect(){
   if(!props.party||disposed)return
-  socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/study/'+props.party)
-  socket.onmessage=e=>{if(e.data==='break'||e.data==='joined')void notice()}
-  socket.onclose=()=>{if(!disposed)retry=window.setTimeout(connect,6000)}
+  const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/study/'+props.party)
+  socket=ws
+  ws.onmessage=e=>{
+    if(ws===socket&&(e.data==='break'||e.data==='joined'))window.dispatchEvent(new Event('0km-break'))
+  }
+  ws.onclose=()=>{if(!disposed&&ws===socket)retry=window.setTimeout(connect,6000)}
 }
+function reset(){
+  clearTimeout(retry);clearInterval(refresh)
+  socket?.close();socket=undefined
+  invited.value=returning.value=false
+  void notice()
+  if(props.party)connect()
+  // The initial snapshot and a quiet recovery poll cover missed events and
+  // installations where a reverse proxy cannot upgrade WebSocket connections.
+  if(props.source.tab||props.party)refresh=window.setInterval(notice,6000)
+}
+watch([()=>props.party,()=>props.source.key],reset)
 onMounted(()=>{
   window.addEventListener('0km-break',notice)
-  if(props.party)connect()
+  document.addEventListener('visibilitychange',notice)
+  reset()
 })
 onBeforeUnmount(()=>{
   disposed=true
+  if(open.value)emit('close')
   window.removeEventListener('0km-break',notice)
-  clearTimeout(retry);socket?.close()
+  document.removeEventListener('visibilitychange',notice)
+  clearTimeout(retry);clearInterval(refresh);socket?.close()
 })
 </script>
 <template>
-  <button class="break-trigger" aria-haspopup="dialog" @click.stop="emit('open');open=true">
-    <Gamepad2 :size="17"/>미니게임<em v-if="invited" role="status">참여 가능</em>
+  <button class="break-trigger" aria-haspopup="dialog" @click.stop="enter">
+    <Gamepad2 :size="17"/>미니게임<em v-if="returning||invited" role="status">{{returning?'이어서 하기':'참여 가능'}}</em>
   </button>
-  <Teleport to="body">
+  <Teleport :to="target">
     <Panel v-if="open" :source="source" :volume="volume" :solo-only="!source.tab&&!party"
       :can-resume="!!source.tab || !!canResume" :invited="invited" @playing="emit('playing',$event)"
-      @close="open=false;invited=false"/>
+      @close="close"/>
   </Teleport>
 </template>
 <style>

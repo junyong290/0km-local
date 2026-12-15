@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { RotateCcw, Footprints, Armchair, MessageCircle } from 'lucide-vue-next';
-import type { WalkState, Neighbour } from './cabinWalk';
+import type { WalkState, Neighbour, BodyPose } from './cabinWalk';
 import { makeBoardingScene, type BoardingView, type TearLine } from './boardingScene';
 import type { PassDetails } from './boardingTicket';
 import { defaults, parked, type Controls, type Instruments } from './cabinWorld';
@@ -35,6 +35,8 @@ const props = defineProps<{
   pauseForWalk?:()=>Promise<boolean>;
   focusing?:boolean;
   allowExit?:boolean;
+  suspended?:boolean;
+  menuOpen?:boolean;
 }>();
 const emit = defineEmits<{
   exit: [];
@@ -60,12 +62,17 @@ const studio = useStudio();
 const walking=ref<WalkState>('seated'),rig=ref(false),starting=ref(false),walkError=ref('');
 const friends=ref<string[]>([]),syncIssue=ref(false);
 const allowed=computed(()=>props.canWalk!==false && props.asset===premiumAsset && view.value==='seated');
-const requested=ref(false), place=ref(0), waiting=ref(0);
+const requested=ref(false);
+watch(()=>props.suspended, value=>{
+  scene?.suspend(!!value)
+  if(value)chatOpen.value=false
+})
+watch(()=>props.menuOpen, value=>{if(value)scene?.stopKeys()})
 watch(allowed,v=>{if(!v)requested.value=false;if(!v&&walking.value!=='seated')scene?.returnHome();});
 function askToWalk(){
   if(!props.partyId){void stand();return;}
   requested.value=!requested.value;
-  place.value=0;walkError.value='';
+  walkError.value='';
 }
 async function stand(){
   if(starting.value||!rig.value||!allowed.value)return;
@@ -93,7 +100,8 @@ function sendLine(line:Line){
 interface Exchange {
   people:(Neighbour & {speaker:string;studyState?:string;activity:Activity})[]
   aislePlace?:number
-  aisleWaiting?:number
+  reset?:boolean
+  resume?:BodyPose
   speaker:string
   messages:Chat[]
   chatResult?:string
@@ -107,20 +115,24 @@ function steer(event:PointerEvent,code:string){
 // A single outstanding exchange per view. Never send a preview seat as a
 // reservation. The server owns identity, wardrobe, eligibility and seat.
 watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,cleanup)=>{
-  let stopped=false,timer=0,leaseTimer=0,after=-1
+  let stopped=false,timer=0,after=-1,resume=true
   chatOpen.value=false;chat.reset(true);mySpeaker.value='';riders.value=[]
-  requested.value=false;place.value=waiting.value=0;friends.value=[];syncIssue.value=false;scene?.neighbours([]);
-  cleanup(()=>{stopped=true;clearTimeout(timer);clearTimeout(leaseTimer);});
+  requested.value=false;friends.value=[];syncIssue.value=false;scene?.neighbours([]);
+  cleanup(()=>{stopped=true;clearTimeout(timer);});
   if(!id||!seat||!ready)return;
   async function exchange(){
-    let delay=240;
+    let delay=95;
     try{
-      const pose=scene?.position();
-      if(!pose)return;
-      const claim=requested.value,sent=performance.now();
+      const current=scene?.position()
+      if(!current || mode.value!=='seated')return;
+      const pose={...current}
+      if(props.suspended || document.hidden)delete pose.jump
+      const frame=host.value?.parentElement
+      if(frame)Object.assign(frame.dataset,{motion:pose.motion,x:pose.x.toFixed(3),z:pose.z.toFixed(3),jump:String(pose.jump??-1)})
+      const claim=requested.value
       const line=chat.pending
       const result=await api<Exchange>('/study-flights/'+encodeURIComponent(id!)+'/cabin','POST',{
-        ...pose,requestAisle:claim,chatAfter:after,activity:chat.activity,
+        ...pose,sampleMs:Math.round(performance.now()),resume,requestAisle:claim,chatAfter:after,activity:chat.activity,
         ...(line?{chatText:line.text,clientMessageId:line.clientMessageId}:{}),
       })
       if(stopped)return
@@ -143,27 +155,22 @@ watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,clean
         else for(const row of result.messages)chat.add(row,true,result.speaker,chatOpen.value)
         after=Math.max(after,0,...result.messages.map(row=>Number(row.id)))
       }
-      place.value=result.aislePlace??0;waiting.value=result.aisleWaiting??0;
-      clearTimeout(leaseTimer);
-      // Leave a margin before the server gives the lane to a new passenger.
-      if(place.value===1)leaseTimer=window.setTimeout(()=>{
-        if(stopped)return;
-        requested.value=false;
-        scene?.restoreSeat();
-        walkError.value='연결이 지연돼 통로를 비우고 내 좌석으로 돌아왔어요.';
-      },Math.max(0,7000-(performance.now()-sent)));
-      if(claim&&requested.value&&allowed.value){
-        if(place.value===1)await stand();
-        else if(!place.value){requested.value=false;walkError.value='순항 중에만 이동할 수 있어요. 서버와 화면이 최신인지 확인해 주세요.';}
-      }else if(pose.motion!=='seated'&&place.value!==1){
-        scene?.restoreSeat();
-        walkError.value='통로 연결이 끊겨 내 좌석으로 돌아왔어요.';
+      if(resume && result.resume && allowed.value && !claim && walking.value==='seated'){
+        if(!scene?.resume(result.resume))return
+      }
+      resume=false
+      if(claim && requested.value && allowed.value){
+        if(result.aislePlace===1)await stand()
+        else {requested.value=false;walkError.value='순항 중에만 이동할 수 있어요.'}
+      }else if(result.reset || (pose.motion!=='seated' && result.aislePlace!==1)){
+        scene?.restoreSeat()
+        walkError.value='내 좌석으로 돌아왔어요. 다시 둘러볼 수 있어요.'
       }
       scene?.neighbours(result.people);
       friends.value=result.people.map(p=>p.nickname+' · '+p.seat);
       syncIssue.value=false;
-      if(document.hidden)delay=1400;
-      else if(pose.motion==='seated'&&result.people.every(p=>p.motion==='seated'))delay=440;
+      if(document.hidden || props.suspended)delay=900;
+      else if(!chatOpen.value && pose.motion==='seated'&&result.people.every(p=>p.motion==='seated'))delay=380;
     }catch{
       if(stopped)return;
       chat.reset();after=-1
@@ -220,7 +227,7 @@ function mountScene(){
   try {
     scene = makeBoardingScene(host.value, {
       project:(camera,find,blocked)=>speechLayer.value?.paint(camera,find,blocked),
-      chatting:()=>chatOpen.value,
+      chatting:()=>chatOpen.value || !!props.menuOpen,
       walk:(s)=>{walking.value=s;emit('walk',s);},
       rig:(ok)=>{rig.value=ok;},
       localOutfit: () => studio.me
@@ -238,6 +245,7 @@ function mountScene(){
       },
       tear: (line) => emit('tearPath', line),
     });
+    if(props.suspended)scene.suspend(true)
     mode.value = view.value;
     sync(false);
     void scene.setAsset(props.asset);
@@ -255,10 +263,20 @@ watch(walking,state=>{
   if(state==='aisle' && props.allowExit)proximity=window.setInterval(()=>{near.value=!!scene?.nearExit()},90)
 })
 function exitKey(e:KeyboardEvent){
-  if(chatOpen.value||e.code!=='KeyE'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!near.value||!props.allowExit||!scene?.nearExit()||
-    host.value?.closest('[inert]')||document.querySelector('dialog[open]')||
+  if(props.suspended || props.menuOpen || props.quiet || status.value || mode.value!=='seated' ||
+    e.repeat || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey ||
+    host.value?.closest('[inert]') || document.documentElement.classList.contains('break-open') ||
+    document.querySelector('dialog[open]') ||
     (e.target instanceof HTMLElement && e.target.closest('input,textarea,select,[contenteditable=true]')))return
-  e.preventDefault();emit('exit')
+  if(e.code==='Escape' && chatOpen.value){e.preventDefault();chatOpen.value=false;return}
+  if(chatOpen.value)return
+  if(e.code==='Enter' && chatVisible.value && !(e.target instanceof HTMLElement && e.target.matches('button:focus-visible'))){
+    e.preventDefault();chatOpen.value=true;return
+  }
+  if(e.code!=='KeyE')return
+  if(near.value && props.allowExit && scene?.nearExit()){e.preventDefault();emit('exit')}
+  else if(walking.value==='aisle'){e.preventDefault();scene?.returnHome()}
+  else if(walking.value==='seated' && allowed.value && !starting.value && rig.value){e.preventDefault();askToWalk()}
 }
 async function redress(e:Event){
   if(e instanceof StorageEvent && e.key!=='studio.outfit')return
@@ -381,17 +399,16 @@ defineExpose({
       <button class="front-view" :disabled="walking==='returning'" @click="scene?.returnHome()">
         <Armchair :size="16"/>{{walking==='returning'?'좌석으로 돌아가는 중…':'내 좌석으로'}} · {{seat}}
       </button>
-      <small v-if="waiting" role="status">{{waiting}}명이 기다려요. 내 좌석으로 돌아가면 다음 분이 이동합니다.</small>
       <small v-if="walking==='leaving'">통로로 이동하고 있어요</small>
-      <small v-else-if="walking==='aisle'">W·S 이동 / A·D 회전 / 드래그로 관찰</small>
+      <small v-else-if="walking==='aisle'">W·S 이동 · A·D 회전 · Shift 달리기 · Space 점프</small>
       <div v-if="walking==='aisle'" class="walk-arrows">
-        <button v-for="(label,code) in {ArrowLeft:'왼쪽 회전',ArrowUp:'앞으로',ArrowDown:'뒤로',ArrowRight:'오른쪽 회전'}" :key="code"
+        <button v-for="(label,code) in {ArrowLeft:'왼쪽 회전',ArrowUp:'앞으로',ArrowDown:'뒤로',ArrowRight:'오른쪽 회전',ShiftLeft:'달리기',Space:'점프'}" :key="code"
           :aria-label="label" @pointerdown.prevent="steer($event,code)" @lostpointercapture="steer($event,code)"
-          @contextmenu.prevent>{{({ArrowLeft:'↶',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'↷'})[code]}}</button>
+          @contextmenu.prevent>{{({ArrowLeft:'↶',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'↷',ShiftLeft:'달리기',Space:'점프'})[code]}}</button>
       </div>
       <small v-if="friends.length" :title="friends.join(', ')">함께 탑승 · {{friends.join(', ')}}</small>
     </aside>
-    <small v-if="requested && !starting && !syncIssue" class="walk-error" role="status">{{place>1?'통로 대기 '+(place-1)+'번째 · 앞사람이 앉으면 자동으로 출발해요. 그때까지 집중은 유지돼요.':'통로를 확인하고 있어요.'}}</small>
+    <small v-if="requested && !starting && !syncIssue" class="walk-error" role="status">통로를 확인하고 있어요.</small>
     <small v-if="syncIssue || walkError || (allowed && !rig && !status)" class="walk-error" role="status">
       {{walkError || (syncIssue?'동행 위치를 다시 연결하고 있어요.':'캐릭터를 불러오지 못했습니다. 좌석 화면을 다시 열어 주세요.')}}
     </small>
@@ -462,6 +479,8 @@ defineExpose({
 .seat-look-tools{max-width:calc(100% - 32px);flex-wrap:wrap;justify-content:flex-end}
 .air-player .boarding-viewport .seat-look-tools{top:134px}
 .exit-hint{position:absolute;z-index:6;left:50%;top:34%;transform:translateX(-50%);padding:14px 21px;color:white;background:#232329ed;border:1px solid #fff9;border-radius:28px;backdrop-filter:blur(14px);pointer-events:auto;white-space:nowrap}
+/* Keep the exit action clear of approaching passengers and their names. */
+@media(min-width:700px){.air-player .exit-hint{top:72px;padding:10px 16px;min-height:44px;font-size:13px}}
 .walk-start,.walk-pad .front-view{background:#232329ef;border-color:#fffffa66}
 .walk-pad,.walk-error{position:absolute;right:18px;top:78px;z-index:4;display:grid;justify-items:end;gap:6px;color:white;max-width:calc(100% - 36px)}
 .air-player .walk-pad{top:132px}
@@ -469,7 +488,8 @@ defineExpose({
 .boarding-viewport .walk-pad small{position:static;inset:auto;transform:none;pointer-events:none;color:#fff;margin:0}
 .boarding-viewport .walk-error{left:auto;bottom:auto;transform:none;pointer-events:none}
 .walk-error{top:188px;white-space:normal}
-.walk-arrows{display:flex;gap:4px}
+.walk-arrows{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.walk-arrows button:nth-last-child(-n+2){font-size:12px}
 .walk-arrows button{display:grid;place-items:center;color:#fff;border:1px solid #fff6;background:#232329da;width:44px;height:44px;border-radius:14px;font-size:20px;touch-action:none;user-select:none}
 .walk-arrows button:active{background:var(--apricot);color:var(--graphite)}
 .walk-pad small{white-space:normal;line-height:1.5;text-align:right}

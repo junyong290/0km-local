@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed,nextTick,onBeforeUnmount,onMounted,ref,shallowRef } from 'vue'
-import { X, ChevronLeft, Volume2, VolumeX, Gamepad2, Users, User, History as HistoryIcon, MoveRight, Shuffle, Trophy, Check } from 'lucide-vue-next'
+import { computed,defineAsyncComponent,nextTick,onBeforeUnmount,onMounted,ref,shallowRef } from 'vue'
+import { X, ChevronLeft, Volume2, VolumeX, Gamepad2, Users, User, History as HistoryIcon, MoveRight, Shuffle, Trophy, Hash } from 'lucide-vue-next'
 import { api,ApiError } from '../api'
+import { guestRoom } from '../guest'
 import { useStudio } from '../store'
 import type { Focus } from '../types'
 import { sharedAudioOutput } from '../soundMix'
@@ -11,6 +12,7 @@ import { chime } from './chime'
 import Play from './Play.vue'
 import './break.css'
 
+const Lounge=defineAsyncComponent(()=>import('../Lounge.vue'))
 const props=defineProps<{source:Source;volume:number;soloOnly:boolean;canResume:boolean;invited:boolean}>()
 const emit=defineEmits<{close:[];playing:[boolean]}>()
 const store=useStudio(), dialog=ref<HTMLDialogElement>(), play=ref<InstanceType<typeof Play>>()
@@ -19,12 +21,31 @@ const match=shallowRef<Match>(),info=shallowRef<Reply>({now:0}),loading=ref(true
 const me=computed(()=>match.value?.roster.find(p=>p.me))
 const rank=computed(()=>[...match.value?.roster||[]].sort((a,b)=>b.points-a.points))
 const ready=computed(()=>match.value?.roster.filter(p=>p.ready&&p.online).length||0)
+const canGroup=computed(()=>info.value.canGroup??!props.soloOnly)
+const code=ref(''),countdown=ref<number|null>(null)
+const lounge=computed(()=>match.value?.phase==='lobby'||countdown.value!==null)
+const rooms=computed(()=>info.value.rooms?.filter(r=>group.value||(!r.running&&r.count<r.capacity))||[])
+const waiting=computed(()=>{
+  const people=match.value?.roster||[]
+  if(people.length<2)return '친구가 오면 시작할 수 있어요.'
+  if(people.some(p=>!p.online))return '친구가 다시 연결되기를 기다려요.'
+  if(ready.value<people.length)return '모두 준비하면 방장이 시작할 수 있어요.'
+  return '모두 준비됐어요. '+(me.value?.host?'이제 시작해 보세요.':'방장의 시작을 기다려 주세요.')
+})
 const best=(k:string)=>info.value.best?.find(h=>h.game===k)?.points
 const pending=ref(false),error=ref(''),paused=ref('')
 let busy=false,disposed=false,retry=0,seq=0,delta=0,shortest=Infinity,needHistory=true,playing=false
+let countTimer=0,refreshQueued=false
 let action:{op:string;args:object;close:boolean}|undefined
 let queue:(Input&{at:number;n:number})[]=[]
 const now=()=>performance.now()+delta
+function syncCountdown(){
+  clearTimeout(countTimer)
+  const m=match.value
+  const left=m?.group&&m.phase==='play'&&m.round===0?m.start-now():0
+  countdown.value=left>0?Math.min(3,Math.ceil(left/1000)):null
+  if(left>0)countTimer=window.setTimeout(syncCountdown,Math.max(1,Math.ceil(left%1000||1000)))
+}
 function toggle(){
   sound.value=!sound.value
   localStorage.setItem('0km:break:sound',sound.value?'1':'0')
@@ -56,11 +77,15 @@ function command(op:string,args={},close=false){
   void pump()
 }
 function exit(close:boolean){command('leave',{},close)}
+function sendChat(text:string){command('chat',{text,clientId:crypto.randomUUID()})}
+function byCode(){if(/^\d{6}$/.test(code.value))command('join',{code:code.value})}
 async function refreshFocus(){
   const id=paused.value
   if(!id)return
-  const f=await api<Focus>('/focus-sessions/'+id)
-  if(!disposed&&store.focus?.id===id)store.setFocus(f.state==='ENDED'?null:f)
+  // Invitation pages only expose the authenticated member's active state.
+  const f=guestRoom?(await api<{focus:Focus|null}>('/me/active-state')).focus
+    :await api<Focus>('/focus-sessions/'+id)
+  if(!disposed&&store.focus?.id===id)store.setFocus(f?.id===id&&f.state!=='ENDED'?f:null)
 }
 async function resume(){
   if(!paused.value||!props.canResume)return
@@ -80,10 +105,22 @@ function receive(reply:Reply,before:number){
   }
   const m=reply.match,old=match.value
   if(reply.best){info.value={...reply,match:undefined};needHistory=false}
-  else if(reply.rooms)info.value={...info.value,rooms:reply.rooms}
+  else if(reply.rooms)info.value={...info.value,rooms:reply.rooms,canGroup:reply.canGroup}
   const changed=m?.id!==old?.id||m?.run!==old?.run||m?.round!==old?.round
   if(changed){queue=[];seq=m?.ack||0}
   if(m){
+    if(m.id!==old?.id){
+      sessionStorage.setItem('0km:break:active',m.id)
+      code.value=''
+      journal.value=false
+    }
+    // Keep immutable appearances stable across frequent snapshots.
+    if(m.messages&&old?.id===m.id){
+      for(const person of m.roster){
+        const previous=old.roster.find(p=>p.id===person.id)
+        if(previous&&JSON.stringify(previous.outfit)===JSON.stringify(person.outfit))person.outfit=previous.outfit
+      }
+    }
     if(m.offset&&old?.ink)m.ink=old.ink.concat(m.ink)
     queue=queue.filter(e=>e.n>m.ack)
     seq=Math.max(seq,m.ack)
@@ -94,11 +131,25 @@ function receive(reply:Reply,before:number){
       void refreshFocus().catch(()=>{})
     }
     group.value=m.group
-  }else if(old?.phase==='lobby'&&!pending.value)error.value='준비한 인원으로 시작했어요. 다음 판에 참여하세요.'
+  }else if(old){
+    sessionStorage.removeItem('0km:break:active')
+    if(!pending.value)error.value='연결 시간이 지나 방에서 나왔어요. 목록에서 다시 참여하세요.'
+  }
   const active=!!m&&(m.phase==='play'||m.phase==='between')
   if(active!==playing){playing=active;emit('playing',active)}
   match.value=m
+  syncCountdown()
   if(changed||m?.phase!==old?.phase)void nextTick(()=>{dialog.value?.focus({preventScroll:true});dialog.value?.scrollTo(0,0)})
+}
+const errors:Record<string,string>={
+  BREAK_GONE:'같은 공간의 방을 찾을 수 없어요. 방 코드와 목록을 확인하세요.',
+  BREAK_FULL:'방이 가득 찼어요. 다른 방에 참여해 주세요.',
+  BREAK_BUSY:'참여 중인 방에서 먼저 나와 주세요.',
+  BREAK_STARTED:'이미 시작한 게임이에요. 다음 판에 참여하세요.',
+  BREAK_READY:'모든 참여자가 연결되고 준비돼야 시작할 수 있어요.',
+  BREAK_HOST:'방장만 시작할 수 있어요.',
+  BREAK_ACCESS:'공간에 다시 입장한 뒤 참여해 주세요.',
+  BREAK_CHAT_RATE:'잠시 후 메시지를 다시 보내 주세요.'
 }
 // One request at a time. Retries carry the same input numbers, never a client score.
 async function pump(){
@@ -114,13 +165,14 @@ async function pump(){
     const data=await api<Reply>('/break','POST',{...props.source,match:m?.id,run:m?.run,round:m?.round,
       inkVersion:m?.inkVersion,offset:m?.ink?.length,op,events:op==='input'?events:undefined,history:needHistory||op==='leave',...job?.args},undefined,3000)
     if(disposed)return
-    if(job||error.value.startsWith('연결')||data.match)error.value=''
+    if(job||error.value.startsWith('연결')||data.match?.phase==='play')error.value=''
     receive(data,before)
     if(job?.close&&!data.match){await resume();emit('close');return}
   }catch(e){
+    if(disposed)return
     failed=true
     error.value=e instanceof ApiError&&e.status>=400&&e.status<500?
-      '참여 상태가 바뀌었어요. 방과 준비 상태를 확인하세요.':'연결 확인 중… 자동으로 다시 시도합니다.'
+      (errors[e.code]??'참여 상태가 바뀌었어요. 방과 준비 상태를 확인하세요.'):'연결 확인 중… 자동으로 다시 시도합니다.'
     if(job?.close){
       if(paused.value)try{await resume()}catch{ /* The normal focus control remains accessible. */ }
       emit('close');return
@@ -129,19 +181,27 @@ async function pump(){
     loading.value=false;busy=false
     if(job)pending.value=false
     const next=match.value
-    if(!disposed)retry=window.setTimeout(pump,action?0:failed?800:queue.length||needHistory?0:
+    if(!disposed)retry=window.setTimeout(pump,action?0:failed?800:refreshQueued||queue.length||needHistory?0:
       next?.phase==='play'?(['blocks','draw'].includes(next.game)?125:330):
-      next?.phase==='between'?175:next?850:group.value?1600:6000)
+      next?.phase==='between'?175:next?.phase==='lobby'?500:next?850:group.value?1600:4000)
+    refreshQueued=false
   }
 }
 function key(e:KeyboardEvent){
   if(!dialog.value?.open||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
-  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,[role=textbox]')))return
+  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,[role=textbox]'))){
+    if(e.key==='Escape'&&lounge.value)e.preventDefault()
+    return
+  }
   if(['KeyW','KeyA','KeyS','KeyD','KeyE'].includes(e.code)){e.stopPropagation();return}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit(true);return}
   if(match.value?.phase==='play'&&(play.value?.key(e)||e.key.startsWith('Arrow'))){e.preventDefault();e.stopPropagation()}
 }
-function signal(){if(group.value||match.value)void pump()}
+function signal(){
+  if(match.value?.phase==='play'||match.value?.phase==='between')return
+  if(busy)refreshQueued=true
+  else void pump()
+}
 onMounted(()=>{
   dialog.value?.showModal()
   document.documentElement.classList.add('break-open')
@@ -150,7 +210,7 @@ onMounted(()=>{
   void pump()
 })
 onBeforeUnmount(()=>{
-  disposed=true;clearTimeout(retry)
+  disposed=true;clearTimeout(retry);clearTimeout(countTimer)
   window.removeEventListener('0km-break',signal)
   window.removeEventListener('keydown',key,true)
   document.documentElement.classList.remove('break-open')
@@ -163,7 +223,36 @@ function duration(k:string){
 }
 </script>
 <template>
-<dialog ref="dialog" class="br" aria-label="0km 미니게임" @cancel.prevent="exit(true)" @keydown.stop @keyup.stop @pointerdown.stop @wheel.stop>
+<dialog ref="dialog" :class="lounge?'game-lounge':'br'" aria-label="0km 미니게임" @cancel.prevent="exit(true)" @keydown.stop @keyup.stop @pointerdown.stop @wheel.stop>
+  <Lounge v-if="lounge&&match&&me" mode="game" :kind="source.tab?'cafe':'flight'" :title="catalog[match.mode].name"
+    :capacity="match.capacity??8" :people="match.roster" :me="me.id" :messages="match.messages??[]"
+    :busy="pending" :notice="error||waiting" :countdown="countdown" @send="sendChat">
+    <template #toolbar>
+      <button aria-label="게임 목록" @click="exit(false)"><ChevronLeft :size="18"/>목록</button>
+      <button :aria-label="sound?'게임 소리 끄기':'게임 소리 켜기'" :aria-pressed="sound" @click="toggle">
+        <Volume2 v-if="volume&&sound" :size="18"/><VolumeX v-else :size="18"/>
+      </button>
+      <button aria-label="공부로 돌아가기" @click="exit(true)"><X :size="18"/></button>
+    </template>
+    <template #summary>
+      <div class="br-art game-art" :data-game="match.mode">
+        <Cover v-if="match.mode!=='trio'" :game="match.mode"/>
+        <span v-else class="br-stack"><img v-for="k in ['giraffe','croc','leopard']" :key="k" :src="portrait(k)" alt=""/></span>
+      </div>
+      <h3>{{catalog[match.mode].name}}</h3>
+      <p>{{match.mode==='trio'?'세 게임 · 각 20초':duration(match.mode)}} · 2–{{match.capacity}}명</p>
+      <p v-if="match.mode!=='trio'">{{catalog[match.mode].help}}</p>
+      <div class="game-code"><span>방 코드</span><strong>{{match.code}}</strong></div>
+    </template>
+    <template #actions>
+      <button v-if="me.host" class="lounge-primary" :disabled="pending||ready<2||ready!==match.roster.length"
+        @click="command('start')">{{ready}}명으로 시작</button>
+      <button v-else :class="{'lounge-primary':!me.ready}" :disabled="pending" @click="command('ready',{ready:!me.ready})">
+        {{me.ready?'준비 취소':'준비하기'}}
+      </button>
+    </template>
+  </Lounge>
+  <template v-else>
   <div class="br-top">
     <button v-if="match||journal" aria-label="게임 목록" @click="journal?journal=false:exit(false)"><ChevronLeft/></button>
     <span v-else class="br-mark"><Gamepad2/></span>
@@ -192,14 +281,24 @@ function duration(k:string){
       <button :aria-pressed="group" @click="group=true;pump()"><Users/>함께 하기 {{info.rooms?.length||''}}</button>
       <small>{{paused?'휴식 중':group?'같은 공간이나 비행에서 2~8명':'게임을 시작하면 집중 시간이 잠시 멈춰요.'}}</small>
     </div>
-    <div v-if="group&&soloOnly" class="br-center"><Users/><h2>친구와 같은 비행에 탑승해 주세요.</h2><button class="br-go" @click="group=false">혼자 하기</button></div>
+    <div v-if="group&&!canGroup" class="br-center"><Users/><h2>친구와 같은 비행에 탑승해 주세요.</h2><button class="br-go" @click="group=false">혼자 하기</button></div>
     <template v-else>
-      <div v-if="group">
-        <div v-for="r in info.rooms" :key="r.id" class="br-row">
-          <b>{{catalog[r.game].name}}</b><span>{{r.host}} · {{r.count}}/8</span>
-          <button :disabled="pending||r.running||r.count>=8" @click="command('join',{match:r.id})">{{r.running?'진행 중 · 다음 판 참여':r.count>=8?'가득 참':'참여하기'}}</button>
+      <section v-if="canGroup&&(group||rooms.length)" class="br-rooms" aria-label="같이 할 게임">
+        <div class="br-discovery">
+          <strong>{{source.tab?'이 공간':'이 비행'}}의 게임방</strong>
+          <form v-if="group" @submit.prevent="byCode">
+            <Hash :size="15"/>
+            <input v-model="code" aria-label="방 코드 6자리" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="방 코드 6자리"/>
+            <button :disabled="pending||!/^\d{6}$/.test(code)">코드로 참가</button>
+          </form>
         </div>
-      </div>
+        <p v-if="!rooms.length">아직 열린 방이 없어요. 아래에서 게임을 골라 방을 만들어 보세요.</p>
+        <div v-for="r in rooms" :key="r.id" class="br-row">
+          <b>{{catalog[r.game].name}}<small>방장 {{r.host}}</small></b><span>{{r.count}}/{{r.capacity}}명</span>
+          <button :class="{'br-go':!r.running&&r.count<r.capacity}" :disabled="pending||r.running||r.count>=r.capacity"
+            @click="command('join',{match:r.id})">{{r.running?'진행 중':r.count>=r.capacity?'가득 참':'참여하기'}}</button>
+        </div>
+      </section>
       <button class="br-trio" :key="String(group)" :disabled="pending" data-game="trio" @click="command('create',{game:'trio',group})">
         <span><small><Shuffle/> CHALLENGE &nbsp; / &nbsp; {{group?'2–8명':'1명'}}</small>
           <strong>랜덤 3종 챌린지</strong><span>서로 다른 세 게임 · 각 20초</span>
@@ -216,16 +315,6 @@ function duration(k:string){
       </div>
     </template>
   </template>
-  <section v-else-if="match.phase==='lobby'" class="br-report">
-    <small>LOBBY &nbsp; / &nbsp; {{match.roster.length}}명 참여 · 8명까지</small>
-    <h2>같이 한 판 할까요?</h2>
-    <p>같은 공간의 친구가 미니게임에서 참여할 수 있어요. 준비한 사람만 출발합니다.</p>
-    <div class="br-row br-seat" :class="{ready:p.ready&&p.online}" v-for="p in match.roster" :key="p.id">
-      <img :src="portrait(p.avatar)" alt=""/><b>{{p.name}} {{p.me?'· 나':''}}</b><strong><Check v-if="p.ready&&p.online" :size="15"/>{{!p.online?'연결 대기':p.host?'방장 · 준비 완료':p.ready?'준비 완료':'대기'}}</strong>
-    </div>
-    <button v-if="me?.host" class="br-go" :disabled="pending||ready<2" @click="command('start')">{{ready}}명으로 시작</button>
-    <button v-else class="br-go" :disabled="pending" @click="command('ready',{ready:!me?.ready})">{{me?.ready?'준비 취소':'준비하기'}}</button>
-  </section>
   <section v-else-if="match.phase==='done'&&me" class="br-report br-done">
     <small class="br-finish"><Trophy :size="18"/> FINISH &nbsp; / &nbsp; {{catalog[match.mode].name}}</small>
     <h2 v-if="match.mode==='draw'">{{!match.group?'연습 완료':match.order.length===2?'함께 맞힌 문제 '+match.correct+'개':'그림 릴레이 완료'}} · {{(match.played/1000).toFixed(1)}}초</h2>
@@ -261,5 +350,6 @@ function duration(k:string){
     </div>
   </section>
   <Play v-else-if="me" ref="play" :key="match.run+match.round" :match="match" :me="me" :now="now" :best="best(match.game)" @send="send"/>
+  </template>
 </dialog>
 </template>

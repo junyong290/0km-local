@@ -128,7 +128,7 @@ export function cabinWorld(wake: () => void) {
     map.needsUpdate = true;
   }
   // The wall shutter follows the aperture, independently of the passenger's head.
-  function place(r: CabinSeat) {
+  function place(r: CabinSeat, shift=0) {
     seat = r.seatId;
     last = '';
     const [x, , eyeZ] = r.camera,
@@ -155,7 +155,7 @@ export function cabinWorld(wake: () => void) {
     suite = first;
     rail.visible = first;
     // Slide behind the outermost lip. A panel in front of the reveal cuts through its bevel.
-    shade.position.set(side * 2.482, 1.85, z - 0.02);
+    shade.position.set(side * (2.482+shift), 1.85, z - 0.02);
     handle.position.y = -0.26;
     handle.position.x = -side;
     tray.material.color.set(r.cabinClass === 'Economy' ? 0xf4e4ce : 0xf9d3a8);

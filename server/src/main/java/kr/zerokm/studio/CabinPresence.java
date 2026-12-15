@@ -14,22 +14,26 @@ import org.springframework.web.bind.annotation.*;
 /** Transient, single-server animation samples. Never mutate tickets, clocks or focus here. */
 @RestController
 class CabinPresence {
-  private static final long TTL = 8000;
-  private static final Set<String> MOTIONS = Set.of("seated", "walk", "idle", "return", "rise");
+  private static final long TTL = 60000;
+  private static final Set<String> MOTIONS = Set.of("seated", "walk", "run", "idle", "return", "rise");
   private final Store s;
   private final Journeys journeys;
   private final Map<String,Object> defaults;
   private final Map<String,Anchor> anchors = new HashMap<>();
   private final Map<Key,Sample> poses = new ConcurrentHashMap<>();
-  // One narrow passage per flight. Keep the lease through the entire row transfer.
-  // Insertion order is the queue. A seated claim lets a waiting user keep studying.
-  private record Turn(String ticket,long at) {}
-  private final Map<String,LinkedHashMap<String,Turn>> queues=new HashMap<>();
   private record Signal(String ticket, String state, long at) {}
   private final Map<Key, Signal> signals = new ConcurrentHashMap<>();
   record Key(String room, String user) {}
   record Anchor(double x, double z, double crossing) {}
-  record Sample(String ticket, long at, double x, double z, double yaw, String motion, double sit) {}
+  record Sample(String ticket, long at, double x, double z, double yaw, String motion, double sit, long jumpAt) {
+    double jump(long now) {
+      long age = now-jumpAt;
+      return jumpAt>0 && age>=0 && age<660 ? age*.001 : -1;
+    }
+    Map<String,Object> pose(long now) {
+      return obj("x",x,"z",z,"yaw",yaw,"motion",motion,"sit",sit,"jump",jump(now));
+    }
+  }
   private final double halfWidth,minZ,maxZ;
 
   CabinPresence(Store s,Journeys journeys,@Value("${studio.models}") String models) throws IOException {
@@ -52,7 +56,8 @@ class CabinPresence {
     long before=System.currentTimeMillis()-TTL;
     signals.values().removeIf(signal -> signal.at() < before);
     poses.values().removeIf(p->p.at()<before);
-    queues.values().removeIf(q->{q.values().removeIf(t->t.at()<before);return q.isEmpty();});
+    credit.keySet().retainAll(poses.keySet());
+    stamps.keySet().retainAll(poses.keySet());
   }
 
   static double finite(Map<String,Object> body,String key){
@@ -70,12 +75,64 @@ class CabinPresence {
     boolean transit=(motion.equals("rise")||motion.equals("return"))
         && x>=Math.min(0,a.x())-.12 && x<=Math.max(0,a.x())+.12
         && z>=a.crossing()-.20 && z<=a.z()+.28;
-    if(!(aisle||transit)||sit<0||sit>1)throw new Fault(422,"INVALID_CABIN_POSE");
-    return new Sample(ticket,now,x,z,Math.atan2(Math.sin(yaw),Math.cos(yaw)),motion,sit);
+    if(!(aisle||transit)||sit<0||sit>1||(!transit&&sit!=0))throw new Fault(422,"INVALID_CABIN_POSE");
+    double elapsed = body.containsKey("jump") ? finite(body,"jump") : -1;
+    if(elapsed>=0 && (transit || elapsed>.66))throw new Fault(422,"INVALID_CABIN_POSE");
+    long jump=elapsed>=0?now-Math.round(elapsed*1000):0;
+    return new Sample(ticket,now,x,z,Math.atan2(Math.sin(yaw),Math.cos(yaw)),motion,sit,jump);
   }
 
   static Sample seated(String ticket,Anchor a,long now){
-    return new Sample(ticket,now,a.x(),a.z(),0,"seated",1);
+    return new Sample(ticket,now,a.x(),a.z(),0,"seated",1,0);
+  }
+
+  // One token bucket per passenger. A delayed packet can catch up within the
+  // signed-in passenger's aisle / footwell, never mint a new burst every poll.
+  private final Map<Key,Double> credit = new HashMap<>();
+  // The last request can have spent seconds in transit while the next pose
+  // is already being animated. Use monotonic client deltas ONLY to defer
+  // some server time to the next sample. Never advance past receipt time.
+  record Stamp(long sent,long received,long deferred) {}
+  private final Map<Key,Stamp> stamps = new HashMap<>();
+  static Stamp stamp(Stamp old,long sent,long received){
+    if(old==null || sent<=old.sent() || received<=old.received() || received-old.received()>TTL)
+      return new Stamp(sent,received,0);
+    long lag=received-old.received()-(sent-old.sent());
+    return new Stamp(sent,received,Math.max(0,Math.min(12000,lag)));
+  }
+  static double allowance(Sample old, Sample next, double reserve, Stamp prev, Stamp current) {
+    double normal=allowance(old,next,reserve);
+    if(normal>=0 || prev==null || current.sent()<=prev.sent())return normal;
+    long gap=next.at()-old.at();
+    if(gap<0 || gap>TTL || prev.received()!=old.at())return normal;
+    long recovered=Math.min(prev.deferred(),current.sent()-prev.sent()-gap);
+    return recovered>0 ? Math.min(.38,normal+recovered*.00225) : normal;
+  }
+  static double allowance(Sample old, Sample next, double reserve) {
+    double distance=Math.hypot(next.x()-old.x(),next.z()-old.z());
+    long elapsed=next.at()-old.at();
+    if(elapsed<0 || elapsed>TTL)return -1;
+    // Both endpoints already passed read()'s aisle or assigned-row bounds.
+    // Limit elapsed travel by server time, not a fixed packet length. During
+    // a network stall a legitimate walker can cover more than five metres.
+    // Cap only the unused credit so no subsequent packet inherits the stall.
+    return Math.min(.38,reserve+elapsed*.001*2.25-distance);
+  }
+
+  // A pair of close arrivals must not eject a walker from the aisle.
+  // Only interpolate inside the convex aisle, never across a seat or row.
+  private boolean inAisle(Sample p) {
+    return p.sit()==0 && Math.abs(p.x())<=halfWidth+.015
+        && p.z()>=minZ-.015 && p.z()<=maxZ+.015;
+  }
+
+  static Sample paced(Sample from, Sample to, double remaining) {
+    double dx=to.x()-from.x(),dz=to.z()-from.z();
+    double distance=Math.hypot(dx,dz);
+    if(distance==0 || remaining>=0)return to;
+    double t=Math.max(0,1+remaining/distance);
+    return new Sample(to.ticket(),to.at(),from.x()+dx*t,from.z()+dz*t,
+        to.yaw(),to.motion(),0,to.jumpAt());
   }
 
   @PostMapping("/api/v1/study-flights/{id}/cabin")
@@ -109,8 +166,8 @@ class CabinPresence {
         && number(mine,"departure")+journeys.departureMs<=now
         && number(mine,"arrival")-journeys.landingMs>now;
     boolean request=Boolean.TRUE.equals(body.get("requestAisle"));
+    long sent=body.get("sampleMs") instanceof Number n ? Math.max(0,n.longValue()) : 0;
     // Piggyback only the delta on the existing single-flight pose exchange.
-    // Old clients neither fetch nor publish chat. Do not hold the aisle lock for SQL.
     var extra = new LinkedHashMap<String, Object>();
     if (body.containsKey("chatAfter")) {
       extra.put("speaker", CabinChat.speaker(id, uid));
@@ -124,18 +181,53 @@ class CabinPresence {
     // Avoid holding a monitor during SQL or the network exchange.
     synchronized(this){
     now=System.currentTimeMillis();
-    var q=queues.computeIfAbsent(id,k->new LinkedHashMap<>());
-    long cutoff=now-TTL;
-    q.entrySet().removeIf(e->e.getValue().at()<cutoff || members.stream().noneMatch(m->
-        e.getKey().equals(m.get("uid")) && e.getValue().ticket().equals(m.get("ticket"))));
-    boolean moving=!next.motion().equals("seated");
-    if((cruise && (request||moving)) || (moving && next.motion().equals("return") && q.containsKey(uid)))
-      q.put(uid,new Turn(ticket,now));
-    else q.remove(uid);
-    int place=new ArrayList<>(q.keySet()).indexOf(uid)+1;
-    if(place!=1)next=seated(ticket,anchor,now);
-    if(q.isEmpty())queues.remove(id);
-    poses.put(new Key(id,uid),next);
+    Key owner=new Key(id,uid);
+    Sample previous=poses.get(owner);
+    if(previous==null || !ticket.equals(previous.ticket()) || now-previous.at()>TTL){
+      previous=seated(ticket,anchor,now);
+      credit.remove(owner);
+      stamps.remove(owner);
+    }
+    boolean resuming=Boolean.TRUE.equals(body.get("resume")) && cruise && number(mine,"waiting")==0
+        && Set.of("idle","walk","run").contains(previous.motion());
+    boolean walking=!next.motion().equals("seated");
+    boolean eligible=cruise || (next.motion().equals("return")&&!previous.motion().equals("seated"));
+    var lastStamp=stamps.remove(owner);
+    if(resuming) {
+      next=new Sample(ticket,now,previous.x(),previous.z(),previous.yaw(),"idle",0,0);
+      extra.put("resume",next.pose(now));
+    } else if(!eligible || !walking) {
+      next=seated(ticket,anchor,now);
+      credit.remove(owner);
+    } else {
+      var current=stamp(lastStamp,sent,next.at());
+      double left=allowance(previous,next,credit.getOrDefault(owner,.38),lastStamp,current);
+      if(left<0 && sent>0 && next.at()>=previous.at() && next.at()-previous.at()<=TTL
+          && inAisle(previous) && inAisle(next)) {
+        next=paced(previous,next,left);
+        left=0;
+      }
+      if(left<0) {
+        // Never relay the untrusted position. The owner can reset locally and
+        // request another stand-up instead of looping on invalid samples.
+        extra.put("reset",true);
+        next=seated(ticket,anchor,now);
+        credit.remove(owner);
+      } else {
+        credit.put(owner,left);
+        if(sent>0){
+          // Only unused distance from this one gap may be deferred. Do not
+          // roll a prior deferral forward or mint credit by changing clocks.
+          double travelled=Math.hypot(next.x()-previous.x(),next.z()-previous.z());
+          long unused=Math.max(0,next.at()-previous.at()-(long)Math.ceil(travelled/.00225));
+          stamps.put(owner,new Stamp(sent,next.at(),Math.min(unused,current.deferred())));
+        }
+        // A jump is an edge. The server owns its fixed duration and cooldown.
+        if(previous.jumpAt()>0 && now-previous.jumpAt()<660)
+          next=new Sample(ticket,now,next.x(),next.z(),next.yaw(),next.motion(),next.sit(),previous.jumpAt());
+      }
+    }
+    poses.put(owner,next);
     var people=new ArrayList<Map<String,Object>>();
     for(var m:members){
       String other=(String)m.get("uid");
@@ -143,7 +235,7 @@ class CabinPresence {
       var a=anchors.get(m.get("seat"));
       if(a==null)continue;
       var sample=poses.get(new Key(id,other));
-      if(q.isEmpty()||!q.keySet().iterator().next().equals(other)||sample==null||now-sample.at()>TTL||!sample.ticket().equals(m.get("ticket"))
+      if(sample==null||now-sample.at()>8000||!sample.ticket().equals(m.get("ticket"))
           || (number(m,"waiting")!=0 && !sample.motion().equals("return")))
         sample=seated("",a,now);
       var signal = signals.get(new Key(id,other));
@@ -152,11 +244,12 @@ class CabinPresence {
       people.add(obj("seat",m.get("seat"),"nickname",m.get("nickname"),
           "speaker",CabinChat.speaker(id, other),"activity",state,"studyState",m.get("studyState"),
           "outfit",m.get("outfit")==null?defaults:s.decode(m.get("outfit").toString()),
-          "x",sample.x(),"z",sample.z(),"yaw",sample.yaw(),"motion",sample.motion(),"sit",sample.sit()));
+          "x",sample.x(),"z",sample.z(),"yaw",sample.yaw(),"motion",sample.motion(),"sit",sample.sit(),"jump",sample.jump(now)));
     }
     extra.put("people",people);
-    extra.put("aislePlace",place);
-    extra.put("aisleWaiting",Math.max(0,q.size()-1));
+    // Compatibility for existing clients. No exclusive passage or queue.
+    extra.put("aislePlace",eligible && (request||walking||resuming) ? 1 : 0);
+    extra.put("aisleWaiting",0);
     return extra;
     }
   }

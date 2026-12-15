@@ -18,7 +18,7 @@ function asset(req,res,pathname,room){
     return res.end(html.replace(/<head>/i,'<head><meta name="study-room" content="'+room+'">'))
   }
   if(!/^\/(?:(?:assets|art|models|maps|audio|media|fonts)\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*|(?:studio-icon|route-atlas)\.svg)$/.test(pathname) ||
-     /\/admin[-.]/i.test(pathname) || pathname.includes('..') || pathname.toLowerCase()==='/audio/captain-ko.ogg')return deny(res,404)
+     /\/admin[-.]/i.test(pathname) || pathname.includes('..') || ['/audio/captain-ko.ogg','/audio/cabin-chime.mp3'].includes(pathname.toLowerCase()))return deny(res,404)
   const type=mime[path.extname(pathname).slice(1)]
   const file=path.join(dist,pathname)
   if(!type || !fs.existsSync(file) || !fs.realpathSync(file).startsWith(fs.realpathSync(dist)+path.sep))return deny(res,404)
@@ -59,7 +59,66 @@ function allowed(method,p,room){
   return ['/auth/kakao/start','/auth/kakao/finish','/auth/login','/auth/signup','/auth/logout','/auth/recovery/issue'].includes(p)
     || /^\/focus-sessions\/[0-9a-f-]{36}\/(pause|resume|end)$/.test(p)
     || /^\/journeys\/[0-9a-f-]{36}\/exit$/.test(p)
-    || ['accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
+    || p==='/break'
+    || ['chat','standby','accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
+}
+// The owner permits these three films and their web encodes for this flight's
+// passengers. Never expose the media directory, archive path, audio or intro.
+const movie=/^\/boarding-media\/([a-f0-9-]{36})\/(departure|cruise|landing)(-web)?\.mp4$/
+async function passengerFilm(base,s,req,res,match){
+  if(!match||!s?.auth||!s.cookie||s.room!==match[1]||
+     (req.headers['sec-fetch-site'] && !['same-origin','none'].includes(req.headers['sec-fetch-site'])))return deny(res)
+  // Revalidate on every GET, HEAD and seek. A valid link or a stale login
+  // alone cannot keep a stream open after leaving or cancelling.
+  const permitted=async()=>{
+    if(!s.auth || !s.cookie || s.until<=Date.now())return false
+    const up=await fetch(base+'/api/v1/study-flights/'+s.room,{
+      headers:{cookie:s.cookie,'X-Study-Guest':'1'},redirect:'error',signal:AbortSignal.timeout(10000)})
+    if(!up.ok){await up.body?.cancel();return false}
+    const room=await up.json()
+    if(room.id!==s.room || !room.mine?.ticket)return false
+    if(room.phase==='SCHEDULED')return match[2]==='departure' && !!match[3]
+    return room.phase==='FLYING' && (room.journeyState==='ACTIVE'||
+      (!room.mine.journeyId && room.mine.readyMs && room.serverMs<=room.cutoff))
+  }
+  if(!await permitted())return deny(res)
+  const name=match[2]+(match[3]||'')
+  const file=name==='cruise'?path.join(root,'assets/source-media/cruise-original.mp4'):
+    path.join(root,'client/public/media',name+'.mp4')
+  const stat=await fs.promises.lstat(file).catch(()=>null)
+  if(!stat?.isFile()||!stat.size||await fs.promises.realpath(file)!==file)return deny(res,404)
+  const size=stat.size, range=req.headers.range
+  let start=0,end=size-1
+  res.setHeader('Cross-Origin-Resource-Policy','same-origin')
+  res.setHeader('Accept-Ranges','bytes')
+  res.setHeader('Cache-Control','private, no-store')
+  if(range){
+    const r=/^bytes=(\d*)-(\d*)$/.exec(range)
+    if(r){
+      start=r[1]?Number(r[1]):Math.max(0,size-Number(r[2]))
+      if(r[1] && r[2])end=Math.min(end,Number(r[2]))
+    }
+    if(!r||(!r[1]&&!r[2])||!Number.isSafeInteger(start)||start>end){
+      res.writeHead(416,{'Content-Range':'bytes */'+size})
+      return res.end()
+    }
+    res.statusCode=206
+    res.setHeader('Content-Range',`bytes ${start}-${end}/${size}`)
+  }
+  res.setHeader('Content-Type','video/mp4')
+  res.setHeader('Content-Length',end-start+1)
+  if(req.method==='HEAD')return res.end()
+  const stream=fs.createReadStream(file,{start,end})
+  // Recheck long-lived transfers too. Never keep streaming a revoked ticket.
+  let timer
+  async function check(){
+    if(res.destroyed || res.writableEnded)return
+    if(!await permitted().catch(()=>false)){res.destroy();return}
+    if(!res.destroyed && !res.writableEnded)timer=setTimeout(check,10000)
+  }
+  timer=setTimeout(check,10000)
+  res.once('close',()=>{clearTimeout(timer);stream.destroy()})
+  stream.on('error',()=>res.destroy()).pipe(res)
 }
 export function gateway({origin,tls,proof}){
   const check=!!tls,port=check?18389:18387,base='http://127.0.0.1:'+port
@@ -114,15 +173,23 @@ export function gateway({origin,tls,proof}){
       if(!limit(req,'card',90))return deny(res,429)
     }else{
       if(!s)return deny(res)
+      if(read && p.startsWith('/boarding-media/')){
+        if(!limit(req,'stream',180))return deny(res,429)
+        return await passengerFilm(base,s,req,res,movie.exec(p))
+      }
       if(!p.startsWith('/api/v1/'))return read?asset(req,res,p,s.room):deny(res)
       if(!allowed(read?'GET':method,p.slice(7),s.room))return deny(res)
       if(!read && (req.headers.origin!==origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type']||'')))return deny(res)
-      if(!limit(req,'api',900))return deny(res,429)
+      if(p==='/api/v1/break' && !s.auth)return deny(res)
+      const frequent=s.auth && (p==='/api/v1/break' || p.endsWith('/cabin'))
+      if(frequent ? (!limit(req,'room',10500)||!limit(req,'member-'+key(req),1500))
+        : !limit(req,'api',900))return deny(res,429)
       if(!read && p.startsWith('/api/v1/auth/')&&!limit(req,'auth',12))return deny(res,429)
     }
     const headers={'X-Study-Guest':'1'}
     let body,query=''
     if(!invite&&!art){
+      if(p==='/api/v1/break')headers['X-Study-Room']=s.room
       headers.cookie=[s.cookie,remembered].filter(Boolean).join('; ')
       if(callback){
         if(method!=='GET'||!q||q.length>4096)return deny(res)
