@@ -300,6 +300,7 @@ onBeforeUnmount(() => {
 watch(()=>props.reserved,ids=>scene?.reserved(ids??[]))
 watch(()=>props.accent,v=>scene?.accent(v||''))
 defineExpose({
+  setPlaying:(value:boolean)=>chat.setPlaying(value),
   tearTo: (p:number)=>scene?.setProgress(p),
   interrupt:()=>scene?.interrupt(),
   returnHome:()=>scene?.returnHome(),

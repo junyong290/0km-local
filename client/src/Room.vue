@@ -24,6 +24,7 @@ import type { Layout, Vec3, Membership, Seat, Snapshot, Chat, Focus } from './ty
 import SpaceChat from './SpaceChat.vue'
 import SpeechLayer from './SpeechLayer.vue'
 import { useSpatialChat, type Activity, type Line } from './spatialChat'
+import BreakDoor from './break/BreakDoor.vue';
 import SoundMixer from './SoundMixer.vue';
 import { useInteractionAudio } from './interactionAudio';
 import LookSettings from './LookSettings.vue';
@@ -36,6 +37,7 @@ import { TravelFrame } from './roomHeading';
 const route = useRoute(),
   router = useRouter(),
   store = useStudio();
+const ambient = ref<InstanceType<typeof SoundMixer>>();
 const effects = useInteractionAudio();
 let previewOutfit: string | undefined;
 const slug = String(route.params.slug),
@@ -203,6 +205,7 @@ function queueSnapshot() {
   return roomSync;
 }
 function event(e: EventFrame) {
+  if (e.type === 'BREAK') { window.dispatchEvent(new Event('0km-break')); return; }
   if (e.type === 'OUTFIT_CHANGED') {
     void queueSnapshot();
     return;
@@ -975,6 +978,9 @@ function releaseStick(e: PointerEvent) {
           ><button v-if="store.focus" @click="focusAction('end')">종료</button></template
         ></template
       >
+      <BreakDoor v-if="!preview && !readonly && store.membership" :source="{key:store.membership.id,tab:tabId}"
+        :volume="ambient?.enabled && effects.prefs.value.enabled ? ambient.mix.master * effects.prefs.value.volume : 0"
+        @open="panel='';stop()" @playing="chat.setPlaying($event)" />
     </div>
     <div class="hud hud-br">
       <template v-if="hud"
@@ -1065,7 +1071,7 @@ function releaseStick(e: PointerEvent) {
           </button>
         </div></template
       >
-      <SoundMixer v-show="panel === 'audio'" :scene="slug" />
+      <SoundMixer ref="ambient" v-show="panel === 'audio'" :scene="slug" />
       <template v-if="panel === 'members'"
         ><p v-for="m in actors" :key="m.id">
           {{ m.nickname || '참석자' }} ·

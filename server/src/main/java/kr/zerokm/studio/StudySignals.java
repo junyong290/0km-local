@@ -32,14 +32,16 @@ class StudySignals extends TextWebSocketHandler implements WebSocketConfigurer {
     }
   }
   @Override public void afterConnectionClosed(WebSocketSession session,CloseStatus status){peers.remove(session);}
-  void changed(String room){
+  void changed(String room){broadcast(room,"refresh");}
+  void gameChanged(String room){broadcast(room,"break");}
+  private void broadcast(String room,String message){
     peers.forEach((session,id)->{
       if(!room.equals(id))return;
       try{
         synchronized(session){
           if(store.first(StudyFlights.RIDER,id,session.getPrincipal().getName())==null)
             session.close(CloseStatus.POLICY_VIOLATION);
-          else if(session.isOpen())session.sendMessage(new TextMessage("refresh"));
+          else if(session.isOpen())session.sendMessage(new TextMessage(message));
         }
       }catch(IOException|IllegalStateException e){peers.remove(session);}
     });

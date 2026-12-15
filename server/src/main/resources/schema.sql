@@ -109,3 +109,10 @@ CREATE TABLE IF NOT EXISTS journey_exit(
  seat CHAR(3) NOT NULL, left_ms BIGINT NOT NULL, focused_ms BIGINT NOT NULL, outfit JSON,
  UNIQUE(flight_id,user_id), FOREIGN KEY(journey_id) REFERENCES journey(id)
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS break_result (
+  run_id CHAR(36) NOT NULL, user_id CHAR(36) NOT NULL,
+  game VARCHAR(12) NOT NULL, shared BOOLEAN NOT NULL, points INT NOT NULL, finished_ms BIGINT NOT NULL,
+  PRIMARY KEY(run_id,user_id), INDEX by_player(user_id,finished_ms),
+  FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

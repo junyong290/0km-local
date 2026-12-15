@@ -143,6 +143,7 @@ onBeforeUnmount(() => {
   clearInterval(tick)
   releaseAudio(owner)
 })
+defineExpose({enabled,mix})
 </script>
 <template>
   <div class="sound-mix" aria-label="개인 환경음 믹서">

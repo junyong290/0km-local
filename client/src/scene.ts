@@ -730,8 +730,16 @@ export async function createRoomScene(
     }
   }
 
+  let lastBackdrop = 0;
   renderer.setAnimationLoop(() => {
     if (!active || document.hidden || !host.offsetParent) return;
+    // The dialog covers the viewport. Keep the live backdrop at full resolution
+    // but give game input priority. Movement and presence have separate clocks.
+    if (document.documentElement.classList.contains('break-open')) {
+      const t = performance.now();
+      if (t - lastBackdrop < 125) return;
+      lastBackdrop = t;
+    }
     const dt = Math.min(clock.getDelta(), 0.25),
       now = performance.now();
     predict(dt, now);

@@ -1,0 +1,298 @@
+package kr.zerokm.studio;
+
+import static kr.zerokm.studio.Store.*;
+import java.util.*;
+
+// A board is private to one participant. Only the round seed and clock are shared.
+final class BreakBoard {
+  static final List<String> GAMES=List.of("mole","circle","signal","gate","shop","tower","blocks");
+  static final int[] PAR={200,1000,400,180,100,200,600};
+  final String game;
+  final boolean timed;
+  final Random random;
+  final Map<String,Object> ui=new LinkedHashMap<>();
+  int raw, hits, misses, combo, bestCombo, locked, stamp, feedback;
+  boolean over;
+
+  BreakBoard(String game,long seed,boolean timed) {
+    this.game=game;
+    this.timed=timed;
+    random=new Random(seed);
+    switch(game){
+      case "mole" -> holes();
+      case "signal" -> {
+        for(int i=0;i<4;i++) lights[i]=5000*i+1100+random.nextInt(2500);
+        ui.put("lights",lights); ui.put("attempts",attempts);
+      }
+      case "gate","shop" -> question();
+      case "blocks" -> { reset(); blocksView(); }
+      case "tower" -> towerView();
+    }
+  }
+
+  int score(){
+    int par=PAR[GAMES.indexOf(game)];
+    return Math.min(1000,(int)Math.round(1000.0*raw/par));
+  }
+  void mark(String label,int time){
+    ui.put("label",label); ui.put("flash",++feedback); ui.put("flashAt",time);
+  }
+  void hit(){ hits++; bestCombo=Math.max(bestCombo,++combo); }
+  void miss(){ misses++; combo=0; }
+
+  void input(Map<String,Object> e,int time){
+    if(over||time<locked||time<stamp)return;
+    stamp=time;
+    int key=(int)Math.clamp(number(e,"key"),-1,99);
+    switch(game){
+      case "mole" -> mole(key,time);
+      case "signal" -> signal(time);
+      case "circle" -> circle(e,time);
+      case "shop","gate" -> answer(key,time);
+      case "tower" -> stack(time);
+      case "blocks" -> move(key,time);
+    }
+  }
+
+  // Start, end and cell of every appearance. Never repeat the same hole twice.
+  final List<int[]> holes=new ArrayList<>();
+  int caught=-1;
+  void holes(){
+    int cell=random.nextInt(9);
+    for(int t=0;t<20000;t+=1100-t/40){
+      cell=(cell+1+random.nextInt(8))%9;
+      holes.add(new int[]{t,t+965-t/40,cell});
+    }
+    ui.put("holes",holes); ui.put("caught",-1);
+  }
+  void mole(int key,int t){
+    if(key<0||key>=9)return;
+    ui.put("cell",key);
+    for(int i=0;i<holes.size();i++){
+      int[] h=holes.get(i);
+      if(i!=caught && t>=h[0] && t<h[1] && h[2]==key){
+        caught=i; ui.put("caught",i); hit(); locked=t+120;
+        int bonus=8+Math.min(combo,5);
+        raw+=bonus; mark("+"+bonus,t); return;
+      }
+    }
+    miss(); raw=Math.max(0,raw-4); locked=t+240; mark("빈 자리 −4",t);
+  }
+
+  final int[] lights=new int[4], attempts=new int[4];
+  void signal(int t){
+    int n=t/5000;
+    if(n>=4||attempts[n]!=0)return;
+    int delay=t-lights[n];
+    if(delay<0){attempts[n]=-1;miss();mark("부정 출발",t);}
+    else {
+      attempts[n]=Math.max(1,delay);hit();mark(attempts[n]+" ms",t);
+    }
+    int total=0;
+    for(int ms:attempts)total+=ms<0?-25:ms==0?0:Math.max(20,120-ms/10);
+    raw=Math.max(0,total);
+  }
+
+  static final String[] CITY={"제주","도쿄","파리","시드니","홍콩","방콕","로마","다낭","오사카","런던"};
+  static final int[] COST={3,1,2,5};
+  int correct;
+  void question(){
+    List<String> options=new ArrayList<>();
+    if(game.equals("gate")){
+      int gate=random.nextInt(60);
+      String dest=CITY[random.nextInt(CITY.length)];
+      for(int i=0;i<6;i++){
+        int n=(gate+i*11)%60;
+        options.add("ABC".substring(n/20,n/20+1)+(10+n%20));
+      }
+      ui.put("city",dest); ui.put("gate",options.get(0));
+    }else{
+      int[] qty=new int[4];
+      int start=random.nextInt(4),total=0;
+      for(int j=0;j<Math.min(3,1+hits/3);j++){
+        int k=(start+j)%4;
+        qty[k]=1+(hits>=2?random.nextInt(2):0);
+        total+=qty[k]*COST[k];
+      }
+      ui.put("qty",qty);
+      options.add(String.valueOf(total));
+      while(options.size()<4){
+        String value=String.valueOf(Math.max(1,total+random.nextInt(9)-4));
+        if(!options.contains(value))options.add(value);
+      }
+    }
+    String winner=options.get(0);
+    Collections.shuffle(options,random);
+    correct=options.indexOf(winner); ui.put("options",options);
+  }
+  void answer(int key,int t){
+    if(key<0||key>=(game.equals("gate")?6:4))return;
+    if(correct==key){
+      hit();locked=t+170;mark(game.equals("gate")?"탑승 완료":"포장 완료",t);
+      question();
+    }else{miss();locked=t+410;mark("다시 확인",t);}
+    raw=(int)Math.round(10.0*hits*hits/(hits+misses));
+  }
+
+  static double[] points(Object input,int max){
+    if(!(input instanceof List<?> p)||p.size()<2||p.size()>max*2||p.size()%2!=0)throw new Fault(422,"BAD_PATH");
+    double[] a=new double[p.size()];
+    for(int i=0;i<a.length;i++){
+      if(!(p.get(i) instanceof Number v)||!Double.isFinite(v.doubleValue())||v.doubleValue()<0||v.doubleValue()>1000)
+        throw new Fault(422,"BAD_PATH");
+      a[i]=v.doubleValue();
+    }
+    return a;
+  }
+
+  // Weight each edge by length so dwelling on one point cannot inflate the score.
+  void circle(Map<String,Object> e,int t){
+    double[] p=points(e.get("points"),640);
+    int n=p.length;
+    double minX=1000,minY=1000,maxX=0,maxY=0;
+    for(int i=0;i<n;i+=2){
+      minX=Math.min(minX,p[i]);maxX=Math.max(maxX,p[i]);
+      minY=Math.min(minY,p[i+1]);maxY=Math.max(maxY,p[i+1]);
+    }
+    double x=(minX+maxX)/2,y=(minY+maxY)/2,r=(maxX-minX+maxY-minY)/4;
+    double len=0,var=0,angle=0,travel=0,biggest=0;
+    for(int i=2;i<n;i+=2){
+      double a=p[i-2]-x,b=p[i-1]-y,c=p[i]-x,d=p[i+1]-y;
+      double edge=Math.hypot(a-c,b-d);
+      double turn=Math.atan2(a*d-b*c,a*c+b*d);
+      angle+=turn;travel+=Math.abs(turn);len+=edge;biggest=Math.max(biggest,edge);
+      var+=edge*Math.pow(Math.hypot(c,d)-r,2);
+    }
+    double cover=Math.abs(angle)/(2*Math.PI);
+    double gap=Math.hypot(p[0]-p[n-2],p[1]-p[n-1])/Math.max(1,r);
+    double dev=Math.sqrt(var/Math.max(1,len))/Math.max(1,r);
+    boolean valid=n>=30&&r>=100&&cover>=.81&&cover<=1.15&&travel<2.65*Math.PI&&len<8.3*r&&biggest<.65*r;
+    int value=valid?(int)Math.round(1000*Math.max(0,1-2.1*dev-.23*gap-.5*Math.abs(1-cover))):0;
+    ui.put("trace",p);ui.put("guide",new double[]{x,y,r});
+    ui.put("metrics",new long[]{Math.round(100*dev),Math.round(100*gap),Math.round(100*cover)});
+    if(valid){hit();raw=Math.max(raw,value);}else miss();
+    mark(valid?value/10.0+"%":"크게 한 바퀴 그려 보세요",t);locked=t+180;
+  }
+
+  final List<Double> floors=new ArrayList<>(List.of(0.0));
+  int perfect;
+  double position(int t){
+    return -.88*Math.cos(Math.PI*(t-locked)/Math.max(665,1260-hits*18));
+  }
+  void towerView(){
+    ui.put("floors",List.copyOf(floors));ui.put("perfect",perfect);ui.put("locked",locked);
+    ui.put("period",Math.max(665,1260-hits*18));
+  }
+  void stack(int t){
+    double offset=position(t),error=Math.abs(offset);
+    ui.put("offset",offset);
+    locked=t+280;
+    if(error>.40){
+      miss();locked=t+395;mark("MISS",t);over=!timed;
+    }else{
+      boolean exact=error<=.03;
+      if(exact){perfect++;hit();mark("PERFECT ×"+combo,t);}
+      else{hits++;combo=0;mark("GOOD",t);}
+      floors.add(floors.getLast()+(exact?0:offset));
+      if(floors.size()>16)floors.removeFirst();
+      raw+=10+(exact?5+Math.min(5,combo):0);
+    }
+    towerView();
+  }
+
+  // Indexed cells in a local 4×4 square. Rotation and wall kicks are tested
+  // against the settled board before moving the piece.
+  static final int[][] PIECES={{4,5,6,7},{1,2,5,6},{1,4,5,6},{1,2,4,5},{0,1,5,6},{0,4,5,6},{2,4,5,6}};
+  final ArrayList<Integer> bag=new ArrayList<>();
+  final int[][] grid=new int[20][10];
+  int piece,kind,bx,by,fallAt,restartAt;
+  int[] shape;
+  void reset(){
+    for(var row:grid)Arrays.fill(row,0);
+    if(timed)for(int y=18;y<20;y++)for(int x=0;x<10;x++)
+      if(x<3||x>6)grid[y][x]=1+(x+y)%7;
+    // Sprint starts with a horizontal piece and a two-row runway.
+    piece=0;spawn(restartAt);
+  }
+  void spawn(int t){
+    while(bag.size()<=piece+1){
+      List<Integer> seven=new ArrayList<>(List.of(0,1,2,3,4,5,6));
+      Collections.shuffle(seven,random);
+      if(bag.isEmpty()&&timed)Collections.swap(seven,0,seven.indexOf(0));
+      bag.addAll(seven);
+    }
+    kind=bag.get(piece++);shape=PIECES[kind];bx=3;by=0;
+    fallAt=t+speed();
+  }
+  int speed(){return Math.max(185,765-hits*12);}
+  boolean fits(int[] cells,int x,int y){
+    for(int i:cells){
+      int col=x+i%4,row=y+i/4;
+      if(col<0||col>=10||row<0||row>=20||grid[row][col]!=0)return false;
+    }
+    return true;
+  }
+  void settle(int t){
+    for(int i:shape)grid[by+i/4][bx+i%4]=kind+1;
+    int count=0;
+    for(int y=19;y>=0;y--){
+      boolean full=true;
+      for(int cell:grid[y])if(cell==0){full=false;break;}
+      if(!full)continue;
+      for(int k=y;k>0;k--)grid[k]=grid[k-1];
+      grid[0]=new int[10];count++;y++;
+    }
+    if(count>0){
+      hits+=count;bestCombo=Math.max(bestCombo,++combo);
+      int bonus=100*count+25*(count-1)+25*Math.min(4,combo-1);
+      raw+=bonus;mark(count+"줄 +"+bonus,t);
+    }else combo=0;
+    spawn(t);
+    if(!fits(shape,bx,by)){
+      miss();mark("보드 가득 참",t);
+      if(timed){
+        // Keep earned lines but never award points for topping out or for drops.
+        restartAt=t+850;locked=restartAt;reset();
+      }else over=true;
+    }
+  }
+  void gravity(int t){
+    while(!over&&fallAt<=t){
+      if(fits(shape,bx,by+1)){by++;fallAt+=speed();}
+      else settle(fallAt);
+    }
+  }
+  void move(int key,int t){
+    gravity(t);
+    if(t<locked||over)return;
+    locked=t+40;
+    switch(key){
+      case 0,1 -> {int dx=key==0?-1:1;if(fits(shape,bx+dx,by))bx+=dx;}
+      case 2 -> {
+        if(kind==1)return;
+        int[] next=new int[4];
+        for(int j=0;j<4;j++)next[j]=4*(shape[j]%4)+(kind==0?3:2)-shape[j]/4;
+        for(int dy:new int[]{0,-1,-2})for(int dx:new int[]{0,-1,1,-2,2})
+          if(fits(next,bx+dx,by+dy)){shape=next;bx+=dx;by+=dy;return;}
+      }
+      case 3 -> {if(fits(shape,bx,by+1))by++;else settle(t);}
+      case 4 -> {while(fits(shape,bx,by+1))by++;settle(t);locked=Math.max(t+135,locked);}
+    }
+  }
+  void blocksView(){
+    int ghost=by;
+    while(fits(shape,bx,ghost+1))ghost++;
+    int[] fixed=new int[200];
+    for(int i=0;i<20;i++)System.arraycopy(grid[i],0,fixed,i*10,10);
+    ui.put("grid",fixed);ui.put("shape",shape);ui.put("kind",kind+1);
+    ui.put("x",bx);ui.put("y",by);ui.put("ghost",ghost);
+    ui.put("next",PIECES[bag.get(piece)]);ui.put("restartAt",restartAt);
+  }
+  Map<String,Object> snapshot(int t){
+    if(game.equals("blocks")){gravity(t);blocksView();}
+    var view=new LinkedHashMap<>(ui);
+    if(game.equals("signal"))view.put("attempts",attempts.clone());
+    view.putAll(obj("hits",hits,"misses",misses,"combo",combo,"bestCombo",bestCombo,"raw",raw,"score",score()));
+    return view;
+  }
+}
