@@ -1,18 +1,19 @@
 <script setup lang="ts">
 import { computed,nextTick,onBeforeUnmount,onMounted,ref,shallowRef } from 'vue'
-import { X, ChevronLeft, Volume2, VolumeX, Gamepad2, Users, User, History as HistoryIcon, MoveRight, Plane, CircleDashed, TowerControl, Coffee, Blocks, Pencil, TrafficCone, Sprout, Shuffle } from 'lucide-vue-next'
+import { X, ChevronLeft, Volume2, VolumeX, Gamepad2, Users, User, History as HistoryIcon, MoveRight, Shuffle, Trophy, Check } from 'lucide-vue-next'
 import { api,ApiError } from '../api'
 import { useStudio } from '../store'
 import type { Focus } from '../types'
 import { sharedAudioOutput } from '../soundMix'
-import { catalog,games,portrait,format,type Reply,type Source,type Match,type Input } from './games'
+import { catalog,games,portrait,format,teaser,type Reply,type Source,type Match,type Input } from './games'
+import Cover from './Cover.vue'
+import { chime } from './chime'
 import Play from './Play.vue'
 import './break.css'
 
 const props=defineProps<{source:Source;volume:number;soloOnly:boolean;canResume:boolean;invited:boolean}>()
 const emit=defineEmits<{close:[];playing:[boolean]}>()
 const store=useStudio(), dialog=ref<HTMLDialogElement>(), play=ref<InstanceType<typeof Play>>()
-const icons=[Sprout,CircleDashed,TrafficCone,Plane,Coffee,TowerControl,Blocks,Pencil]
 const group=ref(props.invited),journal=ref(false),sound=ref(localStorage.getItem('0km:break:sound')!=='0')
 const match=shallowRef<Match>(),info=shallowRef<Reply>({now:0}),loading=ref(true)
 const me=computed(()=>match.value?.roster.find(p=>p.me))
@@ -29,17 +30,18 @@ function toggle(){
   localStorage.setItem('0km:break:sound',sound.value?'1':'0')
   if(sound.value&&props.volume)void sharedAudioOutput().audio.resume()
 }
-function tone(positive=true){
+function cue(m:Match,old?:Match){
   if(!sound.value||!props.volume||document.hidden)return
-  const {audio,output}=sharedAudioOutput()
-  if(audio.state!=='running')return
-  const osc=audio.createOscillator(),amp=audio.createGain(),t=audio.currentTime
-  osc.frequency.value=positive?610:245
-  osc.frequency.exponentialRampToValueAtTime(positive?840:185,t+.07)
-  amp.gain.setValueAtTime(.0001,t)
-  amp.gain.linearRampToValueAtTime(.065*props.volume,t+.008)
-  amp.gain.exponentialRampToValueAtTime(.0001,t+.09)
-  osc.connect(amp).connect(output);osc.start();osc.stop(t+.1)
+  const b=m.board,prev=old?.board
+  if(m.phase==='done'&&old?.phase!=='done')chime(m.game,'finish',props.volume)
+  else if(m.game==='draw'){
+    if(m.correct>Number(old?.correct))chime('draw','hit',props.volume)
+    else if(old&&m.ack>old.ack&&!m.roster.some(p=>p.me&&(p.solved||p.artist)))chime('draw','miss',props.volume)
+  }else if(b&&prev){
+    if(b.misses>prev.misses)chime(m.game,'miss',props.volume)
+    else if(b.holds>prev.holds)chime(m.game,'hold',props.volume)
+    else if(b.hits>prev.hits)chime(m.game,b.levelUp?'level':m.game==='blocks'?'clear':b.combo>1?'combo':'hit',props.volume)
+  }
 }
 function send(input:Input){
   const m=match.value,at=Math.floor(now()-(m?.start||0))
@@ -85,8 +87,8 @@ function receive(reply:Reply,before:number){
     if(m.offset&&old?.ink)m.ink=old.ink.concat(m.ink)
     queue=queue.filter(e=>e.n>m.ack)
     seq=Math.max(seq,m.ack)
-    if(m.phase==='done'&&old?.phase!=='done'){needHistory=true;tone()}
-    if(!changed&&m.board?.flash&&m.board.flash!==old?.board?.flash)tone(m.board.misses===old?.board?.misses)
+    if(m.phase==='done'&&old?.phase!=='done')needHistory=true
+    if(!changed)cue(m,old)
     if(m.paused&&m.paused!==paused.value){
       paused.value=m.paused
       void refreshFocus().catch(()=>{})
@@ -133,7 +135,8 @@ async function pump(){
   }
 }
 function key(e:KeyboardEvent){
-  if(e.target instanceof HTMLInputElement)return
+  if(!dialog.value?.open||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,[role=textbox]')))return
   if(['KeyW','KeyA','KeyS','KeyD','KeyE'].includes(e.code)){e.stopPropagation();return}
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();exit(true);return}
   if(match.value?.phase==='play'&&(play.value?.key(e)||e.key.startsWith('Arrow'))){e.preventDefault();e.stopPropagation()}
@@ -179,7 +182,7 @@ function duration(k:string){
     <p v-if="!info.best?.length">혼자 한 판을 마치면 기록이 남아요.</p>
     <h2>최근 플레이</h2>
     <div v-for="r in info.recent" :key="r.finished" class="br-row">
-      <small>{{new Date(r.finished).toLocaleDateString('ko-KR')}} · {{r.shared?'함께':'혼자'}}</small>
+      <small>{{new Date(r.finished).toLocaleDateString('ko-KR')}} {{r.legacy?'· 이전 규칙 ':''}} · {{r.shared?'함께':'혼자'}}</small>
       <b>{{catalog[r.game].name}}</b><strong>{{r.game==='draw'?(r.shared?(r.points<=2?r.points+'문제':format('draw',r.points)):'연습 완료'):format(r.game,r.points)}}</strong>
     </div>
   </section>
@@ -197,17 +200,17 @@ function duration(k:string){
           <button :disabled="pending||r.running||r.count>=8" @click="command('join',{match:r.id})">{{r.running?'진행 중 · 다음 판 참여':r.count>=8?'가득 참':'참여하기'}}</button>
         </div>
       </div>
-      <button class="br-trio" :disabled="pending" data-game="trio" @click="command('create',{game:'trio',group})">
+      <button class="br-trio" :key="String(group)" :disabled="pending" data-game="trio" @click="command('create',{game:'trio',group})">
         <span><small><Shuffle/> CHALLENGE &nbsp; / &nbsp; {{group?'2–8명':'1명'}}</small>
-          <strong>랜덤 3종 챌린지</strong><span>20초씩 세 번 · 플레이 60초 · 준비와 결과 별도</span>
+          <strong>랜덤 3종 챌린지</strong><span>서로 다른 세 게임 · 각 20초</span>
           <b>{{group?'방 만들기':'챌린지 시작'}} <MoveRight/></b></span>
         <span class="br-stack"><img v-for="k in ['giraffe','croc','leopard']" :key="k" :src="portrait(k)" alt=""/></span>
       </button>
       <div class="br-cards">
-        <button v-for="(k,i) in games" :key="k" :data-game="k" :disabled="pending" @click="command('create',{game:k,group})">
-          <span class="br-art"><component :is="icons[i]"/><img :src="portrait(catalog[k].art)" alt=""/></span>
+        <button v-for="k in games" :key="k" :data-game="k" :disabled="pending" @click="command('create',{game:k,group})">
+          <span class="br-art"><Cover :game="k"/></span>
           <strong>{{catalog[k].name}}</strong>
-          <small>{{k==='draw'&&!group?'제시어를 보고 자유롭게 연습하세요.':catalog[k].help}}</small>
+          <small>{{k==='draw'&&!group?'제시어를 보고 그림 연습':teaser[k]}}</small>
           <span>{{group?'2–8명':'1명'}} · {{duration(k)}}<b>{{group?'방 만들기':'시작'}} →</b></span>
         </button>
       </div>
@@ -217,34 +220,45 @@ function duration(k:string){
     <small>LOBBY &nbsp; / &nbsp; {{match.roster.length}}명 참여 · 8명까지</small>
     <h2>같이 한 판 할까요?</h2>
     <p>같은 공간의 친구가 미니게임에서 참여할 수 있어요. 준비한 사람만 출발합니다.</p>
-    <div class="br-row" v-for="p in match.roster" :key="p.id">
-      <img :src="portrait(p.avatar)" alt=""/><b>{{p.name}} {{p.me?'· 나':''}}</b><strong>{{!p.online?'연결 대기':p.host?'방장':p.ready?'준비 완료':'대기'}}</strong>
+    <div class="br-row br-seat" :class="{ready:p.ready&&p.online}" v-for="p in match.roster" :key="p.id">
+      <img :src="portrait(p.avatar)" alt=""/><b>{{p.name}} {{p.me?'· 나':''}}</b><strong><Check v-if="p.ready&&p.online" :size="15"/>{{!p.online?'연결 대기':p.host?'방장 · 준비 완료':p.ready?'준비 완료':'대기'}}</strong>
     </div>
     <button v-if="me?.host" class="br-go" :disabled="pending||ready<2" @click="command('start')">{{ready}}명으로 시작</button>
     <button v-else class="br-go" :disabled="pending" @click="command('ready',{ready:!me?.ready})">{{me?.ready?'준비 취소':'준비하기'}}</button>
   </section>
   <section v-else-if="match.phase==='done'&&me" class="br-report br-done">
-    <small>FINISH &nbsp; / &nbsp; {{catalog[match.mode].name}}</small>
+    <small class="br-finish"><Trophy :size="18"/> FINISH &nbsp; / &nbsp; {{catalog[match.mode].name}}</small>
     <h2 v-if="match.mode==='draw'">{{!match.group?'연습 완료':match.order.length===2?'함께 맞힌 문제 '+match.correct+'개':'그림 릴레이 완료'}} · {{(match.played/1000).toFixed(1)}}초</h2>
     <h2 v-else>{{format(match.mode,me.points)}} <small v-if="match.mode==='trio'">/ 3,000점</small></h2>
-    <p v-if="!group&&match.mode!=='draw'">개인 최고 {{format(match.mode,Math.max(best(match.mode)||0,me.points))}}</p>
-    <div v-for="p in rank" :key="p.id" class="br-row">
+    <p v-if="!group&&match.mode!=='draw'">개인 최고 {{format(match.mode,Math.max(best(match.mode)??me.points,me.points))}} <b v-if="me.record" class="br-record">신기록</b></p>
+    <div v-for="p in rank" :key="p.id" class="br-row br-rank" :class="{mine:p.me}">
       <span v-if="group&&!(match.mode==='draw'&&match.order.length===2)">{{rank.filter(q=>q.points===p.points).length>1?'공동 ':''}}{{rank.findIndex(q=>q.points===p.points)+1}}위</span>
       <img :src="portrait(p.avatar)" alt=""/><b>{{p.name}} {{p.me?'· 나':''}}</b>
       <small v-if="match.mode==='trio'">{{p.results.map(r=>r.points).join(' + ')}}</small>
       <strong v-if="match.mode!=='draw'||group">{{format(match.mode,p.points)}}</strong>
     </div>
-    <div v-for="(r,i) in me.results" :key="i" class="br-row">
+    <div v-for="(r,i) in me.results" :key="i" class="br-row br-detail">
+      <span class="br-art" :data-game="r.game"><Cover :game="r.game"/></span>
       <b>{{r.word||catalog[r.game].name}}</b>
-      <span>{{r.game==='draw'?r.seconds+'초':r.hits+catalog[r.game].unit+' · '+format(r.game,r.raw)}}</span>
+      <span v-if="r.game==='draw'">{{r.seconds}}초</span>
+      <span v-else>{{r.hits}}{{catalog[r.game].unit}}
+        <template v-if="r.game==='mole'"> · 정확도 {{Math.round(r.hits*100/Math.max(1,r.hits+r.misses))}}% · 가방 {{r.traps}}회</template>
+        <template v-if="r.game==='blocks'"> · 보관/교환 {{r.holds}}회</template>
+        <template v-if="r.game==='tower'"> · PERFECT {{r.perfect}}회</template>
+        <template v-if="['gate','shop'].includes(r.game)"> · 오답 {{r.misses}}회</template>
+        <template v-if="match.mode==='trio'"> · 원점수 {{format(r.game,r.raw)}}</template>
+      </span>
       <strong v-if="match.mode==='trio'">→ {{r.points}}점</strong>
-      <small v-else-if="r.combo">최대 {{r.combo}}연속</small>
+      <small v-if="r.combo||r.game==='tower'">최대 {{r.combo}}연속</small>
     </div>
-    <p v-if="match.mode==='tower'">PERFECT {{match.board.perfect}}회 · MISS {{match.board.misses}}회</p>
+    <p v-if="match.mode==='tower'">레벨 {{match.board.level}} · MISS {{match.board.misses}}회</p>
     <p v-if="match.mode==='signal'">{{match.board.attempts.map(ms=>ms<0?'부정 출발':ms?ms+' ms':'시간 초과').join('　/　')}}</p>
+    <div class="br-actions">
     <button v-if="me.host" class="br-go" :disabled="pending" @click="command('again')">다시 하기</button>
     <small v-else>방장이 다시 하기를 누르면 대기실로 이동해요.</small>
+    <button @click="exit(false)">다른 게임</button>
     <button @click="exit(true)">공부로 돌아가기</button>
+    </div>
   </section>
   <Play v-else-if="me" ref="play" :key="match.run+match.round" :match="match" :me="me" :now="now" :best="best(match.game)" @send="send"/>
 </dialog>

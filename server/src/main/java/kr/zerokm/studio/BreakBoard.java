@@ -6,7 +6,7 @@ import java.util.*;
 // A board is private to one participant. Only the round seed and clock are shared.
 final class BreakBoard {
   static final List<String> GAMES=List.of("mole","circle","signal","gate","shop","tower","blocks");
-  static final int[] PAR={200,1000,400,180,100,200,600};
+  static final int[] PAR={1600,1000,400,180,100,260,500};
   final String game;
   final boolean timed;
   final Random random;
@@ -32,7 +32,7 @@ final class BreakBoard {
 
   int score(){
     int par=PAR[GAMES.indexOf(game)];
-    return Math.min(1000,(int)Math.round(1000.0*raw/par));
+    return Math.clamp(Math.round(1000.0*raw/par),0,1000);
   }
   void mark(String label,int time){
     ui.put("label",label); ui.put("flash",++feedback); ui.put("flashAt",time);
@@ -45,38 +45,56 @@ final class BreakBoard {
     stamp=time;
     int key=(int)Math.clamp(number(e,"key"),-1,99);
     switch(game){
-      case "mole" -> mole(key,time);
+      case "mole" -> mole(key,time,e);
       case "signal" -> signal(time);
       case "circle" -> circle(e,time);
       case "shop","gate" -> answer(key,time);
-      case "tower" -> stack(time);
+      case "tower" -> stack(time,e);
       case "blocks" -> move(key,time);
     }
   }
 
-  // Start, end and cell of every appearance. Never repeat the same hole twice.
+  // Each seeded leg guarantees a fixed number of suitcases, spaced by at
+  // least one mole. Leave a short empty interval between appearances.
   final List<int[]> holes=new ArrayList<>();
-  int caught=-1;
+  int caught=-1,traps;
   void holes(){
-    int cell=random.nextInt(9);
-    for(int t=0;t<20000;t+=1100-t/40){
-      cell=(cell+1+random.nextInt(8))%9;
-      holes.add(new int[]{t,t+965-t/40,cell});
-    }
-    ui.put("holes",holes); ui.put("caught",-1);
-  }
-  void mole(int key,int t){
-    if(key<0||key>=9)return;
-    ui.put("cell",key);
-    for(int i=0;i<holes.size();i++){
-      int[] h=holes.get(i);
-      if(i!=caught && t>=h[0] && t<h[1] && h[2]==key){
-        caught=i; ui.put("caught",i); hit(); locked=t+120;
-        int bonus=8+Math.min(combo,5);
-        raw+=bonus; mark("+"+bonus,t); return;
+    int cell=random.nextInt(9),t=0;
+    for(int[] leg:new int[][]{{6,1,1010},{9,2,865},{8,2,762}}){
+      List<Integer> slots=new ArrayList<>();
+      for(int i=1;i<leg[0]-leg[1]+1;i++)slots.add(i);
+      Collections.shuffle(slots,random);
+      var chosen=slots.subList(0,leg[1]);
+      Collections.sort(chosen);
+      int bags=0;
+      for(int j=0;j<leg[0];j++){
+        boolean bag=bags<chosen.size()&&j==chosen.get(bags)+bags;
+        if(bag)bags++;
+        cell=(cell+1+random.nextInt(8))%9;
+        holes.add(new int[]{t,t+leg[2]-85,cell,bag?1:0});
+        t+=leg[2];
       }
     }
-    miss(); raw=Math.max(0,raw-4); locked=t+240; mark("빈 자리 −4",t);
+    ui.put("holes",holes);ui.put("caught",-1);ui.put("traps",0);
+  }
+  void mole(int key,int t,Map<String,Object> e){
+    if(key<0||key>=9)return;
+    for(int i=0;i<holes.size();i++){
+      int[] h=holes.get(i);
+      if(t<h[0]||t>=h[1])continue;
+      if(i==caught||e.containsKey("appearance")&&number(e,"appearance")!=i)return;
+      ui.put("cell",key);
+      if(h[2]!=key){
+        miss();raw-=20;locked=t+175;mark("빈 자리 −20",t);return;
+      }
+      caught=i;ui.put("caught",i);
+      if(h[3]==1){
+        raw-=150;miss();ui.put("traps",++traps);mark("−150 · 콤보 종료",t);
+      }else{
+        raw+=100;hit();mark("+100",t);
+      }
+      return;
+    }
   }
 
   final int[] lights=new int[4], attempts=new int[4];
@@ -174,27 +192,49 @@ final class BreakBoard {
     mark(valid?value/10.0+"%":"크게 한 바퀴 그려 보세요",t);locked=t+180;
   }
 
-  final List<Double> floors=new ArrayList<>(List.of(0.0));
+  // Positions and widths are in foundation units. The head of the visible
+  // stack can move, but neither the old floors nor the hit areas are rescaled.
+  final List<Double> floors=new ArrayList<>(List.of(0.0)), widths=new ArrayList<>(List.of(1.0));
   int perfect;
+  int level(){return 1+hits/3;}
+  int period(){
+    int step=level()-1;
+    double speed=Math.min(1.95,1+.15*Math.min(3,step)+.08*Math.max(0,step-3));
+    return (int)Math.round(1260/speed);
+  }
+  double width(){
+    return switch(level()){
+      case 1,2 -> 1;
+      case 3 -> .92;
+      default -> Math.max(.60,.85-.05*(level()-4));
+    };
+  }
   double position(int t){
-    return -.88*Math.cos(Math.PI*(t-locked)/Math.max(665,1260-hits*18));
+    return -.88*Math.cos(Math.PI*(t-locked)/period());
   }
   void towerView(){
-    ui.put("floors",List.copyOf(floors));ui.put("perfect",perfect);ui.put("locked",locked);
-    ui.put("period",Math.max(665,1260-hits*18));
+    ui.putAll(obj("floors",List.copyOf(floors),"widths",List.copyOf(widths),"width",width(),
+      "level",level(),"perfect",perfect,"locked",locked,"period",period()));
   }
-  void stack(int t){
-    double offset=position(t),error=Math.abs(offset);
-    ui.put("offset",offset);
+  void stack(int t,Map<String,Object> e){
+    // The server bounds both stamps to the same input window. Substituting a
+    // later position after a dropped frame could turn a visible hit into a miss.
+    long displayed=e.containsKey("frameAt")?number(e,"frameAt"):t;
+    if(displayed<locked||displayed>t||t-displayed>BreakGames.GRACE)return;
+    int frame=(int)displayed;
+    double offset=position(frame),error=Math.abs(offset),top=widths.getLast(),w=width();
+    double overlap=Math.min(top/2,offset+w/2)-Math.max(-top/2,offset-w/2);
+    ui.put("offset",offset);ui.put("levelUp",false);
     locked=t+280;
-    if(error>.40){
+    if(overlap<.60*Math.min(w,top)){
       miss();locked=t+395;mark("MISS",t);over=!timed;
     }else{
-      boolean exact=error<=.03;
+      boolean exact=error<=.03*w;
       if(exact){perfect++;hit();mark("PERFECT ×"+combo,t);}
       else{hits++;combo=0;mark("GOOD",t);}
-      floors.add(floors.getLast()+(exact?0:offset));
-      if(floors.size()>16)floors.removeFirst();
+      floors.add(floors.getLast()+(exact?0:offset));widths.add(w);
+      if(floors.size()>16){floors.removeFirst();widths.removeFirst();}
+      ui.put("levelUp",hits%3==0);
       raw+=10+(exact?5+Math.min(5,combo):0);
     }
     towerView();
@@ -207,12 +247,14 @@ final class BreakBoard {
   final int[][] grid=new int[20][10];
   int piece,kind,bx,by,fallAt,restartAt;
   int[] shape;
+  int held=-1,holds;
+  boolean holdUsed;
   void reset(){
     for(var row:grid)Arrays.fill(row,0);
     if(timed)for(int y=18;y<20;y++)for(int x=0;x<10;x++)
       if(x<3||x>6)grid[y][x]=1+(x+y)%7;
     // Sprint starts with a horizontal piece and a two-row runway.
-    piece=0;spawn(restartAt);
+    held=-1;holdUsed=false;piece=0;spawn(restartAt);
   }
   void spawn(int t){
     while(bag.size()<=piece+1){
@@ -221,8 +263,24 @@ final class BreakBoard {
       if(bag.isEmpty()&&timed)Collections.swap(seven,0,seven.indexOf(0));
       bag.addAll(seven);
     }
-    kind=bag.get(piece++);shape=PIECES[kind];bx=3;by=0;
+    place(bag.get(piece++),t);
+  }
+  void place(int type,int t){
+    kind=type;shape=PIECES[kind];bx=3;by=0;
     fallAt=t+speed();
+    if(!fits(shape,bx,by)){
+      miss();mark("보드 가득 참",t);
+      if(timed){
+        restartAt=t+850;locked=restartAt;reset();
+      }else over=true;
+    }
+  }
+  void hold(int t){
+    if(holdUsed)return;
+    int previous=held;
+    held=kind;holdUsed=true;holds++;
+    mark(previous<0?"보관":"교환",t);
+    if(previous<0)spawn(t);else place(previous,t);
   }
   int speed(){return Math.max(185,765-hits*12);}
   boolean fits(int[] cells,int x,int y){
@@ -235,26 +293,23 @@ final class BreakBoard {
   void settle(int t){
     for(int i:shape)grid[by+i/4][bx+i%4]=kind+1;
     int count=0;
+    List<Integer> cleared=new ArrayList<>();
     for(int y=19;y>=0;y--){
       boolean full=true;
       for(int cell:grid[y])if(cell==0){full=false;break;}
       if(!full)continue;
+      cleared.add(y-count);
       for(int k=y;k>0;k--)grid[k]=grid[k-1];
       grid[0]=new int[10];count++;y++;
     }
     if(count>0){
+      ui.put("cleared",cleared);ui.put("clearedAt",t);
       hits+=count;bestCombo=Math.max(bestCombo,++combo);
       int bonus=100*count+25*(count-1)+25*Math.min(4,combo-1);
       raw+=bonus;mark(count+"줄 +"+bonus,t);
     }else combo=0;
+    holdUsed=false;
     spawn(t);
-    if(!fits(shape,bx,by)){
-      miss();mark("보드 가득 참",t);
-      if(timed){
-        // Keep earned lines but never award points for topping out or for drops.
-        restartAt=t+850;locked=restartAt;reset();
-      }else over=true;
-    }
   }
   void gravity(int t){
     while(!over&&fallAt<=t){
@@ -276,6 +331,7 @@ final class BreakBoard {
           if(fits(next,bx+dx,by+dy)){shape=next;bx+=dx;by+=dy;return;}
       }
       case 3 -> {if(fits(shape,bx,by+1))by++;else settle(t);}
+      case 5 -> hold(t);
       case 4 -> {while(fits(shape,bx,by+1))by++;settle(t);locked=Math.max(t+135,locked);}
     }
   }
@@ -286,7 +342,9 @@ final class BreakBoard {
     for(int i=0;i<20;i++)System.arraycopy(grid[i],0,fixed,i*10,10);
     ui.put("grid",fixed);ui.put("shape",shape);ui.put("kind",kind+1);
     ui.put("x",bx);ui.put("y",by);ui.put("ghost",ghost);
-    ui.put("next",PIECES[bag.get(piece)]);ui.put("restartAt",restartAt);
+    ui.putAll(obj("next",PIECES[bag.get(piece)],"nextKind",bag.get(piece)+1,
+      "held",held<0?new int[0]:PIECES[held],"heldKind",held+1,"holdUsed",holdUsed,
+      "holds",holds,"restartAt",restartAt));
   }
   Map<String,Object> snapshot(int t){
     if(game.equals("blocks")){gravity(t);blocksView();}

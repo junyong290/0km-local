@@ -13,8 +13,12 @@ function paint(p:number[],k:number,width:number){
   const ctx=canvas.value?.getContext('2d')
   if(!ctx||!p.length)return
   ctx.strokeStyle=pens[k];ctx.lineWidth=width;ctx.lineCap=ctx.lineJoin='round'
-  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(p[0],p[1])
-  for(let j=2;j<p.length;j+=2)ctx.lineTo(p[j],p[j+1])
+  const sx=circle?1:1.25
+  ctx.beginPath();ctx.moveTo(p[0]*sx,p[1]);ctx.lineTo(p[0]*sx,p[1])
+  for(let j=2;j<p.length;j+=2){
+    if(circle&&j+2<p.length)ctx.quadraticCurveTo(p[j],p[j+1],(p[j]+p[j+2])/2,(p[j+1]+p[j+3])/2)
+    else ctx.lineTo(p[j]*sx,p[j+1])
+  }
   ctx.stroke()
 }
 function sync(){
@@ -31,7 +35,7 @@ function sync(){
     paint(b.trace,2,10)
   }else{
     if(m.inkVersion!==version){
-      ctx.clearRect(0,0,1000,1000);count=0;version=m.inkVersion
+      ctx.clearRect(0,0,1250,1000);count=0;version=m.inkVersion
     }
     m.ink.slice(count).forEach((i:Ink)=>paint(i.points,i.color,i.size))
     count=m.ink.length
@@ -88,18 +92,18 @@ onBeforeUnmount(()=>clearTimeout(timer))
       <small>{{match.group?'정답 100점 + 남은 초 올림 · 그린 사람은 정답자마다 60점':'혼자 그림 연습 · 정답 채점 없음'}}</small>
     </div>
   </template>
-  <div v-else class="br-sketch">
+  <div v-else class="br-sketch" :class="{circle}">
     <strong v-if="circle">{{match.board.label||'여기에서 시작하세요'}}</strong>
     <strong v-else>{{me.artist?'제시어 · '+match.word:me.solved?'정답! '+match.word:'무엇을 그렸을까요?'}}</strong>
-    <canvas ref="canvas" width="1000" height="1000" :aria-label="circle?'원 그리기':'그림판'"
+    <canvas ref="canvas" :width="circle?1000:1250" height="1000" :aria-label="circle?'원 그리기':'그림판'"
       @pointerdown="start" @pointermove="move" @pointerup="end" @pointercancel="end" @lostpointercapture="end"/>
     <small v-if="circle">{{match.board.metrics?'점선은 기준 원 · 반지름 오차 '+match.board.metrics[0]+'% · 끝 간격 '+match.board.metrics[1]+'% · 회전 '+match.board.metrics[2]+'%':'가운데에서 넉넉하게 한 바퀴'}}</small>
     <div v-else-if="me.artist" class="br-tools">
       <button v-for="(pen,i) in pens.slice(0,6)" :key="pen" :aria-label="['검정','주황','파랑','초록','보라','노랑'][i]+' 펜'" :aria-pressed="color===i" @click="color=i"><i :style="{background:pen}"/></button>
-      <input type="range" aria-label="펜 굵기" min="3" max="48" v-model.number="size"/>
-      <button aria-label="지우개" :aria-pressed="color===6" @click="color=6"><Eraser/></button>
-      <button aria-label="실행 취소" @click="emit('send',{key:7})"><Undo2/></button>
-      <button aria-label="전체 지우기" @click="emit('send',{key:8})"><Trash2/></button>
+      <label>굵기 {{size}} <input type="range" aria-label="펜 굵기" min="3" max="48" v-model.number="size"/></label>
+      <button title="지우개" aria-label="지우개" :aria-pressed="color===6" @click="color=6"><Eraser/></button>
+      <button title="실행 취소" aria-label="실행 취소" @click="emit('send',{key:7})"><Undo2/></button>
+      <button title="전체 지우기" aria-label="전체 지우기" @click="emit('send',{key:8})"><Trash2/></button>
       <button v-if="!match.group" @click="emit('send',{key:9})">연습 완료</button>
     </div>
     <div v-else-if="!me.solved" class="br-tools">

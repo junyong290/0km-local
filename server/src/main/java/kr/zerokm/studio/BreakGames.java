@@ -50,13 +50,13 @@ class BreakGames {
     final Place place;
     final String id=UUID.randomUUID().toString().substring(0,12);
     long seen,seq;
-    boolean ready;
+    boolean ready,record;
     int last=-1000, total,solves;
     BreakBoard board;
     String paused;
     final List<Map<String,Object>> results=new ArrayList<>();
     Player(Place p,long now){place=p;seen=now;}
-    void reset(){total=solves=0;ready=false;results.clear();board=null;}
+    void reset(){total=solves=0;ready=record=false;results.clear();board=null;}
   }
   static final class Table {
     final String id=UUID.randomUUID().toString(),scope,mode;
@@ -205,6 +205,10 @@ class BreakGames {
       int gap=t.drawing()?(t.artist().equals(p.place.uid)?14:240):t.game().equals("blocks")?34:75;
       if(ms<0||ms>Integer.MAX_VALUE||ms-p.last<gap||t.start+ms>now+80||now-(t.start+ms)>GRACE||
           t.end>0&&t.start+ms>=t.end)continue;
+      if(t.game().equals("tower")&&e.containsKey("frameAt")){
+        long frame=number(e,"frameAt");
+        if(frame<0||frame>ms||now-t.start-frame>GRACE)continue;
+      }
       p.last=(int)ms;
       if(t.drawing())draw(t,p,e,Math.min(now,t.end));
       else p.board.input(e,(int)ms);
@@ -219,7 +223,7 @@ class BreakGames {
         int points=t.challenge()?board.score():board.raw;
         p.total+=points;
         p.results.add(obj("game",t.game(),"points",points,"raw",board.raw,"hits",board.hits,
-          "misses",board.misses,"combo",board.bestCombo));
+          "misses",board.misses,"combo",board.bestCombo,"traps",board.traps,"perfect",board.perfect,"holds",board.holds));
       }
     }
     if(t.drawing()){
@@ -235,12 +239,23 @@ class BreakGames {
     t.finish=now;t.phase="done";
     save(t,now);
   }
+  static String recordKey(String mode){
+    return switch(mode){
+      case "mole","blocks","tower","trio" -> mode+":v2";
+      default -> mode;
+    };
+  }
   void save(Table t,long now){
     db.tx.executeWithoutResult(tx->{
       for(var p:t.seats.values()){
         int pts=t.drawing()&&t.turns.size()==2?t.correct:p.total;
-        db.db.update("INSERT IGNORE INTO break_result(run_id,user_id,game,shared,points,finished_ms) VALUES(?,?,?,?,?,?)",
-          t.run,p.place.uid,t.mode,t.group,pts,now);
+        String version=recordKey(t.mode);
+        Integer previous=t.group||t.drawing()?null:db.db.queryForObject(
+          "SELECT MAX(points) FROM break_result WHERE user_id=? AND game=? AND shared=FALSE",
+          Integer.class,p.place.uid,version);
+        int inserted=db.db.update("INSERT IGNORE INTO break_result(run_id,user_id,game,shared,points,finished_ms) VALUES(?,?,?,?,?,?)",
+          t.run,p.place.uid,version,t.group,pts,now);
+        p.record=inserted==1&&previous!=null&&pts>previous;
       }
     });
   }
@@ -283,7 +298,7 @@ class BreakGames {
         "ready",p.ready,"host",p.place.uid.equals(t.host),"online",now-p.seen<7000,
         "points",p.total+live,"hits",p.board==null?p.solves:p.board.hits,
         "solved",t.solved.containsKey(p.place.uid),"artist",p.place.uid.equals(t.artist()),
-        "results",List.copyOf(p.results)));
+        "record",p.record,"results",List.copyOf(p.results)));
     }
     var out=obj("id",t.id,"run",t.run,"mode",t.mode,"group",t.group,"phase",t.phase,
       "order",List.copyOf(t.order),"game",t.game(),"round",t.round,"start",t.start,"end",t.end,
@@ -316,8 +331,8 @@ class BreakGames {
     if(Set.of("create","again","join","leave","start","ready").contains(op)&&!Boolean.FALSE.equals(req.get("group")))
       notifyScope(place.scope);
     if(Boolean.TRUE.equals(req.get("history"))){
-      response.put("recent",db.rows("SELECT game,points,shared,finished_ms AS finished FROM break_result WHERE user_id=? ORDER BY finished_ms DESC LIMIT 5",uid));
-      response.put("best",db.rows("SELECT game,MAX(points) AS points FROM break_result WHERE user_id=? AND shared=FALSE GROUP BY game",uid));
+      response.put("recent",db.rows("SELECT SUBSTRING_INDEX(game,':',1) AS game, game IN ('mole','blocks','tower','trio') AS legacy,points,shared,finished_ms AS finished FROM break_result WHERE user_id=? ORDER BY finished_ms DESC LIMIT 5",uid));
+      response.put("best",db.rows("SELECT SUBSTRING_INDEX(game,':',1) AS game,MAX(points) AS points FROM break_result WHERE user_id=? AND shared=FALSE AND game NOT IN ('mole','blocks','tower','trio') GROUP BY break_result.game",uid));
     }
     response.put("now",System.currentTimeMillis());
     return response;

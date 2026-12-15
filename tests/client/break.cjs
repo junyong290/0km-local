@@ -2,7 +2,7 @@
 const { chromium }=require('playwright-core')
 const { randomUUID }=require('node:crypto')
 const fs=require('node:fs'), assert=require('node:assert/strict')
-const base='http://127.0.0.1:18390', dir='work/break/'
+const base='http://127.0.0.1:18390', dir='work/arcade/after/'
 fs.mkdirSync(dir,{recursive:true})
 const phase=process.argv[2]||'smoke'
 const full=phase==='cafe3d'
@@ -56,10 +56,10 @@ async function measure(p){
 
 async function circle(p,sel){
  const r=await p.locator(sel).boundingBox()
- assert(r.width>180&&Math.abs(r.width-r.height)<3,JSON.stringify(r))
+ assert(r.width>180&&Math.abs(r.width-r.height*Number(await p.locator(sel).getAttribute('width'))/1000)<3,JSON.stringify(r))
  for(let i=0;i<=38;i++){
   const a=2*Math.PI*i/38
-  await p.mouse.move(r.x+r.width*(.5+.34*Math.cos(a)),r.y+r.height*(.5+.34*Math.sin(a)))
+  await p.mouse.move(r.x+r.width*.5+r.height*.34*Math.cos(a),r.y+r.height*(.5+.34*Math.sin(a)))
   if(!i)await p.mouse.down()
  }
  await p.mouse.up()
@@ -96,7 +96,7 @@ async function solo(p){
  await open(p)
  for(const k of (process.argv.slice(3).length?process.argv.slice(3):['mole','circle','signal','gate','shop','tower','blocks','draw'])){
    console.log('start',k)
-   await game(p,k);await play(p,k);await wait(150)
+   await game(p,k);await play(p,k);await wait(k==='tower'?500:150)
    await shot(p,k)
    if(k==='tower'&&p.latest.match.phase==='play'){await p.waitForFunction(()=>{let e=document.querySelector('.br-floor.flying');return e&&Math.abs(parseFloat(e.style.transform.slice(11)))>70});await p.keyboard.press('Space')}
    if(k==='blocks'){
@@ -105,11 +105,13 @@ async function solo(p){
    if(k==='draw')await button(p,'연습 완료').click()
    await p.locator('.br-done').waitFor({timeout:30000})
    const m=p.latest.match
+   await shot(p,k+'-done')
    console.log('done',k,m.forever?'endless':m.end-m.start,m.roster[0].points,m.roster[0].hits)
    if(['mole','circle','signal','gate','shop'].includes(k)){assert.equal(m.end-m.start,20000);assert(m.roster[0].hits>0)}
    if(k==='signal')assert.equal(m.board.attempts[0],-1)
    await button(p,'다시 하기').click()
    await p.locator('.br-count').waitFor()
+   for(let j=0;j<50&&m.run===p.latest.match.run;j++)await wait(30)
    assert.notEqual(m.run,p.latest.match.run)
    await back(p)
  }
@@ -130,8 +132,8 @@ async function trio(p){
  const player=p.latest.match.roster[0]
  let sum=0
  for(let r of player.results){
-   const par={mole:200,circle:1000,signal:400,gate:180,shop:100,tower:200,blocks:600}
-   assert.equal(r.points,Math.min(1000,Math.round(1000*r.raw/par[r.game])));sum+=r.points
+   const par={mole:1600,circle:1000,signal:400,gate:180,shop:100,tower:260,blocks:500}
+   assert.equal(r.points,Math.max(0,Math.min(1000,Math.round(1000*r.raw/par[r.game]))));sum+=r.points
  }
  console.log('trio points',sum)
  assert.equal(sum,player.points);await close(p)
@@ -211,6 +213,30 @@ async function group(browser,p){
  await q.getByText('한 판 더 할까요?',{exact:true}).first().waitFor()
  console.log('chat passed')
 }
+// Measure through the next paint callback after the server's HUD update,
+// without using the automation driver's clock for the input timestamp.
+async function watchScore(p){
+ await p.evaluate(()=>{
+  const s=document.querySelector('.br-score')
+  const sample=e=>{
+   if(e.type==='keydown'&&e.code!=='Space')return
+   const start=performance.now()
+   const observer=new MutationObserver(()=>{
+    if(s.querySelector('b')?.textContent!=='0점'){
+     observer.disconnect()
+     requestAnimationFrame(()=>window.latency=Math.round(performance.now()-start))
+    }
+   })
+   observer.observe(s,{subtree:true,childList:true})
+  }
+  window.addEventListener('pointerdown',sample,{capture:true,once:true})
+  window.addEventListener('keydown',sample,{capture:true,once:true})
+ })
+}
+async function latency(p){
+ await p.waitForFunction(()=>window.latency>0,null,{timeout:4000})
+ console.log('input to updated score frame (ms)',await p.evaluate(()=>window.latency))
+}
 async function flight(browser,p){
  const route=(await api(p,'/routes'))[0]
  const draft=await api(p,'/trip-drafts',{routeId:route.id,routeVersion:route.routeVersion})
@@ -235,6 +261,8 @@ async function flight(browser,p){
    const later=await video()
    console.log('video progression',times,later)
    assert(later.some((t,i)=>t>times[i]))
+   await watchScore(p);await readFloor(p);await stackOne(p)
+   await latency(p)
    await close(p)
    const a=await state()
    assert.equal(a.journey.id,trip.id)
@@ -262,6 +290,9 @@ async function cafe3d(p){
  await p.locator('.br-meadow .up').waitFor()
  await wait(135)
  await shot(p,'gameplay')
+ await watchScore(p)
+ await click(p,'.br-meadow .up:not(.bag)')
+ await latency(p)
  await close(p)
  await walk()
  const next=await state()
@@ -300,6 +331,10 @@ async function sharedTrio(browser,p){
   if(k==='blocks')await q.getByRole('button',{name:'즉시 착지'}).tap()
   if(k==='gate')await button(q,n.board.gate).tap()
   if(k==='mole')await q.locator('.br-meadow .up').tap()
+  if(k==='circle')await circle(q,'.br-sketch canvas')
+  if(k==='shop')await button(q,n.board.qty.reduce((t,v,j)=>t+v*[3,1,2,5][j],0)+',000원').tap()
+  if(k==='tower')await q.locator('.br-sky').tap()
+  if(k==='signal')await q.locator('.br-signal button').tap()
   await play(p,k)
   await wait(300)
   await shot(q,'shared-mobile-'+k)
@@ -307,22 +342,268 @@ async function sharedTrio(browser,p){
  await p.locator('.br-done').waitFor({timeout:29000});await q.locator('.br-done').waitFor()
  const a=p.latest.match.roster,b=q.latest.match.roster
  assert.deepEqual(a.map(v=>v.points),b.map(v=>v.points))
- for(const v of a)assert.equal(v.points,v.results.reduce((s,r)=>s+r.points,0))
+ for(const v of a){
+   const par={mole:1600,circle:1000,signal:400,gate:180,shop:100,tower:260,blocks:500}
+   for(const r of v.results)assert.equal(r.points,Math.max(0,Math.min(1000,Math.round(1000*r.raw/par[r.game]))))
+   assert.equal(v.points,v.results.reduce((s,r)=>s+r.points,0))
+ }
  console.log('shared totals',a.map(v=>v.points))
  await shot(p,'shared-trio');await shot(q,'shared-trio-mobile')
  await close(p);await close(q)
+}
+
+async function waitBoard(p,predicate,label){
+ for(let i=0;i<150;i++){
+  if(predicate(p.latest.match.board))return p.latest.match.board
+  await wait(20)
+ }
+ throw Error('board timeout '+label)
+}
+async function stackOne(p,miss=false){
+ const n=p.latest.match.board.flash||0
+ await p.waitForFunction(bad=>{
+  const e=document.querySelector('.br-floor.flying:not(.miss)')
+  if(!e||!e.style.transform)return false
+  const a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect()
+  const diff=Math.abs(a.x+a.width/2-b.x-b.width/2)/b.width
+  if(!(bad?diff>.65:diff<.055))return false
+  // Fire on the measured animation frame, without a second trip to the driver.
+  e.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',key:' ',bubbles:true,cancelable:true}))
+  return true
+ },miss,{timeout:4300})
+ const b=await waitBoard(p,b=>b.flash>n,'landing')
+ const sample=await p.evaluate(()=>window.lastFloor)
+ assert(Math.abs(b.offset-sample)<.002,'rendered '+sample+', judged '+b.offset)
+ assert.equal(b.label==='MISS',miss)
+ return b
+}
+async function readFloor(p){
+ await p.evaluate(()=>{
+  window.addEventListener('keydown',e=>{
+   const floor=document.querySelector('.br-floor.flying')
+   if(e.code!=='Space'||!floor)return
+   const a=floor.getBoundingClientRect(),b=floor.parentElement.getBoundingClientRect()
+   window.lastFloor=(a.x+a.width/2-b.x-b.width/2)/b.width
+  },true)
+ })
+}
+async function rules(browser,p){
+ const q=await account(browser,'sheep','하늘',true)
+ await cafe(q,true)
+ await open(p);await wait(420);await shot(p,'menu')
+ await open(q);await wait(420);await shot(q,'menu-mobile')
+ for(const k of (process.argv.slice(3).length?process.argv.slice(3):['mole','blocks','tower'])){
+  await click(p,'.br-modes button:last-of-type');await click(p,'[data-game='+k+']')
+  await click(q,'.br-modes button:last-of-type')
+  await button(q,'참여하기').tap();await button(q,'준비하기').tap()
+  await button(p,'2명으로 시작').click()
+  await p.locator('.br-count').waitFor();await q.locator('.br-count').waitFor()
+  await p.locator('.br-count').waitFor({state:'detached'})
+  await q.locator('.br-count').waitFor({state:'detached'})
+  const m=p.latest.match, n=q.latest.match
+  assert.equal(m.start,n.start);assert.equal(m.end,n.end);assert.equal(m.end-m.start,20000)
+  if(k==='mole'){
+   const list=m.board.holes
+   assert.deepEqual(list,n.board.holes)
+   assert.equal(list.filter(x=>x[3]).length,5)
+   await wait(165)
+   await Promise.all([shot(p,'real-mole'),shot(q,'mobile-mole')])
+   await click(p,'.br-meadow .up:not(.bag)')
+   await waitBoard(p,b=>b.combo===1,'hit')
+   await p.locator('.br-meadow .bag').waitFor()
+   await wait(165)
+   await Promise.all([shot(p,'bag'),shot(q,'mobile-bag')])
+   const el=p.locator('.br-meadow .bag')
+   const r=await el.boundingBox()
+   assert(r)
+   await Promise.all([p.mouse.dblclick(r.x+r.width/2,r.y+r.height/2,{delay:40}),q.locator('.br-meadow .bag').tap()])
+   const a=await waitBoard(p,b=>b.traps===1,'trap'),z=await waitBoard(q,b=>b.traps===1,'mobile trap')
+   await shot(p,'penalty')
+   assert.equal(a.raw,-50);assert.equal(a.combo,0);assert.equal(z.raw,-150);assert.equal(z.score,0)
+   console.log('mole',list.length,'same windows, dblclick',a.raw,a.traps,a.combo,'mobile',z.raw,z.traps)
+  }else if(k==='blocks'){
+   const a=m.board
+   assert.equal(a.kind,n.board.kind)
+   assert.equal(a.nextKind,n.board.nextKind)
+   await p.keyboard.press('Control+KeyC')
+   await p.evaluate(()=>document.querySelector('.br').dispatchEvent(new KeyboardEvent('keydown',{code:'KeyC',isComposing:true,bubbles:true})))
+   await wait(240);assert.equal(p.latest.match.board.holds,0)
+   await p.keyboard.press('ArrowUp');await wait(150)
+   await p.keyboard.down('KeyC');await p.keyboard.down('KeyC');await p.keyboard.up('KeyC')
+   await q.locator('.br-hold').tap()
+   const first=await waitBoard(p,b=>b.holdUsed,'first hold')
+   assert.equal(first.kind,a.nextKind);assert.equal(first.heldKind,a.kind)
+   await p.keyboard.press('KeyC');await wait(160)
+   assert.equal(p.latest.match.board.holds,1)
+   await Promise.all([shot(p,'hold'),shot(q,'mobile-hold')])
+   await p.keyboard.press('Space')
+   const fixed=await waitBoard(p,b=>!b.holdUsed,'fix')
+   assert.equal(fixed.kind,first.nextKind)
+   await wait(170);await p.keyboard.press('KeyC')
+   const second=await waitBoard(p,b=>b.holds===2,'swap')
+   assert.equal(second.kind,a.kind);assert.equal(second.heldKind,fixed.kind)
+   assert.equal(second.nextKind,fixed.nextKind)
+   assert.deepEqual(second.shape,a.shape);assert.equal(second.x,3);assert.equal(second.y,0)
+   assert.equal(p.latest.match.end,m.end)
+   console.log('HOLD',a.kind,first.kind,'swap, queue',fixed.nextKind,second.nextKind)
+   await wait(180);await shot(p,'swap')
+  }else{
+   await readFloor(p)
+   await q.waitForFunction(()=>Math.abs(parseFloat(document.querySelector('.br-floor.flying')?.style.transform.slice(11)))>80)
+   await q.locator('.br-sky').tap()
+   await waitBoard(q,b=>b.misses===1,'mobile miss')
+   const tab=await q.context().newCDPSession(q)
+   await tab.send('Page.setWebLifecycleState',{state:'frozen'})
+   for(let j=1;j<=13;j++){
+    const b=await stackOne(p)
+    if(j===4){
+     await tab.send('Page.setWebLifecycleState',{state:'active'});await tab.detach()
+     await q.waitForFunction(()=>parseInt(document.querySelector('.br-time').textContent)<18)
+     assert.equal(q.latest.match.end,m.end)
+     console.log('paused renderer rejoined same clock')
+    }
+    assert.equal(b.hits,j)
+    assert.equal(b.widths[0],1)
+    assert.equal(b.level,1+Math.floor(j/3))
+    if(j%3===0){
+     console.log('tower',j,b.level,b.width,b.period,b.offset.toFixed(3))
+     await wait(370)
+     const ratio=await p.locator('.br-floor.flying').evaluate(e=>e.getBoundingClientRect().width/e.parentElement.getBoundingClientRect().width)
+     assert(Math.abs(ratio-b.width)<.001)
+     if(j===9){
+      await shot(p,'level')
+      const fail=await stackOne(p,true)
+      assert.equal(fail.combo,0);assert.equal(fail.hits,j)
+      assert.equal(fail.width,b.width);assert.equal(fail.period,b.period)
+      assert.equal(p.latest.match.end,m.end)
+      console.log('same height and speed after MISS',fail.level,fail.width,fail.period)
+     }
+    }
+   }
+   await shot(p,'tall');await shot(q,'mobile-tower')
+  }
+  await p.locator('.br-done').waitFor({timeout:28000});await q.locator('.br-done').waitFor({timeout:28000})
+  const a=p.latest.match.roster,z=q.latest.match.roster
+  assert.deepEqual(a.map(v=>v.points),z.map(v=>v.points))
+  assert.deepEqual(await p.locator('.br-rank>span').allTextContents(),await q.locator('.br-rank>span').allTextContents())
+  console.log(k,'same scores and ranks',a.map(v=>v.points))
+  await shot(p,k+'-multi')
+  await button(q,'다른 게임').click();await button(p,'다른 게임').click()
+ }
+ await close(p);await close(q)
+}
+
+async function records(p){
+ p.on('request',r=>{
+  if(r.url().endsWith('/break'))for(const e of r.postDataJSON().events||[])
+   if(e.frameAt!==undefined)console.log('input minus frame ms',e.at-e.frameAt)
+ })
+ await open(p)
+ await readFloor(p)
+ for(let i=0;i<3;i++){
+  await game(p,'tower')
+  if(i===2){await stackOne(p);await wait(175)}
+  await stackOne(p,true)
+  await p.locator('.br-done').waitFor()
+  const flag=await p.locator('.br-record').count()
+  assert.equal(flag,i===2?1:0)
+  console.log('personal record',p.latest.match.roster[0].points,flag)
+  if(i===2)await shot(p,'personal-best')
+  await button(p,'다른 게임').click()
+  await p.locator('.br-trio').waitFor()
+ }
+ await button(p,'게임 기록').click()
+ await shot(p,'records')
+ await close(p)
+}
+async function cues(p){
+ // Inspect the game oscillator envelope downstream of its per-note gain.
+ await p.evaluate(()=>{
+  window.tones=[]
+  const connect=AudioNode.prototype.connect
+  AudioNode.prototype.connect=function(node,...args){
+   if(this instanceof OscillatorNode&&node instanceof GainNode){
+    const meter=this.context.createAnalyser()
+    meter.fftSize=2048
+    connect.call(node,meter)
+    const row={hz:this.frequency.value,peak:0}
+    window.tones.push(row)
+    let i=0
+    const poll=()=>{
+     const samples=new Float32Array(meter.fftSize)
+     meter.getFloatTimeDomainData(samples)
+     row.peak=Math.max(row.peak,...samples.map(Math.abs))
+     if(++i<14)setTimeout(poll,16)
+     else node.disconnect(meter)
+    }
+    poll()
+   }
+   return connect.call(this,node,...args)
+  }
+ })
+ const probe=async()=>{
+  await p.evaluate(()=>{window.tones=[]})
+  await p.keyboard.press('KeyC')
+  await waitBoard(p,b=>b.holdUsed,'sound hold')
+  await wait(410)
+  const rows=await p.evaluate(()=>window.tones)
+  console.log('HOLD notes',rows)
+  return rows.length
+ }
+ await open(p);await game(p,'blocks')
+ assert.equal(await probe(),0)
+ await close(p)
+ await button(p,'환경음 음량').click()
+ await button(p,'소리 켜기').click()
+ await button(p,'전체 음소거').waitFor()
+ if(await button(p,'효과음 켜기').isVisible())await button(p,'효과음 켜기').click()
+ await button(p,'효과음 끄기').waitFor()
+ await button(p,'패널 닫기').click()
+ await open(p);await game(p,'blocks')
+ assert.equal(await probe(),2)
+ assert(await p.evaluate(()=>window.tones.every(t=>t.peak>0&&t.peak<=.043)))
+ await button(p,'게임 소리 끄기').click()
+ await p.keyboard.press('Space')
+ await waitBoard(p,b=>!b.holdUsed,'release hold')
+ await wait(360)
+ assert.equal(await probe(),0)
+ await close(p)
+}
+async function tour(p){
+ await open(p);await wait(550)
+ const prefix=phase==='mobile'?'touch-':'review-'
+ await shot(p,prefix+'games')
+ for(const k of ['mole','circle','signal','gate','shop','blocks','tower','draw']){
+  await game(p,k)
+  if(k==='draw'){await click(p,'.br-center .br-go');await p.locator('.br-sketch canvas').waitFor()}
+  if(k==='signal')await p.waitForFunction(()=>document.querySelector('.br-signal .lit'))
+  if(k==='blocks')await click(p,'.br-hold')
+  if(k==='gate'||k==='shop')await play(p,k)
+  if(k==='circle'||k==='draw')await circle(p,'.br-sketch canvas')
+  await wait(k==='mole'?180:k==='signal'?20:630)
+  const excess=await p.locator('.br').evaluate(e=>[e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight])
+  console.log(k,'overflow',excess)
+  await shot(p,prefix+k)
+  assert.equal(excess[0],0)
+  await back(p)
+ }
+ await close(p)
 }
 
 let active
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',timeout:90000,args:['--disable-background-timer-throttling','--disable-renderer-backgrounding']})
  try{
- const p=active=await account(browser,'giraffe','구름')
+ const p=active=await account(browser,'giraffe','구름',phase==='mobile')
  console.log('Chrome',browser.version())
  if(phase==='flight')await flight(browser,p)
  else{
  await cafe(p,!full)
  if(phase==='group')await group(browser,p)
+ else if(phase==='records')await records(p)
+ else if(phase==='cues')await cues(p)
+ else if(['mobile','review'].includes(phase))await tour(p)
+ else if(phase==='rules')await rules(browser,p)
  else if(phase==='shared')await sharedTrio(browser,p)
  else if(phase==='solo')await solo(p)
  else if(phase==='cafe3d')await cafe3d(p)
