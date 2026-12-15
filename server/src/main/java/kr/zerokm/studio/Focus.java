@@ -94,6 +94,7 @@ class Focus {
             + " end_reason=VALUES(end_reason)",
         id,
         reason);
+    Passport.seal(s, id);
   }
 
   Map<String, Object> active(String uid) {
@@ -134,6 +135,7 @@ class Focus {
         target);
     s.db.update("INSERT INTO focus_context(session_id,plan_id) VALUES(?,?)", id, planId);
     s.db.update("INSERT INTO focus_interval VALUES(?,?,?,NULL)", s.id(), id, now);
+    Passport.rememberSpace(s, id, uid);
     return id;
   }
 

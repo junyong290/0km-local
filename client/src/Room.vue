@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PassportNotice from './PassportNotice.vue'
 import { ref, shallowRef, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
@@ -768,6 +769,7 @@ async function leave() {
     busy.value = false;
   }
 }
+const passportId = ref('')
 async function focusAction(action: string) {
   if (busy.value) return;
   busy.value = true;
@@ -783,6 +785,7 @@ async function focusAction(action: string) {
             targetMinutes: target.value,
           },
     );
+    passportId.value = result?.state === 'ENDED' ? result.id : ''
     store.setFocus(result?.state === 'ENDED' ? null : result);
     message.value = '';
   } catch (e) {
@@ -958,6 +961,10 @@ function releaseStick(e: PointerEvent) {
       ><button aria-label="좌석 목록" @click="panel = panel === 'seats' ? '' : 'seats'">
         <Armchair :size="17" /> 좌석
       </button>
+    </div>
+    <div v-if="hud && passportId && !message" class="room-note" role="status">
+      <PassportNotice :id="passportId"/>
+      <button aria-label="기록 안내 닫기" @click="passportId = ''"><X :size="14"/></button>
     </div>
     <div v-if="hud && message" class="room-note" role="status">
       {{ message }} <button aria-label="메시지 닫기" @click="message = ''"><X :size="14" /></button>

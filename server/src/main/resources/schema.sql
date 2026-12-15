@@ -116,3 +116,10 @@ CREATE TABLE IF NOT EXISTS break_result (
   PRIMARY KEY(run_id,user_id), INDEX by_player(user_id,finished_ms),
   FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS focus_keepsake(
+  session_id CHAR(36) PRIMARY KEY,
+  space_id CHAR(36),
+  outfit TEXT,
+  memo VARCHAR(100) CHARACTER SET utf8mb4,
+  FOREIGN KEY(session_id) REFERENCES focus_session(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -3,11 +3,12 @@ import {ref,onMounted,onBeforeUnmount} from 'vue'
 import {useRoute} from 'vue-router'
 import {api,errorText} from './api'
 import {useStudio} from './store'
+import PassportNotice from './PassportNotice.vue'
 import Descent from './Descent.vue'
 import type {Outfit} from './wardrobe'
 import {Plane,CheckCircle2} from 'lucide-vue-next'
 const id=String(useRoute().params.id),store=useStudio()
-const receipt=ref<{state:string;seatId:string;focusedMs:number;exitOutfit?:Outfit;routeSnapshot?:{origin:string;arrivalAirport:string}}>()
+const receipt=ref<{state:string;focusId:string;seatId:string;focusedMs:number;exitOutfit?:Outfit;routeSnapshot?:{origin:string;arrivalAirport:string}}>()
 const play=ref(false),error=ref(''),loading=ref(false)
 let timer=0,dead=false
 const animate=history.state?.descent===id
@@ -41,6 +42,7 @@ onBeforeUnmount(()=>{dead=true;finish()})
         <p>{{receipt.routeSnapshot?.origin}} → {{receipt.routeSnapshot?.arrivalAirport}} · {{receipt.seatId}} · 중도 종료</p>
         <strong>{{Math.floor(receipt.focusedMs/60000)}}분 {{Math.floor(receipt.focusedMs/1000)%60}}초</strong>
         <p><CheckCircle2 :size="17"/> 비행 중 집중한 시간을 내 기록에 저장했어요.</p>
+        <PassportNotice v-if="receipt.focusId" :id="receipt.focusId"/><br/>
       </template>
       <p v-else>{{error || '서버에서 기록을 확인하고 있어요.'}}</p>
       <button v-if="error" class="btn outline" @click="load">다시 확인</button>

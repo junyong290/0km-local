@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import StudyPassport from './StudyPassport.vue'
+import PassportNotice from './PassportNotice.vue'
+import { useRoute, useRouter } from 'vue-router'
 import AtlasCover from './AtlasCover.vue'
 import { concepts } from './catalog'
 import { ref, watch } from 'vue';
@@ -27,9 +30,11 @@ interface Plan {
   focusedSeconds?: number;
   items?: Item[];
 }
+const route = useRoute(), router = useRouter()
+const finished = ref('')
 const store = useStudio(),
   trips = ref<Array<{id:string;state:string;focusedMs?:number;startedMs:number;seat?:string;origin?:string;airport?:string}>>([]),
-  section = ref('계획'),
+  section = ref('나의 여권'),
   error = ref(''),
   plans = ref<Plan[]>([]),
   records = ref<any[]>([]),
@@ -75,6 +80,14 @@ async function load() {
     error.value = errorText(e);
   }
 }
+watch(() => route.query.passport, id => {
+  if (id) section.value = '나의 여권'
+})
+function selectSection(name:string) {
+  section.value = name
+  if (route.query.passport) void router.replace({query:{...route.query, passport:undefined}})
+}
+watch(() => store.me?.id, () => {finished.value = ''})
 watch([() => store.me?.id, section, range], load, { immediate: true });
 async function action(run: () => Promise<unknown>) {
   try {
@@ -113,6 +126,7 @@ async function session(verb: string) {
           },
       crypto.randomUUID(),
     );
+    finished.value = next.state === 'ENDED' ? next.id : ''
     store.setFocus(next.state === 'ENDED' ? null : next);
   });
 }
@@ -140,6 +154,7 @@ function remove(p: Plan) {
           </h2>
         </div>
         <div class="actions">
+          <PassportNotice v-if="finished" :id="finished"/>
           <select
             v-if="!store.focus && plans.length"
             v-model="selectedPlan"
@@ -157,15 +172,18 @@ function remove(p: Plan) {
       </div>
       <div class="filters journal-nav">
         <button
-          v-for="s in ['계획', '집중 기록', '여행 기록', '찜한 공간']"
+          v-for="s in ['나의 여권', '계획', '집중 기록', '여행 기록', '찜한 공간']"
           :key="s"
           :class="{ selected: section === s }"
-          @click="section = s"
+          :aria-pressed="section === s"
+          @click="selectSection(s)"
         >
           {{ s }}
         </button>
       </div>
-      <div class="surface">
+      <StudyPassport v-if="section === '나의 여권'" :key="store.me.id"
+        :owner="store.me" :target="String(route.query.passport || '')" :finished="finished"/>
+      <div v-else class="surface">
         <template v-if="section === '계획'"
           ><h2>공부 계획</h2>
           <form class="inline-form" @submit.prevent="addPlan">

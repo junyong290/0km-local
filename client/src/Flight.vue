@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PassportNotice from './PassportNotice.vue'
 import { ref, onMounted, computed, watch, onBeforeUnmount } from "vue";
 import { Plane, ArrowRight, Ticket, ArrowLeft, Maximize, Minimize } from "lucide-vue-next";
 import { useRouter, useRoute } from "vue-router";
@@ -1349,6 +1350,7 @@ const edge=ref<HTMLElement>()
         }}{{ s.id === journey?.destinationSpaceId ? " · 선호 공간" : "" }}</RouterLink
       ><RouterLink class="btn outline" to="/explore">다른 공간 탐색</RouterLink>
       <RouterLink v-if="store.focus" class="btn outline" to="/journal">집중 계속</RouterLink>
+      <PassportNotice v-if="journey?.focusId && store.focus?.id !== journey.focusId" :id="journey.focusId"/>
       <RouterLink v-if="journey?.partyId" class="btn outline" :to="partyPath(journey.partyId)">동행과 도착 요약 보기</RouterLink>
       <button class="btn outline" @click="dismissArrival">새 비행 찾기</button>
     </div>

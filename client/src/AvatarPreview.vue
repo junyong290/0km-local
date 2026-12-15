@@ -6,7 +6,7 @@ import {productPhoto} from './productPhoto'
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js'
 import {dresser,avatarAsset,crewKind,type Outfit} from './wardrobe'
 import {Minus,Plus} from 'lucide-vue-next'
-const props=defineProps<{outfit:Outfit;motion:string;photoSlots?:string[]}>()
+const props=defineProps<{outfit:Outfit;motion:string;stillImage?:boolean;photoSlots?:string[]}>()
 const host=ref<HTMLDivElement>(),loading=ref(true),error=ref(false),side=ref('정면')
 let controls:OrbitControls,renderer:T.WebGLRenderer,resize:ResizeObserver,active=true,version=0
 let asset:GLTF|undefined,mixer:T.AnimationMixer|undefined,dress:ReturnType<typeof dresser>|undefined,action:T.AnimationAction|undefined
@@ -14,7 +14,7 @@ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.03,24),clock=new T.C
 import {lightFigure,shadowFigure} from './figureLight'
 let height=1.88,key:T.DirectionalLight|undefined
 const loader=new GLTFLoader()
-const emit=defineEmits<{ready:[id:string];photo:[slot:string,url:string]}>()
+const emit=defineEmits<{portrait:[url:string];ready:[id:string];photo:[slot:string,url:string]}>()
 function release(root:T.Object3D){
  root.traverse(n=>{if(n instanceof T.Mesh){n.geometry.dispose();for(const m of [n.material].flat())m.dispose()}
  if(n instanceof T.SkinnedMesh)n.skeleton.dispose()})
@@ -79,7 +79,15 @@ async function updateLook(){
  if(!active||rev!==selection||token!==version)return
  error.value=!ok;fitting.value=false
  if(ok)emit('ready',props.outfit.kind)
+ if(ok && props.stillImage){
+  try {
+   controls.update()
+   renderer.render(scene,cam)
+   emit('portrait',renderer.domElement.toDataURL('image/png'))
+  } catch {error.value=true}
+ }
 }
+watch(error,failed=>{if(failed && props.stillImage)emit('portrait','')})
 watch(()=>props.outfit,updateLook,{deep:true})
 // Reuse the preview context, never the user's pose or camera. Keep only the
 // currently equipped colorways, and coalesce rapid swatch changes.
@@ -111,12 +119,18 @@ onMounted(()=>{
   controls.minPolarAngle=.8;controls.maxPolarAngle=1.85
   controls.addEventListener('start',()=>side.value='')
   view('정면',0)
-  resize=new ResizeObserver(()=>{
-   if(!host.value)return
-   const {clientWidth:w,clientHeight:h}=host.value
-   cam.aspect=w/Math.max(1,h);cam.fov=30/Math.min(1,Math.max(.5,cam.aspect/.65))
-   cam.updateProjectionMatrix();renderer.setSize(w,h)
-  });resize.observe(host.value!)
+  if(props.stillImage){
+   renderer.setPixelRatio(1)
+   renderer.setSize(640,640)
+   controls.enabled=false
+  } else {
+    resize=new ResizeObserver(()=>{
+     if(!host.value)return
+     const {clientWidth:w,clientHeight:h}=host.value
+     cam.aspect=w/Math.max(1,h);cam.fov=30/Math.min(1,Math.max(.5,cam.aspect/.65))
+     cam.updateProjectionMatrix();renderer.setSize(w,h)
+    });resize.observe(host.value!)
+  }
   key=lightFigure(scene,renderer,scene)
   const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -124,7 +138,7 @@ onMounted(()=>{
   const shadow=new T.Mesh(new T.PlaneGeometry(1.45,1.07),mat)
   shadow.rotation.x=-Math.PI/2;shadow.position.set(0,.002,-.035);scene.add(shadow)
   const still=matchMedia('(prefers-reduced-motion: reduce)')
-  renderer.setAnimationLoop(()=>{
+  if(!props.stillImage)renderer.setAnimationLoop(()=>{
    if(!active||document.hidden||!host.value?.getClientRects().length)return
    const dt=Math.min(clock.getDelta(),.08)
    if(!still.matches||props.motion!=='Idle'){
@@ -143,7 +157,8 @@ onBeforeUnmount(()=>{
 })
 </script>
 <template>
- <div class="portrait">
+ <div v-if="stillImage" ref="host" hidden aria-hidden="true"></div>
+ <div v-else class="portrait">
   <div ref="host" class="orbit" :aria-busy="loading||fitting" aria-label="드래그로 회전, 휠로 확대"></div>
   <p v-if="error" role="alert">모델을 불러오지 못했어요. <button @click="load">다시 열기</button></p>
   <span v-else-if="loading" role="status">피팅 준비 중…</span>

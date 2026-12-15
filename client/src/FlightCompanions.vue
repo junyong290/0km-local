@@ -4,9 +4,11 @@ import { Users } from 'lucide-vue-next'
 import { api } from './api'
 import { useStudio } from './store'
 import { change, explain, path, type Party } from './studyFlights'
+import PassportNotice from './PassportNotice.vue'
 import StudyPeople from './StudyPeople.vue'
 const props=defineProps<{id:string}>(),store=useStudio()
 const room=ref<Party>(),error=ref(''),confirm=ref(false),busy=ref(false)
+const finished=ref('')
 let timer=0,disposed=false
 async function sync(){
   try{
@@ -23,6 +25,7 @@ async function end(){
   busy.value=true
   try{
     await api('/focus-sessions/'+f.id+'/end','POST',{expectedVersion:f.version},crypto.randomUUID())
+    finished.value=f.id
     await store.restore();confirm.value=false
   }catch(e){error.value=explain(e)}
   finally{busy.value=false}
@@ -37,6 +40,7 @@ async function end(){
       <p v-if="error" role="alert">{{error}}</p>
       <p>내 영상이나 집중을 멈춰도 함께 탄 비행은 계속됩니다.</p>
       <button v-if="store.focus" :disabled="busy" @click="confirm?end():confirm=true">{{confirm?'집중 종료 확정':'내 집중 종료'}}</button>
+      <PassportNotice v-if="finished" :id="finished"/>
       <button v-if="confirm" @click="confirm=false">돌아가기</button>
     </div>
   </details>

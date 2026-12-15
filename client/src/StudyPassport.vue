@@ -1,0 +1,173 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { ChevronLeft, ChevronRight, Download, Plane, BookOpen, Clock3 } from 'lucide-vue-next'
+import { api } from './api'
+import type { Member } from './types'
+import { type Page, duration, place, createNote } from './passport'
+import PassportPhoto from './PassportPhoto.vue'
+
+const props = defineProps<{owner:Member, target:string, finished:string}>()
+const page = ref<Page>(), desk = ref<HTMLElement>(), heading = ref<HTMLElement>()
+const loading = ref(false), problem = ref(false), opened = ref(false), direct = ref(false)
+const include = ref(false), generating = ref(false), failure = ref(false)
+const art = ref<{photo:string,portrait:string}>()
+const notes = new Map<string,ReturnType<typeof createNote>>()
+const writer = shallowRef<ReturnType<typeof createNote>>()
+const hasMemo = computed(()=>!!writer.value?.state.text.trim())
+watch(hasMemo,yes=>{if(!yes)include.value=false})
+let request = 0, retryId = ''
+async function load(id = '', jump = false) {
+  const ticket = ++request
+  void writer.value?.flush()
+  // Keep edits that may finish after the next read starts. Never replace them with a stale response.
+  for (const [key, note] of notes) {
+    if (key !== page.value?.id && note.clean()) notes.delete(key)
+  }
+  loading.value = true
+  problem.value = false
+  retryId = id
+  try {
+    const record = await api<Page>('/me/passport'+(id?'?id='+encodeURIComponent(id):''))
+    if (ticket !== request) return
+    if (record.id !== page.value?.id) {
+      art.value=undefined
+      include.value=false
+      failure.value=false
+    }
+    page.value = record.total ? record : undefined
+    if (page.value) {
+      if(!notes.has(record.id)) notes.set(record.id,createNote(record.id,record.memo || ''))
+      writer.value=notes.get(record.id)
+      if (id) {
+        direct.value = true
+        opened.value = true
+      }
+    } else {
+      writer.value=undefined
+      opened.value=false
+    }
+  } catch { if(ticket === request)problem.value = true }
+  finally {
+    if(ticket===request) {
+      loading.value=false
+      await nextTick()
+      if(jump) desk.value?.scrollIntoView({block:'center'})
+    }
+  }
+}
+watch(()=>props.target,id=>{void load(id,!!id)},{immediate:true})
+watch(()=>props.finished,id=>{if(id)void load(opened.value?id:'')})
+onBeforeUnmount(()=>{request++;void writer.value?.flush()})
+function open() {
+  if (opened.value) return
+  opened.value=true
+  nextTick(()=>{
+    heading.value?.focus({preventScroll:true})
+    if (desk.value && desk.value.getBoundingClientRect().bottom > innerHeight) {
+      desk.value.scrollIntoView({block:'center'})
+    }
+  })
+}
+async function save() {
+  if(generating.value || !page.value || !art.value || loading.value || writer.value?.state.composing)return
+  const entry=page.value, {photo,portrait}=art.value, memo=include.value?writer.value?.state.text || '':''
+  failure.value=false
+  generating.value=true
+  try {
+    const {downloadPage}=await import('./passportPrint')
+    await downloadPage(entry,photo,portrait,memo)
+  } catch { failure.value=true }
+  finally { generating.value=false }
+}
+</script>
+<template>
+  <section ref="desk" class="pass-desk" aria-label="나의 여권">
+    <div v-if="!page || !writer" class="pass-empty">
+      <BookOpen :size="36" :stroke-width="1.35"/>
+      <p v-if="loading" role="status">여권을 준비하고 있어요.</p>
+      <template v-else-if="!problem">
+        <p>공부를 마치면 첫 번째 여행 기록이 남아요.</p>
+        <RouterLink class="btn dark" to="/explore">공간 탐색</RouterLink>
+      </template>
+    </div>
+    <template v-else>
+      <div class="pass-stage">
+        <div class="pass-book" :class="{'is-open':opened}">
+          <article class="pass-page" :inert="!opened">
+            <header class="pass-mast">
+              <span class="pass-mark">0km</span>
+              <time :datetime="page.date">{{ page.date.replaceAll('-', ' . ') }}</time>
+            </header>
+            <div :key="page.id" class="pass-entry">
+              <div class="pass-shot">
+                <PassportPhoto v-if="opened" :page="page" @ready="(photo, portrait)=>art={photo,portrait}"/>
+                <div class="pass-stamp" aria-hidden="true" :class="{long:place(page).length>8}">
+                  <span>✦ &nbsp; 0km &nbsp; ✦</span>
+                  <strong>{{place(page)}}</strong>
+                  <span>STUDY</span>
+                </div>
+              </div>
+              <div class="pass-location" aria-live="polite">
+                <h2 ref="heading" tabindex="-1">{{place(page)}}</h2>
+                <span v-if="page.airport"><Plane :size="14"/> {{page.origin}} → {{page.airport}}</span>
+              </div>
+              <div class="pass-duration"><span><Clock3 :size="16"/> 집중 시간</span>
+                <strong>{{duration(page)}}</strong>
+              </div>
+            </div>
+            <div class="pass-note">
+              <label for="pass-memo">오늘의 한 줄 · 선택</label>
+              <span role="status">{{writer.state.status}}</span>
+              <button v-if="writer.state.status==='저장 실패'" type="button" @click="writer.flush">재시도</button>
+              <input id="pass-memo" :key="page.id" type="text" :value="writer.state.text"
+                placeholder="오늘 공부하며 기억하고 싶은 말을 남겨보세요."
+                aria-description="한 줄, 최대 100자. 입력을 멈추면 자동으로 저장됩니다."
+                @input="writer.input" @blur="writer.flush" @keydown.enter="!writer.state.composing && writer.flush()"
+                @compositionstart="writer.compose" @compositionend="writer.commit"/>
+            </div>
+          </article>
+          <button v-if="!direct" type="button" class="pass-cover" :inert="opened"
+            aria-label="나의 여권 열기" @click="open">
+            <span class="pass-mark">0km</span>
+            <span class="pass-title">STUDY PASSPORT</span>
+            <svg viewBox="0 0 224 205" class="pass-emblem" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <g transform="rotate(-18 112 103)">
+                <circle cx="112" cy="103" r="73"/>
+                <circle cx="112" cy="103" r="80" stroke-dasharray="1 5"/>
+                <ellipse cx="112" cy="103" rx="48" ry="73"/>
+                <ellipse cx="112" cy="103" rx="17" ry="73"/>
+                <path d="M39 103H185M47 70Q112 97 177 70M64 48Q112 65 160 48M47 136Q112 109 177 136M64 158Q112 141 160 158"/>
+                <path d="M41 92C-61 159 175 146 208 92Q215 76 180 78" stroke-width="2.4"/>
+              </g>
+              <path d="M25 51v18M16 60h18M187 145v16M179 153h16M60 164v10M55 169h10"/>
+              <circle cx="169" cy="57" r="27" class="pass-disc" stroke-width="2"/>
+              <g transform="translate(155,43) scale(1.18)">
+                <path fill="currentColor" stroke="none" d="M2 10l2-2 7 1 6-6c4-4 8-1 4 4l-6 6 1 7-2 2-4-7-4 3v3l-2 1-1-4-3-2 2-1 3 1 3-4Z"/>
+              </g>
+            </svg>
+            <span class="pass-owner">{{owner.nickname}}</span>
+          </button>
+        </div>
+      </div>
+      <div v-if="opened" class="pass-controls">
+        <nav aria-label="여권 페이지">
+          <button type="button" :disabled="!page.newer || loading || generating" @click="load(page.newer)">
+            <ChevronLeft :size="16"/>이전</button>
+          <span aria-live="polite">{{page.positionNo}} / {{page.total}}</span>
+          <button type="button" :disabled="!page.older || loading || generating" @click="load(page.older)">
+            다음<ChevronRight :size="16"/></button>
+        </nav>
+        <div class="pass-export">
+          <label v-if="hasMemo"><input v-model="include" type="checkbox" :disabled="generating"/> 한 줄 메모 포함</label>
+          <button class="btn" :disabled="generating || loading || !art || writer.state.composing" @click="save">
+            <Download :size="17"/> {{generating?'이미지 만드는 중…':!art?'사진 준비 중…':failure?'다시 저장':'이미지로 저장'}}
+          </button>
+        </div>
+        <p v-if="failure" role="alert">이미지를 만들지 못했어요. 다시 저장해 주세요.</p>
+      </div>
+      <div v-else class="pass-hint"><BookOpen :size="17"/> 표지를 눌러 여권 열기</div>
+    </template>
+    <p v-if="problem" role="alert">기록을 불러오지 못했어요. <button class="btn outline" @click="load(retryId)">다시 시도</button></p>
+  </section>
+</template>
+<style scoped src="./passport.css"></style>
