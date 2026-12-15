@@ -103,7 +103,7 @@ async function run(){
    save('Wardrobe navigation and authenticated outfit API passed. WebGL preview intentionally excluded from this check.')
    await d.getByRole('link',{name:'내 기록',exact:true}).click()
    const records=d.waitForResponse(r=>r.url().endsWith('/api/v1/me/travel-records'))
-   await d.getByRole('button',{name:'여행 기록'}).click()
+   await d.getByRole('button',{name:'기록·통계'}).click()
    const response=await records
    assert(response.ok(),'travel history '+response.status())
    assert.equal((await response.json()).length,0)

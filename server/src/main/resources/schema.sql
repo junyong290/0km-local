@@ -123,3 +123,29 @@ CREATE TABLE IF NOT EXISTS focus_keepsake(
   memo VARCHAR(100) CHARACTER SET utf8mb4,
   FOREIGN KEY(session_id) REFERENCES focus_session(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS item_schedule(
+  item_id CHAR(36) PRIMARY KEY,
+  scheduled_on DATE,
+  completed_on DATE,
+  completed_ms BIGINT,
+  FOREIGN KEY(item_id) REFERENCES plan_item(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS focus_item(
+  session_id CHAR(36) NOT NULL, item_id CHAR(36) NOT NULL, linked_ms BIGINT NOT NULL,
+  PRIMARY KEY(session_id,item_id),
+  FOREIGN KEY(session_id) REFERENCES focus_session(id) ON DELETE CASCADE,
+  FOREIGN KEY(item_id) REFERENCES plan_item(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS pending_focus_item(
+  user_id CHAR(36) PRIMARY KEY, item_id CHAR(36) NOT NULL,
+  FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE,
+  FOREIGN KEY(item_id) REFERENCES plan_item(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS diary_entry(
+  user_id CHAR(36) NOT NULL, entry_day DATE NOT NULL,
+  title VARCHAR(160) CHARACTER SET utf8mb4 NOT NULL,
+  body MEDIUMTEXT CHARACTER SET utf8mb4 NOT NULL,
+  revision BIGINT NOT NULL,
+  PRIMARY KEY(user_id, entry_day),
+  FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyTasks from './StudyTasks.vue'
 import BreakDoor from './break/BreakDoor.vue'
 import LeaveFlight from './LeaveFlight.vue'
 const exiting=ref(false)
@@ -866,6 +867,7 @@ onBeforeUnmount(() => {
             <Timer :size="14" />{{ walk!=='seated' ? '휴식 중' : focus.state === "PAUSED" ? "집중 계속하기" : "집중" }}
             {{ durationText(focusSeconds) }} / 목표 {{ focus.targetMinutes }}분
           </button>
+          <StudyTasks v-if="!guestRoom && trip.state==='ACTIVE'" @open="settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()"/>
           <BreakDoor v-if="trip.state==='ACTIVE'" :source="{key:trip.id}" :party="trip.partyId || undefined"
             :volume="sound.enabled ? sound.mix.master * sound.fx : 0" :can-resume="walk==='seated'"
             @open="settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()" @playing="cabinView?.setPlaying($event)" />

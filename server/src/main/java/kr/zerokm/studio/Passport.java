@@ -41,24 +41,13 @@ class Passport {
         """, id);
   }
 
-  // Rank just the owner's ended sessions. One continued timer can span several flights.
-  // Choose the most recent leg and fetch only this page's intervals and artwork metadata.
-  private static final String PAGE = """
-      WITH pages AS (
-        SELECT id, ROW_NUMBER() OVER w AS positionNo, COUNT(*) OVER () AS total,
-               LAG(id) OVER w AS newer, LEAD(id) OVER w AS older
-        FROM focus_session WHERE user_id=? AND state='ENDED'
-        WINDOW w AS (ORDER BY ended_ms DESC, id DESC)
-      )
-      SELECT p.*, f.started_ms AS startedMs, f.zone, k.memo,
-             COALESCE(k.outfit, e.outfit) AS savedLook,
+  static final String LOCATION_FIELDS = """
              sp.name AS spaceName, sp.slug,
              COALESCE(s.metadata->>'$.origin',r.origin) AS origin,
              COALESCE(s.metadata->>'$.arrivalAirport',d.airport) AS airport,
              COALESCE(s.metadata->>'$.name',d.name) AS destination,
-             (SELECT COALESCE(SUM(GREATEST(0,i.end_ms-i.start_ms)),0) DIV 1000
-              FROM focus_interval i WHERE i.session_id=f.id) AS focusedSeconds
-      FROM pages p JOIN focus_session f ON f.id=p.id
+      """;
+  static final String LOCATION_JOINS = """
       LEFT JOIN focus_keepsake k ON k.session_id=f.id
       LEFT JOIN study_space sp ON sp.id=k.space_id
       LEFT JOIN journey j ON j.id=(SELECT leg.id FROM journey leg WHERE leg.focus_id=f.id
@@ -70,6 +59,23 @@ class Passport {
       LEFT JOIN destination d ON d.id=r.destination_id
       """;
 
+  // Rank just the owner's ended sessions. One continued timer can span several flights.
+  // Choose the most recent leg and fetch only this page's intervals and artwork metadata.
+  private static final String PAGE = """
+      WITH pages AS (
+        SELECT id, ROW_NUMBER() OVER w AS positionNo, COUNT(*) OVER () AS total,
+               LAG(id) OVER w AS newer, LEAD(id) OVER w AS older
+        FROM focus_session WHERE user_id=? AND state='ENDED'
+        WINDOW w AS (ORDER BY ended_ms DESC, id DESC)
+      )
+      SELECT p.*, f.started_ms AS startedMs, f.zone, k.memo,
+             COALESCE(k.outfit, e.outfit) AS savedLook,
+      """ + LOCATION_FIELDS + """
+             (SELECT COALESCE(SUM(GREATEST(0,i.end_ms-i.start_ms)),0) DIV 1000
+              FROM focus_interval i WHERE i.session_id=f.id) AS focusedSeconds
+      FROM pages p JOIN focus_session f ON f.id=p.id
+      """ + LOCATION_JOINS;
+
   @GetMapping
   Object get(Principal principal, @RequestParam(required = false) String id) {
     String uid = principal.getName();
@@ -80,6 +86,11 @@ class Passport {
     var date = Instant.ofEpochMilli(((Number) row.remove("startedMs")).longValue())
         .atZone(ZoneId.of((String) row.remove("zone"))).toLocalDate();
     row.put("date", date.toString());
+    row.put("completed", s.rows("""
+        SELECT i.id,i.title FROM focus_item x JOIN plan_item i ON i.id=x.item_id
+        JOIN study_plan p ON p.id=i.plan_id
+        WHERE x.session_id=? AND p.user_id=? AND i.done=TRUE ORDER BY x.linked_ms,i.id
+        """,row.get("id"),uid));
     Object look = row.remove("savedLook");
     if (look != null) {
       try {

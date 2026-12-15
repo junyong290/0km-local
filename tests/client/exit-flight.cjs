@@ -186,13 +186,13 @@ async function run(){
  await replay();await a.locator('.summary').waitFor()
  assert.equal((await api(a,endpoint)).leftMs,one.leftMs)
  mark('같은 종료 영수증 재표시로 동작 줄이기, 배경 영상 503, GLB 실패 확인')
- await go(a,'/journal');await a.getByText('여행 기록',{exact:true}).first().click()
+ await go(a,'/journal');await a.getByText('기록·통계',{exact:true}).first().click()
  await a.getByText(/중도 종료/).first().waitFor();await shot(a,'journal')
  await g.close();const cdp=await a.context().newCDPSession(a)
  report.resources=[]
  for(let i=0;i<3;i++){
    await go(a,'/avatar-studio');await a.locator('.atelier canvas').waitFor();await wait(500)
-   await go(a,'/journal');await a.getByText('여행 기록',{exact:true}).first().waitFor();await wait(300)
+   await go(a,'/journal');await a.getByText('기록·통계',{exact:true}).first().waitFor();await wait(300)
    await cdp.send('HeapProfiler.collectGarbage')
    const sample=await a.evaluate(()=>({media:document.querySelectorAll('canvas,video,audio').length}))
    sample.heap=(await cdp.send('Runtime.getHeapUsage')).usedSize

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onOtherTab } from './diary'
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { ChevronLeft, ChevronRight, Download, Plane, BookOpen, Clock3 } from 'lucide-vue-next'
 import { api } from './api'
@@ -55,6 +56,7 @@ async function load(id = '', jump = false) {
     }
   }
 }
+onOtherTab(()=>{if(!loading.value)void load(opened.value?page.value?.id:'')})
 watch(()=>props.target,id=>{void load(id,!!id)},{immediate:true})
 watch(()=>props.finished,id=>{if(id)void load(opened.value?id:'')})
 onBeforeUnmount(()=>{request++;void writer.value?.flush()})
@@ -113,6 +115,10 @@ async function save() {
               </div>
               <div class="pass-duration"><span><Clock3 :size="16"/> 집중 시간</span>
                 <strong>{{duration(page)}}</strong>
+              </div>
+              <div class="pass-tasks" v-if="opened && page.completed?.length">
+                <strong>완료한 일</strong>
+                <div v-for="t in page.completed" :key="t.id">✓ {{t.title}}</div>
               </div>
             </div>
             <div class="pass-note">

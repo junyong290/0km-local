@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyTasks from './StudyTasks.vue'
 import PassportNotice from './PassportNotice.vue'
 import { ref, shallowRef, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -663,11 +664,12 @@ async function perform<T>(path: string, method: string, body: object) {
   try {
     const key=pendingCommand.key
     const res=await api<T>(path,method,body,key).catch(e=>{
-      // Only retry an ambiguous seat timeout. The exact body, version
-      // and idempotency key are immutable across both requests.
-      if(!(e instanceof ApiError)||e.code!=='TIMEOUT'||method!=='PUT'||
-         !path.endsWith('/seat')||aborter.signal.aborted)throw e
-      return api<T>(path,method,body,key)
+      // Loading a 3D room can delay the first timer response. Replay only
+      // commands backed by the server's idempotency key, using the same payload.
+      const clock=method==='POST' && path.startsWith('/focus-sessions')
+      const seat=method==='PUT' && path.endsWith('/seat')
+      if(!(e instanceof ApiError)||e.code!=='TIMEOUT'||!(seat||clock)||aborter.signal.aborted)throw e
+      return api<T>(path,method,body,key,clock?30000:12000)
     })
     pendingCommand = undefined;
     return res;
@@ -789,6 +791,7 @@ async function focusAction(action: string) {
     store.setFocus(result?.state === 'ENDED' ? null : result);
     message.value = '';
   } catch (e) {
+    if(e instanceof ApiError && !e.status && !aborter.signal.aborted)await store.restore().catch(()=>{});
     message.value = errorText(e);
   } finally {
     busy.value = false;
@@ -985,6 +988,7 @@ function releaseStick(e: PointerEvent) {
           ><button v-if="store.focus" @click="focusAction('end')">종료</button></template
         ></template
       >
+      <StudyTasks v-if="!preview && !readonly && store.me && store.membership" @open="panel='';stop()" />
       <BreakDoor v-if="!preview && !readonly && store.membership" :source="{key:store.membership.id,tab:tabId}"
         :volume="ambient?.enabled && effects.prefs.value.enabled ? ambient.mix.master * effects.prefs.value.volume : 0"
         @open="panel='';stop()" @playing="chat.setPlaying($event)" />

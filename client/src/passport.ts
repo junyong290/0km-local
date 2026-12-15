@@ -3,6 +3,7 @@ import { api } from './api'
 import type { Outfit } from './wardrobe'
 
 export interface Page {
+  completed?:Array<{id:string;title:string}>
   id: string
   positionNo: number
   total: number

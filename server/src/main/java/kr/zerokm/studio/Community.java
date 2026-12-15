@@ -412,7 +412,7 @@ class Community {
 
   @PostMapping("/me/plans/{id}/items")
   @org.springframework.transaction.annotation.Transactional
-  Object addItem(Principal p, @PathVariable String id, @RequestBody Map<String, Object> b) {
+  Map<String,Object> addItem(Principal p, @PathVariable String id, @RequestBody Map<String, Object> b) {
     s.require("SELECT id FROM study_plan WHERE id=? AND user_id=? FOR UPDATE", id, p.getName());
     String item = s.id();
     s.db.update(
@@ -424,6 +424,7 @@ class Community {
             Integer.class,
             id);
     s.db.update("INSERT INTO item_order VALUES(?,?)", item, position);
+    if (b.containsKey("scheduled")) Diary.schedule(s,item,b.get("scheduled"));
     return Map.of("id", item, "title", str(b, "title", 160), "done", false, "sortOrder", position);
   }
 
@@ -436,12 +437,22 @@ class Community {
   }
 
   @PatchMapping("/me/plan-items/{id}")
+  @org.springframework.transaction.annotation.Transactional
   Object editItem(Principal p, @PathVariable String id, @RequestBody Map<String, Object> b) {
-    var v = item(p.getName(), id);
-    v.putAll(b);
-    if (!(v.get("done") instanceof Boolean)) throw new Fault(422, "VALIDATION_FAILED");
-    s.db.update(
-        "UPDATE plan_item SET done=?,title=? WHERE id=?", v.get("done"), str(v, "title", 160), id);
+    String uid = p.getName();
+    s.require("SELECT id FROM member WHERE id=? FOR UPDATE",uid);
+    var v = item(uid, id);
+    if (b.containsKey("scheduled")) Diary.schedule(s,id,b.get("scheduled"));
+    if (b.containsKey("done")) {
+      if (!(b.get("done") instanceof Boolean done)) throw new Fault(422, "VALIDATION_FAILED");
+      if (b.get("sessionId") != null) Diary.link(s,uid,str(b,"sessionId",36),id);
+      if (!done.equals(v.get("done"))) {
+        Diary.completion(s,id,done,b);
+        s.db.update("UPDATE plan_item SET done=? WHERE id=?",done,id);
+      }
+    }
+    if (b.containsKey("title"))
+      s.db.update("UPDATE plan_item SET title=? WHERE id=?",str(b,"title",160),id);
     return item(p.getName(), id);
   }
 

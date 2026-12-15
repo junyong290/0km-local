@@ -113,3 +113,6 @@
   .pass-book .pass-cover,.pass-book.is-open .pass-cover,.pass-book .pass-entry {transition:none;animation:none;transform:none}
 }
 html[data-still] .pass-book .pass-cover,html[data-still] .pass-book.is-open .pass-cover,html[data-still] .pass-entry {transition:none;animation:none;transform:none}
+
+.pass-page .pass-tasks {padding:10px 0;border-bottom:1px solid #cabeaa;line-height:1.55;overflow-wrap:anywhere;font-size:14px;color:#392d23}
+.pass-page .pass-tasks strong {display:block;color:#604e41;margin-bottom:3px}

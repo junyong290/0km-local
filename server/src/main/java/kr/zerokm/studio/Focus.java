@@ -123,6 +123,8 @@ class Focus {
     String planId = b.get("planId") == null ? null : str(b, "planId", 36);
     if (planId != null)
       s.require("SELECT id FROM study_plan WHERE id=? AND user_id=?", planId, uid);
+    var pending = Diary.pending(s, uid);
+    if (planId == null && pending != null) planId = (String) pending.get("planId");
     String id = s.id();
     long now = System.currentTimeMillis();
     s.db.update(
@@ -136,6 +138,10 @@ class Focus {
     s.db.update("INSERT INTO focus_context(session_id,plan_id) VALUES(?,?)", id, planId);
     s.db.update("INSERT INTO focus_interval VALUES(?,?,?,NULL)", s.id(), id, now);
     Passport.rememberSpace(s, id, uid);
+    if (pending != null) {
+      Diary.link(s, uid, id, (String) pending.get("id"));
+      s.db.update("DELETE FROM pending_focus_item WHERE user_id=?", uid);
+    }
     return id;
   }
 
@@ -168,11 +174,18 @@ class Focus {
   }
 
   List<Map<String, Object>> records(String uid, LocalDate from, LocalDate to) {
+    return records(uid,from,to,null,null);
+  }
+
+  // The diary and the statistics share the same midnight split, even across DST.
+  List<Map<String, Object>> records(String uid, LocalDate from, LocalDate to,
+      LocalDate detailDay, Map<String,Long> sessionMs) {
     cap(uid);
+    long clock = System.currentTimeMillis();
     Map<LocalDate, Long> totals = new TreeMap<>();
     for (var row :
         s.rows(
-            "SELECT i.start_ms AS startMs,i.end_ms AS endMs,f.zone,f.started_ms AS startedMs FROM"
+            "SELECT f.id,i.start_ms AS startMs,i.end_ms AS endMs,f.zone,f.started_ms AS startedMs FROM"
                 + " focus_interval i JOIN focus_session f ON f.id=i.session_id WHERE f.user_id=?",
             uid)) {
       ZoneId zone = ZoneId.of((String) row.get("zone"));
@@ -180,13 +193,14 @@ class Focus {
           end =
               row.get("endMs") == null
                   ? Math.min(
-                      System.currentTimeMillis(), ((Number) row.get("startedMs")).longValue() + DAY)
+                      clock, ((Number) row.get("startedMs")).longValue() + DAY)
                   : ((Number) row.get("endMs")).longValue();
       while (pos < end) {
         LocalDate date = Instant.ofEpochMilli(pos).atZone(zone).toLocalDate();
         long next = Math.min(end, date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli());
         if ((from == null || !date.isBefore(from)) && (to == null || !date.isAfter(to)))
           totals.merge(date, next - pos, Long::sum);
+        if (date.equals(detailDay)) sessionMs.merge((String) row.get("id"), next-pos, Long::sum);
         pos = next;
       }
     }

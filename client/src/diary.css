@@ -1,0 +1,163 @@
+.dy, .dy-trigger {
+  --dy-soft:color-mix(in srgb,var(--ink) 5%,transparent);
+  --dy-line:color-mix(in srgb,var(--ink) 15%,transparent);
+  --dy-tint:color-mix(in srgb,var(--apricot) 18%,transparent);
+  --dy-accent:#9f4223;
+  color:var(--ink);font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums;
+}
+html[data-theme=dark] .dy {--dy-accent:var(--apricot)}
+#content .column-edition .dy-tabs,#content .column-edition .dy-grid,#content .column-edition .dy-active {
+  width:100%;max-width:1096px;margin-inline:auto
+}
+.dy-grid {display:grid;grid-template-columns:1fr 1.04fr;gap:20px;align-items:start}
+.dy-stack {display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.dy .dy-card,.dy-active,html body dialog.dy-dialog {
+  border:var(--paper-edge);border-radius:var(--atlas-radius,22px);padding:clamp(18px,2vw,26px);
+  background:var(--paper-glass);box-shadow:var(--paper-depth);min-width:0
+}
+.dy .dy-card {display:block}
+.dy .dy-calendar {background:radial-gradient(ellipse at top left,var(--dy-tint),transparent 58%),var(--paper-glass)}
+.dy .dy-head,.dy .dy-tools,.dy .dy-key,.dy .dy-key span,.dy .dy-add,.dy .dy-where,.dy-active,.dy .dy-edit {
+  display:flex;gap:8px;align-items:center;min-width:0
+}
+.dy .dy-head {justify-content:space-between}
+.dy .dy-head>* {min-width:0;overflow-wrap:anywhere}
+.dy .dy-head strong,.dy .dy-head h3 {display:flex;align-items:center;gap:6px}
+.dy h2,.dy h3,.dy h4 {font-weight:720;letter-spacing:-.04em;line-height:1.38;margin:0;color:inherit}
+.dy h2 {font-size:clamp(20px,2vw,24px)}
+.dy h3 {font-size:19px}
+.dy h4 {font-size:15px;margin:20px 0 6px}
+.dy small,.dy [role=status],.dy .dy-key,.dy .dy-week,.dy .dy-total {font-size:13px;font-weight:550;color:var(--muted)}
+.dy .dy-total {background:var(--dy-soft);padding:6px 12px;border-radius:20px;white-space:nowrap}
+.dy .dy-kicker {color:var(--dy-accent);font-weight:700;font-size:14px}
+.dy p {font-size:14px;color:var(--muted);line-height:1.6;margin:14px 0 0}
+.dy summary {cursor:pointer;font-size:14px;font-weight:650;padding:10px 0}
+.dy .dy-plans {padding-block:10px}
+.dy .dy-plans[open] {padding-bottom:20px}
+.dy .dy-plans .dy-head button:first-child {flex:1;justify-content:start}
+.dy .dy-plans .dy-head {margin-top:8px}
+html body :is(.dy-grid,dialog.dy-dialog,.dy-active) button {
+  font-family:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:630;letter-spacing:-.02em;line-height:1.4;min-height:38px;gap:5px;
+  background:var(--dy-soft);color:var(--ink);padding:7px 11px;border:1px solid transparent;
+  border-radius:12px;cursor:pointer;box-shadow:none;white-space:normal;
+  transition:background-color .16s,color .16s,border-color .16s
+}
+html body .dy button:not(:disabled):hover {background:var(--dy-tint);border-color:var(--dy-line)}
+html body .dy button:disabled {opacity:.5;cursor:not-allowed}
+html body .dy button:focus-visible,html body .dy-trigger:focus-visible {outline:2px solid var(--focus);outline-offset:2px}
+html body .dy button.dy-accent,html body .dy button.dy-accent:enabled:hover {
+  background:var(--apricot);color:var(--graphite);border-radius:14px;min-height:44px;font-weight:720
+}
+html body .dy button.dy-accent:enabled:hover {filter:brightness(1.04)}
+.dy .dy-tools {gap:4px}
+.dy .dy-week,.dy .dy-dates {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.dy .dy-week {margin:24px 0 10px}
+html body .dy .dy-dates button {
+  position:relative;flex-flow:column nowrap;justify-content:flex-start;gap:0;min-height:68px;
+  line-height:1.24;padding:6px 0 3px;letter-spacing:-.02em;background:transparent;font-variant-numeric:tabular-nums
+}
+.dy .dy-dates strong {font-size:15px;font-weight:630}
+.dy .dy-count,.dy .dy-dates small {font-size:12px;font-weight:650;color:var(--dy-accent);margin-top:2px}
+.dy .dy-dates small {font-size:11px;color:var(--muted)}
+html body .dy .dy-dates button.is-out {color:var(--muted);opacity:.57}
+html body .dy .dy-dates button.is-now {border:1px solid var(--dy-accent)}
+html body .dy .dy-dates button[aria-pressed=true] {background:var(--apricot);color:var(--graphite)}
+.dy .dy-dates button[aria-pressed=true] :is(span,small) {color:var(--graphite)}
+.dy .dy-key {border-top:1px solid var(--dy-line);padding-top:16px;margin-top:15px;gap:16px;flex-wrap:wrap}
+.dy .dy-key span {gap:5px}
+.dy .dy-key i,.dy .dy-dates i {border-radius:100%;width:5px;height:5px;background:var(--dy-accent)}
+.dy .dy-dates i {position:absolute;top:6px;right:5px}
+.dy .dy-dates [aria-pressed=true] i {background:#6e331a}
+.dy .dy-meter {height:5px;overflow:hidden;border-radius:6px;background:var(--dy-soft);margin:15px 0 18px}
+.dy .dy-meter i {display:block;height:100%;background:var(--apricot);border-radius:inherit}
+html body .dy :is(input,textarea,select) {
+  min-width:0;max-width:100%;border:1px solid var(--dy-line);background:var(--dy-soft);
+  font:inherit;font-size:15px;padding:9px 12px;border-radius:13px;color:var(--ink);
+  min-height:44px;line-height:1.55;caret-color:var(--dy-accent);box-shadow:none
+}
+html body .dy :is(input,textarea)::placeholder {color:var(--muted);opacity:1}
+html body .dy :is(input,textarea,select):focus {outline:2px solid var(--focus);outline-offset:1px}
+.dy .dy-add input {flex:1}
+.dy .dy-add {margin-bottom:10px}
+.dy .dy-edit {flex-wrap:wrap;margin:10px 0}
+.dy .dy-edit input:first-child {flex:1 0 100%}
+.dy .dy-edit input[type=date] {flex:1;min-width:130px}
+.dy .dy-edit input[type=number] {width:92px}
+.dy .dy-row {
+  display:flex;gap:0;align-items:center;min-width:0;border:1px solid transparent;
+  padding:4px;border-radius:14px;margin-top:3px
+}
+.dy .dy-row.is-selected {background:var(--dy-tint);border-color:color-mix(in srgb,var(--apricot) 65%,transparent)}
+html body .dy .dy-row button,html body .dy .dy-row button:enabled:hover {background:transparent;border-color:transparent}
+html body .dy .dy-row button:enabled:hover {color:var(--dy-accent)}
+html body .dy .dy-row .dy-title {
+  justify-content:center;align-items:flex-start;display:flex;flex-direction:column;
+  flex:1;min-width:0;font-size:15px;text-align:left;padding:4px 6px;gap:2px;
+  line-height:1.45;font-weight:580;overflow-wrap:anywhere
+}
+html body .dy .dy-check,html body .dy .dy-pen {color:var(--muted);padding-inline:7px;min-width:38px}
+.dy .dy-row.is-done .dy-title {color:var(--muted)}
+html body .dy .is-done .dy-check {color:var(--dy-accent)}
+.dy .dy-pending {margin-top:12px}
+html body .dy .dy-start {width:100%;margin-top:16px}
+.dy .dy-where {margin-top:10px;flex-wrap:wrap}
+.dy .dy-where button {flex:auto}
+.dy .dy-visits article {padding-top:15px;margin-top:15px;border-top:1px solid var(--dy-line)}
+.dy .dy-visits article p {margin:4px 0;overflow-wrap:anywhere}
+.dy .dy-visits article span {flex-shrink:0;font-size:14px}
+html body .dy .dy-link {color:var(--dy-accent);margin-top:8px;background:var(--dy-tint)}
+.dy .dy-entry .dy-head {margin-bottom:12px;flex-wrap:wrap}
+.dy .dy-entry .dy-head h3 {margin-right:auto}
+html body .dy .dy-entry :is(input,textarea) {width:100%;background:transparent;border-color:transparent;line-height:1.8}
+html body .dy .dy-entry input {font-weight:700;font-size:19px;border-bottom:1px solid var(--dy-line);border-radius:0}
+.dy .dy-entry textarea {display:block;resize:vertical;margin:4px 0}
+.dy .dy-prose {line-height:1.85;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.dy .dy-prose h3 {margin-bottom:12px}
+.dy-active {flex-wrap:wrap;padding:14px 18px;margin-bottom:16px}
+.dy-active span {flex:1;min-width:100px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html body button.dy-trigger {display:inline-flex;gap:5px;align-items:center;justify-content:center}
+html body dialog.dy-dialog {
+  width:min(430px,94vw);max-height:82dvh;overflow:auto;position:fixed;margin:auto;inset:0;
+  text-align:left;pointer-events:auto;background:color-mix(in srgb,var(--panel) 95%,transparent);
+  backdrop-filter:blur(20px);color:var(--ink);white-space:normal
+}
+html body dialog.dy-dialog::backdrop {background:#0f0d193d}
+@media(max-width:810px){
+  .dy-grid {grid-template-columns:minmax(0,1fr);gap:14px}
+  .dy-stack {display:contents}
+  .dy-list {order:1}
+  .dy-entry {order:2}
+  .dy-visits {order:3}
+  .dy-plans {order:4}
+  .dy .dy-card {padding:17px}
+  .dy .dy-plans {padding-block:8px}
+  .dy .dy-week,.dy .dy-dates {gap:2px}
+  .dy .dy-week {margin:15px 0 6px}
+  html body .dy .dy-dates button {min-height:56px;padding:4px 0 2px;border-radius:10px}
+  .dy .dy-dates i {right:2px;top:3px}
+  .dy .dy-count,.dy .dy-dates small {font-size:10px;margin-top:1px}
+  .dy .dy-key {gap:11px;font-size:12px}
+  html body .dy :is(input,textarea,select) {font-size:16px}
+  html body .dy-trigger span {display:none}
+  .dy-active span {flex-basis:65%}
+}
+
+.dy .dy-instruction {display:block;margin:10px 0}
+.dy .dy-visits article p {display:flex;align-items:baseline;gap:6px}
+.dy .dy-visits article p svg {flex:none;color:var(--dy-accent)}
+
+/* The immersive HUD has fixed light labels. The dialog uses the user's paper theme. */
+html body :is(.hud,.air-data) dialog.dy-dialog .dy-row small {
+  color:var(--ink);font-size:12px;line-height:1.5;font-weight:500;opacity:1
+}
+html body :is(.hud,.air-data) dialog.dy-dialog .dy-row .dy-title {color:var(--ink)}
+html body :is(.hud,.air-data) dialog.dy-dialog h4 {padding-top:2px}
+html body :is(.hud,.air-data) dialog.dy-dialog .dy-head {margin-bottom:12px}
+@media(max-width:800px){
+  html body .air-player .air-data:has(.dy-trigger) button.break-trigger {
+    position:relative;left:auto;bottom:auto;min-height:32px;padding:0 9px
+  }
+  html body .air-player .air-data:has(.dy-trigger) {max-width:calc(100vw - 18px)}
+  html body .air-player .air-data:has(.dy-trigger)>div {gap:8px}
+}
