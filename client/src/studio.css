@@ -955,10 +955,6 @@ textarea {
   font-weight: 750;
 }
 @media (max-width: 660px) {
-  .atlas-tools {
-    flex-direction: column;
-    gap: 3px;
-  }
   .atlas-tools .outline {
     min-height: 36px;
     padding: 4px 8px;
@@ -1090,7 +1086,6 @@ textarea {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-end;
-    max-width: 155px;
   }
   .topinner {
     padding-top: 5px;

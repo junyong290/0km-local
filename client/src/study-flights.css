@@ -22,30 +22,128 @@
 .sf-route{display:flex;gap:.7rem;align-items:center;font-size:clamp(1.8rem,4.4vw,3.8rem);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 .sf-route span{flex:1;border-top:1px dashed #90a59a}.sf-route svg{transform:rotate(45deg)}
 .sf-perf{border-top:1px dashed #9aada4;margin:1.6rem 0}
-.sf-share{margin-top:1.6rem;padding-top:1.3rem;border-top:1px solid #ced8d2}
 .sf-error{padding:1rem;background:var(--error-surface);color:var(--error-ink);border-radius:.7rem}
 @media(max-width:760px){.sf-grid{grid-template-columns:1fr}.sf-pair{grid-template-columns:1fr}.sf-sheet{padding:1.25rem}.sf-page{padding-inline:1rem}}
 @media(forced-colors:active){.sf-sheet{border:1px solid CanvasText}}
-.sf-page .sf-clock,.sf-personal,.sf-booking span{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
-.sf-clock b,.sf-personal strong{font-variant-numeric:tabular-nums}
-.sf-clock span,.sf-personal strong{margin-left:auto}
+.sf-personal,.sf-booking span{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.sf-personal strong{font-variant-numeric:tabular-nums}
+.sf-personal strong{margin-left:auto}
 .sf-booking span{margin-top:.5rem;color:var(--copper);font-size:.9rem;font-weight:700}
 .sf-booking:focus-visible,.sf-page summary:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .sf-page .sf-note{padding:1rem 1.25rem;background:#ffb08a23;border-radius:.8rem}
 .sf-personal{padding:1rem 1.2rem;color:#fffaf2;background:var(--graphite);border-radius:1rem}
 .sf-personal strong{font-size:1.45rem}
-.sf-share .sf-kakao{background:#fee500;color:#261c0a;border-color:#e3cb00;min-height:44px}
-.sf-share .sf-kakao:disabled{opacity:1;background:#f4eed2;border-color:#ddd6b9;color:#625f4f}
 .sf-tools{margin-top:1rem;font-size:.92rem}
-.sf-tools summary{cursor:pointer;padding:.5rem 0;color:var(--graphite);font-weight:650}
+.sf-tools summary{cursor:pointer;padding:.5rem 0;color:var(--ink);font-weight:650}
 .sf-tools img,.sf-qr img{display:block;max-width:100%;height:auto;margin:.75rem auto;border-radius:.7rem}
 .sf-qr input{font-size:.85rem}
 .sf-page .sf-sheet,.sf-page .sf-grid,.sf-page form,.sf-page .sf-pair{min-width:0}
 .sf-page .sf-sheet input,.sf-page .sf-sheet select{box-sizing:border-box;max-width:100%}
 .sf-page .sf-sheet .sf-actions button{min-height:44px}
-@media(max-width:560px){.sf-share .sf-kakao,.sf-page .sf-primary{width:100%}.sf-clock span{margin-left:0}.sf-page .sf-sheet input,.sf-page .sf-sheet select{font-size:1rem}}
+@media(max-width:560px){.sf-page .sf-primary{width:100%}.sf-page .sf-sheet input,.sf-page .sf-sheet select{font-size:1rem}}
 /* Leave the invitation and aircraft controls unobstructed when an alarm arrives. */
 body .study-alerts:has(~ main .journey-prep,~ main .sf-page){position:static;width:min(92vw,42rem);max-width:none;margin:calc(var(--mast) + .5rem) auto .5rem}
 body .topbar ~ .study-alerts + #content:has(.journey-prep,.sf-page){padding-top:0}
 body .study-alerts:has(~ main .journey-prep,~ main .sf-page) div{justify-content:space-between;overflow-wrap:anywhere}
 body .study-alerts:has(~ main .journey-prep,~ main .sf-page) button{min-width:44px;min-height:44px}
+
+/* The lobby is narrower than the viewport when the passenger list is beside it. */
+.sf-page:has(.sf-lobby){padding:clamp(20px,2.5vw,36px) 0 48px}
+.sf-lobby{gap:clamp(16px,2vw,28px);grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+.sf-lobby .sf-sheet{padding:clamp(18px,2.45vw,36px)}
+.sf-lobby .sf-pass{container:ticket / inline-size}
+.sf-lobby .sf-label{margin:0;font-size:12px}
+.sf-lobby .sf-sheet>h2,.sf-lobby h1{font-size:clamp(22px,2vw,28px);line-height:1.25;letter-spacing:-.034em;margin:16px 0 12px}
+.sf-headline,.sf-phase,.sf-itinerary span,.sf-fold summary,.sf-guide summary,.sf-feedback{
+  display:flex;align-items:center;gap:7px
+}
+.sf-headline{justify-content:space-between;flex-wrap:wrap}
+.sf-phase{padding:5px 11px;border-radius:20px;background:var(--subtle);color:var(--muted);font-weight:650;font-size:13px}
+.sf-phase.sf-live{background:color-mix(in srgb,var(--apricot) 15%,transparent);color:var(--copper)}
+.sf-live::before{content:'';height:6px;width:6px;border-radius:50%;background:currentColor}
+.sf-lobby .sf-route{font-size:clamp(36px,10cqi,60px);line-height:1.08;letter-spacing:-.035em}
+.sf-lobby .sf-route svg{color:var(--copper)}
+.sf-lobby .sf-route span{border-color:var(--field-line)}
+.sf-lobby .sf-stops{font-size:14px;color:var(--muted);margin:7px 0 18px}
+.sf-lobby :is(p,small,.sf-feedback,.sf-hint,.sf-guide){word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+.sf-itinerary{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;
+  border-block:1px dashed var(--line);padding:17px 0;font-variant-numeric:tabular-nums
+}
+.sf-itinerary span{color:var(--muted);font-size:13px;font-weight:550;gap:5px}
+.sf-itinerary svg,.sf-manage svg,.sf-guide svg,.sf-feedback svg{width:16px;height:16px;flex:none}
+.sf-itinerary :is(b,time){display:block;color:var(--ink);margin-top:5px;font-weight:680;font-size:16px}
+.sf-lobby .sf-schedule small{font-size:12px;margin:2px 0 0;letter-spacing:.015em}
+.sf-itinerary .sf-clock b{font-size:19px;line-height:1.31;color:var(--copper);min-width:8ch}
+.sf-share{margin:17px 0 0;display:grid;grid-template-columns:minmax(0,1fr)}
+.sf-share h2,.sf-guide{grid-area:1 / 1}
+.sf-share h2{font-size:19px;letter-spacing:-.03em;margin:0;line-height:42px;pointer-events:none}
+.sf-guide summary,.sf-fold summary{list-style:none;cursor:pointer;min-height:44px}
+.sf-guide summary::-webkit-details-marker,.sf-fold summary::-webkit-details-marker{display:none}
+.sf-guide summary{width:fit-content;margin-left:auto;font-size:13px;color:var(--muted);gap:5px}
+.sf-guide summary:hover,.sf-guide[open] summary{color:var(--copper)}
+.sf-guide>div,.sf-hint,.sf-feedback{color:var(--muted);font-size:13px;line-height:1.55}
+.sf-guide>div{padding:8px 0}
+.sf-hint:not(:empty),.sf-feedback:not(:empty){margin-top:10px}
+.sf-hint:empty,.sf-feedback:empty{height:0}
+.sf-warning{color:var(--error-ink);background:var(--error-surface);border-radius:12px;padding:10px 12px}
+.sf-sheet button.sf-text{background:transparent;color:var(--ink);border:0;padding:6px;min-height:36px;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.sf-feedback button.sf-text{margin-left:auto;min-width:36px}
+.sf-sheet button.sf-text:enabled:hover{background:var(--subtle);box-shadow:none}
+.sf-qr{padding:10px 12px 14px;background:var(--subtle);border-radius:var(--radius);margin-top:12px}
+.sf-share-buttons{display:grid;grid-template-columns:1.3fr 1.13fr .65fr 1fr;gap:8px;margin:6px 0 3px}
+.sf-share-buttons.sf-offline{grid-template-columns:1.3fr 1fr}
+.sf-lobby .sf-share-buttons button{
+  min-width:0;padding:9px 8px;font-size:14px;gap:7px;font-weight:620;color:var(--ink);background:var(--tile);box-shadow:none;word-break:keep-all
+}
+.sf-share-buttons svg,.sf-fold svg{width:18px;height:18px;flex:none}
+.sf-lobby .sf-share-buttons button:not([data-brand]):enabled:is(:hover,[aria-expanded=true]),.sf-lobby .sf-sheet .sf-fold:hover{
+  background:var(--subtle);border-color:var(--field-line);box-shadow:none
+}
+.sf-share-buttons button[aria-expanded=true]{outline:2px solid var(--focus);outline-offset:-2px}
+.sf-sheet .sf-fold{margin-top:10px;border-radius:14px;border:1px solid var(--line);background:var(--subtle)}
+.sf-sheet .sf-fold summary{padding:10px 14px;gap:10px;font-size:14px;min-height:46px;line-height:1.4;border-radius:inherit}
+.sf-fold svg:first-child{color:var(--copper)}
+.sf-fold svg:last-child{margin-left:auto;color:var(--muted)}
+.sf-fold[open]{border-color:var(--field-line);background:var(--tile)}
+.sf-fold>div{padding:0 14px 10px}
+.sf-fold[open] summary svg:last-child,.sf-guide[open] summary svg:last-child{transform:rotate(180deg)}
+.sf-manage{border-top:1px solid var(--line);padding-top:10px;margin-top:18px;gap:6px}
+.sf-lobby .sf-manage button,.sf-lobby button.sf-exit{background:transparent;color:var(--muted);font-size:13px;border-color:transparent;padding:8px 10px;box-shadow:none;min-height:44px}
+.sf-lobby button.sf-exit{border-color:var(--border);padding-inline:15px}
+.sf-manage button.sf-danger{margin-left:auto;color:var(--error-ink)}
+.sf-lobby :is(.sf-manage button,button.sf-exit):enabled:hover{background:var(--subtle);box-shadow:none;color:var(--ink)}
+.sf-manage button.sf-danger:enabled:hover{color:var(--error-ink);background:var(--error-surface)}
+#content .sf-lobby :is(summary,button,a):focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:none}
+@container ticket (max-width:510px){
+  .sf-share-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sf-schedule{flex-basis:100%}
+  .sf-manage{gap:3px;justify-content:space-between}
+  .sf-manage button.sf-danger{margin-left:0}
+  .sf-lobby .sf-manage button{padding-inline:4px;gap:5px}
+}
+@container ticket (max-width:360px){
+  .sf-lobby .sf-share-buttons button{font-size:13px;gap:5px;padding-inline:5px}
+  .sf-manage button svg{display:none}
+  .sf-lobby .sf-manage button{font-size:12px}
+}
+@container ticket (max-width:265px){
+  .sf-share-buttons,.sf-share-buttons.sf-offline{grid-template-columns:1fr}
+  .sf-lobby .sf-share-buttons button{font-size:14px}
+}
+@media(max-width:840px){.sf-lobby{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-still]) .sf-lobby :is(button,.sf-fold,.sf-guide summary,.sf-fold summary svg:last-child,.sf-guide summary svg:last-child){
+    transition:var(--theme-paint,background-color .16s,color .16s,border-color .16s,box-shadow .16s),transform .15s ease
+  }
+  html:not([data-still]) .sf-lobby button:enabled:active{transform:translateY(1px)}
+  html:not([data-still]) .sf-spin{animation:sf-spinner 1s linear infinite}
+  @keyframes sf-spinner{to{transform:rotate(1turn)}}
+  @supports (interpolate-size:allow-keywords){
+    html:not([data-still]) .sf-lobby details::details-content{
+      interpolate-size:allow-keywords;block-size:0;opacity:0;overflow:clip;
+      transition:block-size .2s ease,opacity .16s,content-visibility .2s allow-discrete
+    }
+    html:not([data-still]) .sf-lobby details[open]::details-content{block-size:auto;opacity:1}
+  }
+}

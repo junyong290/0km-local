@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { Plane, ArrowRight, Users, Clock3, Ticket, RefreshCw, CalendarDays, LogOut, ChevronRight } from 'lucide-vue-next'
+import { Plane, ArrowRight, Users, Clock3, Ticket, RefreshCw, CalendarDays, LogOut, ChevronRight, ChevronDown, Bell, CircleX } from 'lucide-vue-next'
 import { api } from './api'
 import { useStudio } from './store'
 import { flightTime, type FlightRoute } from './components/destinations'
-import { change, dateText, explain, path, phaseText, type Party } from './studyFlights'
+import { change, dateText, departureText, explain, path, phaseText, type Party } from './studyFlights'
 import {guestRoom} from './guest'
 import StudyShare from './StudyShare.vue'
 import StudyPeople from './StudyPeople.vue'
@@ -188,6 +188,7 @@ async function act(action:string){
 }
 function startEdit(){
   if(!room.value)return
+  confirm.value=''
   zone.value=room.value.zone;local.value=wall(room.value.departure,zone.value,true);edit.value=!edit.value
 }
 </script>
@@ -283,21 +284,43 @@ function startEdit(){
       </aside>
     </div>
 
-    <div v-else-if="room" class="sf-grid">
+    <div v-else-if="room" class="sf-grid sf-lobby">
       <section class="sf-sheet sf-pass">
-        <p class="sf-label"><Plane :size="17"/> 0km &nbsp; / &nbsp; {{room.mine?'STUDY FLIGHT':'INVITATION'}}</p>
+        <div class="sf-headline">
+          <p class="sf-label"><Plane :size="17"/> 0km &nbsp; / &nbsp; {{room.mine?'STUDY FLIGHT':'INVITATION'}}</p>
+          <span class="sf-phase" :class="{'sf-live':live}">{{phaseText[room.phase]}}</span>
+        </div>
         <h1>{{room.name}}</h1>
         <div class="sf-route"><b>{{room.route.origin}}</b><span></span><Plane :size="22"/><span></span><b>{{room.route.arrivalAirport}}</b></div>
-        <p>{{room.route.origin==='GMP'?'서울 김포':room.route.origin==='ICN'?'인천':room.route.originAirportInfo?.name||room.route.origin}} 출발 · {{room.route.name}} 도착 · {{flightTime(room.route.durationMinutes)}}<span v-if="room.route.studyTargetMinutes"> · {{flightTime(room.route.studyTargetMinutes)}} 집중</span></p>
-        <div class="sf-perf"></div>
-        <small>예정 출발</small><strong>{{dateText(room.departure,room.zone)}}</strong>
-        <p class="sf-clock"><Clock3 :size="17"/> {{phaseText[room.phase]}} <b v-if="remaining>0 && live">· 출발까지 {{countdown}}</b> <span>{{room.count}} / {{room.capacity}}명</span></p>
+        <p class="sf-stops">{{room.route.origin==='GMP'?'서울 김포':room.route.origin==='ICN'?'인천':room.route.originAirportInfo?.name||room.route.origin}} 출발 · {{room.route.name}} 도착 · {{flightTime(room.route.durationMinutes)}}<span v-if="room.route.studyTargetMinutes"> · {{flightTime(room.route.studyTargetMinutes)}} 집중</span></p>
+        <div class="sf-itinerary">
+          <div class="sf-schedule">
+            <span><CalendarDays aria-hidden="true"/>예정 출발</span>
+            <time :datetime="new Date(room.departure).toISOString()">{{departureText(room.departure,room.zone)}}</time>
+            <small>{{room.zone}}</small>
+          </div>
+          <div v-if="remaining>0 && live" class="sf-clock">
+            <span><Clock3 aria-hidden="true"/>출발까지</span>
+            <b role="timer">{{countdown}}</b>
+          </div>
+          <div class="sf-capacity">
+            <span><Users aria-hidden="true"/>참여 인원</span>
+            <b>{{room.count}} / {{room.capacity}}명</b>
+          </div>
+        </div>
         <template v-if="room.mine && live">
           <StudyShare v-if="accepting" :key="room.id+'-'+room.revision+room.inviteToken" :room="room"/>
-          <details v-if="!guestRoom&&room.phase==='SCHEDULED'" class="sf-tools"><summary>출발 10분 전 알림</summary><StudyPush/></details>
+          <details v-if="!guestRoom&&room.phase==='SCHEDULED'" class="sf-tools sf-fold">
+            <summary><Bell aria-hidden="true"/>출발 10분 전 알림<ChevronDown aria-hidden="true"/></summary>
+            <div><StudyPush/></div>
+          </details>
         </template>
         <template v-if="room.host && room.phase==='SCHEDULED'">
-          <div class="sf-actions"><button @click="startEdit"><CalendarDays :size="15"/>일정 변경</button><button @click="confirm='rotate'"><RefreshCw :size="15"/>초대 링크 재발급</button><button @click="confirm='cancel'">비행 취소</button></div>
+          <div class="sf-actions sf-manage" role="group" aria-label="예약 관리">
+            <button :disabled="busy" :aria-expanded="edit" @click="startEdit"><CalendarDays aria-hidden="true"/>일정 변경</button>
+            <button :disabled="busy" @click="edit=false;confirm='rotate'"><RefreshCw aria-hidden="true"/>초대 링크 재발급</button>
+            <button :disabled="busy" class="sf-danger" @click="edit=false;confirm='cancel'"><CircleX aria-hidden="true"/>비행 취소</button>
+          </div>
           <form v-if="edit" @submit.prevent="act('reschedule')">
             <strong>새 출발 시각</strong>
             <DeparturePicker :now="now" :horizon="horizon" :local="local" :zone="zone" @pick="pick"/>
@@ -337,7 +360,7 @@ function startEdit(){
           <StudyPeople :room="room"/>
           <template v-if="live && !room.mine.journeyId">
             <div v-if="confirm==='leave'" class="sf-actions"><button :disabled="busy" @click="act('leave')">예약 해제하고 나가기</button><button @click="confirm=''">돌아가기</button></div>
-            <button v-else @click="confirm='leave'"><LogOut :size="16"/>방 나가기</button>
+            <button v-else class="sf-exit" @click="edit=false;confirm='leave'"><LogOut :size="16"/>방 나가기</button>
             <small v-if="room.host">남은 동행에게 방장을 넘깁니다. 마지막 사람이 나가면 방이 닫힙니다.</small>
           </template>
         </template>

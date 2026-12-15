@@ -130,7 +130,7 @@ html[data-theme=dark] body :is(.card-en,.eyebrow,.trip-stamp,.sf-label,.sf-sheet
 html[data-theme=dark] body #content :is(.surface,.form-card,.detail-panel,.destination-plan,.search-line,.sf-sheet,.atelier,.account-main,dialog) :is(input:not([type=checkbox],[type=range],[type=color],[type=radio]),select,textarea) {
   color:var(--ink);background:var(--field);box-shadow:inset 0 1px 2px #0002;border-color:var(--field-line)
 }
-html[data-theme=dark] body :is(.outline,.actions button,.presets button,.filters button,.btn.outline,.account-main button:not(.dark),.closet button:not(.primary,[aria-pressed=true]),.mate-install a,.mate-install button,.sf-actions button,.sf-tools button,.sf-sheet .sf-actions a,.sf-sheet summary,.sf-personal,.search-button,.trip-stamp,.surface button:not(.btn,.post-row),.atelier .items button.item:not([aria-pressed=true])) {
+html[data-theme=dark] body :is(.outline,.actions button:not(:where(.apply)),.presets button,.filters button,.btn.outline,.account-main button:not(.dark),.closet button:not(.primary,[aria-pressed=true]),.mate-install a,.mate-install button,.sf-actions button:not(:where([data-brand],.sf-manage *)),.sf-tools button,.sf-sheet .sf-actions a,.sf-sheet summary:not(:where(.sf-lobby *)),.sf-personal,.search-button,.trip-stamp,.surface button:not(.btn,.post-row),.atelier .items button.item:not([aria-pressed=true])) {
   color:var(--ink);background:var(--tile);border-color:var(--border)
 }
 html[data-theme=dark] body .atelier .items button.item[aria-pressed=true]{color:var(--ink)}
@@ -165,9 +165,10 @@ html body .account-grid .identity a+a{margin-top:2px}
 html body .account-grid .surface input {min-width:0}
 @media(max-width:520px){
   html body .atlas-head {align-items:flex-start;flex-direction:column;gap:16px}
-  html body .atlas-head .atlas-tools {display:flex;flex-direction:row;gap:8px;flex-wrap:wrap}
+  html body .atlas-head .atlas-tools {width:100%;gap:8px}
+  html body .atlas-head .search-button {flex:1;padding-inline:6px}
   html body .filter-line {flex-wrap:wrap;gap:8px}
-  html body .filter-line .filters button {min-height:42px}
+  html body .filter-line .filters button {min-height:44px}
   html body .explore .collection-count {font-size:13px}
   html body .account-grid .account-connections {order:3}
 }

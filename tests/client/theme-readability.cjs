@@ -64,7 +64,8 @@ async function measure(p,area,frame=null){
  for(const n of nodes){n.x+=Math.round(offset.x);n.y+=Math.round(offset.y)}
  const viewport=p.viewportSize()
  const visible=nodes.filter(n=>n.x>0&&n.x<viewport.width&&n.y>0&&n.y<viewport.height)
- const style=await doc.addStyleTag({content:'*{ -webkit-text-fill-color: transparent !important; text-shadow:none!important; caret-color:transparent!important } *::placeholder{-webkit-text-fill-color:transparent!important}'})
+ // SVG labels use fill and stroke instead of the CSS text fill. Sample the background under them too.
+ const style=await doc.addStyleTag({content:'svg text,svg text *{fill:transparent!important;stroke:transparent!important} *{ -webkit-text-fill-color: transparent !important; text-shadow:none!important; caret-color:transparent!important } *::placeholder{-webkit-text-fill-color:transparent!important}'})
  let png
  try{png=await p.screenshot({type:'png',scale:'css',timeout:45000})}
  finally{await style.evaluate(s=>s.remove())}

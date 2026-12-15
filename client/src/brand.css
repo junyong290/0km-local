@@ -1,6 +1,7 @@
 /* The palette applies to chrome only. Images, cabin finishes, swatches,
    semantic warnings and partner buttons keep their authored colours. */
 html:root{
+  --kakao-yellow:#fee500;--kakao-ink:#191919;
   --graphite:#232329;--cloud:#F3F0EA;--apricot:#FFB08A;
   --ink:var(--graphite);--paper:var(--cloud);--panel:#faf8f5;--forest:var(--graphite);
   --ivory:var(--cloud);--champagne:var(--apricot);--gold:var(--apricot);
@@ -46,3 +47,36 @@ html .route-chooser .destination-board button:hover{background:#ffb08a25}
   html:root{--paper-glass:#fff;--paper-edge:1px solid #59585e;--hud-surface:var(--graphite);--hud-filter:none}
 }
 @supports not (backdrop-filter:blur(1px)){html:root{--hud-surface:#232329fa;--paper-glass:#fffaf6}}
+
+/* A partner action owns both colours, independent of the active palette. */
+html body #content button[data-brand="kakao"] {
+  background:var(--kakao-yellow);
+  color:var(--kakao-ink);
+  border-color:#49380020;
+  font-weight:700;
+  box-shadow:0 2px 4px #2323290d;
+}
+@media (hover:hover) {
+  html body #content button[data-brand="kakao"]:enabled:hover {
+    background:#ffeb38;
+    box-shadow:0 3px 9px #19191926;
+  }
+}
+html body #content button[data-brand="kakao"]:enabled:active {background:#f3d900;box-shadow:none}
+html body #content button[data-brand="kakao"]:focus-visible {
+  outline:3px solid var(--focus);
+  outline-offset:3px;
+}
+html body #content button[data-brand="kakao"]:disabled {
+  background:color-mix(in srgb,var(--disabled-surface) 88%,var(--kakao-yellow));
+  color:var(--disabled-ink);
+  border-color:var(--line);
+  cursor:not-allowed;
+  opacity:1;
+  box-shadow:none;
+}
+html body #content button[data-brand="kakao"][aria-busy=true] {
+  background:#ffed66;
+  color:var(--kakao-ink);
+  cursor:progress;
+}

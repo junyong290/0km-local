@@ -16,9 +16,10 @@ export type Party = {
 export const path = (id: string) => '/study-flights/' + encodeURIComponent(id)
 export const change = (room: Party, action: string, extra = {}) =>
   api<Party>(path(room.id) + '/' + action, 'POST', { revision: room.revision, ...extra })
-export const dateText = (ms: number, zone: string) => new Intl.DateTimeFormat('ko-KR', {
+export const departureText = (ms: number, zone: string) => new Intl.DateTimeFormat('ko-KR', {
   timeZone: zone, year:'numeric', month: 'long', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit'
-}).format(ms) + ' · ' + zone
+}).format(ms)
+export const dateText = (ms:number, zone:string) => departureText(ms,zone) + ' · ' + zone
 export const phaseText = {SCHEDULED:'탑승 대기', FLYING:'비행 중', ARRIVED:'도착', CANCELLED:'취소됨'}
 export function explain(e: unknown) {
   const messages: Record<string,string> = {

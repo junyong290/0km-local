@@ -31,7 +31,8 @@ async function main(){
    assert(await button('카카오톡으로 초대').isDisabled())
    await p.locator('.sf-share').screenshot({path:path.join(out,'guide.png')})
    fs.writeFileSync(path.join(out,'guide.html'),await require('./study-layers.cjs')(p,'.sf-share'))
-   await button('닫기').first().click()
+   // The public-URL warning is inline. Keep the flight reminder open to check its layout.
+   assert(await p.getByText(/공개 주소/).first().isVisible())
    assert.equal(await button('QR').count(),0)
    await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(550)
    const alarm=p.locator('.study-alerts')
@@ -106,7 +107,9 @@ async function main(){
      }
      return route.continue()
    })
-   clean.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
+   clean.on('response',res=>{
+     if(res.status()>=400)console.log('Signed-out SDK check',res.status(),new URL(res.url()).pathname)
+   })
    await clean.goto(origin+'/#/auth')
    status.officialSdkLoaded=await clean.evaluate(async()=>{
      const mod=await import('/src/studyKakao.ts')
