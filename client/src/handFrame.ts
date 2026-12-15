@@ -1,6 +1,6 @@
 // Landmarks and preview are in the same already mirrored, centre-cropped space.
 export const W = 1440, H = 960
-export type Point = {x:number; y:number}
+export type Point = {x:number; y:number; z?:number}
 export type Frame = Point & {w:number; h:number; angle:number}
 const dot = (p:Point, q:Point) => p.x*q.x + p.y*q.y
 const diff = (p:Point, q:Point) => ({x:p.x-q.x, y:p.y-q.y})
@@ -61,52 +61,131 @@ export function handFrame(landmarks:Point[][]):Frame|undefined {
   }
 }
 
-// Timing advances on fresh inference results only. Brief losses hold the
-// overlay; a pose change or a long gap cancels the countdown immediately.
+// All distances are measured within one hand. Scale by palm bones, which
+// change much less than the fingertips while making the shutter gesture.
+const CLOSED=.27, OPEN=.53
+const CONFIRM_MS=20, STABLE_MS=100
+function palm(hand:Point[]){
+  const distance=(i:number,j:number)=>{
+    const a=hand[i],b=hand[j]
+    return Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)
+  }
+  const size=Math.max(distance(0,5),distance(0,9),distance(0,17),distance(5,17))
+  if(size<H*.035)return
+  const thumb=hand[4],index=hand[8]
+  // A depth difference can rule out fingertips merely crossing in projection.
+  const depth=thumb.z!==undefined && index.z!==undefined ? (thumb.z-index.z)*W : 0
+  const gap=Math.hypot(distance(4,8),depth*.6)/size
+  if(!Number.isFinite(gap))return
+  return {
+    x:(hand[0].x+hand[5].x+hand[17].x)*W/3,
+    y:(hand[0].y+hand[5].y+hand[17].y)*H/3,
+    size,gap
+  }
+}
+function pair(landmarks:Point[][]){
+  if(landmarks.length!==2 || landmarks.some(h=>h.length!==21 || h.some(p=>!Number.isFinite(p.x+p.y))))return
+  const a=palm(landmarks[0]), b=palm(landmarks[1])
+  if(!a || !b || Math.abs(a.x-b.x)<.48*Math.max(a.size,b.size))return
+  // MediaPipe can reorder its results. Match the palms, never the fingertips.
+  return a.x<b.x?[a,b]:[b,a]
+}
+
 export class FrameTracker {
   frame?:Frame
+  ready=false
+  valid=false
   private anchor?:Frame
-  private seen=-Infinity
   private since=0
-  private lost=0
-  countdown=0
-  // Allow one slow inference on constrained mobile / software WebGL.
+  private palms?:ReturnType<typeof pair>
+  private proportions?:{w:number;h:number}
+  private seen=-Infinity
+  private last=-Infinity
+  private closing=[NaN,NaN]
   tolerance=340
   adjustLatency(ms:number) {
-    // Grow the deadline immediately, then let it settle gradually. One fast
-    // result should not invalidate the preceding, slower detection.
+    // Preview smoothing may tolerate slow inference. This never extends the
+    // age limit applied to the actual photo by the camera component.
     this.tolerance=Math.min(940,Math.max(340,this.tolerance*.94,ms*2+70))
   }
-  clear(){
-    this.frame=this.anchor=undefined
-    this.seen=-Infinity
-    this.countdown=this.lost=0
+  private disarm(){
+    this.ready=false
+    this.anchor=this.proportions=undefined
+    this.closing.fill(NaN)
   }
-  update(next:Frame|undefined,time:number) {
-    if(time-this.seen>(next?this.tolerance:340))this.clear()
+  clear(){
+    this.disarm()
+    this.frame=this.palms=undefined
+    this.seen=this.last=-Infinity
+    this.valid=false
+  }
+  update(landmarks:Point[][],time:number) {
+    this.valid=false
+    if(!Number.isFinite(time) || time<=this.last)return false
+    const dt=time-this.last
+    this.last=time
+    const hands=pair(landmarks)
+    const prior=this.palms
+    this.palms=hands
+    if(time-this.seen>this.tolerance)this.frame=undefined
+    if(!hands){
+      // Even one missing result cancels both arms. A short-lived visual
+      // hold avoids blinking but cannot be used as a fresh composition.
+      this.disarm()
+      return false
+    }
+    if(dt>this.tolerance || !prior || hands.some((p,i)=>
+      length(diff(p,prior[i]))>Math.max(p.size,prior[i].size) ||
+      Math.min(p.size,prior[i].size)<.55*Math.max(p.size,prior[i].size))){
+      this.disarm()
+      this.frame=undefined
+    }
+    if(this.ready){
+      // Check pinch BEFORE frame geometry. Closing even one hand can
+      // completely destroy the rectangle, which is expected at capture.
+      for(const [i,p] of hands.entries()){
+        if(p.gap>CLOSED){
+          this.closing[i]=NaN
+        }else if(!Number.isFinite(this.closing[i]) || dt>160){
+          this.closing[i]=time
+        }else if(time-this.closing[i]>=CONFIRM_MS){
+          this.disarm()
+          return true
+        }
+      }
+    }
+    const next=hands.every(p=>p.gap>=OPEN)?handFrame(landmarks):undefined
     if(!next){
-      if(++this.lost>=2){this.anchor=undefined;this.countdown=0}
+      if(!this.ready)this.anchor=undefined
+      return false
+    }
+    const current=this.frame
+    // A closing hand may still form a technically valid, shrunken rectangle.
+    // Compare against the open pose (not just the preceding frame): a slow
+    // squeeze or a pause halfway through must not ratchet the baseline down.
+    const scale=(hands[0].size+hands[1].size)/2
+    const w=next.w/scale, h=next.h/scale
+    if(!this.ready || !this.proportions || hands.every(p=>p.gap>=1)){
+      this.proportions={w,h}
+    }else if(h<this.proportions.h*.78 || w<this.proportions.w*.78){
       return false
     }
     this.seen=time
-    this.lost=0
-    const current=this.frame
+    this.valid=true
     if(current){
       const fraction=Math.min(.85,.33+length(diff(next,current))/160)
       for(const key of ['x','y','angle','w','h'] as const)
         current[key]+=fraction*(next[key]-current[key])
     }else this.frame={...next}
-    const ref=this.anchor
-    if(!ref || length(diff(next,ref))>Math.max(38,Math.min(ref.w,ref.h)*.205)
-        || Math.abs(next.angle-ref.angle)>.18
-        || Math.abs(next.w/ref.w-1)>.27 || Math.abs(next.h/ref.h-1)>.27){
-      this.anchor=next
-      this.since=time
-      this.countdown=0
-      return false
+    if(!this.ready){
+      const ref=this.anchor
+      if(!ref || length(diff(next,ref))>Math.max(38,Math.min(ref.w,ref.h)*.23)
+          || Math.abs(next.angle-ref.angle)>.18
+          || Math.abs(next.w/ref.w-1)>.30 || Math.abs(next.h/ref.h-1)>.30){
+        this.anchor=next
+        this.since=time
+      }else if(time-this.since>=STABLE_MS)this.ready=true
     }
-    const elapsed=time-this.since-460
-    this.countdown=elapsed<0?0:Math.max(1,3-Math.floor(elapsed/1000))
-    return elapsed>=3000
+    return false
   }
 }

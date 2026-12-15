@@ -4,5 +4,5 @@
   "channels": 1,
   "sampleRate": "AudioContext output sample rate",
   "loop": false,
-  "durationsSeconds": { "ui": 0.058, "door": 0.14, "tear": 0.19 }
+  "durationsSeconds": { "ui": 0.058, "door": 0.14, "tear": 0.19, "shutter": 0.12 }
 }

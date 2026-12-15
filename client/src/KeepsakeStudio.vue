@@ -4,6 +4,7 @@ import { X, Image as Landscape, Scan, Check, RotateCcw } from 'lucide-vue-next'
 import { api, ApiError } from './api'
 import { place, type Page } from './passport'
 import { backdrop, spaceShot, decode, source } from './keepsake'
+import type { Pose } from './portraitTrack'
 import type { Outfit } from './wardrobe'
 
 const props=defineProps<{page:Page;draft?:Blob}>()
@@ -12,7 +13,9 @@ const emit=defineEmits<{close:[];refresh:[];saved:[info:Result]}>()
 const modal=ref<HTMLDialogElement>(),mode=ref<'SPACE'|'HAND'>('SPACE')
 const preview=ref(''),alert=ref(''),caption=ref(''),saving=ref(false),conflict=ref(false)
 const camera=shallowRef<typeof import('./HandFrame.vue')['default']>()
-const portrait=shallowRef<{background:HTMLImageElement;avatar:HTMLImageElement;animate:(time:number)=>CanvasImageSource|undefined}>()
+const portrait=shallowRef<{background:HTMLImageElement;avatar:HTMLImageElement;retake:boolean
+  animate:(time:number,pose:Pose)=>HTMLCanvasElement|undefined
+  metrics:()=>{eyeCenter:{x:number;y:number};faceWidth:number}}>()
 let controller=new AbortController(), candidate:Blob|undefined
 let space=props.draft
 function release(){
@@ -31,7 +34,7 @@ onBeforeUnmount(()=>{
   release()
   modal.value?.close()
 })
-async function select(next:'SPACE'|'HAND'){
+async function select(next:'SPACE'|'HAND',retake=false){
   if(saving.value)return
   release()
   controller=new AbortController()
@@ -59,7 +62,8 @@ async function select(next:'SPACE'|'HAND'){
         decode(scene.canvas.toDataURL('image/jpeg',.94)),decode(model.canvas.toDataURL())
       ])
       signal.throwIfAborted()
-      portrait.value={background,avatar,animate:model.draw}
+      portrait.value={background,avatar,retake,animate:model.draw,
+        metrics:()=>({eyeCenter:model.eyeCenter,faceWidth:model.faceWidth})}
       camera.value=hand.default
     }
   }catch{
@@ -70,15 +74,21 @@ async function select(next:'SPACE'|'HAND'){
   }
 }
 async function captured(blob:Blob){
-  release()
   const attempt=controller
   try{
     const url=await source(blob)
-    if(attempt!==controller)return
+    await decode(url)
+    if(attempt!==controller || attempt.signal.aborted)return
+    release()
     candidate=blob
     preview.value=url
     caption.value='프레임 밖의 내 모습과 주변도 함께 저장돼요.'
-  }catch{if(attempt===controller)alert.value='사진을 읽지 못했어요. 다시 촬영해 주세요.'}
+  }catch{
+    if(attempt===controller && !attempt.signal.aborted){
+      release()
+      alert.value='사진을 읽지 못했어요. 다시 촬영해 주세요.'
+    }
+  }
 }
 async function save(){
   if(saving.value||!candidate||conflict.value)return
@@ -118,13 +128,13 @@ async function save(){
       <footer>
         <button v-if="conflict" type="button" @click="emit('refresh')">여권 다시 열기</button>
         <template v-else>
-          <button v-if="mode==='HAND' && preview" type="button" :disabled="saving" @click="select('HAND')">
+          <button v-if="mode==='HAND' && preview" type="button" :disabled="saving" @click="select('HAND',true)">
             <RotateCcw :size="16"/>다시 찍기
           </button>
           <button v-if="(!preview && alert) || (preview && mode==='SPACE' && !space && page.outfit)"
             type="button" :disabled="saving" @click="select(mode)">다시 시도</button>
           <button v-if="preview" type="button" class="post-accept" :disabled="saving" @click="save">
-            <Check :size="17"/>{{saving?'저장 중…':alert?'다시 저장':'이 사진 사용'}}
+            <Check :size="17"/>{{saving?'저장 중…':alert?'다시 저장':mode==='HAND'?'여권에 저장':'이 사진 사용'}}
           </button>
         </template>
       </footer>

@@ -13,18 +13,34 @@ self.fetch = (input, init) => {
   return localFetch(input, {...init, credentials: 'omit', redirect: 'error'})
 }
 
-async function run() {
-  const hand = await HandLandmarker.createFromOptions({
+function detector(canvas?:OffscreenCanvas) {
+  return HandLandmarker.createFromOptions({
     wasmLoaderPath: new URL(loader, self.location.href).href,
     wasmBinaryPath: new URL(binary, self.location.href).href
   }, {
-    baseOptions: {modelAssetPath: '/models/hand_landmarker.task', delegate: 'CPU'},
+    canvas,
+    baseOptions: {modelAssetPath: '/models/hand_landmarker.task', delegate: canvas ? 'GPU' : 'CPU'},
     runningMode: 'VIDEO',
     numHands: 2,
     minHandDetectionConfidence: 0.42,
     minHandPresenceConfidence: 0.45,
     minTrackingConfidence: 0.45
   })
+}
+
+// Keep the CPU path for software WebGL and for devices unable to create
+// a dedicated GPU context. Do not use the avatar renderer's canvas.
+async function createDetector() {
+  try {
+    const canvas=new OffscreenCanvas(480,320)
+    const gl=canvas.getContext('webgl2',{failIfMajorPerformanceCaveat:true})
+    if(gl)return await detector(canvas)
+  } catch { /* retry with the local CPU delegate */ }
+  return detector()
+}
+
+async function run() {
+  const hand = await createDetector()
   self.onmessage = ({data}:MessageEvent<{image:ImageBitmap;time:number}>) => {
     try {
       const {landmarks} = hand.detectForVideo(data.image, data.time)

@@ -43,31 +43,127 @@ async function check() {
   assert.ok(handFrame([broad,mirrored]))
   const closed=palm().map((p,i,a)=>i===4?{...a[8]}:p)
   assert.equal(handFrame([closed,r]),undefined)
-  const tracker=new FrameTracker()
-  for(let t=0;t<=3400;t+=100){
-    assert.equal(tracker.update(t===900?undefined:pose,t),false)
-    if(t%1000===500)assert.equal(tracker.countdown,3-Math.floor(t/1000))
+  const rightClosed=palm(true).map((p,i,a)=>i===4?{...a[8]}:p)
+  const open=[l,r], left=[closed,r], right=[l,rightClosed], both=[closed,rightClosed]
+  const size=Math.hypot((l[5].x-l[0].x)*W,(l[5].y-l[0].y)*H)
+  const gap=(n,z=0)=>l.map((p,i)=>i===4?{x:l[8].x+n*size/W,y:l[8].y,z:z*size/W}:{...p,z:0})
+  const scale=(h,s)=>h.map(p=>({x:.5+(p.x-.5)*s,y:.5+(p.y-.5)*s}))
+  function sequence(){
+    let t=-35, shots=0
+    const tracker=new FrameTracker()
+    function tick(hands=open,delta=35){
+      const shot=tracker.update(hands,t+=delta)
+      if(shot)shots++
+      return shot
+    }
+    function prepare(hands=open){
+      for(let i=0;i<5;i++)assert.equal(tick(hands),false)
+      assert.ok(tracker.ready && tracker.valid)
+    }
+    return {tick,tracker,prepare,count:()=>shots}
   }
-  assert.equal(tracker.update(pose,3500),true)
-  assert.equal(tracker.update(tilted,3600),false)
-  assert.equal(tracker.countdown,0)
-  assert.ok(tracker.frame.angle>0 && tracker.frame.angle<tilted.angle)
-  for(let t=3700;t<=4300;t+=100)tracker.update(tilted,t)
-  assert.equal(tracker.countdown,3)
-  tracker.update(undefined,4400)
-  tracker.update(undefined,4500)
-  assert.ok(tracker.frame)
-  assert.equal(tracker.countdown,0)
-  tracker.update(undefined,4700)
-  assert.equal(tracker.frame,undefined)
-  assert.equal(tracker.update(pose,9000),false)
-  tracker.adjustLatency(615)
-  tracker.adjustLatency(245)
-  assert.ok(tracker.tolerance>=800 && tracker.tolerance<1000)
-  tracker.update(pose,9800)
-  assert.equal(tracker.countdown,3)
-  tracker.update(undefined,10200)
-  assert.equal(tracker.frame,undefined)
-  console.log('PASS hand-frame geometry, pose loss, countdown and reset')
+
+  // Left/right, simultaneous and reversed result order. Holding a pinch
+  // cannot create a second shot even if the camera stays on.
+  for(const factor of [.48,1,1.65]){
+    for(const pinch of [left,right,both]){
+      const s=sequence()
+      const hands=pinch.map(h=>scale(h,factor))
+      s.prepare(open.map(h=>scale(h,factor)))
+      const composition={...s.tracker.frame}
+      assert.equal(s.tick(hands),false)
+      assert.equal(s.tracker.valid,false)
+      assert.equal(s.tick([...hands].reverse()),true)
+      assert.deepEqual(s.tracker.frame,composition,'closed geometry must not replace valid frame')
+      for(let n=0;n<10;n++)s.tick(hands)
+      assert.equal(s.count(),1)
+      assert.equal(s.tracker.ready,false)
+      // Retake. A held pinch stays disarmed even after a complete reset.
+      s.tracker.clear()
+      for(let n=0;n<12;n++)s.tick(hands)
+      assert.equal(s.count(),1)
+      s.prepare(open.map(h=>scale(h,factor)))
+      s.tick(hands)
+      s.tick(hands)
+      assert.equal(s.count(),2)
+    }
+  }
+  {
+    const {tick,tracker,prepare,count}=sequence()
+    for(let n=0;n<10;n++)tick(both)
+    tick(open);tick(right);tick(right)
+    assert.equal(count(),0,'a fleeting open pose does not arm')
+    prepare()
+    tick(left);tick(right);tick(left);tick(open)
+    tick(left);tick([gap(.30),r]);tick([gap(.19),r]);tick(open)
+    tick([gap(0,.8),r]);tick([gap(0,.8),r])
+    assert.equal(count(),0,'different hands, noise, separated in depth')
+    tick(left);tick(left,0);tick(left,8)
+    assert.equal(count(),0,'repeated sample and brief recognition glitch')
+    tick([gap(.20),r],19)
+    assert.equal(count(),1)
+    for(const n of [.3,.42,.25,.2,.49,.19,.1])tick([gap(n),r])
+    assert.equal(count(),1,'jitter does not rearm')
+    assert.equal(tracker.ready,false)
+  }
+  {
+    const {tick,tracker,prepare,count}=sequence()
+    for(const missing of [[l],[],[l,l],[l,r.slice(1)],[l,r.map(p=>({...p,x:NaN}))]]){
+      prepare()
+      tick(left)
+      tick(missing)
+      assert.equal(tracker.ready,false)
+      assert.equal(tracker.valid,false)
+      tick(left);tick(left)
+      assert.equal(count(),0,'open again after loss')
+    }
+    prepare()
+    tick([])
+    assert.ok(tracker.frame,'brief visual hold')
+    tick([],360)
+    assert.equal(tracker.frame,undefined)
+    tick(both);tick(both)
+    assert.equal(count(),0)
+    prepare()
+    tick(left,900);tick(left)
+    assert.equal(count(),0,'missing inference samples disarm shutter')
+    tracker.adjustLatency(615)
+    tracker.adjustLatency(245)
+    assert.ok(tracker.tolerance>=800 && tracker.tolerance<1000)
+  }
+  {
+    const {tick,tracker,prepare,count}=sequence()
+    prepare()
+    const cross=[l.map((p,i)=>i===4?r[8]:p),r]
+    for(let n=0;n<4;n++)tick(cross)
+    assert.equal(count(),0,'touching the other hand cannot trigger')
+    // Several seconds of motion, including opposing Ls and a tilted frame.
+    for(let n=0;n<250;n++){
+      const a=Math.sin(n/15)*.36
+      tick([palm(false,false,a),palm(true,false,a)])
+    }
+    assert.ok(tracker.frame && tracker.valid && tracker.ready)
+    assert.notEqual(tracker.frame.angle,0)
+    tick([wideL,wideR]);tick([wideL,wideR])
+    assert.equal(count(),0,'open hands never take a timed shot')
+  }
+  {
+    const {tick,tracker,prepare,count}=sequence()
+    prepare()
+    const squeeze=(f)=>l.map((p,i)=>i===4?{
+      x:l[8].x+(p.x-l[8].x)*f,y:l[8].y+(p.y-l[8].y)*f
+    }:p)
+    tick([squeeze(.92),r])
+    assert.equal(tracker.valid,true,'do not freeze a still valid composition')
+    const lastGood={...tracker.frame}
+    for(const f of [.54,.52,.50,.50]){
+      tick([squeeze(f),r],20)
+      assert.equal(tracker.valid,false,'do not overwrite the valid candidate with a collapsing frame')
+      assert.deepEqual(tracker.frame,lastGood)
+    }
+    tick(left);tick(left)
+    assert.equal(count(),1)
+  }
+  console.log('PASS hand geometry, pinch, scale, tracking loss, retake and composition safety')
 }
 check().catch(error=>{console.error(error);process.exitCode=1})

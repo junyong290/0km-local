@@ -2,6 +2,8 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { avatarAsset, currentLook, dresser, type Outfit } from './wardrobe'
 import { lightFigure } from './figureLight'
+import { portraitRig } from './portraitRig'
+import type { Pose } from './portraitTrack'
 
 // A single figure, no room, players or HUD. No independent animation loop.
 export async function figure(outfit:Outfit, portrait:boolean, angle:number, signal:AbortSignal) {
@@ -35,41 +37,51 @@ export async function figure(outfit:Outfit, portrait:boolean, angle:number, sign
   try{
     signal.throwIfAborted()
     wardrobe=dresser(root)
-    wardrobe.apply(look)
+    // The smile preset normally locks the eyelids shut. In a live portrait
+    // the user's blink controls those two meshes instead.
+    wardrobe.apply(portrait?{...look,face:'normal'}:look)
     if(!await wardrobe.ready)throw Error('Outfit unavailable')
     signal.throwIfAborted()
     renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
-    renderer.setSize(640,640,false)
+    renderer.setSize(640,portrait?1040:640,false)
     scene.add(root)
     light=lightFigure(scene,renderer,root)
     if(portrait)light.shadow.mapSize.set(512,512)
     const idle=animations.find(a=>a.name==='Idle')
-    if(idle)mixer.clipAction(idle).play()
+    if(idle&&!portrait)mixer.clipAction(idle).play()
     const h=Number(root.getObjectByName('Study_rig')?.userData.height)||1.88
-    const long=look.kind==='giraffe'
-    const span=h*(portrait?(long?.46:.72):1.32)
-    const y=h*(portrait?(long?.82:.716):.5)
+    const span=portrait?Math.max(1.48,h*.84):h*1.32
+    const rig=portrait?portraitRig(root,look.kind,span):undefined
     camera.left=camera.bottom=-span/2
     camera.right=camera.top=span/2
+    // Extend the portrait below the shoulders. The hand mask determines
+    // the visible lower edge of the body.
+    if(portrait)camera.bottom=-span*1.125
     camera.updateProjectionMatrix()
-    let last=-Infinity
-    function draw(ms:number){
-      if(!renderer||signal.aborted)return
-      if(ms-last>=85){
+    let last=-Infinity,lastPose:Pose|undefined
+    function draw(ms:number,pose?:Pose){
+      if(!renderer||signal.aborted||renderer.getContext().isContextLost())return
+      if(pose!==lastPose || (!pose&&ms-last>=85)){
         last=ms
+        lastPose=pose
         const t=ms/1000
-        const yaw=angle+(portrait?.063*Math.sin(t*1.4):0)
-        const lift=portrait?.09+.036*Math.cos(t*2):.24
-        camera.position.set(h*3*Math.sin(yaw),y+h*lift,-h*3*Math.cos(yaw))
-        camera.lookAt(0,y,0)
-        mixer.setTime(.7+t)
+        if(!rig)mixer.setTime(.7+t)
         wardrobe?.move(.7+t,0,0)
+        if(rig){
+          rig.poseCamera(camera,pose)
+          if(pose)wardrobe?.blink(pose.blink>.42)
+          else if(look.face==='smile')wardrobe?.blink(true)
+        }else{
+          camera.position.set(h*3*Math.sin(angle),h*.74,-h*3*Math.cos(angle))
+          camera.lookAt(0,h*.5,0)
+        }
         renderer.render(scene,camera)
       }
       return renderer.domElement
     }
     signal.addEventListener('abort',dispose,{once:true})
-    const canvas=draw(0)!
-    return {draw,canvas,dispose}
+    const canvas=draw(0)
+    if(!canvas)throw Error('Avatar renderer unavailable')
+    return {draw,canvas,dispose,eyeCenter:rig?.eyeCenter??{x:.5,y:.5},faceWidth:rig?.faceWidth??1}
   }catch(e){dispose();throw e}
 }

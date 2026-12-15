@@ -3,7 +3,7 @@ import { useStudio } from './store'
 import { sharedAudioOutput } from './soundMix'
 import manifest from './interaction-audio-manifest.json'
 
-type Effect = 'ui' | 'door' | 'tear'
+type Effect = 'ui' | 'door' | 'tear' | 'shutter'
 interface Settings { enabled: boolean; volume: number }
 const accounts = new Map<string, Settings>()
 const buffers = new WeakMap<AudioContext, Map<Effect, AudioBuffer>>()
@@ -23,7 +23,7 @@ function settings(id: string) {
   return prefs
 }
 
-// Original synthetic UI tick, booth latch and paper tear. No network audio or microphone.
+// Original synthetic UI tick, booth latch, shutter and paper tear. No network audio or microphone.
 export function clip(audio: AudioContext, kind: Effect) {
   let bank = buffers.get(audio)
   if (!bank) { bank = new Map(); buffers.set(audio, bank) }
@@ -42,6 +42,11 @@ export function clip(audio: AudioContext, kind: Effect) {
     const release = Math.min(1, (samples.length - 1 - i) / (audio.sampleRate * 0.014))
     let sample: number
     if (kind === 'ui') sample = 0.11 * Math.sin(2 * Math.PI * 740 * t) * Math.exp(-78 * t)
+    else if (kind === 'shutter') {
+      const u = t < .049 ? t : t - .049
+      const click = .28 * (noise - smooth) + .09 * Math.sin(2 * Math.PI * 920 * u)
+      sample = click * Math.exp(-96 * u) * (t < .049 ? 1 : .65)
+    }
     else if (kind === 'door')
       sample = (0.30 * smooth + 0.12 * Math.sin(2 * Math.PI * 148 * t)) * Math.exp(-36 * t)
     else

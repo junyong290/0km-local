@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowLeft, Camera, Move, Scan, RotateCcw } from 'lucide-vue-next'
-import { W, H, FrameTracker, handFrame, type Frame, type Point } from './handFrame'
+import { W, H, FrameTracker, type Frame, type Point } from './handFrame'
 
+import { startPortrait, type Pose } from './portraitTrack'
+import { useInteractionAudio } from './interactionAudio'
+
+const effects=useInteractionAudio()
 const props=defineProps<{
   background:HTMLImageElement
   avatar:HTMLImageElement
-  animate?:(time:number)=>CanvasImageSource|undefined
+  animate:(time:number,pose:Pose)=>HTMLCanvasElement|undefined
+  metrics:()=>{eyeCenter:Point;faceWidth:number}
+  retake:boolean
 }>()
 const emit=defineEmits<{capture:[blob:Blob];back:[]}>()
 const canvas=ref<HTMLCanvasElement>()
@@ -14,44 +20,88 @@ const state=ref<'idle'|'opening'|'live'|'saving'>('idle')
 const mode=ref<'loading'|'tracking'|'manual'>('loading')
 const privacy='미리보기 전체가 사진에 담겨요. 프레임 밖의 실제 얼굴과 주변을 확인하세요.'
 const instructions='양손으로 네모를 만들어 보세요.'
-const issue=ref(''), hint=ref(''), present=ref(false), count=ref(0)
-const size=ref(38), tilt=ref(0), centre={x:W/2, y:H/2}
+const issue=ref(''), hint=ref(''), present=ref(false), ready=ref(false), framed=ref(false)
+const size=ref(44), tilt=ref(0), centre={x:W/2,y:H/2}
 const tracker=new FrameTracker()
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
-const guide=computed(()=>state.value==='idle'||(state.value==='live'&&mode.value!=='manual'&&!present.value))
+const retry='프레임을 다시 만들어 주세요'
 const status=computed(()=>{
   if(state.value==='idle')return instructions
-  if(state.value==='saving')return '한 컷을 준비하고 있어요.'
+  if(state.value==='saving')return '찰칵!'
   if(state.value==='opening')return '카메라 연결을 기다리고 있어요.'
   if(mode.value==='loading')return '손 인식을 준비하고 있어요.'
   if(mode.value==='manual')return '프레임을 끌거나 방향키로 옮겨 보세요.'
-  if(count.value)return '그대로 유지하세요. '+count.value+'초 후 촬영해요.'
-  return present.value?'잠시 손을 멈추면 3초 후 촬영해요.':instructions
+  if(ready.value)return '엄지와 검지를 맞대면 찰칵!'
+  if(!present.value)return instructions
+  return framed.value?'손가락을 벌리고 잠깐 멈춰 주세요.':'얼굴 전체가 손 안에 보이게 해 주세요.'
 })
-let generation=0, raf=0, deadline=0, lastDraw=0, lastMotion=0
+let generation=0, raf=0, videoCallback=0, deadline=0, lastDraw=0
 let active:MediaStream|undefined, video:HTMLVideoElement|undefined
 let worker:Worker|undefined, analysing=false, lastRequest=0, lastResult=0, lastFrame=-1
-let portrait:HTMLCanvasElement|undefined, sample:HTMLCanvasElement|undefined
-let dragging:number|undefined
+let portrait:ReturnType<typeof startPortrait>|undefined, pose:Pose|undefined, drawn:Pose|undefined
+let sample:HTMLCanvasElement|undefined, dragging:number|undefined
+let faceFailed=false, hadFace=false, slowFrames=0
 
+function surface(width=W,height=H){
+  const out=document.createElement('canvas')
+  out.width=width
+  out.height=height
+  return out
+}
+
+// The previous complete composite and a pending preview are swapped only
+// after the matching hand inference confirms the window was still intact.
+const maxAge=250
+let candidate=surface(), pending=surface(), pendingTime=-1, expires=0
+let capturedAt=-Infinity
+function discard(){
+  clearTimeout(expires)
+  if(Number.isFinite(capturedAt))candidate.getContext('2d')!.clearRect(0,0,W,H)
+  capturedAt=-Infinity
+  ready.value=false
+}
+function promote(time:number){
+  if(performance.now()-time>maxAge){
+    pending.getContext('2d')!.clearRect(0,0,W,H)
+    return
+  }
+  clearTimeout(expires)
+  const previous=candidate
+  candidate=pending
+  pending=previous
+  pending.getContext('2d')!.clearRect(0,0,W,H)
+  capturedAt=time
+  ready.value=true
+  issue.value=''
+  expires=window.setTimeout(discard,Math.max(0,time+maxAge-performance.now()))
+}
 function stopTracker(){
   clearTimeout(deadline)
   worker?.terminate()
   worker=undefined
   analysing=false
+  slowFrames=0
+  if(sample)sample.width=0
   sample=undefined
   tracker.clear()
-  count.value=0
-  present.value=false
+  discard()
+  pending.getContext('2d')!.clearRect(0,0,W,H)
+  pendingTime=-1
+  present.value=framed.value=false
 }
 function closeCamera(){
   generation++
   cancelAnimationFrame(raf)
+  if(videoCallback)video?.cancelVideoFrameCallback(videoCallback)
+  videoCallback=0
   stopTracker()
   active?.getTracks().forEach(t=>{t.onended=null;t.stop()})
   active=undefined
   if(video){video.pause();video.srcObject=null;video=undefined}
+  portrait?.stop()
   portrait=undefined
+  pose=drawn=undefined
+  bounds=[]
+  faceFailed=hadFace=false
   dragging=undefined
 }
 function stop(message=''){
@@ -71,6 +121,7 @@ function leave(){
 }
 function hidden(){if(document.hidden)leave()}
 onMounted(()=>{
+  if(props.retake)void start()
   document.addEventListener('visibilitychange',hidden)
   window.addEventListener('pagehide',leave)
 })
@@ -78,6 +129,7 @@ onBeforeUnmount(()=>{
   document.removeEventListener('visibilitychange',hidden)
   window.removeEventListener('pagehide',leave)
   closeCamera()
+  pending.width=candidate.width=0
 })
 
 async function start(){
@@ -106,14 +158,21 @@ async function start(){
     await video.play()
     if(id!==generation)return
     if(!canvas.value?.getContext('2d'))throw Error()
-    // Keep the preview light. The final pass uses the full 1440×960 backing store.
-    canvas.value.width=864
-    canvas.value.height=576
     state.value='live'
-    lastMotion=lastDraw=lastRequest=0
+    lastDraw=lastRequest=0
     lastFrame=-1
+    portrait=startPortrait(next=>{
+      pose=next
+      if(next)hadFace=true
+    },()=>{
+      faceFailed=true
+      pose=drawn=undefined
+      bounds=[]
+      hadFace=false
+      hint.value='얼굴 추적을 사용할 수 없어 기본 포즈로 보여드려요.'
+    })
     automatic()
-    raf=requestAnimationFrame(draw)
+    schedule()
   }catch(e){
     if(id!==generation)return
     stop(e instanceof DOMException && e.name==='NotAllowedError'
@@ -124,12 +183,13 @@ async function start(){
 
 function manual(failed=false){
   stopTracker()
+  issue.value=''
   hint.value=failed?'손 인식을 준비하지 못해 수동으로 전환했어요.':''
   mode.value='manual'
 }
 function automatic(){
   stopTracker()
-  hint.value=''
+  issue.value=hint.value=''
   mode.value='loading'
   try{
     if(!window.createImageBitmap || !window.OffscreenCanvas)return manual(true)
@@ -143,39 +203,39 @@ function automatic(){
       if(data.failed)return manual(true)
       lastResult=performance.now()
       if(data.ready){
-        sample=document.createElement('canvas')
-        sample.width=576
-        sample.height=384
+        sample=surface(480,320)
         mode.value='tracking'
         return
       }
       analysing=false
       const latency=lastResult-data.time
       tracker.adjustLatency(latency)
-      const next=latency<=780?handFrame(data.landmarks):undefined
-      const take=tracker.update(next,lastResult)
+      slowFrames=latency>95?slowFrames+1:Math.max(0,slowFrames-2)
+      if(slowFrames>=5 && !hint.value)hint.value='손 인식이 느려요. 수동 프레임으로도 찍을 수 있어요.'
+      if(!slowFrames && !faceFailed)hint.value=''
+      const take=tracker.update(latency<=tracker.tolerance?data.landmarks:[],data.time)
+      if(take){capture();return}
       present.value=!!tracker.frame
-      count.value=tracker.countdown
-      if(take)capture()
+      if(!tracker.ready)discard()
+      if(tracker.valid && tracker.ready && data.time===pendingTime)promote(data.time)
+      else if(pendingTime>=0)pending.getContext('2d')!.clearRect(0,0,W,H)
+      pendingTime=-1
     }
   }catch{manual(true)}
 }
 
-// Read the same crop and mirror as the final photograph, before drawing the
-// portrait. Never queue a second inference while one is in flight.
-async function inspect(time:number){
-  const runner=worker
-  if(!runner || !canvas.value || !sample || !video || analysing ||
-    time-lastRequest<78 || lastFrame===video.currentTime)return
-  lastFrame=video.currentTime
-  lastRequest=time
+async function inspect(runner:Worker,input:HTMLCanvasElement,time:number){
   analysing=true
+  lastRequest=time
   deadline=window.setTimeout(()=>manual(true),4500)
   try{
-    sample.getContext('2d')!.drawImage(canvas.value,0,0,sample.width,sample.height)
-    const image=await createImageBitmap(sample)
+    const ctx=input.getContext('2d')!
+    ctx.drawImage(canvas.value!,0,0,input.width,input.height)
+    const image=await createImageBitmap(input)
+    ctx.clearRect(0,0,input.width,input.height)
     if(worker!==runner){image.close();return}
-    runner.postMessage({image,time},[image])
+    try{runner.postMessage({image,time},[image])}
+    catch(e){image.close();throw e}
   }catch{if(worker===runner)manual(true)}
 }
 
@@ -207,24 +267,59 @@ function move(e:KeyboardEvent){
   if(e.key==='ArrowUp')centre.y-=20
   if(e.key==='ArrowDown')centre.y+=20
 }
-function compose(ctx:CanvasRenderingContext2D,frame:Frame,now:number){
-  if(props.animate && !reduced && (!portrait||now-lastMotion>96)){
-    lastMotion=now
-    try{
-      const face=props.animate(now)
-      if(face){
-        if(!portrait){portrait=document.createElement('canvas');portrait.width=portrait.height=640}
-        const copy=portrait.getContext('2d')!
-        copy.clearRect(0,0,640,640)
-        copy.drawImage(face,0,0,640,640)
-      }
-    }catch{portrait=undefined}
+
+// Only the mask follows the hands. Position, scale and expression come from
+// the portrait tracker in the same mirrored coordinates as the video.
+const layer=surface(640,1040), probe=surface(48,78)
+const portraitRatio=layer.height/layer.width
+let bounds:Point[]=[]
+function silhouette(img:CanvasImageSource){
+  // Measure opaque pixels in the head region, including ears and headwear.
+  // This also rejects an empty WebGL frame on context loss.
+  const ctx=probe.getContext('2d',{willReadFrequently:true})!
+  ctx.clearRect(0,0,48,78)
+  ctx.drawImage(img,0,0,48,78)
+  const rgba=ctx.getImageData(0,0,48,48).data
+  const edges:Point[]=[]
+  for(let y=0;y<35;y++){
+    let l=48,r=-1
+    for(let x=0;x<48;x++)if(rgba[(y*48+x)*4+3]>75){l=Math.min(l,x);r=x}
+    if(r>=l)edges.push({x:l/48,y:y/48},{x:(r+1)/48,y:y/48})
   }
+  return edges
+}
+function compose(ctx:CanvasRenderingContext2D,frame:Frame,now:number){
   const {x,y,w,h,angle}=frame
-  const scene=props.background
-  const scale=Math.max(w/scene.naturalWidth,h/scene.naturalHeight)
-  const sw=scene.naturalWidth*scale,sh=scene.naturalHeight*scale
-  const face=Math.min(w,h*1.12)
+  let img:CanvasImageSource=props.avatar
+  let side=420,left=(W-side)/2,top=(H-side)/2
+  if(pose){
+    // Translation and scale are cheap canvas operations. Do not redraw the
+    // complete rig just because the eye position changed by a few pixels.
+    if(!drawn || Math.abs(drawn.yaw-pose.yaw)>.012 || Math.abs(drawn.pitch-pose.pitch)>.012 ||
+      Math.abs(drawn.angle-pose.angle)>.012 || Math.abs(drawn.shoulder-pose.shoulder)>.012 ||
+      (drawn.blink>.42)!==(pose.blink>.42) || Math.abs(drawn.smile-pose.smile)>.025 ||
+      Math.abs(drawn.mouth-pose.mouth)>.025){
+      const face=props.animate(now,pose)
+      if(!face)return false
+      const copy=layer.getContext('2d')!
+      copy.clearRect(0,0,layer.width,layer.height)
+      copy.drawImage(face,0,0,layer.width,layer.height)
+      bounds=silhouette(layer)
+      drawn=pose
+    }
+    const {eyeCenter,faceWidth}=props.metrics()
+    if(!Number.isFinite(faceWidth)||faceWidth<=0)return false
+    side=pose.width/faceWidth
+    left=pose.x-eyeCenter.x*side
+    top=pose.y-eyeCenter.y*side*portraitRatio
+    img=layer
+  }else{
+    if(hadFace || (!faceFailed && mode.value!=='manual'))return false
+    if(!bounds.length)bounds=silhouette(img)
+  }
+  if(bounds.length<16 || !Number.isFinite(side+left+top))return false
+  const scale=Math.max(W/props.background.naturalWidth,H/props.background.naturalHeight)
+  const sw=props.background.naturalWidth*scale,sh=props.background.naturalHeight*scale
   ctx.save()
   ctx.translate(x,y)
   ctx.rotate(angle)
@@ -232,47 +327,78 @@ function compose(ctx:CanvasRenderingContext2D,frame:Frame,now:number){
   if(ctx.roundRect)ctx.roundRect(-w/2,-h/2,w,h,Math.min(w,h)*.045)
   else ctx.rect(-w/2,-h/2,w,h)
   ctx.clip()
-  ctx.drawImage(scene,-sw/2,-sh/2,sw,sh)
-  ctx.drawImage(portrait||props.avatar,-face/2,h/2-face+Math.max(0,face-h)*.85,face,face)
+  ctx.resetTransform()
+  ctx.drawImage(props.background,(W-sw)/2,(H-sh)/2,sw,sh)
+  ctx.drawImage(img,left,top,side,side*portraitRatio)
   ctx.restore()
+  const cos=Math.cos(angle),sin=Math.sin(angle)
+  return bounds.every(p=>{
+    const dx=left+side*p.x-x,dy=top+side*p.y-y
+    return Math.abs(dx*cos+dy*sin)<w/2-4 && Math.abs(dy*cos-dx*sin)<h/2-4
+  })
 }
-function render(now:number,final=false){
-  if(!video || video.readyState<2 || !video.videoWidth || !canvas.value)return false
+function render(now:number){
+  if(!video || video.readyState<2 || !video.videoWidth || !canvas.value)return
+  if(mode.value==='tracking' && now-lastResult>tracker.tolerance){
+    tracker.clear()
+    present.value=false
+    discard()
+  }
   const ctx=canvas.value.getContext('2d')!
   const scale=Math.max(W/video.videoWidth,H/video.videoHeight)
   const vw=video.videoWidth*scale,vh=video.videoHeight*scale
-  const factor=canvas.value.width/W
-  ctx.setTransform(-factor,0,0,factor,canvas.value.width,0)
+  ctx.setTransform(-1,0,0,1,W,0)
   ctx.drawImage(video,(W-vw)/2,(H-vh)/2,vw,vh)
-  ctx.setTransform(factor,0,0,factor,0,0)
-  if(mode.value==='tracking'&&!final){
-    if(now-lastResult>tracker.tolerance){tracker.clear();count.value=0;present.value=false}
-    void inspect(performance.now())
-  }
-  const frame=mode.value==='manual'?dragFrame():tracker.frame
-  if(frame)compose(ctx,frame,now)
-  return !!frame
+  ctx.resetTransform()
+  portrait?.sample(canvas.value,now)
+  const manualMode=mode.value==='manual'
+  const check=mode.value==='tracking' && !analysing && now-lastRequest>=24
+  if(check && worker && sample)void inspect(worker,sample,now)
+  const frame=manualMode?dragFrame():tracker.frame
+  framed.value=!!frame && compose(ctx,frame,now)
+  if(framed.value && (manualMode || (check && tracker.ready && tracker.valid))){
+    pending.getContext('2d')!.drawImage(canvas.value,0,0)
+    pendingTime=now
+    if(manualMode)promote(now)
+  }else if(manualMode)discard()
 }
-function draw(time:number){
+function schedule(){
+  if(video?.requestVideoFrameCallback){
+    // Count distinct camera frames, not repeated animation ticks over a
+    // frozen image. A stalled camera must never confirm a pinch.
+    videoCallback=video.requestVideoFrameCallback((_,metadata)=>draw(metadata.mediaTime))
+  }else raf=requestAnimationFrame(()=>draw(video?.currentTime ?? -1))
+}
+function draw(frameTime:number){
   if(state.value!=='live')return
-  if(time-lastDraw>=(mode.value==='tracking'&&tracker.tolerance>400?60:32)){
-    lastDraw=time
-    try{render(time)}catch{stop('미리보기를 만들 수 없어요. 공간 사진으로 돌아가세요.');return}
+  const now=performance.now()
+  if(frameTime!==lastFrame && now-lastDraw>=22){
+    lastFrame=frameTime
+    lastDraw=now
+    try{render(now)}catch{stop('미리보기를 만들 수 없어요. 공간 사진으로 돌아가세요.');return}
   }
-  raf=requestAnimationFrame(draw)
+  schedule()
 }
 function capture(){
-  if(state.value!=='live'||!canvas.value)return
+  const display=canvas.value
+  if(state.value!=='live'||!display)return
+  if(performance.now()-capturedAt>maxAge){
+    discard()
+    issue.value=retry
+    return
+  }
+  // Both triggers acquire the same lock before copying or encoding. The
+  // shutter flash is a DOM overlay, never drawn onto the frozen photograph.
+  state.value='saving'
   const failure='사진을 만들지 못했어요. 다시 시작하거나 공간 사진을 선택하세요.'
   try{
-    if(!video || video.readyState<2)return
-    canvas.value.width=W
-    canvas.value.height=H
-    if(!render(performance.now(),true))return
-    state.value='saving'
+    display.getContext('2d')!.drawImage(candidate,0,0)
     closeCamera()
     const id=generation
-    canvas.value.toBlob(blob=>{
+    void effects.play('shutter',()=>id===generation)
+    const flash=new Promise<void>(resolve=>window.setTimeout(resolve,180))
+    display.toBlob(async blob=>{
+      await flash
       if(id!==generation)return
       if(!blob || !blob.size || blob.type!=='image/jpeg'){stop(failure);return}
       emit('capture',blob)
@@ -291,14 +417,10 @@ function capture(){
         :class="{adjust:mode==='manual'}" :tabindex="mode==='manual'?0:-1"
         aria-label="촬영되는 전체 화면" @pointerdown="drag" @pointermove="drag"
         @lostpointercapture="dragging=undefined" @keydown="move"/>
-      <div v-if="guide" class="hf-guide" aria-hidden="true">
-        <svg viewBox="0 0 260 155" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-          <path id="hf-hand" d="M32 147 C29 129 8 114 8 94 V69 a7 7 0 0 1 14 0 V86 V54 a7 7 0 0 1 14 0 V79 V47 a7 7 0 0 1 14 0 V78 V15 a8 8 0 0 1 16 0 V93 q1 13 13 10 l28 -8 q13 -2 14 10 q0 6 -9 10 l-22 9 q-15 5 -21 23"/>
-          <use href="#hf-hand" transform="translate(260 0) scale(-1 1)"/>
-          <rect x="76" y="22" width="108" height="62" rx="8" stroke="var(--apricot)" stroke-dasharray="8 8"/>
-        </svg>
+      <div v-if="state==='idle'" class="hf-intro" aria-hidden="true">
+        <img :src="background.src" alt=""/><img :src="avatar.src" alt=""/>
       </div>
-      <b v-if="count" class="hf-clock" aria-hidden="true">{{count}}</b>
+      <div v-if="state==='saving'" class="hf-flash" aria-hidden="true"/>
     </div>
     <div class="hf-notes">
       <span role="status">{{status}}</span>
@@ -317,8 +439,10 @@ function capture(){
         <button v-if="mode!=='manual'" type="button" @click="manual()"><Move :size="16"/>수동 프레임</button>
         <template v-else>
           <button type="button" @click="automatic"><Scan :size="16"/>자동 인식</button>
-          <button type="button" class="hf-main" @click="capture"><Camera :size="18"/>사진 찍기</button>
         </template>
+        <button v-if="mode!=='loading'" type="button" class="hf-main" :disabled="!ready" @click="capture">
+          <Camera :size="18"/>사진 찍기
+        </button>
       </template>
       <button v-if="state==='opening'||state==='live'" type="button" @click="stop()"><RotateCcw :size="15"/>촬영 취소</button>
     </div>
@@ -333,10 +457,13 @@ function capture(){
 .hf canvas {display:block;width:100%;height:100%}
 .hf canvas.adjust {touch-action:none;cursor:move}
 .hf canvas:focus-visible {outline:3px solid var(--apricot);outline-offset:-5px}
-.hf-guide {position:absolute;inset:0;display:grid;place-items:center;background:#18182138;pointer-events:none}
-.hf-guide svg {width:52%;color:#fff9f2;filter:drop-shadow(0 2px 4px #17141daa)}
-.hf-clock {position:absolute;inset:5% 5% auto auto;background:#232329df;border:2px solid var(--apricot);
-  color:var(--cloud,#f3f0ea);width:48px;height:48px;border-radius:100%;display:grid;place-items:center;font-size:26px}
+.hf-intro,.hf-flash {position:absolute;inset:0;pointer-events:none}
+.hf-intro img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hf-intro img+img {top:8%;margin:auto;width:64%;height:92%;object-fit:contain}
+.hf-flash {animation:hf-shutter .18s ease-out both;background:#fff8ec}
+@keyframes hf-shutter {from{opacity:.55}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hf-flash{animation:none;background:none;box-shadow:inset 0 0 0 3px var(--apricot)}}
+.hf button:disabled {opacity:.6;cursor:default}
 .hf-notes {display:grid;gap:5px;line-height:1.5;word-break:keep-all}
 .hf-notes span {font-size:16px;font-weight:700}
 .hf-notes p {margin:0;color:var(--ink);font-size:14px;font-weight:630}
@@ -347,7 +474,7 @@ function capture(){
 .hf button {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;
   padding:7px 14px;border:var(--paper-edge);border-radius:22px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:650}
 .hf button.hf-main {background:var(--apricot);color:var(--graphite);padding-inline:20px;border-color:transparent}
-.hf button:focus-visible,.hf button:hover {outline:2px solid var(--focus);outline-offset:2px}
+.hf button:focus-visible,.hf button:enabled:hover {outline:2px solid var(--focus);outline-offset:2px}
 @media(max-width:520px){
   .hf {gap:10px}
   .hf button,.hf button.hf-main {font-size:13px;min-height:42px;padding-inline:10px}
