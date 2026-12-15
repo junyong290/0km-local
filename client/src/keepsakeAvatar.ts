@@ -5,6 +5,8 @@ import { lightFigure } from './figureLight'
 import { portraitRig } from './portraitRig'
 import type { Pose } from './portraitTrack'
 
+const previewWidth=416,photoWidth=1024,ratio=1040/640
+
 // A single figure, no room, players or HUD. No independent animation loop.
 export async function figure(outfit:Outfit, portrait:boolean, angle:number, signal:AbortSignal) {
   const look=currentLook(outfit)
@@ -43,10 +45,21 @@ export async function figure(outfit:Outfit, portrait:boolean, angle:number, sign
     if(!await wardrobe.ready)throw Error('Outfit unavailable')
     signal.throwIfAborted()
     renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
-    renderer.setSize(640,portrait?1040:640,false)
+    if(portrait)renderer.setSize(previewWidth,previewWidth*ratio,false)
+    else renderer.setSize(640,640,false)
     scene.add(root)
     light=lightFigure(scene,renderer,root)
-    if(portrait)light.shadow.mapSize.set(512,512)
+    if(portrait){
+      // Keep a warm key, with a cool bounce to lift eyes under hats.
+      light.position.set(2.55,3.8,-4.8)
+      light.intensity=1.68
+      const bounce=new T.DirectionalLight(0xe4efff,.48)
+      bounce.position.set(-2.8,.4,-3.6)
+      scene.add(bounce)
+      light.shadow.mapSize.set(512,512)
+      light.shadow.intensity=.42
+      light.shadow.radius=1.5
+    }
     const idle=animations.find(a=>a.name==='Idle')
     if(idle&&!portrait)mixer.clipAction(idle).play()
     const h=Number(root.getObjectByName('Study_rig')?.userData.height)||1.88
@@ -58,24 +71,43 @@ export async function figure(outfit:Outfit, portrait:boolean, angle:number, sign
     // the visible lower edge of the body.
     if(portrait)camera.bottom=-span*1.125
     camera.updateProjectionMatrix()
-    let last=-Infinity,lastPose:Pose|undefined
-    function draw(ms:number,pose?:Pose){
+    let last=-Infinity,lastPose:Pose|undefined,fullSize=false
+    function draw(ms:number,pose?:Pose,highQuality=false){
       if(!renderer||signal.aborted||renderer.getContext().isContextLost())return
-      if(pose!==lastPose || (!pose&&ms-last>=85)){
+      const resize=portrait&&highQuality!==fullSize
+      if(resize&&light){
+        // Supersample the character at its projected size on the 1440px
+        // print. A small figure does not need a full 1.7 MP render target.
+        const projected=pose && rig?pose.width/rig.faceWidth:420
+        const width=highQuality?Math.min(photoWidth,Math.max(640,Math.ceil(projected*1.5/64)*64)):previewWidth
+        renderer.setSize(width,width*ratio,false)
+        // Recreate the map only when the user commits a photograph.
+        const size=highQuality && width>768?1024:512,shadow=light.shadow
+        if(size!==shadow.mapSize.x){
+          shadow.map?.dispose()
+          shadow.map=null
+          shadow.mapSize.set(size,size)
+        }
+        shadow.radius=size===1024?3:1.5
+        fullSize=highQuality
+      }
+      if(resize||pose!==lastPose || (!pose&&ms-last>=85)){
         last=ms
         lastPose=pose
-        const t=ms/1000
+        // Ear and tail motion must also match the chosen preview sample.
+        const t=(rig?(pose?.time??0):ms)/1000
         if(!rig)mixer.setTime(.7+t)
         wardrobe?.move(.7+t,0,0)
         if(rig){
           rig.poseCamera(camera,pose)
-          if(pose)wardrobe?.blink(pose.blink>.42)
+          if(pose)wardrobe?.blink(pose.blink>.56)
           else if(look.face==='smile')wardrobe?.blink(true)
         }else{
           camera.position.set(h*3*Math.sin(angle),h*.74,-h*3*Math.cos(angle))
           camera.lookAt(0,h*.5,0)
         }
         renderer.render(scene,camera)
+        if(renderer.getContext().isContextLost())return
       }
       return renderer.domElement
     }

@@ -8,10 +8,10 @@ const dir=process.argv[2]==='mobile'?'work/pinch/mobile/':'work/pinch/'
 fs.mkdirSync(dir,{recursive:true})
 
 function simulator(){
-  const state=window.gesture={left:1,right:1,lost:false,shift:0,tracks:[],shots:0,samples:0}
+  const state=window.gesture={left:1,right:1,lost:false,shift:0,down:0,tracks:[],shots:0,samples:0}
   const pt=(x,y)=>({x:x/1440,y:y/960,z:0})
   function palm(right,u=right?state.right:state.left){
-    const at=(x,y)=>pt(720+(right?1:-1)*x,y)
+    const at=(x,y)=>pt(720+(right?1:-1)*x,y+state.down)
     const hand=Array.from({length:21},()=>at(485,815))
     hand[2]=at(346,658)
     hand[3]=at(268,635)
@@ -63,9 +63,18 @@ function simulator(){
       setTimeout(()=>this.reply(data),this.hand && closed?17:5)
     }
   }
+  const animate=Element.prototype.animate
+  state.stamps=0
+  Element.prototype.animate=function(...args){
+    if(this.matches('.pass-stamp'))state.stamps++
+    return animate.apply(this,args)
+  }
   const encode=HTMLCanvasElement.prototype.toBlob
   HTMLCanvasElement.prototype.toBlob=function(...args){
-    if(this.closest('.hf-stage'))state.shots++
+    if(this.closest('.hf-stage')){
+      state.shots++
+      state.finalSize=[this.width,this.height]
+    }
     return encode.apply(this,args)
   }
   Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async options=>{
@@ -80,7 +89,7 @@ function simulator(){
     let painted=''
     function paint(){
       if(!stream.active)return
-      const key=[state.left,state.right,state.lost,state.shift].join('/')
+      const key=[state.left,state.right,state.lost,state.shift,state.down].join('/')
       if(key===painted){
         ctx.fillStyle='#364767'
         ctx.fillRect(0,0,1,1)
@@ -101,7 +110,7 @@ function simulator(){
         if(state.lost&&!right)continue
         const h=palm(right),s=right?1:-1
         const point=i=>[h[i].x*1440,h[i].y*960]
-        const at=(x,y)=>[720+s*x,y]
+        const at=(x,y)=>[720+s*x,y+state.down]
         function line(width,color,...points){
           ctx.lineCap=ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color
           ctx.beginPath();ctx.moveTo(...points[0])
@@ -139,7 +148,8 @@ async function check(browser){
     if(r.method()==='PUT' && r.url().includes('/photo?'))requests++
   })
   const entry=await board(p)
-  await p.goto(base+'/#/journal?passport='+entry.id)
+  const debug=process.argv[2]==='debug'
+  await p.goto(base+(debug?'/?shotDebug=1':'/')+'#/journal?passport='+entry.id)
   await ready(p)
   await click(p,'.shot-action')
   await button(p,'손가락 프레임').click()
@@ -163,6 +173,35 @@ async function check(browser){
     await shots(0)
     await change({left:0,right:0})
     await armed()
+    assert.equal(await p.locator('.hf-debug').count(),Number(debug))
+    if(debug){
+      const menu=p.locator('.hf-debug select')
+      const screens=new Set()
+      for(let i=0;i<6;i++){
+        await menu.selectOption(String(i))
+        await change({})
+        const frame=await p.locator('.hf-stage').screenshot({path:dir+'diagnostic-'+i+'.png'})
+        screens.add(require('node:crypto').createHash('sha256').update(frame).digest('hex'))
+        if(i===4){
+          const values=await p.locator('.hf-stage canvas').evaluate(canvas=>{
+            const g=canvas.getContext('2d')
+            const at=(x,y)=>g.getImageData(x*canvas.width/1440,y*canvas.height/960,1,1).data[0]
+            // The thumb crosses inside the bottom edge of the window.
+            return [at(720,390),at(453,620),at(720,620),at(100,100)]
+          })
+          assert.deepEqual(values,[255,35,255,35],'thumb must be in front of the portal')
+        }
+      }
+      assert.equal(screens.size,6)
+    }
+    // Lower only the hands. Losing sight of the ears must not cause the
+    // shoulders and clothing to be treated as an invalid photograph.
+    await change({down:232})
+    await wait(450)
+    await armed()
+    assert.equal(await shots(0),1)
+    await change({down:0})
+    await wait(420)
     await change({lost:true})
     await change({lost:false,left:1})
     await shots(0)
@@ -177,7 +216,7 @@ async function check(browser){
     await set({left:0})
     await armed()
     console.log('PASS initial pinch, loss/reacquisition, expired candidate')
-    const sequence=process.argv[2]==='demo'?['both']:['left','right','both']
+    const sequence=debug || process.argv[2]==='demo'?['both']:['left','right','both']
     for(const [i,key] of sequence.entries()){
       if(i){
         await again.click()
@@ -222,6 +261,8 @@ async function check(browser){
     await modal.waitFor({state:'detached'})
     await ready(p)
     assert.equal(requests,1)
+    await p.waitForFunction(()=>window.gesture.stamps===1)
+    assert.deepEqual(await p.evaluate(()=>window.gesture.finalSize),[1440,960])
     const sent=await p.evaluate(async()=>Array.from(new Uint8Array(
       await crypto.subtle.digest('SHA-256',await window.gesture.upload.arrayBuffer()))))
     assert(Buffer.from(sent).equals(require('node:crypto').createHash('sha256').update(preview).digest()),'preview bytes differ from upload')

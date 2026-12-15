@@ -164,6 +164,48 @@ async function check() {
     tick(left);tick(left)
     assert.equal(count(),1)
   }
-  console.log('PASS hand geometry, pinch, scale, tracking loss, retake and composition safety')
+  {
+    // Fingers can be bent inward, asymmetric and at different heights.
+    const shift=(hand,x,y)=>hand.map(p=>({...p,x:p.x+x/W,y:p.y+y/H}))
+    const bent=l.map((p,i)=>i===8?{x:p.x+128/W,y:p.y+115/H}:p)
+    const other=shift(r,70,-106)
+    const angle=handFrame([bent,other])
+    assert.ok(angle && angle.angle<-.16 && angle.w>350)
+    const wide=[shift(l,-390,0),shift(r,390,0)]
+    assert.ok(handFrame(wide).w>1160)
+    for(const a of [-.9,.88]){
+      const f=handFrame([palm(false,false,a),palm(true,false,a)])
+      assert.ok(Math.abs(f.angle-a)<.001 && Math.abs(f.w-pose.w)<1)
+    }
+    for(const s of [.29,.45,1,1.54]){
+      const f=handFrame(open.map(hand=>scale(hand,s)))
+      assert.ok(Math.abs(f.w/s-pose.w)<.01 && Math.abs(f.h/s-pose.h)<.01)
+    }
+    const {tick,tracker,prepare}=sequence()
+    prepare()
+    let jitter=0
+    for(let i=0;i<24;i++){
+      const hands=open.map(hand=>shift(hand,i%2?5:-5,0))
+      tick(i%2?hands:hands.reverse())
+      jitter=Math.max(jitter,Math.abs(tracker.frame.x-W/2))
+      assert.ok(tracker.landmarks[0][0].x<tracker.landmarks[1][0].x)
+    }
+    assert.ok(jitter<2,'damp alternating low-amplitude motion')
+    tick(open.map(hand=>shift(hand,144,0)))
+    assert.ok(tracker.frame.x-W/2>110,'follow a rapid sweep in a single update')
+    const latest=structuredClone(tracker.landmarks)
+    const closing=left.map(hand=>shift(hand,144,0))
+    tick(closing)
+    assert.ok(tick(closing))
+    assert.deepEqual(tracker.landmarks,latest,'mask stays paired with pre-pinch composition')
+    tick([])
+    assert.deepEqual(tracker.landmarks,latest)
+    tick([],400)
+    assert.deepEqual(tracker.landmarks,[])
+    prepare()
+    tracker.clear()
+    assert.deepEqual(tracker.landmarks,[])
+  }
+  console.log('PASS adaptive frame geometry, mask consistency, pinch, loss, retake and composition safety')
 }
 check().catch(error=>{console.error(error);process.exitCode=1})

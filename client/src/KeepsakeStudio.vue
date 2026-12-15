@@ -14,7 +14,7 @@ const modal=ref<HTMLDialogElement>(),mode=ref<'SPACE'|'HAND'>('SPACE')
 const preview=ref(''),alert=ref(''),caption=ref(''),saving=ref(false),conflict=ref(false)
 const camera=shallowRef<typeof import('./HandFrame.vue')['default']>()
 const portrait=shallowRef<{background:HTMLImageElement;avatar:HTMLImageElement;retake:boolean
-  animate:(time:number,pose:Pose)=>HTMLCanvasElement|undefined
+  animate:(time:number,pose:Pose|undefined,photo?:boolean)=>HTMLCanvasElement|undefined
   metrics:()=>{eyeCenter:{x:number;y:number};faceWidth:number}}>()
 let controller=new AbortController(), candidate:Blob|undefined
 let space=props.draft

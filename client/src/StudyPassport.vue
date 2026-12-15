@@ -24,10 +24,31 @@ function dismiss(){
     void load(page.value?.id)
   }
 }
+let arrival=''
+async function developed(photo:string,blob?:Blob){
+  art.value=photo
+  draft.value=blob
+  const current=page.value
+  if(!current || arrival!==current.id+'/'+current.photoRevision)return
+  arrival=''
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  await nextTick()
+  if(current!==page.value || !opened.value)return
+  desk.value?.querySelector('.traveller')?.animate?.([
+    {opacity:0,transform:'translateY(-12px) rotate(-3deg) scale(.95)'},
+    {opacity:1,transform:'none'}
+  ],{duration:330,easing:'cubic-bezier(.2,.74,.28,1)'})
+  desk.value?.querySelector('.pass-stamp')?.animate?.([
+    {opacity:0,transform:'rotate(-18deg) scale(1.44)'},
+    {opacity:1,transform:'rotate(-11deg) scale(.94)',offset:.68},
+    {opacity:1,transform:'rotate(-11deg) scale(1)'}
+  ],{duration:280,delay:215,fill:'backwards',easing:'ease-out'})
+}
 function saved(info:Pick<Page,'photoRevision'|'photoKind'>){
   if(page.value && shooting.value?.id===page.value.id && info.photoRevision!==page.value.photoRevision){
     art.value=''
     draft.value=undefined
+    arrival=page.value.id+'/'+info.photoRevision
     page.value={...page.value,...info}
   }
   invalidate()
@@ -129,7 +150,7 @@ async function save() {
             <div :key="page.id" class="pass-entry">
               <div class="pass-shot">
                 <PassportPhoto v-if="opened && (page.photoRevision || !shooting || art)" :key="page.photoRevision" :page="page"
-                  @ready="(photo, blob)=>{art=photo;draft=blob}"/>
+                  @ready="developed"/>
               </div>
               <div class="pass-location" aria-live="polite">
                 <div class="pass-stamp" aria-hidden="true" :class="{long:place(page).length>8}">

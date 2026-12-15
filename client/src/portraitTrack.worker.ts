@@ -1,7 +1,7 @@
 import { FaceLandmarker, PoseLandmarker } from '@mediapipe/tasks-vision'
 import loader from '@mediapipe/tasks-vision/vision_wasm_module_internal.js?url'
 import binary from '@mediapipe/tasks-vision/vision_wasm_module_internal.wasm?url'
-import type { Features } from './portraitTrack'
+import type { Body, Features } from './portraitTrack'
 
 // Keep both models' reads local. Block the SDK's diagnostics within this
 // worker only. No frame or expression data leaves the browser.
@@ -23,49 +23,64 @@ const resources=(id:string)=>({
 async function run(){
   const face=await FaceLandmarker.createFromOptions(resources('face'),{
     baseOptions:{modelAssetPath:'/models/face_landmarker.task',delegate:'CPU'},
-    numFaces:1,runningMode:'VIDEO',outputFaceBlendshapes:true,
+    numFaces:1,runningMode:'VIDEO',outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true,
     minFaceDetectionConfidence:.45,minFacePresenceConfidence:.45
   })
   let pose:PoseLandmarker|undefined
-  let shoulders:Features['shoulders'],lastBody=-Infinity
-  const bodyInterval=(navigator.hardwareConcurrency||4)<=4?450:280
+  let lastBody=-Infinity
+  const baseInterval=(navigator.hardwareConcurrency||4)<=4?200:115
+  let bodyInterval=baseInterval
 
   function detect(image:ImageBitmap,time:number):Features|undefined {
     const result=face.detectForVideo(image,time)
     const points=result.faceLandmarks[0]
-    if(!points){
-      shoulders=undefined
-      return
-    }
+    if(!points)return
     const shapes=result.faceBlendshapes[0]?.categories
     const score=(name:string)=>shapes?.find(c=>c.categoryName===name)?.score||0
-    if(pose && time-lastBody>=bodyInterval){
-      lastBody=time
-      try {
-        const body=pose.detectForVideo(image,time)
-        const pair=body.landmarks[0]
-        shoulders=pair ? [pair[11],pair[12]] : undefined
-        body.close()
-      } catch {
-        // A missing shoulder estimate should not disable facial expressions.
-        shoulders=undefined
-        pose.close()
-        pose=undefined
-      }
-    }
     return {
       eyes:[points[33],points[133],points[362],points[263]],
       cheeks:[points[234],points[454]],
-      nose:points[1],chin:points[152],shoulders,
+      nose:points[1],chin:points[152],matrix:result.facialTransformationMatrixes[0]?.data,
       blink:(score('eyeBlinkLeft')+score('eyeBlinkRight'))/2,
       smile:(score('mouthSmileLeft')+score('mouthSmileRight'))/2,
       mouth:score('jawOpen')
     }
   }
 
+  function detectBody(tracker:PoseLandmarker,image:ImageBitmap,time:number):Body {
+    const result=tracker.detectForVideo(image,time)
+    try {
+      const points=result.landmarks[0],world=result.worldLandmarks[0]
+      if(!points)return {}
+      return {shoulders:[points[11],points[12]],bodyNose:points[0],
+        worldShoulders:world?[world[11],world[12]]:undefined}
+    }finally{result.close()}
+  }
+
   self.onmessage=({data}:MessageEvent<{image:ImageBitmap;time:number}>)=>{
     try {
-      self.postMessage({time:data.time,face:detect(data.image,data.time)})
+      const {time,image}=data
+      const face=detect(image,time)
+      const pendingBody=!!face && !!pose && time-lastBody>=bodyInterval
+      // Publish eye position and expression without blocking on Pose Lite.
+      // Both measurements still refer to exactly the same source frame.
+      self.postMessage({time,face,pendingBody})
+      if(pendingBody && pose){
+        lastBody=time
+        let body:Body={}
+        try{
+          const start=performance.now()
+          body=detectBody(pose,image,time)
+          // Leave CPU time for the hands and expressions on slower devices.
+          bodyInterval=Math.max(baseInterval,Math.min(550,3*(performance.now()-start)))
+        }
+        catch{
+          // A failed shoulder estimate must not disable facial expressions.
+          pose.close()
+          pose=undefined
+        }
+        self.postMessage({time,body})
+      }
     }catch{
       self.postMessage({failed:true})
     }finally{data.image.close()}

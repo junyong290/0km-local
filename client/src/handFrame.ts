@@ -5,66 +5,70 @@ export type Frame = Point & {w:number; h:number; angle:number}
 const dot = (p:Point, q:Point) => p.x*q.x + p.y*q.y
 const diff = (p:Point, q:Point) => ({x:p.x-q.x, y:p.y-q.y})
 const length = (p:Point) => Math.hypot(p.x,p.y)
-const side = (hand:Point[], from:number, tip:number) => {
-  const v = diff(hand[tip],hand[from])
-  const size = length(v)
-  if(size < H*.058)return
-  const d = Math.sign(v.y)/size
-  return {x:v.x*d, y:v.y*d}
-}
-
-export function handFrame(landmarks:Point[][]):Frame|undefined {
-  if(landmarks.length!==2 || landmarks.some(hand=>hand.length!==21))return
-  const hands=landmarks.map(hand=>hand.map(p=>({x:p.x*W,y:p.y*H})))
-  if(hands.some(hand=>hand.some(p=>!Number.isFinite(p.x+p.y))))return
-  // An upright pair of palms or two opposite Ls. Either thumb or index can
-  // make a side. Use the projected inner edges rather than a fingertip box.
-  for(const [from,tip,across] of [[5,8,4],[2,4,8]]){
-    const a=side(hands[0],from,tip), b=side(hands[1],from,tip)
-    if(!a || !b || dot(a,b)<.44 || a.y+b.y<1.31)continue
-    // For widely separated palms, fingers often point slightly towards
-    // each other. The line joining the two hands is more stable than the
-    // direction of either finger and follows the tilt of the opening.
-    const [p,q]=hands[0][0].x<hands[1][0].x?hands:[hands[1],hands[0]]
-    const axis=diff({x:q[tip].x+q[across].x,y:q[tip].y+q[across].y},
-                    {x:p[tip].x+p[across].x,y:p[tip].y+p[across].y})
-    // Opposed Ls may overlap horizontally at different heights, so use
-    // their vertical fingers for orientation rather than their midpoints.
-    const opposed=(p[tip].y-p[across].y)*(q[tip].y-q[across].y)<0
-    const angle=opposed?-Math.atan2(a.x+b.x,a.y+b.y):Math.atan2(axis.y,axis.x)
-    if(Math.abs(angle)>.76)continue
-    const u={x:Math.cos(angle),y:Math.sin(angle)}, v={x:-u.y,y:u.x}
-    const [l,r]=[p,q].map(h=>h.map(p=>({x:dot(p,u),y:dot(p,v)})))
-    const sameSide=(l[tip].y-l[across].y)*(r[tip].y-r[across].y)>0
-    if(l[tip].x>=r[tip].x || (sameSide && l[across].x>r[across].x+H*.052))continue
-    const base=across===4?2:5
-    const spanL=l[across].x-l[base].x,spanR=r[base].x-r[across].x
-    const span=spanL+spanR
-    if(Math.min(spanL,spanR)<H*.019 || span<(r[tip].x-l[tip].x)*.064)continue
-    const boundary=(hand:Point[])=>{
-      const y=hand[tip].y, edge=hand[across].y, joint=hand[across-1].y
-      return edge>y ? [y,Math.min(edge,joint)] : [Math.max(edge,joint),y]
+// A palm-aligned opening. The pads, not the last joint alone, define each
+// edge. All lengths, including the safety inset, scale with the user's hands.
+type Palms = NonNullable<ReturnType<typeof pair>>
+const mix = (a:number,b:number,t:number) => a+(b-a)*t
+function opening([left,right]:Palms):Frame|undefined {
+  const scale=(left.size+right.size)/2
+  function edges(hand:Point[]){
+    const pad=(tip:number)=>({
+      x:mix(hand[tip].x,hand[tip-1].x,.18)*W,
+      y:mix(hand[tip].y,hand[tip-1].y,.18)*H
+    })
+    const finger=(tip:number,base:number)=>{
+      const end=pad(tip)
+      const root={x:hand[base].x*W,y:hand[base].y*H}
+      return {end,root,dir:diff(end,root)}
     }
-    const [topL,botL]=boundary(l),[topR,botR]=boundary(r)
-    const inset=Math.max(12,Math.min(32,.09*span))
-    const left=Math.max(...l.slice(from,tip+1).map(p=>p.x))+inset
-    const right=Math.min(...r.slice(from,tip+1).map(p=>p.x))-inset
-    const top=Math.max(topL,topR)+inset
-    const bottom=Math.min(botL,botR)-inset
-    const w=right-left,h=bottom-top
-    if(w<W*.085 || h<H*.085 || w/h<.44 || w/h>8 || w>W*.84 || h>H*.86)continue
-    const x=u.x*(left+right)/2 + v.x*(top+bottom)/2
-    const y=u.y*(left+right)/2 + v.y*(top+bottom)/2
+    return [finger(8,5),finger(4,2)]
+  }
+  const a=edges(left.points), b=edges(right.points)
+  // For two parallel Ls, follow the line joining the two openings. When the
+  // hands point in opposite directions those midpoints can coincide: use
+  // the average direction of their two vertical sides instead.
+  const axis=diff({x:b[0].end.x+b[1].end.x,y:b[0].end.y+b[1].end.y},
+                  {x:a[0].end.x+a[1].end.x,y:a[0].end.y+a[1].end.y})
+  const opposed=(a[0].end.y-a[1].end.y)*(b[0].end.y-b[1].end.y)<0
+  const upright=(v:Point)=>Math.atan2(-v.x*Math.sign(v.y),Math.abs(v.y))
+  // Try the index as the side first, then the thumb for rotated grips.
+  for (const i of [0,1]){
+    const p=a[i],q=b[i],l=a[1-i],r=b[1-i]
+    const angle=opposed ? (upright(p.dir)+upright(q.dir))/2 : Math.atan2(axis.y,axis.x)
+    if(Math.abs(angle)>1.05)continue
+    const u={x:Math.cos(angle),y:Math.sin(angle)},v={x:-u.y,y:u.x}
+    if(Math.abs(dot(p.dir,v))<left.size*.23 || Math.abs(dot(q.dir,v))<right.size*.23)continue
+    const spanL=dot(l.dir,u)/left.size,spanR=-dot(r.dir,u)/right.size
+    if(Math.min(spanL,spanR)<-.15 || spanL+spanR<.22)continue
+    const dyL=dot(diff(p.end,l.end),v),dyR=dot(diff(q.end,r.end),v)
+    if(Math.min(Math.abs(dyL)/left.size,Math.abs(dyR)/right.size)<.38)continue
+    if(dyL*dyR>0 && dot(diff(l.end,r.end),u)>.25*scale)continue
+    // A curved fingertip or a slightly lower thumb should move the edge
+    // gradually, rather than clipping the whole window to its shortest side.
+    const inset=scale*.085
+    const x0=dot(p.end,u)-.24*Math.min(dot(p.dir,u),0)+inset
+    const x1=dot(q.end,u)-.24*Math.max(dot(q.dir,u),0)-inset
+    const w=x1-x0
+    const h=mix(Math.min(Math.abs(dyL),Math.abs(dyR)),Math.max(Math.abs(dyL),Math.abs(dyR)),.32)-2*inset
+    if(w<scale*.68 || h<scale*.38 || w/h<.35 || w/h>13)continue
+    const cx=(x0+x1)/2
+    const cy=(dot(p.end,v)+dot(q.end,v)+dot(l.end,v)+dot(r.end,v))/4
+    const x=u.x*cx+v.x*cy, y=u.y*cx+v.y*cy
     if(Math.abs(x-W/2)*2+Math.abs(u.x)*w+Math.abs(v.x)*h>W ||
        Math.abs(y-H/2)*2+Math.abs(u.y)*w+Math.abs(v.y)*h>H)continue
     return {x,y,w,h,angle}
   }
 }
 
+export function handFrame(landmarks:Point[][]):Frame|undefined {
+  const hands=pair(landmarks)
+  if(hands && hands.every(p=>p.gap>=OPEN))return opening(hands)
+}
+
 // All distances are measured within one hand. Scale by palm bones, which
 // change much less than the fingertips while making the shutter gesture.
 const CLOSED=.27, OPEN=.53
-const CONFIRM_MS=20, STABLE_MS=100
+const CONFIRM_MS=20, STABLE_MS=85
 function palm(hand:Point[]){
   const distance=(i:number,j:number)=>{
     const a=hand[i],b=hand[j]
@@ -80,7 +84,7 @@ function palm(hand:Point[]){
   return {
     x:(hand[0].x+hand[5].x+hand[17].x)*W/3,
     y:(hand[0].y+hand[5].y+hand[17].y)*H/3,
-    size,gap
+    size,gap,points:hand
   }
 }
 function pair(landmarks:Point[][]){
@@ -91,8 +95,25 @@ function pair(landmarks:Point[][]){
   return a.x<b.x?[a,b]:[b,a]
 }
 
+// One-pole low-pass filter with adaptive cutoff. At rest suppress small
+// joint noise. During motion follow the hand within one sample. Express
+// speed in palm lengths per second, independent of camera distance or FPS.
+function fraction(speed:number,dt:number,gain:number){
+  return 1-Math.exp(-dt*(.006+Math.min(.09,gain*speed*speed)))
+}
+function smooth(hands:Palms,previous:Point[][],dt:number):Point[][] {
+  return hands.map(({points,size},i)=>points.map((p,j)=>{
+    const last=previous[i]?.[j]
+    if(!last || dt>180)return {...p}
+    const speed=Math.hypot((p.x-last.x)*W,(p.y-last.y)*H)/size*1000/dt
+    const alpha=Math.max(fraction(speed,dt,.002),Math.min(.96,speed*dt*.0035))
+    return {...p,x:mix(last.x,p.x,alpha),y:mix(last.y,p.y,alpha)}
+  }))
+}
+
 export class FrameTracker {
   frame?:Frame
+  landmarks:Point[][]=[]
   ready=false
   valid=false
   private anchor?:Frame
@@ -116,6 +137,7 @@ export class FrameTracker {
   clear(){
     this.disarm()
     this.frame=this.palms=undefined
+    this.landmarks=[]
     this.seen=this.last=-Infinity
     this.valid=false
   }
@@ -127,7 +149,10 @@ export class FrameTracker {
     const hands=pair(landmarks)
     const prior=this.palms
     this.palms=hands
-    if(time-this.seen>this.tolerance)this.frame=undefined
+    if(time-this.seen>this.tolerance){
+      this.frame=undefined
+      this.landmarks=[]
+    }
     if(!hands){
       // Even one missing result cancels both arms. A short-lived visual
       // hold avoids blinking but cannot be used as a fresh composition.
@@ -139,6 +164,7 @@ export class FrameTracker {
       Math.min(p.size,prior[i].size)<.55*Math.max(p.size,prior[i].size))){
       this.disarm()
       this.frame=undefined
+      this.landmarks=[]
     }
     if(this.ready){
       // Check pinch BEFORE frame geometry. Closing even one hand can
@@ -154,12 +180,11 @@ export class FrameTracker {
         }
       }
     }
-    const next=hands.every(p=>p.gap>=OPEN)?handFrame(landmarks):undefined
+    const next=hands.every(p=>p.gap>=OPEN)?opening(hands):undefined
     if(!next){
       if(!this.ready)this.anchor=undefined
       return false
     }
-    const current=this.frame
     // A closing hand may still form a technically valid, shrunken rectangle.
     // Compare against the open pose (not just the preceding frame): a slow
     // squeeze or a pause halfway through must not ratchet the baseline down.
@@ -170,17 +195,39 @@ export class FrameTracker {
     }else if(h<this.proportions.h*.78 || w<this.proportions.w*.78){
       return false
     }
+    // Filter only accepted observations. The preview and the hand mask use
+    // exactly the same sample. Never smooth the raw pinch signal itself.
+    const points=smooth(hands,this.landmarks,time-this.seen)
+    const filtered=handFrame(points)
+    const measured=filtered??{...next}
+    if(this.frame){
+      // Hands need a fast mask. The larger opening tolerates more damping.
+      // Normalize angle in radians and size by the number of moving edges.
+      const elapsed=Math.min(120,time-this.seen)
+      const delta=length(diff(measured,this.frame))/scale
+      const change={
+        x:delta, y:delta, angle:Math.abs(measured.angle-this.frame.angle),
+        w:Math.abs(measured.w-this.frame.w)/(2.5*scale),
+        h:Math.abs(measured.h-this.frame.h)/scale
+      }
+      for(const k of ['x','y','angle','w','h'] as const){
+        const alpha=k==='x'||k==='y'
+          ? Math.max(fraction(change[k]*1000/elapsed,elapsed,.00024),Math.min(.94,change[k]*3))
+          : fraction(change[k]*1000/elapsed,elapsed,.00016)
+        // A small disagreement between the two hands can rotate the whole
+        // window. Dampen it more than a deliberate change of heading.
+        const gain=k==='angle'?Math.min(1,alpha*.6+Math.abs(measured.angle-this.frame.angle)*.4):alpha
+        measured[k]=mix(this.frame[k],measured[k],gain)
+      }
+    }
+    this.frame=measured
+    this.landmarks=filtered?points:hands.map(p=>p.points)
     this.seen=time
     this.valid=true
-    if(current){
-      const fraction=Math.min(.85,.33+length(diff(next,current))/160)
-      for(const key of ['x','y','angle','w','h'] as const)
-        current[key]+=fraction*(next[key]-current[key])
-    }else this.frame={...next}
     if(!this.ready){
       const ref=this.anchor
-      if(!ref || length(diff(next,ref))>Math.max(38,Math.min(ref.w,ref.h)*.23)
-          || Math.abs(next.angle-ref.angle)>.18
+      if(!ref || length(diff(next,ref))>Math.max(.28*scale,Math.min(ref.w,ref.h)*.3)
+          || Math.abs(next.angle-ref.angle)>.24
           || Math.abs(next.w/ref.w-1)>.30 || Math.abs(next.h/ref.h-1)>.30){
         this.anchor=next
         this.since=time
