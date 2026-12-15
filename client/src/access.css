@@ -1,0 +1,301 @@
+/* The sky stays sharp. Only the two glass surfaces change shape. */
+.access {
+  --access-shade: rgb(253 246 240 / .71);
+  --access-help: #45414a;
+  --access-slide: 740ms cubic-bezier(.64,0,.14,1);
+  display: grid;
+  place-items: center;
+  padding: clamp(20px,4vh,52px) 5vw;
+  min-height: calc(100svh - 70px);
+  background: #6e7590 url('/media/cabin-sky.jpg') 50% 50% / cover;
+}
+html[data-theme=dark] .access {
+  --access-shade: rgb(27 26 36 / .79);
+  --access-help: #e5e2e7;
+}
+.access-shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  width: min(1080px,100%);
+  min-height: 660px;
+  padding: 7px;
+}
+.access-glass, .access-guide::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 36px;
+  pointer-events: none;
+  border: 1px solid #ffffff8a;
+  border-bottom-color: #ffffff4a;
+  backdrop-filter: blur(2.4px) saturate(1.12);
+  box-shadow: inset 0 1px 2px #fff9, inset 1px 0 3px #fff6, inset -1px -2px 4px #ffffff52,
+    inset 0 -4px 10px #37324625, 0 4px 10px #211c3724, 0 30px 68px -14px #211c3785;
+}
+.access-glass {
+  background: linear-gradient(150deg,#ffffff28,transparent 55%);
+}
+.access-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg,transparent 24%,var(--access-shade) 26% 74%,transparent 76%)
+              0% 0 / 200% 100%;
+  transition: background-position var(--access-slide);
+}
+.access-shell.swapped .access-glass::before {background-position: 100% 0}
+.access-glass::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: inherit;
+  border: 1px solid #ffffff44;
+  border-left-color: #fff9;
+  border-right-color: #fff9;
+  box-shadow: inset 0 1px 6px #ffffff36;
+}
+.access-guide {
+  position: relative;
+  z-index: 1;
+  grid-area: 1/1;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(30px,4vw,54px);
+  color: white;
+  pointer-events: none;
+  transition: transform var(--access-slide);
+}
+.access-guide::before {
+  content: '';
+  z-index: -1;
+  border-radius: 30px;
+  background: linear-gradient(160deg,#231d342b,#3630462e 30%,#1a192ba3 72%,#231f30b3);
+  backdrop-filter: blur(.8px) saturate(1.08);
+  border-color: #ffffff70 #ffffff66 #ffffff48;
+  box-shadow: inset 0 1px 2px #fffc, inset -1px -2px 3px #fff6, 0 3px 8px #241c3629;
+}
+.access-shell.swapped .access-guide {transform: translateX(100%)}
+.access-guide .wordmark {color: inherit; text-shadow: 0 2px 10px #1111284d}
+.access-guide .wordmark b {font-size: 40px}
+.access-guide strong {
+  display: block;
+  margin-top: auto;
+  font-size: clamp(39px,4.5vw,62px);
+  font-weight: 750;
+  line-height: 1.17;
+  letter-spacing: -.055em;
+  text-shadow: 0 3px 24px #18162f44;
+}
+.access-guide ul {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  list-style: none;
+  padding: 0;
+  margin: 36px 0 0;
+  gap: 9px;
+}
+.access-guide li {
+  display: grid;
+  padding: 16px;
+  gap: 16px;
+  background: linear-gradient(135deg,#ffffff2b,#ffffff09),#23232930;
+  box-shadow: inset 0 1px 1px #fff4, 0 3px 9px #1f1b3012;
+  border: 1px solid #ffffff52;
+  border-radius: 17px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.access-guide li svg {width: 20px; height: 20px; stroke-width: 1.7}
+
+#content .access .form-card {
+  align-self: center;
+  grid-area: 1/2;
+  padding: 14px clamp(29px,5vw,68px);
+  display: grid;
+  gap: 20px;
+  color: var(--ink);
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+#content .access .form-card.first {grid-area: 1/1; gap: 11px}
+#content .access h1 {margin: 0; font-size: clamp(31px,3vw,39px); line-height: 1.16; letter-spacing: -.04em}
+#content .access :is(p,small) {margin: 0; color: var(--access-help); line-height: 1.55}
+#content .access small {display: block; font-size: 12px}
+#content .access p {font-size: 14px}
+#content .access header p {margin-top: 10px}
+#content .access [role=alert] {
+  padding: 9px 12px;
+  background: var(--error-surface);
+  color: var(--error-ink);
+  border-radius: 12px;
+}
+.access details {line-height: 1.65; font-size: 14px}
+.access strong {overflow-wrap: anywhere}
+.access-fields, .access-actions {display: grid; gap: 11px}
+.access-fields {gap: 16px}
+.first .access-fields {gap: 10px}
+#content .access label {margin: 0; color: var(--ink); font-size: 14px; gap: 5px}
+html[data-theme] body #content .access .form-card input:not([type=checkbox]) {
+  width: 100%;
+  min-height: 47px;
+  padding: 10px 15px;
+  font-size: 16px;
+  font-weight: 500;
+  background: color-mix(in srgb,var(--field) 68%,transparent);
+  color: var(--field-ink);
+  border: 1px solid color-mix(in srgb,var(--field-line) 65%,transparent);
+  box-shadow: inset 0 1px 2px #2220320c, 0 1px #ffffff38;
+  border-radius: 15px;
+  transition: var(--theme-paint,box-shadow .16s);
+}
+#content .access input::placeholder {color: var(--placeholder); font-size: 14px; font-weight: 400}
+.access-secret {position: relative}
+html[data-theme] body #content .access .form-card .access-secret input:not([type=checkbox]) {padding-right: 46px}
+.access .access-secret button {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--access-help);
+}
+.access-secret button svg {width: 19px; height: 19px; stroke-width: 1.75}
+.access .check {display: flex; align-items: center; cursor: pointer; min-height: 28px}
+.access .check input {width: 18px; height: 18px; padding: 0; margin: 0 4px 0 0; accent-color: var(--control); flex: none}
+#content .access .access-options small {margin-left: 27px}
+#content .access :is(.btn,.kakao) {
+  min-height: 49px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 16px;
+  font-weight: 650;
+  transition: box-shadow .17s,transform .17s;
+}
+#content .access .btn.dark {background: var(--graphite); color: white}
+#content .access .kakao {background: var(--kakao-yellow); color: var(--kakao-ink)}
+#content .access .kakao svg:not(.access-spinner) {fill: currentColor}
+#content .access .kakao:disabled {opacity: .7; cursor: not-allowed; border: 1px dashed #625622}
+#content .access :is(button,input):focus-visible {outline: 2px solid var(--graphite); outline-offset: 2px; box-shadow: 0 0 0 6px var(--apricot)}
+.access .recovery-links {display: flex; align-items: center; justify-content: center; flex-wrap: wrap; column-gap: 20px}
+#content .access .recovery-links button {width: auto; padding: 8px 0; min-height: 36px; margin: 0; font-size: 14px; color: var(--ink)}
+#content .access .recovery-links .link-button {font-weight: 750; text-decoration: underline; text-underline-offset: 4px}
+@media (hover:hover) {
+  #content .access :is(.btn,.kakao):enabled:hover {box-shadow: 0 4px 12px #211b3a29; transform: translateY(-1px)}
+  #content .access :is(.recovery-links,.access-secret) button:enabled:hover {color: var(--focus)}
+}
+
+.access-confirm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #232329b8;
+  color: white;
+  border: 1px solid #fffc;
+  box-shadow: inset 0 2px 4px #fffb, 0 7px 25px #2421333b;
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+@keyframes access-drop {
+  0%, 15% {
+    inset: calc(50% - 24px);
+    border-radius: 50%;
+    box-shadow: inset 1px 3px 3px #fff, inset -1px -4px 6px #30294761, inset 0 -2px 2px #fff,
+      inset 1px 7px 8px #ffffff54, 0 6px 11px #1a142d56;
+  }
+  50% {
+    inset: 14% 8% 9% 13%;
+    border-radius: 32% 43% 33% 45% / 44% 36% 38% 29%;
+    box-shadow: inset 1px 3px 4px #fff, inset 1px -4px 7px #fff8, 0 7px 25px #241c3655;
+  }
+  78% {
+    inset: 1.6% .7% 1.1% 1.2%;
+    border-radius: 10% 7% 12% 9% / 12% 19% 10% 14%;
+  }
+}
+@keyframes access-tint {from {opacity: 0}}
+@keyframes access-pane {
+  from {inset: 47%; opacity: 0; border-radius: 50%}
+  52% {inset: 8% 11% 9% 8%; opacity: 1; border-radius: 35% 42% 29% 36%}
+}
+@keyframes access-clear {
+  from {opacity: 0; visibility: var(--entry-visibility,visible); transform: translateY(9px)}
+  to {opacity: 1; visibility: visible; transform: none}
+}
+@keyframes access-spin {to {transform: rotate(1turn)}}
+@keyframes access-verified {from {opacity: 0; scale: .64}}
+.access-shell.opening .access-glass {animation: access-drop 650ms ease-in-out both}
+.access-shell.opening .access-glass::before {animation: access-tint 420ms 345ms ease-out both}
+.access-shell.opening .access-guide::before {animation: access-pane 470ms 445ms ease-in-out both}
+.access-shell.opening :is(.wordmark,.access-guide strong,.access-guide li,.form-card > *) {
+  animation: access-clear 310ms var(--arrival,820ms) ease-out both;
+}
+.access-shell.opening .access-guide strong {--arrival: 890ms}
+.access-shell.opening .form-card > :nth-child(2) {--arrival: 905ms}
+.access-shell.opening .form-card > :nth-child(3) {--arrival: 970ms}
+.access-shell.opening .form-card > :nth-child(n+4) {--arrival: 1040ms}
+.access-shell.opening .access-guide li {--arrival: 1020ms}
+.access-shell.opening .access-guide li:nth-child(2) {--arrival: 1080ms}
+.access-shell.opening .access-guide li:nth-child(3) {--arrival: 1130ms}
+.access-exchange-leave-active {transition: opacity 140ms ease-out}
+.access-exchange-leave-to {opacity: 0}
+.access-exchange-enter-active:not(:focus-within) {--entry-visibility: hidden; animation: access-clear 330ms 245ms ease-out both}
+.access-confirm {animation: access-verified 180ms ease-out}
+.access-spinner {animation: access-spin .8s linear infinite}
+
+@media (max-width: 970px) {
+  .access {padding-inline: 3vw}
+  .access-shell {min-height: 700px}
+  .access-guide li {font-size: 13px; padding: 13px}
+  .access .recovery-links {column-gap: 14px}
+}
+@media (max-width: 780px) {
+  .access {padding: 18px 12px; align-items: start}
+  .access-shell {
+    align-self: center;
+    grid-template-columns: minmax(0,1fr);
+    min-height: 0;
+    padding: 5px;
+    width: min(470px,100%);
+  }
+  .access-glass {border-radius: 27px}
+  .access-glass::before {background: var(--access-shade)}
+  .access-guide {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px clamp(14px,5vw,28px);
+  }
+  .access-guide::before {
+    background: linear-gradient(125deg,#353347e8,#3533479c);
+    border-radius: 23px;
+  }
+  .access-guide .wordmark b {font-size: 29px}
+  .access-guide .wordmark svg {width: 22px}
+  .access-guide strong {font-size: 16px; text-align: right; margin: 0; line-height: 1.32}
+  .access-guide ul {display: none}
+  .access-shell.swapped .access-guide {transform: none}
+  #content .access .form-card, #content .access .form-card.first {grid-area: 2/1; gap: 13px; padding: 22px clamp(12px,5vw,32px) 12px}
+  #content .access h1 {font-size: 28px}
+  #content .access .recovery-links button {font-size: 13px; min-height: 40px}
+  .access .recovery-links {column-gap: 12px}
+  .access-fields {gap: 12px}
+  .access-exchange-enter-active:not(:focus-within) {animation-duration: 190ms; animation-delay: 0ms}
+}
+html[data-still] .access-shell *, html[data-still] .access-glass::before {transition: none !important; animation: none !important}

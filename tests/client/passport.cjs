@@ -41,7 +41,16 @@ async function screen(p,name){
  })
  await wait(350)
  const box=await desk.boundingBox()
- assert(box.y>=0 && box.y+box.height<=p.viewportSize().height+1,JSON.stringify(box))
+ assert(box.width<=p.viewportSize().width+1,JSON.stringify(box))
+ // The decorative passport guilloche extends beyond the desk and is clipped intentionally.
+ const outside=await desk.evaluate(el=>{
+   const {left,right}=el.getBoundingClientRect()
+   return [...el.querySelectorAll('.pass-book,.pass-mast > *,input,button:not(.pass-cover),.pass-controls')].filter(item=>{
+     const rect=item.getBoundingClientRect()
+     return rect.width && (rect.left<left-1 || rect.right>right+1)
+   }).map(item=>item.className || item.tagName)
+ })
+ assert.deepEqual(outside,[])
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
  await desk.screenshot({path:dir+name+'.png'})
 }
@@ -253,7 +262,10 @@ async function errors(p){
  assert.equal(await p.locator('.pass-cover').evaluate(n=>getComputedStyle(n).transitionDuration),'0s')
  await click(p,'.pass-cover')
  await ready(p)
- await p.locator('.watermark').waitFor()
+ await p.locator('.traveller').waitFor()
+ await click(p,'.shot-action')
+ await p.getByText(/아바타를 불러오지 못해 배경만/).waitFor()
+ await button(p,'촬영 화면 닫기').click()
  const row=await read(p)
  assert.equal(row.total,1)
  assert(row.focusedSeconds>0)

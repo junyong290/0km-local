@@ -77,6 +77,7 @@ class PassportTest {
     assertEquals(1,page.path("total").asInt());
     assertEquals(id,page.path("id").asText());
     assertEquals(route.path("arrivalAirport"),page.path("airport"));
+    assertEquals("12F", page.path("seat").asText());
     assertEquals(saved.path("focusedSeconds").asLong(),page.path("focusedSeconds").asLong());
     assertEquals(Instant.parse(saved.path("startedAt").asText()).atZone(ZoneId.of("Asia/Seoul"))
         .toLocalDate().toString(),page.path("date").asText());

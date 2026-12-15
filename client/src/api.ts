@@ -24,11 +24,11 @@ export async function api<T>(
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(body === undefined ? {} : { 'Content-Type': body instanceof Blob ? body.type : 'application/json' }),
         ...(method === 'GET' ? {} : { 'X-CSRF-TOKEN': csrf }),
         ...(key ? { 'Idempotency-Key': key } : {}),
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
       signal: AbortSignal.timeout(timeout),
     })
     data = await response.text()

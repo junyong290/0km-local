@@ -1,53 +1,35 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch } from 'vue'
-import { concepts } from './catalog'
-import { flightImage } from './coverImages'
+import { onBeforeUnmount, ref } from 'vue'
 import type { Page } from './passport'
+import { decode, savedShot, source, spaceShot } from './keepsake'
 
-const props = defineProps<{page: Page}>()
-const emit = defineEmits<{ready:[photo: string, portrait: string]}>()
-const Avatar = defineAsyncComponent({
-  loader: () => import('./AvatarPreview.vue'),
-  onError(_: Error, _retry, fail) { finish(''); fail() },
-})
-const cities: Record<string, string> = {
-  GMP:'hangang-sunset', PUS:'gwangalli-ocean', CDG:'eiffel-atelier', ORY:'eiffel-atelier'
+const props=defineProps<{page:Page}>()
+const emit=defineEmits<{ready:[src:string,shot?:Blob]}>()
+const image=ref(''),failed=ref(false)
+const stop=new AbortController()
+onBeforeUnmount(()=>stop.abort())
+async function load(){
+  failed.value=false
+  const page=props.page
+  try{
+    const shot=page.photoRevision ? undefined : await spaceShot(page,stop.signal)
+    const src=await source(shot?.blob || await savedShot(page,stop.signal))
+    await decode(src)
+    if(stop.signal.aborted)return
+    image.value=src
+    emit('ready',src,shot?.included?shot.blob:undefined)
+  }catch{failed.value=true}
 }
-const slug = props.page.airport ? cities[props.page.airport] : props.page.slug
-const background = ref(slug && concepts.some(s=>s.slug===slug)
-  ? '/models/' + slug + '.jpg' : props.page.airport ? flightImage : '/media/archipelago-75.webp')
-const outfit = computed(()=>props.page.outfit && {kind:'boy', ...props.page.outfit})
-const loaded = ref(false), render = ref(false), portrait = ref(''), settled = ref(!outfit.value)
-const start = window.setTimeout(()=>{render.value=true}, 180)
-const timeout = window.setTimeout(()=>{
-  if(!loaded.value) background.value=''
-  finish('')
-}, 14000)
-function finish(url:string) {
-  if(settled.value)return
-  portrait.value=url
-  settled.value=true
-}
-watch([loaded, settled, background],()=>{
-  if((loaded.value || !background.value) && settled.value){
-    clearTimeout(timeout)
-    emit('ready',background.value,portrait.value)
-  }
-})
-onBeforeUnmount(()=>{clearTimeout(start);clearTimeout(timeout)})
+void load()
 </script>
 <template>
-  <div class="keepsake" :aria-busy="(!loaded && !!background) || !settled">
-    <img v-if="background" class="scenery" :src="background" @load="loaded=true" @error="background=''" alt=""/>
-    <Avatar v-if="render && !settled && outfit" :outfit="outfit" motion="Idle" still-image @portrait="finish"/>
-    <img v-if="portrait" class="traveller" :src="portrait" alt="공부할 때의 아바타"/>
-    <span v-else-if="settled" class="watermark">0km</span>
+  <img v-if="image" class="traveller" :src="image" alt="이 공부 기록의 기념사진"/>
+  <div v-else class="preparing" role="status">
+    <button v-if="failed" type="button" class="btn" @click="load">사진 다시 불러오기</button>
+    <span v-else>기념사진을 준비하고 있어요.</span>
   </div>
 </template>
 <style scoped>
-.keepsake{position:relative;isolation:isolate;overflow:hidden;aspect-ratio:2/1;background:linear-gradient(155deg,#758497,#f2b896 66%,#674641);border-radius:5px}
-.scenery{width:100%;height:100%;object-fit:cover}
-.keepsake::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#22131f40,transparent 52%);box-shadow:inset 0 0 0 1px #30251930}
-.traveller{position:absolute;z-index:1;height:115%;width:auto;max-width:none;left:44%;transform:translateX(-50%);bottom:-6%;filter:drop-shadow(1px 4px 4px #281b204d)}
-.watermark{position:absolute;z-index:1;inset:0;display:grid;place-items:center;color:#fffaf4;font:italic bold 42px Georgia,serif;text-shadow:0 3px 14px #30212c}
+.traveller,.preparing {width:100%;height:100%;position:absolute;inset:0;display:block;border-radius:7px}
+.preparing {display:grid;place-content:center;font-size:13px;background:linear-gradient(130deg,#504551,#97604e);color:white}
 </style>

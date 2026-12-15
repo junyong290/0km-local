@@ -69,11 +69,13 @@ class Passport {
         WINDOW w AS (ORDER BY ended_ms DESC, id DESC)
       )
       SELECT p.*, f.started_ms AS startedMs, f.zone, k.memo,
-             COALESCE(k.outfit, e.outfit) AS savedLook,
+             COALESCE(k.outfit, e.outfit) AS savedLook, COALESCE(e.seat, t.seat_id) AS seat,
+             COALESCE(ph.revision, 0) AS photoRevision, ph.kind AS photoKind,
       """ + LOCATION_FIELDS + """
              (SELECT COALESCE(SUM(GREATEST(0,i.end_ms-i.start_ms)),0) DIV 1000
               FROM focus_interval i WHERE i.session_id=f.id) AS focusedSeconds
       FROM pages p JOIN focus_session f ON f.id=p.id
+      LEFT JOIN passport_photo ph ON ph.session_id=f.id
       """ + LOCATION_JOINS;
 
   @GetMapping

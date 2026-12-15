@@ -12,6 +12,10 @@ __pycache__/
 /data/inbox/
 /work/
 
+# Generated local assets for hand detection. See client/tools/hand-model.md.
+/client/public/models/hand_landmarker.task
+/client/public/hand-runtime/
+
 # Private runtime, credentials and local-only recordings. Already tracked
 # historical assets stay on the development branch, outside the export.
 *.pem

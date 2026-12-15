@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { Clock3 } from 'lucide-vue-next'
 import AtlasCover from './AtlasCover.vue'
 import StudyPassport from './StudyPassport.vue'
@@ -36,12 +36,19 @@ const resumeTo=computed(()=>{
   const room=store.spaces.find(s=>s.roomId===store.membership?.roomId)
   return room?'/rooms/'+room.slug:''
 })
-function showPassport(id:string){
+const router=useRouter(), shoot=ref(false)
+function dismiss(){
+  shoot.value=false
+  if(route.query.shot)void router.replace({query:{...route.query,shot:undefined}})
+}
+function showPassport(id:string,photo=false){
+  shoot.value=photo
   target.value=id
   section.value='나의 여권'
 }
-watch(()=>route.query.passport,id=>{if(id)showPassport(String(id))},{immediate:true})
+watch(()=>route.query.passport,id=>{if(id)showPassport(String(id),route.query.shot==='1')},{immediate:true})
 function select(s:string){
+  dismiss()
   if(s!==section.value)target.value=''
   section.value=s
 }
@@ -106,13 +113,14 @@ async function control(verb:string,plan?:Plan){
         <button :disabled="busy" @click="control('end')">공부 종료</button>
       </div>
       <div v-else-if="finished && section!=='나의 여권'" class="dy dy-active">
+        <button @click="showPassport(finished,true)">오늘의 한 컷 남기기</button>
         <button @click="showPassport(finished)">여권에 기록했어요 · 보기</button>
       </div>
       <p v-if="tasks.issue" role="alert" class="notice">{{tasks.issue}} <button @click="tasks.refresh">다시 시도</button></p>
       <p v-if="error" class="notice" role="alert">{{error}}</p>
       <DiaryView v-show="section==='다이어리'" :key="store.me.id" :tasks="tasks" :busy="busy"
         :visible="section==='다이어리'" :finished="finished" @passport="showPassport" @start="control('start',$event)"/>
-      <StudyPassport v-if="section==='나의 여권'" :key="store.me.id" :owner="store.me" :target="target" :finished="finished"/>
+      <StudyPassport v-if="section==='나의 여권'" :key="store.me.id" :owner="store.me" :shoot="shoot" @dismiss="dismiss" :target="target" :finished="finished"/>
       <div v-else-if="section!=='다이어리'" class="surface">
         <template v-if="section === '기록·통계'"
           ><div class="panel-heading">

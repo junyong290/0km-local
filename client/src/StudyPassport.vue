@@ -1,17 +1,38 @@
 <script setup lang="ts">
-import { onOtherTab } from './diary'
-import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
-import { ChevronLeft, ChevronRight, Download, Plane, BookOpen, Clock3 } from 'lucide-vue-next'
+import { invalidate, onOtherTab } from './diary'
+import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { ChevronLeft, ChevronRight, Camera, Download, Plane, BookOpen, Clock3 } from 'lucide-vue-next'
 import { api } from './api'
 import type { Member } from './types'
 import { type Page, duration, place, createNote } from './passport'
 import PassportPhoto from './PassportPhoto.vue'
 
-const props = defineProps<{owner:Member, target:string, finished:string}>()
+const props = defineProps<{owner:Member, target:string, finished:string, shoot:boolean}>()
 const page = ref<Page>(), desk = ref<HTMLElement>(), heading = ref<HTMLElement>()
 const loading = ref(false), problem = ref(false), opened = ref(false), direct = ref(false)
 const include = ref(false), generating = ref(false), failure = ref(false)
-const art = ref<{photo:string,portrait:string}>()
+const Studio=defineAsyncComponent(()=>import('./KeepsakeStudio.vue'))
+const emit=defineEmits<{dismiss:[]}>()
+const shooting=shallowRef<Page>()
+const draft=shallowRef<Blob>(), art=ref('')
+const changed=ref(false)
+function dismiss(){
+  shooting.value=undefined
+  emit('dismiss')
+  if(changed.value){
+    changed.value=false
+    void load(page.value?.id)
+  }
+}
+function saved(info:Pick<Page,'photoRevision'|'photoKind'>){
+  if(page.value && shooting.value?.id===page.value.id && info.photoRevision!==page.value.photoRevision){
+    art.value=''
+    draft.value=undefined
+    page.value={...page.value,...info}
+  }
+  invalidate()
+  dismiss()
+}
 const notes = new Map<string,ReturnType<typeof createNote>>()
 const writer = shallowRef<ReturnType<typeof createNote>>()
 const hasMemo = computed(()=>!!writer.value?.state.text.trim())
@@ -30,8 +51,9 @@ async function load(id = '', jump = false) {
   try {
     const record = await api<Page>('/me/passport'+(id?'?id='+encodeURIComponent(id):''))
     if (ticket !== request) return
-    if (record.id !== page.value?.id) {
-      art.value=undefined
+    if (record.id !== page.value?.id || record.photoRevision!==page.value?.photoRevision) {
+      art.value=''
+      draft.value=undefined
       include.value=false
       failure.value=false
     }
@@ -40,6 +62,7 @@ async function load(id = '', jump = false) {
       if(!notes.has(record.id)) notes.set(record.id,createNote(record.id,record.memo || ''))
       writer.value=notes.get(record.id)
       if (id) {
+        if(props.shoot && id===props.target)shooting.value=record
         direct.value = true
         opened.value = true
       }
@@ -56,8 +79,8 @@ async function load(id = '', jump = false) {
     }
   }
 }
-onOtherTab(()=>{if(!loading.value)void load(opened.value?page.value?.id:'')})
-watch(()=>props.target,id=>{void load(id,!!id)},{immediate:true})
+onOtherTab(()=>{if(shooting.value)changed.value=true;else if(!loading.value)void load(opened.value?page.value?.id:'')})
+watch(()=>[props.target,props.shoot] as const,([id,shoot],old)=>{if(id!==old?.[0]||shoot){shooting.value=undefined;void load(id,!!id)}},{immediate:true})
 watch(()=>props.finished,id=>{if(id)void load(opened.value?id:'')})
 onBeforeUnmount(()=>{request++;void writer.value?.flush()})
 function open() {
@@ -72,12 +95,12 @@ function open() {
 }
 async function save() {
   if(generating.value || !page.value || !art.value || loading.value || writer.value?.state.composing)return
-  const entry=page.value, {photo,portrait}=art.value, memo=include.value?writer.value?.state.text || '':''
+  const entry=page.value, photo=art.value, memo=include.value?writer.value?.state.text || '':''
   failure.value=false
   generating.value=true
   try {
     const {downloadPage}=await import('./passportPrint')
-    await downloadPage(entry,photo,portrait,memo)
+    await downloadPage(entry,photo,memo)
   } catch { failure.value=true }
   finally { generating.value=false }
 }
@@ -98,18 +121,22 @@ async function save() {
           <article class="pass-page" :inert="!opened">
             <header class="pass-mast">
               <span class="pass-mark">0km</span>
+              <button type="button" class="shot-action" :disabled="generating||loading" @click="shooting=page">
+                <Camera :size="16"/> {{page.photoRevision?'사진 교체':'한 컷 남기기'}}
+              </button>
               <time :datetime="page.date">{{ page.date.replaceAll('-', ' . ') }}</time>
             </header>
             <div :key="page.id" class="pass-entry">
               <div class="pass-shot">
-                <PassportPhoto v-if="opened" :page="page" @ready="(photo, portrait)=>art={photo,portrait}"/>
+                <PassportPhoto v-if="opened && (page.photoRevision || !shooting || art)" :key="page.photoRevision" :page="page"
+                  @ready="(photo, blob)=>{art=photo;draft=blob}"/>
+              </div>
+              <div class="pass-location" aria-live="polite">
                 <div class="pass-stamp" aria-hidden="true" :class="{long:place(page).length>8}">
-                  <span>✦ &nbsp; 0km &nbsp; ✦</span>
+                  <span>✦ 0km ✦</span>
                   <strong>{{place(page)}}</strong>
                   <span>STUDY</span>
                 </div>
-              </div>
-              <div class="pass-location" aria-live="polite">
                 <h2 ref="heading" tabindex="-1">{{place(page)}}</h2>
                 <span v-if="page.airport"><Plane :size="14"/> {{page.origin}} → {{page.airport}}</span>
               </div>
@@ -173,6 +200,8 @@ async function save() {
       </div>
       <div v-else class="pass-hint"><BookOpen :size="17"/> 표지를 눌러 여권 열기</div>
     </template>
+    <Studio v-if="shooting" :page="shooting" :draft="draft" @close="dismiss" @saved="saved"
+      @refresh="changed=true;dismiss()"/>
     <p v-if="problem" role="alert">기록을 불러오지 못했어요. <button class="btn outline" @click="load(retryId)">다시 시도</button></p>
   </section>
 </template>

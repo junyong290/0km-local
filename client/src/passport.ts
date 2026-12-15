@@ -12,6 +12,9 @@ export interface Page {
   date: string
   memo?: string
   outfit?: Outfit
+  seat?: string
+  photoRevision: number
+  photoKind?: 'SPACE'|'HAND'
   focusedSeconds: number
   spaceName?: string
   slug?: string

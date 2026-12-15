@@ -3,9 +3,9 @@ import { duration, place, type Page } from './passport'
 const ink = '#232329', red = '#a6452d', gray = '#655c53'
 const font = '"Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
 async function picture(src: string) {
-  if (!src) return null
+  if (!src) throw Error('Missing picture')
   const url = new URL(src, location.href)
-  if (url.origin !== location.origin && !src.startsWith('data:image/png;base64,')) throw Error('Unexpected artwork')
+  if (url.origin !== location.origin && !/^data:image\/(jpeg|png);base64,/.test(src)) throw Error('Unexpected artwork')
   const image = new Image()
   image.crossOrigin = 'anonymous'
   image.src = src
@@ -33,9 +33,9 @@ function wrap(ctx:CanvasRenderingContext2D, text:string, width:number, height:nu
   throw Error('Overflow')
 }
 
-export async function downloadPage(page:Page, photo:string, portrait:string, memo:string) {
-  const [scene, person] = await Promise.all([
-    picture(photo), picture(portrait),
+export async function downloadPage(page:Page, photo:string, memo:string) {
+  const [scene] = await Promise.all([
+    picture(photo),
     document.fonts.load('700 44px ' + font, place(page) + '집중 시간' + memo),
     document.fonts.load('600 32px ' + font, memo || '공부')
   ])
@@ -71,36 +71,14 @@ export async function downloadPage(page:Page, photo:string, portrait:string, mem
   ctx.fillStyle=ink
   ctx.font='italic bold 64px Georgia, serif'
   ctx.fillText('0km',74,130)
-  label('S T U D Y   P A S S P O R T',1004,121,23,gray,'right')
+  label(page.date.replaceAll('-','  ·  '),1004,121,35,gray,'right')
   rule(164)
-  const x=75,y=200,w=930,h=465
-  ctx.save()
-  ctx.beginPath();ctx.roundRect(x,y,w,h,12);ctx.clip()
-  if(scene){
-    const scale=Math.max(w/scene.width,h/scene.height)
-    const dw=scene.width*scale,dh=scene.height*scale
-    ctx.drawImage(scene,x+(w-dw)/2,y+(h-dh)/2,dw,dh)
-  }else{
-    const sky=ctx.createLinearGradient(0,y,w,h+y)
-    sky.addColorStop(0,'#758497');sky.addColorStop(.66,'#f2b896');sky.addColorStop(1,'#674641')
-    ctx.fillStyle=sky;ctx.fillRect(x,y,w,h)
-  }
-  const shade=ctx.createLinearGradient(0,y+h/2,0,y+h)
-  shade.addColorStop(0,'#22131f00');shade.addColorStop(1,'#22131f40')
-  ctx.fillStyle=shade;ctx.fillRect(x,y,w,h)
-  ctx.shadowColor='#24171c5c';ctx.shadowBlur=16;ctx.shadowOffsetY=9
-  if(person){
-    const size=h*1.15
-    ctx.drawImage(person,x+w*.44-size/2,y- .09*h,size,size)
-  }else{
-    ctx.fillStyle='#fffaf4';ctx.textAlign='center';ctx.font='italic bold 112px Georgia, serif'
-    ctx.fillText('0km',540,470)
-  }
-  ctx.restore()
+  if(scene.naturalWidth!==1440 || scene.naturalHeight!==960)throw Error('Unexpected photo')
+  ctx.drawImage(scene,75,186,930,620)
 
   // The stamp is a place label, never a claim that a flight arrived.
   ctx.save()
-  ctx.translate(856,704);ctx.rotate(-.19)
+  ctx.translate(906,922);ctx.scale(.69,.69);ctx.rotate(-.19)
   ctx.fillStyle='#fcf4e7';ctx.strokeStyle=red
   for (const radius of [136,124]){
     ctx.lineWidth=radius===136?6:2
@@ -111,20 +89,20 @@ export async function downloadPage(page:Page, photo:string, portrait:string, mem
   stamped.lines.forEach((s,i)=>ctx.fillText(s,0,(i-(stamped.lines.length-1)/2)*stamped.step+10))
   label('S T U D Y',0,82,20,red,'center')
   ctx.restore()
-  label(page.date.replaceAll('-','  ·  '),75,747,33,red)
-  const title=wrap(ctx,place(page),635,139,76)
+  ctx.textAlign='left'
+  const title=wrap(ctx,place(page),688,page.airport?92:144,68)
   ctx.fillStyle=ink
-  title.lines.forEach((s,i)=>ctx.fillText(s,75,842+(i-(title.lines.length-1)/2)*title.step))
-  if(page.airport) label(page.origin+'   →   '+page.airport,75,940,34,gray)
-  rule(978,true)
-  label('집중 시간',75,1072,34,gray)
-  label(duration(page),1005,1076,78,ink,'right')
-  rule(1116)
+  title.lines.forEach((s,i)=>ctx.fillText(s,75,(page.airport?896:932)+(i-(title.lines.length-1)/2)*title.step))
+  if(page.airport) label(page.origin+'   →   '+page.airport,75,969,34,gray)
+  rule(1026,true)
+  label('집중 시간',75,1102,34,gray)
+  label(duration(page),1005,1106,71,ink,'right')
+  rule(1138)
   if(memo){
     const note=wrap(ctx,memo,920,159,38)
     ctx.fillStyle=ink
     ctx.textAlign='left'
-    note.lines.forEach((s,i)=>ctx.fillText(s,76,1213+(i-(note.lines.length-1)/2)*note.step))
+    note.lines.forEach((s,i)=>ctx.fillText(s,76,1226+(i-(note.lines.length-1)/2)*note.step))
   }else{
     ctx.strokeStyle='#c7ad91';ctx.lineWidth=2
     for(let i=0;i<11;i++){

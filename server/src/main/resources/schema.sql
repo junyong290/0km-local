@@ -149,3 +149,11 @@ CREATE TABLE IF NOT EXISTS diary_entry(
   PRIMARY KEY(user_id, entry_day),
   FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS passport_photo(
+  session_id CHAR(36) PRIMARY KEY,
+  revision BIGINT NOT NULL,
+  kind ENUM('SPACE','HAND') NOT NULL,
+  photo_hash CHAR(64) NOT NULL,
+  jpeg MEDIUMBLOB NOT NULL,
+  FOREIGN KEY(session_id) REFERENCES focus_session(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
