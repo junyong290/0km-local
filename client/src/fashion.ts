@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import basics from './essentials.json'
 import catalog from './fashion.json'
 import type { Outfit } from './wardrobe'
 
@@ -7,7 +8,8 @@ export type Piece = {
   id:string; slot:string; name:string; dye:string; accent:string; cut:string
   fabric:string; styles:string[]; features:string[]; joined?:string
 }
-export const pieces:Record<string,Piece> = catalog.items
+export const essentials:Record<string,Piece> = basics
+export const pieces:Record<string,Piece> = {...catalog.items,...essentials}
 export const collections:Record<string,string> = catalog.styles
 export const looks = catalog.looks
 export const channels:Outfit = {top:'color',bottom:'pants',foot:'shoes'}
@@ -98,6 +100,13 @@ function fit(geo:T.BufferGeometry,kind:string,slot:string,cut:string,coat:boolea
         }
       }
     }
+    if(slot==='top'&&cut==='coat'&&y<H+.045&&!travel?.getX(i)){
+      // Taper the side edges towards the hip while keeping room at the
+      // front for cargo pockets. Never alter the body or the trousers.
+      const waist=1-T.MathUtils.smoothstep(Math.abs(y-H+.032),.018,.139)
+      const side=T.MathUtils.smoothstep(Math.abs(x),.31,.41)
+      X*=1-.07*side*waist
+    }
     p.setXYZ(i,X,Y,D)
   }
   if(pet&&slot==='top'&&travel&&geo.index){
@@ -138,6 +147,10 @@ function finish(m:T.MeshStandardMaterial,item:Piece,map:T.Texture){
   m.metalness=fabric==='metal'?.52:0
   m.normalMap=map
   m.normalScale.setScalar(fabric==='fleece'?.71:.47)
+  if(item.id==='varsity'&&m.name.startsWith('Trim')){
+    m.roughness=.58
+    m.normalScale.setScalar(.21)
+  }
   if(!m.name.startsWith('Dye'))return
   const print:Record<string,string>={
     plaid:'float band=step(.52,fract(q.x*7.)); float crossBand=step(.52,fract(q.y*7.)); mask=(band+crossBand)*.5;',
@@ -146,8 +159,9 @@ function finish(m:T.MeshStandardMaterial,item:Piece,map:T.Texture){
     resort:'mask=step(.47,fract(q.x*8.));',
     denim:'diffuseColor.rgb *= 1.+.18*sin(q.y*42.+sin(q.x*11.))*.5+.095*sin(q.y*21.+sin(q.x*24.));'
   }
+  if(item.id==='knit')print.knit='float phase=q.x*36.; diffuseColor.rgb*=1.-.18*pow(.5+.5*cos(phase*6.283),3.)*(1.-smoothstep(.21,.58,fwidth(phase)));'
   if(!print[fabric]&&!['wool','cotton','canvas','knit','fleece','cord','nylon','quilt'].includes(fabric))return
-  m.customProgramCacheKey=()=>fabric
+  m.customProgramCacheKey=()=>item.id==='knit'?'atlas-rib':fabric
   m.onBeforeCompile=shader=>{
     shader.uniforms.thread={value:new T.Color('#'+item.accent)}
     shader.vertexShader='varying vec2 q;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nq=uv;')

@@ -115,7 +115,7 @@ onBeforeUnmount(()=>{
   <section class="boarding-lounge" :class="{'lounge-start':departing,'lounge-flat':fallback}"
     :aria-label="view.gate?'탑승 라운지':'게임 라운지'" @keydown.stop @keyup.stop @keydown.esc="escape"
     @pointerdown.stop @click.stop @wheel.stop>
-    <div ref="stage" class="lounge-stage" :style="{backgroundImage:'url('+view.backdrop+')'}" aria-hidden="true"></div>
+    <div ref="stage" class="lounge-stage" :style="{backgroundImage:view.gate&&!fallback?'none':'url('+view.backdrop+')'}" aria-hidden="true"></div>
     <div class="lounge-top lounge-panel" :inert="departing">
       <div class="lounge-brand">
         <component :is="view.gate?Plane:Gamepad2" :size="20"/>

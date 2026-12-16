@@ -13,7 +13,7 @@ import {
   type Outfit,
   type Wardrobe,
 } from './wardrobe';
-import {pieces,looks,collections,preview} from './fashion'
+import {essentials,pieces,looks,collections,preview} from './fashion'
 import AvatarPreview from './AvatarPreview.vue';
 const store = useStudio(),
   catalog = ref<Catalog>(),
@@ -27,6 +27,7 @@ const store = useStudio(),
   preset = ref('1');
 const dirty=computed(()=>Object.keys(o.value).some(k=>o.value[k] !== (state.value?.outfit ?? catalog.value?.defaults)?.[k]))
 function cancelEdit(){
+  clearDyes()
   o.value={...(state.value?.outfit ?? catalog.value?.defaults)}
   motion.value='Idle'
   note.value='마지막으로 적용한 모습으로 돌아왔어요.'
@@ -49,15 +50,28 @@ const items = computed(() =>
             equipment.includes(i.k),
     ),
 );
+// Per-item preview dyes live only for this fitting. A saved explicit shade
+// wins over the fabric default, including a pre-existing blue outfit.
+const topDyes:Outfit={}
+const dyedCards=ref<Outfit>({})
+function clearDyes(){
+  dyedCards.value={}
+  for(const id of Object.keys(topDyes))delete topDyes[id]
+}
 function choose(k:string,v:string){
   if(!allowed(k,v)||busy.value)return
   remember()
   if(k==='kind'){
     if(v!==o.value.kind)ready.value=''
     motion.value='Idle'
-
+    clearDyes()
   }
-  selectPart(o.value, k, v);
+  if(k==='top' && essentials[o.value.top]){
+    topDyes[o.value.top]=o.value.color
+    o.value.color='original'
+  }
+  selectPart(o.value, k, v)
+  if(k==='top' && essentials[v] && topDyes[v])o.value.color=topDyes[v]
   if(!slots.value.includes(slot.value))slot.value='top'
   note.value = owned(v) ? '' : '미리 입어 보는 중입니다. 보유한 아이템만 저장할 수 있어요.';
   if (k === 'study') motion.value = v;
@@ -82,6 +96,7 @@ async function load() {
     const loaded=await api<Wardrobe>(endpoint);
     if(seq!==generation)return;
     state.value=normalize(loaded);
+    clearDyes()
     o.value = { ...state.value.outfit };
   } catch (e) {
     note.value = errorText(e);
@@ -227,11 +242,16 @@ const photoSlots=computed(()=>{
  return keys.filter(k=>tone[k]&&!(k==='bottom'&&joined.value))
 })
 function photo(k:string,url:string){
+  if(k==='top'&&essentials[o.value.top]){
+    if(o.value.color==='original')delete dyedCards.value[o.value.top]
+    else dyedCards.value[o.value.top]=url
+  }
   photos.value[k]={kind:o.value.kind,id:o.value[k],dye:o.value[tone[k]],url}
 }
 function thumbnail(k:string,id:string){
  const image=photos.value[k]
  if(image&&image.kind===o.value.kind&&image.id===id&&id===o.value[k]&&image.dye===o.value[tone[k]]&&!(k==='bottom'&&joined.value))return image.url
+ if(k==='top'&&o.value.top!==id&&topDyes[id]&&dyedCards.value[id])return dyedCards.value[id]
  return pieces[id]?preview(id):'/models/atelier/thumb-'+id+'.webp'
 }
 const readyToSave=computed(()=>ready.value===o.value.kind&&!busy.value&&!!state.value&&!locked.value)

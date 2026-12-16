@@ -1,0 +1,104 @@
+{
+  "coat": {
+    "id": "coat",
+    "name": "겨울 코트",
+    "slot": "top",
+    "cut": "coat",
+    "dye": "b58a65",
+    "accent": "664832",
+    "fabric": "wool",
+    "styles": [],
+    "features": [
+      "overcoat",
+      "dart"
+    ]
+  },
+  "tee": {
+    "id": "tee",
+    "name": "데이 티셔츠",
+    "slot": "top",
+    "cut": "tee",
+    "dye": "eee9df",
+    "accent": "ddd4c7",
+    "fabric": "cotton",
+    "styles": [],
+    "features": [
+      "short"
+    ]
+  },
+  "zip": {
+    "id": "zip",
+    "name": "집업 후드",
+    "slot": "top",
+    "cut": "zip",
+    "dye": "a4a5a7",
+    "accent": "515052",
+    "fabric": "fleece",
+    "styles": [],
+    "features": [
+      "hood",
+      "loose",
+      "zip",
+      "cord"
+    ]
+  },
+  "varsity": {
+    "id": "varsity",
+    "name": "캠퍼스 바시티",
+    "slot": "top",
+    "cut": "varsity",
+    "dye": "733c45",
+    "accent": "e8deca",
+    "fabric": "wool",
+    "styles": [],
+    "features": [
+      "varsity",
+      "snap",
+      "loose",
+      "slash",
+      "band"
+    ]
+  },
+  "leather": {
+    "id": "leather",
+    "name": "가죽 재킷",
+    "slot": "top",
+    "cut": "leather",
+    "dye": "302b29",
+    "accent": "554d48",
+    "fabric": "leather",
+    "styles": [],
+    "features": [
+      "slash"
+    ]
+  },
+  "shirt": {
+    "id": "shirt",
+    "name": "여행 셔츠",
+    "slot": "top",
+    "cut": "shirt",
+    "dye": "9bb7c7",
+    "accent": "e9e3d6",
+    "fabric": "cotton",
+    "styles": [],
+    "features": [
+      "shirt",
+      "button",
+      "short",
+      "turnback"
+    ]
+  },
+  "knit": {
+    "id": "knit",
+    "name": "골지 니트",
+    "slot": "top",
+    "cut": "knit",
+    "dye": "c9bda9",
+    "accent": "b8a68c",
+    "fabric": "knit",
+    "styles": [],
+    "features": [
+      "stand"
+    ]
+  }
+}

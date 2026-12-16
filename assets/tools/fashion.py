@@ -12,6 +12,9 @@ black='29242a'
 main='Dye'
 skin='Skin'
 
+BASICS={'coat':(.005,.072),'tee':(-.018,-.035),'zip':(.02,.035),
+        'varsity':(.025,.021),'shirt':(.063,.019),'leather':(.013,.005),'knit':(.045,.023)}
+
 def jacket(item):
     g.parts.clear()
     flag=set(item['features'])
@@ -21,7 +24,7 @@ def jacket(item):
     short=bool(flag & {'short','bare'})
     panel='vest' in flag or 'bib' in flag
     quilt=weave=='quilt'
-    dress='trench' in flag
+    dress='trench' in flag or item['id']=='coat'
     band='tuck' in flag
     puff=1.12 if quilt else 1.07 if loose else .97 if band else 1.02
     size=1.19 if 'flare' in flag else 1.1 if dress or 'dart' in flag else .91 if band else 1
@@ -31,6 +34,11 @@ def jacket(item):
     if quilt or weave=='leather':
         amp=.067 if quilt else .021
         profile=[(t,x*(1+amp*sin(26*t)),z*(1+amp*sin(26*t))) for t,x,z in profile]
+    # Preserve the legacy premium blocks, grade only the seven everyday cuts.
+    cut=item['cut']
+    if cut in BASICS and item['id']==cut:
+        width,depth=BASICS[cut]
+        profile=[(t,x*(1+width*(1-t)),z*(1+depth*(1-t))) for t,x,z in profile]
     g.parts.clear();g.seams.clear()
     g.tailoring(profile)
     body=g.parts['shell']
@@ -67,7 +75,9 @@ def jacket(item):
             contrast=panel or 'varsity' in flag or stripe or ('block' in flag and t<.68) or ('band' in flag and (.42<t<.51 or .57<t<.64)) or (weave=='rugby' and int((1-t)*5)%2)
             if ('turnback' in flag or 'cuff' in flag) and t>.80:
                 av[idx]=(av[idx][0]+s*.014*cos(a),av[idx][1]-.014*sin(a),av[idx][2]+.014)
-            if 'bare' in flag and t>.08: ac[idx]=skin
+            if item['id']=='varsity' and t>.79:
+                ac[idx]=accent if .844<t<.898 or .93<t<.966 else main
+            elif 'bare' in flag and t>.08: ac[idx]=skin
             elif t>.80 and 'cuff' in flag:ac[idx]='faf6f3'
             elif 'racing' in flag and cos(a)>.4 and (cos(a)<.5 or cos(a)>.988):ac[idx]='a75030'
             else:ac[idx]=accent if contrast else main
@@ -116,7 +126,7 @@ def jacket(item):
     def hem(t,height,shade):
         a,b=size_at(t)
         g.loft([(H+gap*t+height*u,a+d,b+d) for u,d in [(-1,-.006),(-.81,.009),(-.2,.011),(.81,.008),(1,-.006)]],shade,n=48,e=.9,w=g.torso)
-    hem(.047,.026,main)
+    if item['id']!='coat':hem(.047,.026,main)
     if flag & {'inset','loose','open'} and not dress:hem(.002,.02,cream)
     if 'varsity' in flag:hem(.053,.006,accent)
     if 'hood' in flag:
@@ -148,14 +158,14 @@ def jacket(item):
                 patch([(s*x,t) for x,t in [(.012,.812),(.098,.942),(.195,.827),(.14,.694),(.068,.758)]],color,.066)
         if 'lapel' in flag:
             patch([(s*x,t) for x,t in [(.059,.805),(.21,.744),(.083,.432),(.036,.322),(.044,.66)]],main,.069)
-        if 'open' in flag or 'dart' in flag:placket(s*.065,s*.046,.025,.72,.009,main,.028)
+        if 'open' in flag or ('dart' in flag and item['id']!='coat'):placket(s*.065,s*.046,.025,.72,.009,main,.028)
         if 'slash' in flag or 'welt' in flag:
             path=placket(s*.234,s*.175,.162,.413 if 'slash' in flag else .21,.019,cream if 'racing' in flag or 'varsity' in flag else black if weave=='nylon' else main)
             line(path,metal if weave=='nylon' else main,.003,.035)
         if 'stripe' in flag:placket(s*.068,s*.157,.665,.826,.009,cream,.057)
         if 'chest' in flag and weave=='denim':placket(.057*s,.144*s,.093,.441,.004,'d39c54')
         if 'chest' in flag and weave=='wool':button(.143*s,.805,.049,.012)
-        if 'epaulet' in flag or dress or 'stud' in flag:button(s*.191,.789,.032)
+        if 'epaulet' in flag or (dress and item['id']!='coat') or 'stud' in flag:button(s*.191,.789,.032)
         if 'cinch' in flag:
             line([(s*.194,.055),(s*.205,-.049),(s*.17,-.083),(s*.164,.022),(s*.194,.055)],black,.006)
             button(s*.192,.052,.026,.021,black)
@@ -200,7 +210,71 @@ def jacket(item):
         hem(.873,.054,accent if 'yoke' in flag else main)
     if 'dart' in flag:
         for s in (-1,1):placket(s*.17,s*.11,.083,.72,.004,main)
-    if dress:coat_skirt(True)
+    if item['id']=='coat':winter_hem()
+    elif dress:coat_skirt(True)
+    if item['id'] not in BASICS:return
+    # Structural panels follow the body skin. Keep the surface tint on Dye
+    # and reserve Trim for thread, horn, contrasting fabric and hardware.
+    if cut in ('coat','leather'):
+        wool=cut=='coat'
+        patch([(-.146,.9),(.146,.9),(.004,.49)],'e6d8bd' if wool else '222126',.028)
+        for s in (-1,1):
+            def mirror(pts):return [(s*x,t) for x,t in pts]
+            notch=mirror([(.002,.465),(.128,.928),(.219,.804),(.139,.773),
+                          (.218,.724),(.037,.434),(.0,.386)])
+            line(notch[2:],black if not wool else '664631',.006,.069)
+            # Two overlapping folds at the gorge prevent a flat triangular bib.
+            patch(mirror([(.0,.466),(.099,.807),(.21,.73),(.025,.371),(.0,.352)]),main,.073)
+            patch(mirror([(.075,.762),(.119,.937),(.208,.826),(.149,.768)]),main,.081)
+            if wool:
+                patch(mirror([(.15,.324),(.293,.365),(.294,.269),(.17,.225)]),main,.039)
+                for t in (.085,.278,.472):
+                    button(s*.094,t,.046,.022,'503426')
+                    button(s*.094,t,.055,.014,'745039')
+                    for u in (-.005,.005):button(s*.094+u,t,.063,.0026,black)
+            else:
+                button(.161*s,.715,.09,.014)
+                button(.151*s,.818,.095,.01)
+                placket(.24*s,.179*s,.16,.397,.004,metal,.04)
+        if wool:
+            placket(-.049,-.049,.006,.414,.004,'72523f',.028)
+            placket(-.059,-.059,.012,.423,.006,main,.035)
+        else:
+            path=placket(-.079,.124,.065,.79,.016,black,.05)
+            line(path,metal,.006,.065)
+            for x,t in path:button(x,t,.07,.005)
+            placket(.065,.049,.579,.477,.012,metal,.089)
+            placket(-.226,-.125,.566,.625,.007,metal,.05)
+            patch([(.095,.017),(.26,.023),(.231,.115),(.1,.107)],main,.038)
+            button(.144,.065,.052,.016)
+    elif cut=='varsity':
+        hem(.014,.005,accent)
+        hem(.845,.005,accent)
+        placket(0,0,.035,.863,.024,main,.024)
+        # Embroidered stadium zero with an inner return and a wing.
+        for radius in (.041,.048):
+            line([(.146+radius*cos(i*pi/12),.604+radius*1.96*sin(i*pi/12)) for i in range(25)],accent,.005,.041)
+        for i in range(3):placket(.195,.244-.011*i,.611-.026*i,.654-.03*i,.006,accent,.041)
+    elif cut=='shirt':
+        patch([(.085,.574),(.235,.574),(.23,.387),(.16,.345),(.086,.39)],main,.034)
+        placket(.085,.234,.552,.552,.006,main,.046)
+        button(.16,.507,.052,.01,cream)
+        placket(-.022,-.022,.042,.762,.002,accent,.029)
+    elif cut=='zip':
+        for s in (-1,1):
+            patch([(s*x,t) for x,t in [(.034,.121),(.243,.121),(.24,.236),(.142,.446),(.034,.446)]],main,.037)
+            placket(s*.228,s*.134,.226,.421,.009,main,.047)
+    elif cut=='tee':
+        for t in (.067,.081):hem(t,.0021,main)
+        for s in (-1,1):placket(.117*s,.246*s,.923,.727,.0034,main,.018)
+        hem(.864,.02,main)
+    elif cut=='knit':
+        hem(.098,.013,main)
+        hem(.831,.01,main)
+        # Raised ribs stop at the neck band and taper at each side.
+        for i in range(-12,13):
+            f=i/13
+            line([(f*size_at(t)[0],t) for t in [j/40 for j in range(5,33)]],main,.005,.002)
 
 def lower_weight(p):
     x,y,z=p
@@ -209,6 +283,30 @@ def lower_weight(p):
     # Three weights on the centre line. The front rides the thighs and
     # the rear vent stays above the tail root when the hips bend.
     return {'Hip':1-t,'ThighL':t*(1-side),'ThighR':t*side}
+
+def winter_hem():
+    # A separate half-coat block. The premium trench is much longer and
+    # requires narrow trousers. This shorter vent also clears the tail root.
+    rings=[]
+    for i in range(16):
+        t=i/15;ring=[]
+        for j in range(65):
+            u=j/64
+            angle=(u-.5)*(tau-2*(.012+.154*t**3))
+            y=H+.048-.202*t+.136*t*max(0,cos(angle))**3
+            # Square off the front quarters around the outside cargo pockets.
+            # Grade the coat, never shrink the underlying shorts.
+            flare=g.ease(t/.44)
+            u,v=sin(angle),cos(angle)
+            reach=(abs(u)**5+abs(v)**5)**(-.2)
+            drape=1+(reach-1)*flare*max(0,min(1,-v*4))
+            x=(.384+.045*flare)*u*drape
+            z=(.313+.049*flare)*v*drape
+            ring.append((x,y,z))
+        rings.append(ring+[(x*.963,y,z*.954) for x,y,z in reversed(ring)])
+    g.mesh(rings,main,lower_weight)
+    for i in (13,15):g.cord([(*p,.003) for p in rings[i][:65]],main,6,lower_weight)
+    for i in (0,64):g.cord([(*row[i],.004) for row in rings],main,6,lower_weight)
 
 def coat_skirt(coat,cut=''):
     rings=[]
@@ -351,6 +449,9 @@ def build(data):
     library=root/'work/fashion/library';library.mkdir(parents=True,exist_ok=True)
     items=json.loads((root/'client/src/fashion.json').read_text(encoding='utf8'))['items']
     targets=sys.argv[sys.argv.index('--fashion')+1:]
+    if targets==['essentials']:
+        items=json.loads((root/'client/src/essentials.json').read_text(encoding='utf8'))
+        targets=[]
     g.rig.animation_data_clear()
     for p in g.rig.pose.bones:p.matrix_basis.identity()
     g.rig.data.pose_position='REST'
@@ -367,7 +468,7 @@ def build(data):
         key=id if slot=='top' else slot+'-'+item['cut']
         if key in templates or (targets and key not in targets):continue
         templates.add(key)
-        name='fashion-'+(str((int(id[1:3])-1)//3+1) if slot=='top' else slot)
+        name='essentials' if not id[1:3].isdigit() else 'fashion-'+(str((int(id[1:3])-1)//3+1) if slot=='top' else slot)
         if name!=group:
             publish()
             group=name;collection=bpy.data.collections.new(group);g.sc.collection.children.link(collection)

@@ -106,7 +106,9 @@ html body .dy .dy-start {width:100%;margin-top:16px}
 .dy .dy-visits article {padding-top:15px;margin-top:15px;border-top:1px solid var(--dy-line)}
 .dy .dy-visits article p {margin:4px 0;overflow-wrap:anywhere}
 .dy .dy-visits article span {flex-shrink:0;font-size:14px}
-html body .dy .dy-link {color:var(--dy-accent);margin-top:8px;background:var(--dy-tint)}
+.dy .dy-route {display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:8px}
+.dy .dy-route small:first-child {font-family:ui-monospace,Consolas,monospace;white-space:nowrap;letter-spacing:.015em}
+html body .dy .dy-link {color:var(--dy-accent);margin:0;background:var(--dy-tint);min-height:34px;padding:6px 10px;white-space:nowrap}
 .dy .dy-entry .dy-head {margin-bottom:12px;flex-wrap:wrap}
 .dy .dy-entry .dy-head h3 {margin-right:auto}
 html body .dy .dy-entry :is(input,textarea) {width:100%;background:transparent;border-color:transparent;line-height:1.8}

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { gateRoom } from './gateRoom'
 import type { viewOf } from './lounge'
 
 // Own canvases, meshes and textures only. The actor clones share source geometry
@@ -32,7 +32,8 @@ function painted(width:number,height:number,paint:(ctx:CanvasRenderingContext2D)
 // animation loop is kept running behind the lounge. Repaint only on resize,
 // asset decode and the brief move towards the gate at departure.
 export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof viewOf>){
-  const {gate,cabin,backdrop}=view
+  const {cabin,backdrop}=view
+  if(view.gate)return gateRoom(renderer,backdrop,releaseModel)
   const room=new T.Scene()
   const camera=new T.PerspectiveCamera(36,1,.1,100)
   const target=new T.WebGLRenderTarget(1,1)
@@ -41,7 +42,7 @@ export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof view
   const metal=new T.MeshStandardMaterial({color:cabin?0x776962:0x453830,roughness:.45})
   const brass=new T.MeshStandardMaterial({color:0xb3895f,roughness:.5})
   const walnut=new T.MeshStandardMaterial({color:cabin?0xc0a992:0x785039})
-  const hide=new T.MeshStandardMaterial({color:gate?0x875140:cabin?0x3f4657:0x546353})
+  const hide=new T.MeshStandardMaterial({color:cabin?0x3f4657:0x546353})
   const ivory=new T.MeshStandardMaterial({color:0xffecd0})
   const glow=new T.MeshBasicMaterial({color:0xffdfa6})
   const box=new T.BoxGeometry()
@@ -71,24 +72,6 @@ export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof view
     sky.needsUpdate=true
     dirty=true
   })
-  const aircraft=new T.Group()
-  room.add(aircraft)
-  if(gate){
-    void new GLTFLoader().loadAsync('/models/aircraft-exterior.glb').then(g=>{
-      if(dead){releaseModel(g.scene);return}
-      aircraft.add(g.scene)
-      dirty=true
-    }).catch(()=>{/* The airfield remains visible if the optional exterior is unavailable. */})
-    // Dark runway and twin strings of approach lights, behind the glass.
-    panel(new T.MeshBasicMaterial({color:0x726464}),0,-.73,-15,120,.12,24)
-    const pin=new T.SphereGeometry(.027,6,4)
-    const runway=new T.MeshBasicMaterial({color:0xabe0ff})
-    for(let i=-28;i<=28;i++){
-      add(pin,i%4?glow:runway,i*.59,-.56,-9)
-      add(pin,glow,i*.83,-.54,-16)
-    }
-  }
-
   // Soft streaks of light echo the windows in a satin floor. No screen-space
   // reflections or dynamic shadow pass are needed for the still architecture.
   const floor=painted(1536,512,c=>{
@@ -162,7 +145,7 @@ export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof view
     c.fillStyle='#ffba97';c.font='italic bold 76px Georgia, serif';c.fillText('0km',40,92)
     c.fillRect(221,32,2,70)
     c.fillStyle='#fff0dd';c.font='600 41px sans-serif'
-    c.fillText(gate?'BOARDING   LOUNGE':cabin?'SKY   LOUNGE':'CAFÉ   LOUNGE',261,83)
+    c.fillText(cabin?'SKY   LOUNGE':'CAFÉ   LOUNGE',261,83)
   })
   add(new T.PlaneGeometry(2.2,.384),sign,0,3.5,-3.51)
   for(const side of [-1,1])panel(metal,side*.78,3.77,-3.55,.018,.34,.018)
@@ -170,7 +153,7 @@ export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof view
   return {
     texture:target.texture,
     draw(w:number,h:number,depart:number){
-      if(width===w && height===h && !dirty && flight===depart)return
+      if(width===w && height===h && !dirty && flight===depart)return true
       if(width!==w || height!==h){
         width=w;height=h
         const scale=Math.min(1.5,devicePixelRatio,1860/w,1200/h)
@@ -181,15 +164,13 @@ export function loungeRoom(renderer:T.WebGLRenderer, view:ReturnType<typeof view
       const skyAspect=sky.map ? sky.map.image.width/sky.map.image.height : 3
       const skyWidth=Math.max(20.8*skyAspect,29*aspect)
       horizon.scale.set(skyWidth,skyWidth/skyAspect,1)
-      aircraft.rotation.y=1.94
-      aircraft.position.set(Math.min(4.1,aspect*2.3),.48,-15)
-      aircraft.scale.setScalar(Math.min(.31,aspect*.21))
       chairs.scale.x=Math.min(1.22,aspect*.69)
-      camera.position.set(gate?depart*1.75:0,2.27+depart*.9,9.23-depart*(gate?6.85:1.8))
+      camera.position.set(0,2.27+depart*.9,9.23-depart*1.8)
       camera.setViewOffset(w,h,0,h*(.135-depart*.13),w,h)
       renderer.setRenderTarget(target)
       renderer.render(room,camera)
       renderer.setRenderTarget(null)
+      return true
     },
     dispose(){dead=true;target.dispose();releaseModel(room)}
   }

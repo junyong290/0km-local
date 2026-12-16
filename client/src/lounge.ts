@@ -38,7 +38,7 @@ export function viewOf(props: LoungeProps) {
   const cabin = !gate && props.kind === 'flight'
   return {
     gate, cabin,
-    backdrop: gate ? '/media/daylight-airfield.jpg' : cabin ? '/media/cabin-sky.jpg'
+    backdrop: gate ? (window.innerWidth*window.devicePixelRatio<=1248?'/media/apron-1248.webp':'/media/apron-2172.webp') : cabin ? '/media/cabin-sky.jpg'
       : props.background || '/art/atlas/hangang-sunset.webp'
   }
 }

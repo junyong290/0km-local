@@ -1,4 +1,4 @@
-import {tailor,pieces,channels} from './fashion'
+import {tailor,essentials,pieces,channels} from './fashion'
 import * as T from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 export type Outfit = Record<string, string>;
@@ -141,7 +141,11 @@ export function dresser(root:T.Object3D){
       // signature outfit until the first async outfit can replace it in full.
       if(first){
         first=false
-        if(Object.keys(channels).some(k=>pieces[o[k]]||!native&&streetColors[o[k]]))this.apply(signature(o.kind))
+        if(Object.keys(channels).some(k=>pieces[o[k]]||!native&&streetColors[o[k]])){
+          const initial=signature(o.kind)
+          if(essentials[initial.top])initial.top='basic'
+          this.apply(initial)
+        }
       }
       kind=o.kind
       const top=pieces[o.top]
@@ -169,6 +173,9 @@ export function dresser(root:T.Object3D){
         if(o.hat==='none'&&o.audio==='none'&&o.eyes==='none')on.add('goggles')
       }
       if(top){on.delete('shell');on.delete('sleeve')}
+      if(essentials[o.top]){
+        for(const part of [o.top,'contrast','teeSleeve','woolArm','puffSleeve'])on.delete(part)
+      }
       if(!native&&streetColors[o.top]){on.delete('shell');on.add('streetShell')}
       const skin=({beagle:'fff1dc',siam:'693b28',hamster:'ffdfb7',sheep:'fff0d8'} as Outfit)[kind]||dyes.Skin
       tailorRig.update(o,skin,()=>{

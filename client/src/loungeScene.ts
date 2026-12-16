@@ -33,7 +33,7 @@ function figure(source:GLTF,look:Outfit,phase:number){
     restore=batchTrims(root)
   })
   return {
-    root,anchor,
+    root,anchor,ready:clothes.ready,
     pose(t:number,dt:number,wave:number,nod:number){
       head.quaternion.copy(base[0]);arm.quaternion.copy(base[1]);forearm.quaternion.copy(base[2])
       mixer.update(dt)
@@ -81,20 +81,27 @@ type Actor = {
 export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typeof viewOf>,
   loaded:(id:string,ready:boolean)=>void, lost:()=>void){
   const renderer=new T.WebGLRenderer({antialias:true,alpha:false})
+  if(view.gate)renderer.domElement.style.visibility='hidden'
   host.appendChild(renderer.domElement)
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(22,1,.1,140)
   const room=loungeRoom(renderer,view)
   scene.background=room.texture
   const light=new T.DirectionalLight(0xfff5e7,1.87),rim=new T.DirectionalLight(0xffe2c3,1.79)
-  light.position.set(-2.8,4.7,4.6);rim.position.set(4,3,-3)
+  light.position.set(-2.8,4.7,4.6);rim.position.set(view.gate?-4:4,3,-3)
+  if(view.gate){rim.color.setHex(0xffd197);rim.intensity=2.26}
   scene.add(light,rim,new T.HemisphereLight(0xfffaf4,0xead6cf,1.86))
   const contact=new T.PlaneGeometry(1.6,1.07)
   const ink=new T.ShaderMaterial({transparent:true,depthWrite:false,
     vertexShader:'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec2 p;void main(){float d=length(p);gl_FragColor=vec4(.088,.047,.055,.48*(1.-smoothstep(.05,.48,d)));}'})
+    fragmentShader:view.gate?`varying vec2 p;void main(){float penumbra=1.-smoothstep(.04,.49,length(p-vec2(.042,.032)));float center=1.-smoothstep(.07,.32,length(p*vec2(1.,1.45)));gl_FragColor=vec4(.05,.026,.024,.43*penumbra+.37*center);}`:'varying vec2 p;void main(){float d=length(p);gl_FragColor=vec4(.088,.047,.055,.48*(1.-smoothstep(.05,.48,d)));}'})
   const ledge=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0x826353,roughness:.7}))
   const trim=new T.Mesh(new T.BoxGeometry(),new T.MeshBasicMaterial({color:0xffdaaf}))
+  const supports=view.gate?[-1,0,1].map(()=>{
+    const leg=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0x5e4132,roughness:.47}))
+    scene.add(leg)
+    return leg
+  }):[]
   scene.add(ledge,trim)
   const loader=new GLTFLoader()
   const originals=new Map<string,GLTF>()
@@ -116,6 +123,8 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
       }
       if(dead||!people.includes(actor))return
       actor.figure=figure(source,actor.look,actor.phase)
+      if(view.gate)await actor.figure.ready
+      if(dead||!people.includes(actor))return
       scene.add(actor.figure.root)
       loaded(actor.id,true)
       if(actor.wave>0)actor.wave=elapsed+.1
@@ -179,7 +188,7 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
     const a=Math.max(1,Math.round(frame.width)),b=Math.max(1,Math.round(frame.height))
     if(a!==w||b!==h){
       w=a;h=b
-      renderer.setPixelRatio(Math.min(1.6,devicePixelRatio,2260/w,1500/h))
+      renderer.setPixelRatio(Math.min(1.6,devicePixelRatio,(view.gate?2560:2260)/w,1500/h))
       renderer.setSize(w,h,false)
       focal=h/(2*Math.tan(camera.fov*Math.PI/360))
       camZ=0
@@ -203,7 +212,7 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
     elapsed+=dt
     progress=launch&&!still ? Math.min(1,progress+dt/2.88):0
     const depart=T.MathUtils.smootherstep(progress,.08,1)
-    room.draw(w,h,depart)
+    if(room.draw(w,h,depart)===false)return
     const two=people.length>4
     // Fit the projection to the free portion of the viewport, excluding the
     // actual rail/toolbar bounds. Lens shift keeps the view head-on on phones.
@@ -220,6 +229,12 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
     const rearDepth=1.85
     const tier=eye+(top+feet-eye*focal/distance-top-upper)*(distance+rearDepth)/focal
     const tierWidth=Math.max(2.6,columns*pitch*(distance+rearDepth)/focal)
+    supports.forEach((leg,i)=>{
+      leg.visible=two
+      if(!two)return
+      leg.position.set((i-1)*tierWidth*.408,tier*.5-.12,-rearDepth)
+      leg.scale.set(.17,Math.max(.02,tier-.24),.66)
+    })
     ledge.visible=trim.visible=two
     if(two){
       ledge.scale.set(tierWidth,.24,1.64)
@@ -261,6 +276,7 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
       }
     }
     renderer.render(scene,camera)
+    if(renderer.domElement.style.visibility)renderer.domElement.style.visibility=''
   }
   let last=0,frame=0
   function animate(time:number){

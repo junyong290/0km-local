@@ -187,12 +187,14 @@ function titles(ids:string[]){
               {{v.destination||v.airport||v.spaceName||'나의 공부 공간'}}</strong>
             <span>{{timeLabel(v.focusedSeconds)}}</span>
           </div>
-          <small v-if="v.airport">{{v.origin}} → {{v.airport}}</small>
+          <div class="dy-route">
+            <small v-if="v.airport">{{v.origin}} → {{v.airport}}</small>
+            <button v-if="v.state==='ENDED'" class="dy-link" @click="emit('passport',v.id)">
+              <BookOpen :size="15"/> 여권 보기 <ChevronRight :size="14"/>
+            </button>
+            <small v-else>{{v.state==='PAUSED'?'일시정지':'공부 중'}}</small>
+          </div>
           <p v-for="t in titles(v.itemIds)" :key="t.id"><Check v-if="t.done" :size="14"/>{{t.title}}</p>
-          <button v-if="v.state==='ENDED'" class="dy-link" @click="emit('passport',v.id)">
-            <BookOpen :size="15"/> 여권 보기 <ChevronRight :size="14"/>
-          </button>
-          <small v-else>{{v.state==='PAUSED'?'일시정지':'공부 중'}}</small>
         </article>
       </section>
       <PlanShelf :plans="plans" :tasks="tasks" @choose="id=>{planId=id;adding?.focus()}"/>
