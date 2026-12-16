@@ -61,7 +61,7 @@ function allowed(method,p,room){
     || /^\/focus-sessions\/[0-9a-f-]{36}\/(pause|resume|end)$/.test(p)
     || /^\/journeys\/[0-9a-f-]{36}\/exit$/.test(p)
     || p==='/break'
-    || ['enter','chat','standby','accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
+    || ['launch','enter','chat','standby','accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
 }
 // The owner permits these three films and their web encodes for this flight's
 // passengers. Never expose the media directory, archive path, audio or intro.

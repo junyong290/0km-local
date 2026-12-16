@@ -143,7 +143,8 @@ onBeforeUnmount(()=>{
         </div>
         <span class="lounge-state">
           <template v-if="person.seat">{{person.seat}} · </template>
-          <template v-if="person.online===false"><WifiOff :size="11"/> 연결 중</template>
+          <template v-if="person.status">{{person.status}}</template>
+          <template v-else-if="person.online===false"><WifiOff :size="11"/> 연결 중</template>
           <template v-else-if="person.ready"><Check :size="12"/> 준비 완료</template>
           <template v-else><Clock3 :size="11"/> 준비 중</template>
         </span>

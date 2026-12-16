@@ -44,6 +44,8 @@ class StudyFlights {
     long now=System.currentTimeMillis();
     if (!"CANCELLED".equals(r.get("phase")))
       r.put("phase",now>=number(r,"arrival")?"ARRIVED":now>=number(r,"departure")?"FLYING":"SCHEDULED");
+    var launch=s.first("SELECT booked_ms FROM study_launch WHERE flight_id=?",id);
+    if(launch!=null)r.put("scheduledMs",launch.get("booked_ms"));
     r.put("serverMs",now);
     r.put("cutoff",Math.min(number(r,"arrival"),number(r,"departure")+GRACE));
     return r;
@@ -59,12 +61,14 @@ class StudyFlights {
       invites.attach(r,id);
       var people=s.rows("""
           SELECT p.user_id AS speaker,CAST(o.outfit AS CHAR) AS outfit,m.nickname,m.avatar,p.seat,p.ready_ms AS readyMs,p.seen,j.state AS journeyState,
+                 IF(v.updated_ms>=?,v.stage,NULL) AS boardingStage,IF(v.updated_ms>=?,v.candidate,NULL) AS candidate,
                  (p.user_id=?) AS mine,(p.user_id=f.host_id) AS host
           FROM study_passenger p JOIN member m ON m.id=p.user_id
+          LEFT JOIN study_preview v ON v.flight_id=p.flight_id AND v.user_id=p.user_id
           LEFT JOIN atlas_outfit o ON o.user_id=p.user_id
           JOIN study_flight f ON f.id=p.flight_id LEFT JOIN journey j ON j.id=p.journey_id
           WHERE p.flight_id=? ORDER BY host DESC,m.nickname
-          """,uid,id);
+          """,number(r,"serverMs")-20000,number(r,"serverMs")-12000,uid,id);
       for(var person:people){
         person.put("speaker",CabinChat.speaker(id,(String)person.get("speaker")));
         if(person.get("outfit") instanceof String outfit)person.put("outfit",s.decode(outfit));
@@ -210,6 +214,7 @@ class StudyFlights {
   }
 
   void reserve(String uid,String id,Map<String,Object> b,Map<String,Object> r,boolean open,long now) {
+        if(r.containsKey("scheduledMs") && "SCHEDULED".equals(r.get("phase"))) throw new Fault(409,"COUNTING_DOWN");
         invites.check(id,b.get("invite"));
         if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
           throw new Fault(409,"ALREADY_LEFT");
@@ -224,9 +229,51 @@ class StudyFlights {
         alarms(id);
   }
 
+  // Called with the flight locked. One host click fixes the clock for all
+  // passengers. It never starts a focus session for an unattended browser.
+  void launch(String id,Map<String,Object> r,long now){
+    if(r.containsKey("scheduledMs"))return;
+    if(!"SCHEDULED".equals(r.get("phase")))throw new Fault(409,"INVITE_CLOSED");
+    var riders=s.rows("""
+        SELECT p.ready_ms,p.ticket,p.seat,p.seen,c.gate,
+          EXISTS(SELECT 1 FROM focus_session WHERE active_user=p.user_id) AS focusing,
+          EXISTS(SELECT 1 FROM membership WHERE user_id=p.user_id) AS studying,
+          EXISTS(SELECT 1 FROM journey WHERE active_user=p.user_id AND end_ms>?) AS flying
+        FROM study_passenger p LEFT JOIN study_controller c ON c.user_id=p.user_id
+        WHERE p.flight_id=?
+        """,now,id);
+    if(riders.size()<2)throw new Fault(409,"NEED_COMPANION");
+    for(var rider:riders){
+      if(rider.get("seat")==null||rider.get("ticket")==null||rider.get("ready_ms")==null)
+        throw new Fault(409,"NOT_ALL_READY");
+      if(number(rider,"seen")<now-30000||!id.equals(rider.get("gate"))||
+         number(rider,"studying")+number(rider,"focusing")+number(rider,"flying")>0)
+        throw new Fault(409,"CHECK_BOARDING");
+    }
+    long booked=number(r,"departure"),start=Math.min(booked,now+8000);
+    s.db.update("INSERT INTO study_launch(flight_id,booked_ms,requested_ms) VALUES(?,?,?)",id,booked,now);
+    s.db.update("UPDATE study_flight SET departure=?,arrival=? WHERE id=?",start,start+number(r,"arrival")-booked,id);
+    s.db.update("UPDATE study_alarm SET status='VOID' WHERE flight_id=?",id);
+    invites.refreshArtwork(id);
+  }
+
+  boolean preview(String id,String uid,Map<String,Object> b,long now){
+    String stage=str(b,"stage",12);
+    if(!Set.of("seat","ticket","lounge").contains(stage))throw new Fault(422,"INVALID_STAGE");
+    String candidate="seat".equals(stage)&&b.get("candidate")!=null?str(b,"candidate",3):null;
+    if(candidate!=null)j.cabin(str(b,"layoutVersion",60),candidate);
+    var last=s.first("SELECT stage,candidate FROM study_preview WHERE flight_id=? AND user_id=?",id,uid);
+    s.db.update("""
+        INSERT INTO study_preview(flight_id,user_id,stage,candidate,updated_ms) VALUES(?,?,?,?,?)
+        ON DUPLICATE KEY UPDATE stage=VALUES(stage),candidate=VALUES(candidate),updated_ms=VALUES(updated_ms)
+        """,id,uid,stage,candidate,now);
+    return last==null || !stage.equals(last.get("stage")) || !Objects.equals(candidate,last.get("candidate"));
+  }
+
   @PostMapping("/{id}/{action}")
   Object change(Principal principal,@PathVariable String id,@PathVariable String action,@RequestBody Map<String,Object> b) {
     String uid=principal.getName();
+    boolean[] notify={!action.equals("presence")};
     // Match the existing solo lock order. Presence requests never append to
     // command_result. State transitions are conditional and safe to retry.
     var result=s.tx.execute(tx->{
@@ -245,7 +292,14 @@ class StudyFlights {
         throw new Fault(409,"VERSION_CONFLICT");
       if(Set.of("seat","ready").contains(action))StudyControl.start(s,uid,id);
       else if(!"accept".equals(action))StudyControl.guard(s,uid);
+      if(scheduled&&r.containsKey("scheduledMs")&&Set.of("standby","unready","cancel","reschedule","seat").contains(action))
+        throw new Fault(409,"COUNTING_DOWN");
       switch(action) {
+        case "launch" -> {
+          if(!host)throw new Fault(403,"HOST_ONLY");
+          if(!Objects.equals(p.get("ticket"),str(b,"ticket",36)))throw new Fault(409,"TICKET_REVOKED");
+          launch(id,r,now);
+        }
         case "accept" -> {}
         case "number" -> {
           if(!host)throw new Fault(403,"HOST_ONLY");
@@ -262,7 +316,10 @@ class StudyFlights {
           s.db.update("UPDATE study_passenger SET seen=? WHERE flight_id=? AND user_id=?",now,id,uid);
           // Only an authenticated passenger actually present in the waiting
           // room starts personal study. Ready passengers retain their booking.
+          if(p.get("journeyId")==null && b.containsKey("stage") && (scheduled || open))
+            notify[0]=preview(id,uid,b,now);
           board(uid,id,r,p);
+          if(p.get("journeyId")==null && p.get("readyMs")!=null && "FLYING".equals(r.get("phase")))notify[0]=true;
         }
         case "seat" -> {
           if (!open || p.get("readyMs")!=null) throw new Fault(409,"INVITE_CLOSED");
@@ -270,6 +327,7 @@ class StudyFlights {
           j.cabin(layout,seat);
           if (s.first("SELECT user_id FROM study_passenger WHERE flight_id=? AND seat=? AND user_id<>?",id,seat,uid)!=null)
             throw new Fault(409,"SEAT_OCCUPIED");
+          s.db.update("DELETE FROM study_preview WHERE flight_id=? AND (user_id=? OR candidate=?)",id,uid,seat);
           if (!seat.equals(p.get("seat")) || !layout.equals(p.get("layoutVersion")))
             s.db.update("UPDATE study_passenger SET seat=?,layout_version=?,ticket=? WHERE flight_id=? AND user_id=?",seat,layout,s.id(),id,uid);
         }
@@ -311,6 +369,7 @@ class StudyFlights {
             long t=departure(b);
             s.db.update("UPDATE study_flight SET departure=?,arrival=?,zone=?,revision=revision+1 WHERE id=?",t,t+number(r,"arrival")-number(r,"departure"),str(b,"zone",80),id);
             s.db.update("UPDATE study_passenger SET ready_ms=NULL,ticket=NULL,seat=NULL,layout_version=NULL WHERE flight_id=?",id);
+            s.db.update("DELETE FROM study_preview WHERE flight_id=?",id);
             invites.refreshArtwork(id);
             alarms(id);
           }
@@ -319,7 +378,7 @@ class StudyFlights {
       }
       return view(id,uid);
     });
-    if(!"presence".equals(action))signals.changed(id);
+    if(notify[0])signals.changed(id);
     return result;
   }
 }

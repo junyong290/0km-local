@@ -867,7 +867,7 @@ onBeforeUnmount(() => {
         <span v-if="trip.partyName">{{trip.partyName}}</span>
       </div>
       <div class="air-clock">
-        <FlightCompanions v-if="trip.partyId" :id="trip.partyId"/>
+        <FlightCompanions v-if="!exiting && trip.state==='ACTIVE' && trip.partyId" :id="trip.partyId"/>
         <span>도착까지 · {{ Math.floor(progress * 100) }}%</span
         ><strong>{{ durationText(remainder * 60) }}</strong>
         <small class="arrival-detail"
@@ -895,7 +895,7 @@ onBeforeUnmount(() => {
             {{ durationText(focusSeconds) }} / 목표 {{ focus.targetMinutes }}분
           </button>
           <StudyTasks v-if="!guestRoom && trip.state==='ACTIVE'" @open="settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()"/>
-          <BreakDoor v-if="trip.state==='ACTIVE'" :source="{key:trip.id}" :party="trip.partyId || undefined"
+          <BreakDoor v-if="!exiting && trip.state==='ACTIVE'" :source="{key:trip.id}" :party="trip.partyId || undefined"
             :volume="sound.enabled ? sound.mix.master * sound.fx : 0" :can-resume="walk==='seated'"
             @open="gameOpen=true;settings=false;audioOpen=false;mapOpen=false;cabinView?.interrupt()" @close="gameOpen=false" @playing="cabinView?.setPlaying($event)" />
         </div>

@@ -166,7 +166,7 @@ async function main(){
    const endInvite=await record(g,'join')
    await shot(g,'join-mobile')
    await click(g,'함께 비행하기')
-   await g.locator('.lounge-tag').nth(1).waitFor()
+   await g.locator('[data-stage="cutaway"], [data-camera="cutaway"]').first().waitFor({timeout:60000})
    await g.goto(base+'/#'+room)
    await g.getByRole('heading',{name:'탑승 대기실'}).waitFor()
    await p.getByText('2 / 3명',{exact:true}).first().waitFor({timeout:12000})

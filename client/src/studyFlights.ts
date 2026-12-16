@@ -6,10 +6,12 @@ import type { FlightRoute } from './components/destinations'
 export type Passenger = {
   speaker: string; outfit?: Outfit
   nickname: string; avatar: string; seat?: string; readyMs?: number; seen: number
+  candidate?: string; boardingStage?: 'seat'|'ticket'|'lounge'
   journeyState?: string; mine: boolean; host: boolean
 }
 export type Party = {
   id: string; name: string; zone: string; departure: number; arrival: number; revision: number
+  scheduledMs?:number
   phase: 'SCHEDULED' | 'FLYING' | 'ARRIVED' | 'CANCELLED'; cutoff: number; serverMs: number
   route: FlightRoute & {studyTargetMinutes?:number}; count: number; capacity: number; host: boolean; people?: Passenger[]
   messages?: LoungeMessage[]
@@ -39,6 +41,12 @@ export function explain(e: unknown) {
     ALREADY_LEFT:'이미 중도 종료한 비행입니다. 내 기록에서 집중 요약을 확인하세요.',
     ALREADY_DEPARTED:'이미 출발했고 늦은 탑승 시간도 지났어요.',
     INVITE_EXPIRED:'비행이 끝나 초대가 만료되었어요.',
+    SEAT_OCCUPIED:'방금 다른 여행자가 선택한 좌석이에요. 다른 좌석을 선택해 주세요.',
+    TICKET_REVOKED:'좌석이 변경됐어요. 최신 탑승권을 확인해 주세요.',
+    NOT_ALL_READY:'모든 여행자가 좌석을 선택하고 준비를 마쳐야 해요.',
+    NEED_COMPANION:'동행이 입장하면 함께 출발할 수 있어요.',
+    CHECK_BOARDING:'다른 여행자의 연결과 진행 중인 공부를 확인해 주세요.',
+    COUNTING_DOWN:'공동 출발 카운트다운이 시작됐어요. 출발 직후 다시 확인해 주세요.',
     HOST_ONLY:'방장만 변경할 수 있어요.',
     INVITE_CLOSED:'이미 출발했거나 참여 시간이 지났어요. 대기실에서 일정을 확인해 주세요.',
     STUDY_FOCUS_CONFLICT:'진행 중이거나 쉬고 있는 집중이 있어요. 내 기록에서 직접 종료한 뒤 탑승해 주세요.',
@@ -85,6 +93,15 @@ export type PriorStudy = {
   name:string; count:number; host:boolean; close:boolean; otherDevice:boolean
   stamp:string; previous?:string; slug?:string; flying:boolean; seat?:string
   seconds:number; state:'FOCUS'|'PAUSED'|'WAITING'|'PRESENT'
+}
+// Consume only on the immediate route transition. Reloads and direct links
+// revalidate against the server, including the active device.
+let admitted: {room:Party; until:number}|undefined
+export function handOff(room:Party){admitted={room,until:performance.now()+5000}}
+export function takeAdmission(id:string){
+  const current=admitted
+  admitted=undefined
+  if(current?.room.id===id&&current.until>=performance.now())return current.room
 }
 export function enter(room: Party, invite?:string, prior?:PriorStudy, close=false) {
   return api<{room:Party;conflict?:never}|{conflict:PriorStudy;room?:never}>(

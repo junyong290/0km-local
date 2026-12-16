@@ -7,7 +7,7 @@ import type { PassDetails } from './boardingTicket';
 import { defaults, parked, type Controls, type Instruments } from './cabinWorld';
 import { describeSeat, premiumAsset } from './cabinLayout';
 import { useStudio } from './store';
-import { api } from './api';
+import { api, ApiError } from './api';
 import type { Wardrobe } from './wardrobe';
 import {useSpatialChat,type Activity,type Line,type Speaker} from './spatialChat'
 import type { Chat } from './types'
@@ -22,6 +22,7 @@ const props = defineProps<{
   take?:number;
   accent?:string;
   reserved?:string[];
+  seatLabel?:(seat:string)=>string;
   seat?: string;
   progress?: number;
   pass?: PassDetails;
@@ -171,8 +172,11 @@ watch(()=>[props.partyId,props.seat,rig.value] as const,([id,seat,ready],_,clean
       syncIssue.value=false;
       if(document.hidden || props.suspended)delay=900;
       else if(!chatOpen.value && pose.motion==='seated'&&result.people.every(p=>p.motion==='seated'))delay=380;
-    }catch{
+    }catch(error){
       if(stopped)return;
+      if (import.meta.env.DEV && !syncIssue.value) {
+        console.warn('Cabin sync', error instanceof ApiError ? error.code : error instanceof Error ? error.name : 'unknown')
+      }
       chat.reset();after=-1
       syncIssue.value=true;delay=1700;
     }finally{if(!stopped)timer=window.setTimeout(exchange,delay);}
@@ -422,7 +426,7 @@ defineExpose({
     >
       <b>{{ hover.seat }} · {{ info.name }}</b
       ><span>{{ info.position }} · {{ info.detail }}</span
-      ><small>{{reserved?.includes(hover.seat)?'동행 예약 완료 · 선택 불가':seat===hover.seat?'선택한 좌석':'선택 가능 · 좌석에서 보기'}}</small>
+      ><small>{{seatLabel?seatLabel(hover.seat):reserved?.includes(hover.seat)?'동행 예약 완료 · 선택 불가':seat===hover.seat?'선택한 좌석':'선택 가능 · 좌석에서 보기'}}</small>
     </div>
     <small v-if="status" class="boarding-status" role="status"
       >{{ status }} <button v-if="failed" @click="retry">다시 시도</button></small

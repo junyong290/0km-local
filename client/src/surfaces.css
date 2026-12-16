@@ -75,5 +75,12 @@ html body #content :is(.seat-popup .plane-row,.room-panel .seat-grid) button:dis
   background:var(--disabled-surface);color:var(--disabled-ink);text-decoration:line-through;opacity:1
 }
 html body #content :is(.seat-grid,.plane-seats) button small{color:inherit}
+html body #content .seat-popup .plane-row button[data-availability]{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;min-width:0;padding:3px 1px;line-height:1.15
+}
+html body #content .seat-popup .plane-row button[data-availability="taken"]:disabled{
+  text-decoration:none;border-style:dashed
+}
 html body .room-panel p{color:var(--hud-sub)}
 html body .air-player .air-idtext span{opacity:1;color:var(--hud-sub)}

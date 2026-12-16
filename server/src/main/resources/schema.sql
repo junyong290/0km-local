@@ -173,3 +173,14 @@ CREATE TABLE IF NOT EXISTS study_controller (
   background BOOLEAN NOT NULL DEFAULT FALSE,
   FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- A preview is advisory. Only study_passenger's unique seat is a ticket.
+CREATE TABLE IF NOT EXISTS study_preview(
+ flight_id CHAR(36) NOT NULL, user_id CHAR(36) NOT NULL, stage VARCHAR(12) NOT NULL,
+ candidate CHAR(3), updated_ms BIGINT NOT NULL, PRIMARY KEY(flight_id,user_id),
+ FOREIGN KEY(flight_id,user_id) REFERENCES study_passenger(flight_id,user_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS study_launch(
+ flight_id CHAR(36) PRIMARY KEY, booked_ms BIGINT NOT NULL, requested_ms BIGINT NOT NULL,
+ FOREIGN KEY(flight_id) REFERENCES study_flight(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

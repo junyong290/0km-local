@@ -80,7 +80,7 @@ async function main(){
     await guest.locator('form').filter({has:guest.locator('input[type=email]')}).locator('button.btn.dark').click()
     await shot(guest,'accept-mobile')
     await guest.getByRole('button',{name:'함께 비행하기'}).click()
-    await guest.locator('.lounge-tag').nth(1).waitFor()
+    await guest.locator('[data-stage="cutaway"], [data-camera="cutaway"]').first().waitFor({timeout:60000})
     await guest.goto(origin+'/#'+room)
     await guest.locator('.sf-people li').nth(1).waitFor()
     await host.locator('.sf-people li').nth(1).waitFor()

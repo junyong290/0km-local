@@ -243,6 +243,17 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
   const warm = new THREE.Color(0xffce96),
     daylight = new THREE.Color(0xfff2df);
   const reduced = () => document.documentElement.hasAttribute('data-still');
+  // A stalled GPU must not queue more full-cabin draws ahead of input and
+  // passenger heartbeats. Keep advancing the simulation while a frame is in flight.
+  const gl = renderer.getContext() as WebGL2RenderingContext;
+  let cabinFrame: WebGLSync | null = null;
+  function roomForFrame() {
+    if (!cabinFrame) return true;
+    if (gl.clientWaitSync(cabinFrame, 0, 0) === gl.TIMEOUT_EXPIRED) return false;
+    gl.deleteSync(cabinFrame);
+    cabinFrame = null;
+    return true;
+  }
   function render(firstExterior=false) {
     // A resize or texture callback during linking used to force synchronous
     // program reflection on the entire model before the first frame.
@@ -615,7 +626,13 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       scene.environmentIntensity = 0.48;
     }
     peerMotion=traffic.passengers(dt,mode==='seated'||mode==='ticket');
+    const inCabin = instruments !== parked && mode === 'seated' && !move;
+    if (!roomForFrame()) {
+      schedule();
+      return;
+    }
     render();
+    if (inCabin) cabinFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (peerMotion || move || paperStart || active || (instruments !== parked && time < cacheAfter)) schedule();
   }
   function schedule() {
@@ -1300,7 +1317,8 @@ export function makeBoardingScene(host: HTMLElement, events: Events) {
       const retiring: Releasable[] | undefined =
         mode === 'ticket' && tearProgress === 1 ? [] : undefined;
       disposed = true;
-        window.clearInterval(skyTick);
+      if (cabinFrame) gl.deleteSync(cabinFrame);
+      window.clearInterval(skyTick);
       clearPassenger();
       ++version;
       cancelAnimationFrame(raf);

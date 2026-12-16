@@ -18,7 +18,7 @@ import {guestRoom} from './guest'
 import FlightPlayer from "./FlightPlayer.vue";
 import { flightClips } from "./flightMedia";
 import DestinationPicker from "./components/DestinationPicker.vue";
-import { change, enter, explain, path as partyPath, type Party } from "./studyFlights";
+import { change, enter, takeAdmission, explain, path as partyPath, type Party } from "./studyFlights";
 import "./study-flights.css";
 import RouteMap from "./RouteMap.vue";
 import { routeLand } from "./routeLand";
@@ -63,17 +63,72 @@ const party = ref<Party>();
 const walking=ref(false);
 const bookedSeats=computed(()=>party.value?.people?.flatMap(p=>!p.mine && p.seat?[p.seat]:[])??[])
 const occupied = (id: string) => !!party.value?.people?.some(p => !p.mine && p.seat === id);
-let partyPoll = 0;
+const seatPreview=(id:string)=>party.value?.people?.find(p=>!p.mine&&p.candidate===id)
+function seatLabel(id:string){
+  const owner=party.value?.people?.find(p=>p.seat===id)
+  if(owner)return owner.mine?'내 좌석':owner.nickname+' · 확정'
+  return seatPreview(id)?.nickname?seatPreview(id)!.nickname+' · 선택 중':seat.value===id?'내가 선택 중':'선택 가능'
+}
+let stopSeats=()=>{}
+function followSeats(){
+  stopSeats()
+  let closed=false, running=false, dirty=false, retry=0, socket:WebSocket|undefined
+  const pump=async()=>{
+    if(closed||!party.value||!choosing()||document.hidden)return
+    if(running||busy.value){dirty=true;return}
+    running=true;dirty=false
+    const old=party.value
+    try{
+      const fresh=await change(old,'presence',{
+        stage:step.value==='ticket'?'ticket':'seat',layoutVersion:version.value,
+        candidate:step.value==='cabin'&&seat.value&&seat.value!==old.mine?.seat?seat.value:undefined
+      })
+      if(closed||busy.value||party.value!==old)return
+      if(!fresh.mine||fresh.revision!==old.revision||fresh.phase==='CANCELLED'||fresh.phase==='ARRIVED'||
+          (!fresh.mine.readyMs&&fresh.serverMs>fresh.cutoff)){
+        stopSeats()
+        await router.replace(partyPath(partyId))
+        return
+      }
+      party.value=fresh
+      if(fresh.mine.readyMs){waitForParty(fresh,true);return}
+      if(fresh.mine.ticket!==old.mine?.ticket){await recover();return}
+      if(occupied(seat.value)&&seat.value){
+        seat.value=''
+        error.value='방금 다른 여행자가 선택한 좌석이에요. 다른 좌석을 선택해 주세요.'
+        seatMapOpen.value=true
+      }else if(error.value.startsWith('좌석 동기화'))error.value=''
+    }catch(e){if(!closed)error.value='좌석 동기화 중 · '+explain(e)}
+    finally{running=false;if(dirty&&!closed&&!busy.value)void pump()}
+  }
+  const sync=()=>{void pump()}
+  function connect(){
+    if(closed)return
+    socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/study/'+partyId)
+    socket.onmessage=e=>{if(e.data==='joined'||e.data==='refresh')sync()}
+    socket.onclose=()=>{if(!closed)retry=window.setTimeout(connect,3000)}
+  }
+  const unwatch=watch([step,seat,busy],sync)
+  const poll=window.setInterval(sync,3500)
+  document.addEventListener('visibilitychange',sync)
+  stopSeats=()=>{
+    closed=true;unwatch();clearInterval(poll);clearTimeout(retry);socket?.close()
+    document.removeEventListener('visibilitychange',sync)
+  }
+  connect();sync()
+}
 async function prepareParty(generation: number) {
-  const r = await api<Party>(partyPath(partyId));
+  const admitted=takeAdmission(partyId)
+  let r=admitted||await api<Party>(partyPath(partyId));
   if (destroyed || generation !== recovery) return;
-  if(r.mine && !r.mine.journeyId && (r.phase==='SCHEDULED'||r.phase==='FLYING'&&(r.mine.readyMs||r.serverMs<=r.cutoff))){
+  if(!admitted && r.mine && !r.mine.journeyId && (r.phase==='SCHEDULED'||r.phase==='FLYING'&&(r.mine.readyMs||r.serverMs<=r.cutoff))){
     const check=await enter(r)
     if(destroyed||generation!==recovery)return
     if(check.conflict){
       await router.replace({path:partyPath(partyId),query:{action:'enter'}})
       return
     }
+    r=check.room
   }
   if(r.mine && (r.mine.readyMs || route.query.lounge==='1') && (r.phase==='SCHEDULED'||r.phase==='FLYING')){
     waitForParty(r,r.phase==='FLYING')
@@ -94,32 +149,24 @@ async function prepareParty(generation: number) {
     key = crypto.randomUUID();
   }
   step.value = r.mine.ticket ? "ticket" : "exterior";
-  if(!r.mine.ticket || (route.query.view==='seated' && route.query.seat===r.mine.seat))
-    queryView(route.query);
-  clearInterval(partyPoll);
-  partyPoll = window.setInterval(async () => {
-    if (!party.value || busy.value || destroyed) return;
-    const old = party.value;
-    try {
-      const fresh = await change(old, "presence");
-      if (destroyed || busy.value || old !== party.value) return;
-      if (fresh.revision !== old.revision || fresh.mine?.readyMs || fresh.serverMs > fresh.cutoff)
-        await router.replace(partyPath(partyId));
-      else party.value = fresh;
-    } catch (e) { error.value = explain(e); }
-  }, 4500);
+  if(route.query.change==='1'&&!route.query.view){
+    seat.value=''
+    step.value='cabin'
+  }else if(!r.mine.ticket || route.query.view==='cutaway'||route.query.view==='seated'||route.query.view==='exterior'){
+    queryView(route.query)
+  }
+  followSeats()
 }
 const waitPoster=ref('')
 function waitForParty(room:Party, restored=false){
-  clearInterval(partyPoll)
+  stopSeats()
   party.value=room
   restoredTrip.value=restored
   step.value='waiting'
   taking.value=false
 }
 async function selectPartySeat(){
-  const {lounge,...query}=route.query
-  if(lounge)await router.replace({query})
+  await router.replace({path:'/flight',query:{party:partyId,change:'1'}})
   if(!destroyed)await recover()
 }
 const boardingModel = ref<InstanceType<typeof ModelView>>(),
@@ -393,7 +440,7 @@ async function confirmPlan() {
   }
 }
 const ticketNotice = computed(() => {
-  if (partyId) return "절취하면 준비가 완료됩니다. 예약 시각에 함께 출발해요.";
+  if (partyId) return "탑승권을 찢으면 라운지에서 출발을 기다려요.";
   if (sample.value) return "점선을 따라 종이를 절취해 보세요.";
   const state = ticket.value?.focusMode ? ticket.value.focusState : store.focus?.state;
   if (state === "PAUSED")
@@ -445,6 +492,7 @@ const printedPass = computed<PassDetails | undefined>(() => {
     city: r?.name || (sample.value ? "미리보기" : "—"),
     seat: seat.value,
     flight: r?.flightNumber || "0km",
+    passenger: party.value?.people?.find(p=>p.mine)?.nickname,
     departure: sample.value ? "미리보기" : fmt(at, r?.originAirportInfo?.timeZone || "Asia/Seoul"),
     arrivalTime: sample.value
       ? "미리보기"
@@ -551,7 +599,7 @@ async function recover() {
   const generation = ++recovery;
   if (!store.me) return;
   try {
-    if (partyId) { await prepareParty(generation); return; }
+    if (partyId) { stopSeats(); await prepareParty(generation); return; }
     const st = await api<any>("/me/active-state");
     if (destroyed || generation !== recovery) return;
     if (st.journey) {
@@ -608,7 +656,7 @@ onMounted(() => {
 });
 onBeforeUnmount(() => {
   window.clearTimeout(previewExpiry);
-  clearInterval(partyPoll);
+  stopSeats();
   destroyed = true;
   recovery++;
   clearTimeout(handoffTimer);
@@ -804,7 +852,11 @@ async function issue() {
     if (ticket.value?.id) sessionStorage.setItem("zerokm-ticket-" + ticket.value.id, key);
     step.value = "ticket";
   } catch (e) {
-    error.value = errorText(e);
+    error.value = partyId?explain(e):errorText(e);
+    if(partyId && e instanceof ApiError && e.code==='SEAT_OCCUPIED'){
+      seat.value=''
+      seatMapOpen.value=true
+    }
   } finally {
     busy.value = false;
   }
@@ -1003,7 +1055,7 @@ const edge=ref<HTMLElement>()
       :data-scene-status="availability"
     >
       <ModelView
-        :zone="cameraZone" :take="take" :accent="hoverZone" :reserved="bookedSeats"
+        :zone="cameraZone" :take="take" :accent="hoverZone" :reserved="bookedSeats" :seat-label="partyId?seatLabel:undefined"
         :overview="modern && !requested" @hover="hoverZone=requested || !$event ? undefined : classOf($event)"
         ref="boardingModel"
         :asset="restingPreview ? premiumAsset : rowCount === 3 ? 'aircraft-cabin-18' : modern ? premiumAsset : 'aircraft-cabin'"
@@ -1285,7 +1337,8 @@ const edge=ref<HTMLElement>()
                 v-for="(id, j) in row"
                 :key="id"
                 :style="{ gridColumn: String(j + 1 + Number(j >= row.length / 2)) }"
-                :title="occupied(id)?'동행 예약 완료':describeSeat(id, modern).position"
+                :title="partyId?seatLabel(id):describeSeat(id, modern).position"
+                :data-availability="!partyId?undefined:occupied(id)?'taken':party?.mine?.seat===id?'mine':seatPreview(id)?'preview':'free'"
                 @pointerenter="boardingModel?.focusSeat(id)"
                 @pointerleave="boardingModel?.focusSeat('')"
                 :aria-pressed="seat === id"
@@ -1295,7 +1348,7 @@ const edge=ref<HTMLElement>()
                 :disabled="occupied(id)"
                 @click="pickSeat(id)"
               >
-                {{ id }}<small v-if="occupied(id)">예약됨</small>
+                {{ id }}<small v-if="occupied(id)">확정</small><small v-else-if="party?.mine?.seat===id">내 좌석</small><small v-else-if="seatPreview(id)">선택 중</small>
               </button>
             </div>
           </template>
@@ -1372,6 +1425,10 @@ const edge=ref<HTMLElement>()
   </section>
 </template>
 <style scoped>
+.plane-seats button[data-availability="mine"]{box-shadow:inset 0 0 0 2px var(--focus)}
+.plane-seats button[data-availability="preview"]{outline:1px dashed currentColor;outline-offset:-2px}
+.plane-seats button[data-availability] small{white-space:nowrap;font-size:10px}
+
 .boarding-effects {
   position: relative;
   margin-left: auto;

@@ -94,6 +94,12 @@ export function batchTrims(root: Object3D) {
         }
         return g.setIndex(m.geometry.index);
       });
+      // Packed GLBs and older outfits can encode the same weights with
+      // different typed arrays. Keep incompatible trims on their own rig.
+      const layout = (g: BufferGeometry) => Object.entries(g.attributes).sort(([a],[b])=>a.localeCompare(b))
+        .map(([key,a])=>[key,a.itemSize,a.normalized,a.array.constructor.name].join(':')).join('|');
+      const expected = layout(sources[0]);
+      if (sources.some(g=>layout(g)!==expected)) continue;
       const merged = mergeGeometries(sources);
       if (!merged) continue;
       shared={geometry:merged, users:0}

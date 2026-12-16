@@ -9,6 +9,7 @@ export type Guest = {
   host: boolean
   ready: boolean
   online?: boolean
+  status?: string
 }
 export type LoungeMessage = {
   id: MemberId

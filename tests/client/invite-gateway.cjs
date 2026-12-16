@@ -126,7 +126,7 @@ async function main(){
     const frames=[]
     p.on('websocket',ws=>ws.on('framereceived',e=>frames.push(e.payload)))
     await button('함께 비행하기').click()
-    await p.locator('.lounge-tag').nth(1).waitFor()
+    await p.locator('[data-stage="cutaway"], [data-camera="cutaway"]').first().waitFor({timeout:60000})
     await p.goto(origin+'/#'+room)
     await p.locator('.sf-people li').nth(1).waitFor()
     await shot('joined')

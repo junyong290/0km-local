@@ -164,7 +164,7 @@ if(require.main===module)(async()=>{
     assert.equal(guest.url()===origin+'/#'+room+'?invite='+token,true,'Login did not return to the invitation')
     await screen(guest,'accept')
     await click(guest,'함께 비행하기')
-    await guest.locator('.lounge-tag').nth(1).waitFor()
+    await guest.locator('[data-stage="cutaway"], [data-camera="cutaway"]').first().waitFor({timeout:60000})
     await guest.goto(origin+'/#'+room)
     await guest.getByRole('heading',{name:'탑승 대기실'}).waitFor()
     await host.locator('.sf-people li').nth(1).waitFor()

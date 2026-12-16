@@ -48,6 +48,40 @@ class StudyFlightTest {
     return LocalDateTime.ofInstant(Instant.ofEpochMilli(slot*300_000L),ZoneOffset.UTC).toString();
   }
 
+  @Test void hostLaunchUsesActualRosterAndOneDurableClock()throws Exception{
+    var a=synthetic();var bUser=synthetic();var outside=synthetic();
+    String room=BASE_PATH+create(a,25,4).path("id").asText();
+    var before=a.call("GET",room,null,200);
+    var entry=b("invite",before.path("inviteToken"),"revision",1);
+    bUser.call("POST",room+"/enter",entry,200);
+    bUser.call("POST",room+"/presence",b("stage","seat","candidate","06C","layoutVersion","6.0.0"),200);
+    assertEquals("06C",a.call("GET",room,null,200).at("/people/1/candidate").asText());
+    var ta=seat(a,room,"06C",200).at("/mine/ticket");
+    seat(bUser,room,"06C",409);
+    var tb=seat(bUser,room,"10D",200).at("/mine/ticket");
+    ready(a,room);
+    var start=b("revision",1,"ticket",ta);
+    a.call("POST",room+"/launch",start,409);
+    ready(bUser,room);
+    bUser.call("POST",room+"/launch",b("revision",1,"ticket",tb),403);
+    var launch=a.call("POST",room+"/launch",start,200);
+    assertEquals(2,launch.path("count").asInt());
+    assertEquals(before.path("departure"),launch.path("scheduledMs"));
+    long time=launch.path("departure").asLong();
+    assertTrue(time<=System.currentTimeMillis()+8000);
+    assertEquals(before.path("arrival").asLong()-before.path("departure").asLong(),launch.path("arrival").asLong()-time);
+    assertEquals(time,a.call("POST",room+"/launch",start,200).path("departure").asLong());
+    bUser.call("POST",room+"/standby",b("revision",1,"ticket",tb),409);
+    outside.call("POST",room+"/enter",entry,409);
+    Thread.sleep(Math.max(1,time-System.currentTimeMillis()+80));
+    for(var user:List.of(a,bUser)){
+      var trip=user.call("POST",room+"/presence",b(),200).at("/mine/journeyId");
+      assertTrue(trip.isTextual());
+      assertEquals(trip,user.call("POST",room+"/presence",b(),200).at("/mine/journeyId"));
+      assertEquals(time,user.call("GET","/journeys/"+trip.asText(),null,200).path("startedMs").asLong());
+    }
+  }
+
   @Test void boardingGateIsPassengerOnlyAndDoesNotReticket() throws Exception {
     var a=synthetic();var friend=synthetic();var stranger=synthetic();
     String room=BASE_PATH+create(a,20,2).path("id").asText();

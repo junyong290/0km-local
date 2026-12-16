@@ -71,7 +71,7 @@ async function run(){
    assert(p.url()===origin+'/#'+room+'?invite='+info.inviteToken,'wrong invitation after login')
    await shot(p,'mobile-accept')
    await p.getByRole('button',{name:'함께 비행하기'}).click()
-   await p.locator('.lounge-tag').nth(1).waitFor()
+   await p.locator('[data-stage="cutaway"], [data-camera="cutaway"]').first().waitFor({timeout:60000})
    await p.goto(origin+'/#'+room)
    await p.getByRole('heading',{name:'탑승 대기실'}).waitFor()
    const joined=await api(g,room)

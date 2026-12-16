@@ -6,6 +6,7 @@ export interface PassDetails {
   city: string;
   seat: string;
   flight: string;
+  passenger?: string;
   departure: string;
   arrivalTime: string;
   goal: number;
@@ -70,7 +71,8 @@ function ink(main: boolean, data: PassDetails) {
     write('가상 도착', 631, 443, 22, '#59585e');
     write(data.departure, 44, 510, 33, '#232329', true, 535);
     write(data.arrivalTime, 630, 510, 33, '#232329', true, 565);
-    write(data.preview ? '미리보기' : 'STUDY ATLAS', 43, 583, 21, '#59585e');
+    if (data.passenger) write('탑승객  ' + data.passenger, 43, 583, 31, '#453d36', true, 705);
+    else write(data.preview ? '미리보기' : 'STUDY ATLAS', 43, 583, 21, '#59585e');
     write('집중 목표  ' + data.goal + '분', 798, 583, 26, '#67513b', true, 370);
   } else {
     write('좌석', 35, 160, 25, '#59585e');

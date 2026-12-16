@@ -9,7 +9,7 @@ import { change, dateText, departureText, explain, path, phaseText, type Party }
 import {guestRoom} from './guest'
 import RouteMap from './RouteMap.vue'
 import TransferSheet from './TransferSheet.vue'
-import {enter,type PriorStudy} from './studyFlights'
+import {enter,handOff,type PriorStudy} from './studyFlights'
 import {portrait} from './break/games'
 import StudyShare from './StudyShare.vue'
 import StudyPeople from './StudyPeople.vue'
@@ -161,7 +161,11 @@ async function join(close=false){
     }
     prior.value=undefined
     await store.restore().catch(()=>{})
-    if(token===epoch)await router.replace(result.room.mine?.journeyId?'/flight':{path:'/flight',query:{party:result.room.id,lounge:'1'}})
+    if(token!==epoch)return
+    const {room:joined}=result
+    if(joined.mine?.journeyId){await router.replace('/flight');return}
+    handOff(joined)
+    await router.replace({path:'/flight',query:{party:joined.id,lounge:joined.mine?.readyMs?'1':undefined}})
   }catch(e){
     if(token===epoch){error.value=explain(e);prior.value=undefined}
   }finally{
