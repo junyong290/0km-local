@@ -364,11 +364,17 @@ class BreakGames {
     return out;
   }
 
+  synchronized void departed(String uid,String key){
+    Table active=playing.get(uid);
+    if(active!=null&&active.seats.get(uid).place.key.equals(key))leave(active,uid,System.currentTimeMillis());
+  }
+
   @PostMapping
   Object command(Principal principal,@RequestBody Map<String,Object> req,
                  @RequestHeader(value="X-Study-Room",required=false) String guestRoom){
     if(principal==null)throw new Fault(401,"LOGIN_REQUIRED");
     String uid=principal.getName(),op=str(req,"op",16);
+    StudyControl.guard(db,uid);
     Place place=place(uid,str(req,"key",36),req.containsKey("tab")?str(req,"tab",80):"");
     if(guestRoom!=null&&!place.scope.equals("party:"+guestRoom))throw new Fault(403,"BREAK_ACCESS");
     Map<String,Object> response;

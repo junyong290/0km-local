@@ -123,6 +123,11 @@ class Store {
       if (!hashed.equals(cached.get("payload_hash"))) throw new Fault(409, "IDEMPOTENCY_CONFLICT");
       return decode((String) cached.get("result_json"));
     }
+    if(op.equals("focus-start")||op.startsWith("join/")||op.startsWith("board/"))
+      StudyControl.start(this,user,null);
+    else if(op.startsWith("focus-")||op.startsWith("cancel/")||op.equals("takeover")
+        ||op.startsWith("leave/")||op.startsWith("sit/")||op.startsWith("stand/"))
+      StudyControl.guard(this,user);
     var result = action.get();
     db.update(
         "INSERT INTO command_result VALUES(?,?,?,?,?)", user, op, key, hashed, encode(result));

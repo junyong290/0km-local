@@ -89,7 +89,7 @@ function publishReviewedMedia(): Plugin {
         await readFile(join(source, "media/manifest.json"), "utf8"),
       );
       // Generated aerial texture used by the interactive cutaway.
-      const allowed = new Set<string>(["/media/archipelago-75.webp"]);
+      const allowed = new Set<string>(["/media/archipelago-75.webp", "/media/apron-1248.webp", "/media/apron-2172.webp"]);
       for (const asset of manifest.assets) {
         if (asset.status === "READY" && asset.usageRightsConfirmed === true) {
           for (const path of [asset.path, asset.posterPath]) {

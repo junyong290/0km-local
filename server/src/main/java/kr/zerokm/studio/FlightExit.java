@@ -41,6 +41,12 @@ class FlightExit {
     String uid=principal.getName();
     return s.tx.execute(tx->{
       s.require("SELECT id FROM member WHERE id=? FOR UPDATE",uid);
+      StudyControl.guard(s,uid);
+      return exitLocked(uid,id);
+    });
+  }
+
+  java.util.Map<String,Object> exitLocked(String uid,String id) {
       var room=s.first("""
           SELECT id FROM study_flight WHERE id=(
             SELECT flight_id FROM study_passenger WHERE journey_id=? AND user_id=?
@@ -68,6 +74,5 @@ class FlightExit {
       s.db.update("UPDATE journey SET state='LEFT',version=version+1 WHERE id=? AND state='ACTIVE'",id);
       if(flight!=null)release(s,flight,uid);
       return trips.trip(uid,id);
-    });
   }
 }

@@ -7,6 +7,10 @@ import { useStudio } from './store'
 import { flightTime, type FlightRoute } from './components/destinations'
 import { change, dateText, departureText, explain, path, phaseText, type Party } from './studyFlights'
 import {guestRoom} from './guest'
+import RouteMap from './RouteMap.vue'
+import TransferSheet from './TransferSheet.vue'
+import {enter,type PriorStudy} from './studyFlights'
+import {portrait} from './break/games'
 import StudyShare from './StudyShare.vue'
 import StudyPeople from './StudyPeople.vue'
 import StudyPush from './StudyPush.vue'
@@ -70,7 +74,7 @@ async function loadBoard(token:number){
 }
 let checking=false
 async function recheck(){
-  if(document.hidden||checking||busy.value)return
+  if(document.hidden||checking||busy.value||prior.value)return
   checking=true
   try{
     if(id.value)await refresh()
@@ -93,7 +97,6 @@ function adopt(r:Party){
   sync(r.serverMs)
   room.value=r
   if(r.mine?.journeyId && r.journeyState==='ACTIVE')void router.replace('/flight')
-  else if(r.mine&&invitation.value)void router.replace(path(r.id))
 }
 async function refresh(init=false){
   const token=++epoch
@@ -117,6 +120,11 @@ async function refresh(init=false){
     const r=!init&&room.value?.mine?await change(room.value,'presence'):await api<Party>(path(id.value)+(invitation.value?'?invite='+encodeURIComponent(invitation.value):''))
     if(token!==epoch)return
     adopt(r);error.value=''
+    if(init&&r.mine&&!r.mine.journeyId&&(invitation.value||['join','enter'].includes(String(route.query.action)))&&live.value){
+      await nextTick()
+      if(token===epoch)void join()
+      return
+    }
     if(init&&r.mine&&route.query.action){
       const action=route.query.action
       if(r.host&&r.phase==='SCHEDULED'){
@@ -131,8 +139,41 @@ async function refresh(init=false){
     if(token===epoch&&id.value)timer=window.setTimeout(()=>refresh(),room.value?.mine&&remaining.value<30?1200:4000)
   }
 }
+const prior=ref<PriorStudy>(),handover=ref(''),inApp=/KAKAOTALK/i.test(navigator.userAgent)
+const copyHelp=ref('')
+async function copyOriginal(){
+  const link=invitation.value?location.origin+'/api/v1/study-invites/'+invitation.value:location.origin+'/join'
+  try{await navigator.clipboard.writeText(link);copyHelp.value='복사했어요. Chrome 또는 Safari 주소창에 붙여 넣어 주세요.'}
+  catch{copyHelp.value=link}
+}
+async function join(close=false){
+  if(busy.value||!room.value)return
+  const token=++epoch
+  clearTimeout(timer)
+  busy.value=true;error.value=''
+  try{
+    const result=await enter(room.value,invitation.value,prior.value,close)
+    if(token!==epoch)return
+    if(result.conflict){
+      handover.value=prior.value?'상태가 바뀌었어요. 다시 확인해 주세요.':''
+      prior.value=result.conflict
+      return
+    }
+    prior.value=undefined
+    await store.restore().catch(()=>{})
+    if(token===epoch)await router.replace(result.room.mine?.journeyId?'/flight':{path:'/flight',query:{party:result.room.id,lounge:'1'}})
+  }catch(e){
+    if(token===epoch){error.value=explain(e);prior.value=undefined}
+  }finally{
+    if(token===epoch){busy.value=false;if(!prior.value)timer=window.setTimeout(()=>refresh(),4000)}
+  }
+}
+function dismiss(){
+  prior.value=undefined;handover.value=''
+  void refresh()
+}
 watch([id,invitation,()=>store.me?.id],(_,previous)=>{
-  saved.value='';part.value=0;manual.value=false;local.value=''
+  prior.value=undefined;handover.value='';busy.value=false; saved.value='';part.value=0;manual.value=false;local.value=''
   mine.value=[];room.value=undefined;error.value='';note.value='';edit.value=false;confirm.value=''
   if(previous?.[2]!==store.me?.id){name.value='';capacity.value=4;target.value=0;routeId.value=''}
   void refresh(true)
@@ -145,7 +186,7 @@ watch(()=>room.value?.mine?id.value:'',(roomId,_,cleanup)=>{
   function connect(){
     socket=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/study/'+roomId)
     socket.onmessage=e=>{
-      if(e.data==='refresh'&&!busy.value&&!stopped){
+      if(e.data==='refresh'&&!busy.value&&!prior.value&&!stopped){
         clearTimeout(timer)
         void refresh()
       }
@@ -175,10 +216,11 @@ async function act(action:string){
       saved.value=result.id
       if(!await router.push(path(result.id)))sessionStorage.removeItem(storageKey)
     }else if(room.value){
-      const r=await change(room.value,action,action==='accept'?{invite:invitation.value}:action==='rotate'?{invite:room.value.inviteToken}:schedule)
+      const r=await change(room.value,action,action==='number'?{previous:room.value.joinCode}:action==='rotate'?{invite:room.value.inviteToken}:schedule)
       if(token!==epoch)return
       if(action==='leave')await router.replace('/study-flights')
       else adopt(r)
+      if(action==='number')note.value='참여 코드를 바꿨어요. 이전 코드는 더 이상 사용할 수 없어요.'
       if(action==='rotate')note.value='이전 초대는 닫혔어요. 새 초대장을 공유해 주세요.'
       if(action==='reschedule')note.value='일정을 변경했어요. 친구들에게 새 시간을 알려 주세요.'
       edit.value=false;confirm.value=''
@@ -284,7 +326,14 @@ function startEdit(){
       </aside>
     </div>
 
-    <div v-else-if="room" class="sf-grid sf-lobby">
+    <div v-else-if="room" class="sf-grid sf-lobby" :class="{'sf-boarding':!room.mine}">
+      <TransferSheet v-if="prior" :key="prior.stamp" :previous="prior" :room="room" :note="handover" :busy="busy" @confirm="join" @cancel="dismiss"/>
+      <div v-if="!room.mine" class="sf-window">
+        <div><span>0km &nbsp; / &nbsp; STUDY AIRWAYS</span>
+          <strong>{{room.route.name}}행 초대장</strong></div>
+        <RouteMap v-if="room.route.arrivalAirportInfo" class="journey-map" :route="room.route" preview
+          :origin="room.route.origin" :arrival="room.route.arrivalAirport" :progress="1" :expanded="false"/>
+      </div>
       <section class="sf-sheet sf-pass">
         <div class="sf-headline">
           <p class="sf-label"><Plane :size="17"/> 0km &nbsp; / &nbsp; {{room.mine?'STUDY FLIGHT':'INVITATION'}}</p>
@@ -309,7 +358,7 @@ function startEdit(){
           </div>
         </div>
         <template v-if="room.mine && live">
-          <StudyShare v-if="accepting" :key="room.id+'-'+room.revision+room.inviteToken" :room="room"/>
+          <StudyShare v-if="accepting" @rotate="confirm='number'" :key="room.id+'-'+room.revision+room.inviteToken+room.joinCode" :room="room"/>
           <details v-if="!guestRoom&&room.phase==='SCHEDULED'" class="sf-tools sf-fold">
             <summary><Bell aria-hidden="true"/>출발 10분 전 알림<ChevronDown aria-hidden="true"/></summary>
             <div><StudyPush/></div>
@@ -329,19 +378,24 @@ function startEdit(){
             <button class="sf-primary" :disabled="busy||!valid||(localMs===room.departure&&zone===room.zone)">일정 변경 확정</button>
           </form>
         </template>
-        <small v-if="confirm==='rotate'">이전 초대 링크와 QR이 즉시 만료됩니다. 이미 참가한 사람과 예약은 유지됩니다.</small>
-        <div v-if="confirm && confirm!=='leave'" class="sf-actions"><button :disabled="busy" @click="act(confirm)">{{confirm==='cancel'?'모두의 비행 취소 확정':'새 링크 발급 확정'}}</button><button @click="confirm=''">돌아가기</button></div>
+        <small v-if="confirm==='number'">이전 6자리 코드는 즉시 만료돼요. 기존 링크와 예약은 유지됩니다.</small>
+        <small v-if="confirm==='rotate'">이전 초대 링크와 코드, QR이 즉시 만료됩니다. 이미 참가한 사람과 예약은 유지됩니다.</small>
+        <div v-if="confirm && confirm!=='leave'" class="sf-actions"><button :disabled="busy" @click="act(confirm)">{{confirm==='cancel'?'모두의 비행 취소 확정':confirm==='number'?'새 코드 발급 확정':'새 링크 발급 확정'}}</button><button @click="confirm=''">돌아가기</button></div>
       </section>
       <section class="sf-sheet">
         <p class="sf-label"><Users :size="17"/> TRAVEL TOGETHER</p>
         <template v-if="!room.mine">
-          <h2>스터디 비행 초대장</h2>
-          <p>참여하면 동행에게 닉네임과 접속·준비 상태가 표시됩니다. 참여만 해도 지금 하던 공부를 계속할 수 있어요.</p>
+          <div v-if="room.crew?.length" class="sf-companions">
+            <img v-for="(person,i) in room.crew" :key="i" :src="portrait(person.kind)" :alt="person.nickname||'동행'">
+          </div>
+          <h2>{{room.crew?.[0]?.nickname?room.crew[0].nickname+'님의 초대':'스터디 비행 초대장'}}</h2>
+          <p>{{room.phase==='FLYING'?'지금 합류하면 현재 비행 시점부터 함께해요.':'같은 비행기에서 함께 집중해요.'}} 참여하면 동행에게 닉네임과 준비 상태가 보여요.</p>
           <p v-if="!accepting">{{room.phase==='CANCELLED'?'방장이 취소한 비행이에요.':room.phase==='ARRIVED'?'도착한 비행이라 초대가 만료되었어요.':'이미 출발했고 늦은 탑승 시간이 지났어요.'}}</p>
           <p v-else-if="room.count>=room.capacity">정원이 찼어요.</p>
           <RouterLink v-else-if="!store.me" class="sf-primary" :to="auth">로그인하고 초대 확인하기</RouterLink>
-          <button v-else class="sf-primary" :disabled="busy" @click="act('accept')">함께 탑승하기</button>
+          <button v-else class="sf-primary" :disabled="busy" @click="join()">{{busy?'확인 중…':'함께 비행하기'}}</button>
           <RouterLink v-if="!store.me && (!accepting||room.count>=room.capacity)" :to="auth">이미 참여했다면 로그인해 내 탑승권 확인</RouterLink>
+          <p v-if="inApp">로그인이 어렵다면 외부 브라우저에서 {{invitation?'초대 링크를 열어':'참여 코드를 다시 입력해'}} 주세요. <button @click="copyOriginal">주소 복사</button><small role="status">{{copyHelp}}</small></p>
           <small>초대 수락 후 내 좌석을 고르면 개인 탑승권이 발급됩니다. 새 탑승은 출발 후 5분까지 가능해요.</small>
         </template>
         <template v-else>
@@ -351,7 +405,7 @@ function startEdit(){
           <template v-else-if="live">
             <div v-if="room.mine.seat" class="sf-personal"><Ticket :size="23"/><span>내 탑승권 · {{store.me?.nickname}}</span><strong>{{room.mine.seat}}</strong></div>
             <p v-if="room.mine.readyMs">준비 완료 · 예정 시각에 함께 출발합니다. 이 화면을 열어 두세요.</p>
-            <p v-else-if="accepting">좌석을 고르고 탑승권을 찢으면 준비가 끝나요. 진행 중인 공부와 공간 이용은 탑승 준비 전에 직접 마쳐 주세요.</p>
+            <p v-else-if="accepting">좌석을 고르고 탑승권을 찢으면 준비가 끝나요. 진행 중인 공부가 있다면 이동 전에 확인할 수 있어요.</p>
             <p v-else>늦은 탑승 시간이 지났습니다.</p>
             <RouterLink v-if="accepting&&!room.mine.readyMs" class="sf-primary" :to="{path:'/flight',query:{party:room.id}}">{{room.mine.ticket?'내 탑승권 · 탑승 준비':'좌석 선택 · 탑승권'}} <ArrowRight :size="17"/></RouterLink>
             <button v-if="room.mine.readyMs&&room.phase==='SCHEDULED'" :disabled="busy" @click="act('unready')">준비 취소 · 좌석 풀기</button>
@@ -371,3 +425,14 @@ function startEdit(){
     </div>
   </div>
 </template>
+
+<style scoped>
+.sf-boarding{row-gap:18px}
+.sf-window{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:.6rem;min-height:clamp(150px,18vw,245px);padding:clamp(20px,3vw,36px);border-radius:24px;background:linear-gradient(80deg,#1a1925cd,transparent 85%),url('/media/apron-2172.webp') center 52%/cover;color:#fff8ef}
+.sf-window span{font-size:.73rem;letter-spacing:.15em;font-weight:750}
+.sf-window .journey-map{width:clamp(116px,28%,282px);pointer-events:none;flex:none;margin:0}
+.sf-window strong{display:block;line-height:1.2;margin-top:9px;font-size:clamp(1.75rem,3vw,2.8rem);letter-spacing:-.04em}
+.sf-companions{display:flex;flex-wrap:wrap;margin:0 0 1rem 8px}
+.sf-companions img{width:68px;height:68px;object-fit:cover;margin-left:-8px;border-radius:50%;border:2px solid var(--paper);background:#ffe2ce}
+@media(max-width:680px){.sf-boarding .sf-sheet{padding:18px}.sf-boarding .sf-label{margin-bottom:12px}.sf-window{min-height:125px;padding:16px}.sf-window span{font-size:9px}.sf-window strong{font-size:1.42rem}}
+</style>

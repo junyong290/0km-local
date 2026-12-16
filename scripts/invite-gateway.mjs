@@ -4,7 +4,7 @@ import http from 'node:http'
 import https from 'node:https'
 import fs from 'node:fs'
 import path from 'node:path'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../',import.meta.url)),dist=path.join(root,'client/dist')
 const uuid=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
@@ -15,6 +15,7 @@ function asset(req,res,pathname,room){
   if(pathname==='/'){
     const html=fs.readFileSync(path.join(dist,'index.html'),'utf8')
     res.setHeader('Content-Type','text/html; charset=utf-8')
+    res.setHeader('Referrer-Policy','same-origin')
     return res.end(html.replace(/<head>/i,'<head><meta name="study-room" content="'+room+'">'))
   }
   if(!/^\/(?:(?:assets|art|models|maps|audio|media|fonts)\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*|(?:studio-icon|route-atlas)\.svg)$/.test(pathname) ||
@@ -56,11 +57,11 @@ function allowed(method,p,room){
   if(method==='GET')return ['/auth/kakao/status','/auth/kakao/callback','/auth/csrf','/me','/me/active-state','/me/wardrobe','/routes','/study-flights/'+room].includes(p)
     || /^\/journeys\/[0-9a-f-]{36}$/.test(p)
   if(method!=='POST')return false
-  return ['/auth/kakao/start','/auth/kakao/finish','/auth/login','/auth/signup','/auth/logout','/auth/recovery/issue'].includes(p)
+  return ['/me/study-control','/auth/kakao/start','/auth/kakao/finish','/auth/login','/auth/signup','/auth/logout','/auth/recovery/issue'].includes(p)
     || /^\/focus-sessions\/[0-9a-f-]{36}\/(pause|resume|end)$/.test(p)
     || /^\/journeys\/[0-9a-f-]{36}\/exit$/.test(p)
     || p==='/break'
-    || ['chat','standby','accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
+    || ['enter','chat','standby','accept','presence','seat','ready','unready','leave','cabin'].some(a=>p==='/study-flights/'+room+'/'+a)
 }
 // The owner permits these three films and their web encodes for this flight's
 // passengers. Never expose the media directory, archive path, audio or intro.
@@ -120,6 +121,24 @@ async function passengerFilm(base,s,req,res,match){
   res.once('close',()=>{clearTimeout(timer);stream.destroy()})
   stream.on('error',()=>res.destroy()).pipe(res)
 }
+function codeScreen(res,error='',status=200){
+  const nonce=id()
+  // A no-referrer form sends Origin: null. Keep same-site validation strict.
+  res.setHeader('Referrer-Policy','same-origin')
+  res.writeHead(status,{'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':
+    "default-src 'none'; style-src 'nonce-"+nonce+"'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"})
+  res.end(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>참여 코드 · 0km</title><style nonce="${nonce}">
+    *{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 25% 0,#ffb08a66,transparent 63%),#f3f0ea;color:#232329;font:16px/1.55 system-ui,sans-serif;word-break:keep-all}
+    main{width:min(92vw,410px);padding:clamp(21px,7vw,38px);background:#fffc;border:1px solid #fff9;border-radius:25px;box-shadow:0 22px 58px #4b241019}b{font:italic 900 31px Georgia}small{letter-spacing:.18em;font-size:11px;font-weight:700}h1{font-size:27px;letter-spacing:-.05em;margin:29px 0 6px}p{margin:0 0 23px;font-size:14px}
+    input,button{width:100%;border-radius:15px;border:1px solid #94898780;color:inherit;font:inherit}input{text-align:center;font:600 29px/2 monospace;letter-spacing:.15em;background:#8881}button{margin-top:14px;background:#ffb08a;color:#232329;font-weight:700;padding:14px;border:0;cursor:pointer}:focus-visible{outline:3px solid #ac5326;outline-offset:3px}
+    [role=alert]{font-weight:650;margin:12px 0;color:#a7331c}@media(prefers-color-scheme:dark){body{background:radial-gradient(ellipse at top left,#51372d,transparent 67%),#16161b;color:#f3f0ea}main{background:#232329ea;border-color:#ffffff24}[role=alert]{color:#ffb08a}}
+    </style><main><b>0km</b>　<small>STUDY FLIGHT</small><h1>친구와 비행하기</h1>
+    <p>친구가 알려 준 참여 코드 6자리를 입력하세요. 초대장을 확인한 뒤 탑승할 수 있어요.</p>
+    <form action="/join" method="post"><input name="code" required aria-label="참여 코드" autocomplete="off" inputmode="numeric" placeholder="000 000" maxlength="9" pattern="[0-9]{3} ?[0-9]{3}">
+    ${error?'<p role="alert">'+error+'</p>':''}<button>초대장 확인하기　→</button></form></main></html>`)
+}
+
 export function gateway({origin,tls,proof}){
   const check=!!tls,port=check?18389:18387,base='http://127.0.0.1:'+port
   const fixed=!!proof && /^https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(origin)
@@ -129,10 +148,11 @@ export function gateway({origin,tls,proof}){
   const ttl=12*3600000, host=new URL(origin).host
   const trusted=req=>req.headers.host===host && (check || (fixed && req.socket.remoteAddress==='127.0.0.1') || req.headers['x-forwarded-proto']==='https') &&
     (!req.headers.origin || req.headers.origin===origin)
+  const client=req=>fixed?String(req.headers['x-forwarded-for']||'shared').split(',').at(-1).trim():req.headers['cf-connecting-ip']||'local'
   function limit(req,kind,max){
-    const k=kind+':'+(fixed?String(req.headers['x-forwarded-for']||'shared').split(',').at(-1).trim():req.headers['cf-connecting-ip']||'local')
+    const k=kind+':'+client(req)
     let r=rates.get(k)
-    if(!r||r.until<Date.now()){r={until:Date.now()+60000,n:0};rates.set(k,r)}
+    if(!r||r.until<Date.now()){r={until:Date.now()+(kind==='number'?300000:60000),n:0};rates.set(k,r)}
     return ++r.n<=max
   }
   const key=req=>/(?:^|; *)__Host-0km=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1]
@@ -145,6 +165,13 @@ export function gateway({origin,tls,proof}){
     const k=id()
     sessions.set(k,s)
     res.appendHeader('Set-Cookie','__Host-0km='+k+'; Path=/; Secure; HttpOnly; SameSite=Lax')
+  }
+  function openInvite(req,res,s,room,credentials){
+    // Preserve the signed-in Spring session. Never carry a different room's
+    // code proof into this one. Unauthenticated previews cannot mint a login.
+    const login=s?.auth&&s.cookie?{auth:true,cookie:s.cookie}:{}
+    const previous=login.auth&&s.room!==room?{room:s.room,invite:s.invite,proof:s.proof,until:s.until}:s?.previous
+    grant(req,res,{...login,room,previous,...credentials,until:Date.now()+ttl})
   }
   async function handle(req,res){
     res.setHeader('Cache-Control','no-store')
@@ -161,6 +188,35 @@ export function gateway({origin,tls,proof}){
     const invite=/^\/api\/v1\/study-invites\/[0-9a-f]{64}$/.test(p)
     const art=/^\/api\/v1\/study-invites\/art\/[0-9a-f]{32}\.png$/.test(p)
     const s=session(req)
+    if(p==='/join'&&(fixed||check)){
+      if(read)return codeScreen(res)
+      if(method!=='POST'||req.headers.origin!==origin||
+          !/^application\/x-www-form-urlencoded(?:;|$)/i.test(req.headers['content-type']||''))return deny(res)
+      if(!limit(req,'number',6))return codeScreen(res,'시도 횟수를 초과했어요. 5분 후 다시 시도해 주세요.',429)
+      let body=''
+      for await(const chunk of req){body+=chunk;if(body.length>64)return deny(res,413)}
+      const previous=new URLSearchParams(body).get('previous')
+      if(previous&&uuid.test(previous)&&s?.auth){
+        const room=await fetch(base+'/api/v1/study-flights/'+previous,{headers:{cookie:s.cookie,'X-Study-Guest':'1'},signal:AbortSignal.timeout(8000)})
+        if(!room.ok||!(await room.json()).mine)return codeScreen(res,'기존 방은 원래 기기에서 이어가거나 해당 초대 링크를 다시 열어 주세요.',403)
+        const old=s.previous?.room===previous&&s.previous.until>Date.now()?s.previous:{}
+        openInvite(req,res,s,previous,{invite:old.invite,proof:old.proof})
+        res.writeHead(303,{Location:'/#/study-flights/'+previous+'?action=join'})
+        return res.end()
+      }
+      const code=new URLSearchParams(body).get('code')?.trim().replace(/ /g,'')
+      if(!/^\d{6}$/.test(code||''))return codeScreen(res,'참여 코드 6자리를 확인해 주세요.',400)
+      const lookup=await fetch(base+'/api/v1/study-invites/entry',{headers:{'X-Study-Guest':'1','X-Study-Number':code,
+        'X-Study-Client':createHash('sha256').update(client(req)).digest('hex')},signal:AbortSignal.timeout(8000)}).catch(()=>null)
+      if(!lookup||lookup.status>=500)return codeScreen(res,'연결이 잠시 끊겼어요. 다시 시도해 주세요.',503)
+      if(lookup.status===429)return codeScreen(res,'시도 횟수를 초과했어요. 5분 후 다시 시도해 주세요.',429)
+      if(!lookup.ok)return codeScreen(res,'코드가 변경되었거나 만료되었어요. 친구에게 새 코드를 확인해 주세요.',410)
+      const hit=await lookup.json()
+      if(!uuid.test(hit.id)||!/^\w{64}$/.test(hit.proof)||sessions.size>=2000)return deny(res,503)
+      openInvite(req,res,s,hit.id,{proof:hit.proof})
+      res.writeHead(303,{Location:'/#/study-flights/'+hit.id+'?action=join'})
+      return res.end()
+    }
     const remembered=/(?:^|; *)(__Host-0km-remember=[a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie||'')?.[1]
     // After browser/gateway restart, re-enter through the normal invitation
     // validator. The hint grants no session, room membership or seat.
@@ -190,6 +246,8 @@ export function gateway({origin,tls,proof}){
     let body,query=''
     if(!invite&&!art){
       if(p==='/api/v1/break')headers['X-Study-Room']=s.room
+      if(s.proof)headers['X-Study-Proof']=s.proof
+      if(s.invite&&p==='/api/v1/study-flights/'+s.room&&!q)query='?invite='+s.invite.split('/').pop()
       headers.cookie=[s.cookie,remembered].filter(Boolean).join('; ')
       if(callback){
         if(method!=='GET'||!q||q.length>4096)return deny(res)
@@ -206,16 +264,14 @@ export function gateway({origin,tls,proof}){
         for await(const part of req){if((size+=part.length)>32768)return deny(res,413);chunks.push(part)}
         body=Buffer.concat(chunks)
         if(/^\/api\/v1\/auth\/(login|signup|kakao\/(start|finish))$/.test(p)){
-          const valid=await fetch(base+s.invite,{redirect:'error',signal:AbortSignal.timeout(5000)})
-          await valid.body?.cancel()
-          if(!valid.ok||valid.headers.get('x-study-room')!==s.room)return deny(res,410)
+          const token=s.invite?.split('/').pop()
+          const room=await fetch(base+'/api/v1/study-flights/'+s.room+(token?'?invite='+token:''),{
+            headers:{'X-Study-Guest':'1',...(s.proof?{'X-Study-Proof':s.proof}:{})},redirect:'error',signal:AbortSignal.timeout(8000)})
+          if(!room.ok)return deny(res,410)
           if(p.endsWith('/signup')||p.endsWith('/finish')){
-            const token=s.invite.split('/').pop()
-            const room=await fetch(base+'/api/v1/study-flights/'+s.room+'?invite='+token,{redirect:'error',signal:AbortSignal.timeout(5000)})
-            if(!room.ok)return deny(res,410)
             const details=await room.json()
             if(!['SCHEDULED','FLYING'].includes(details.phase)||details.serverMs>details.cutoff)return deny(res,410)
-          }
+          }else await room.body?.cancel()
         }
       }
     }
@@ -225,14 +281,14 @@ export function gateway({origin,tls,proof}){
     if(invite && up.ok && method==='GET'){
       const room=up.headers.get('x-study-room')
       if(!uuid.test(room)||sessions.size>=2000)return deny(res,503)
-      grant(req,res,{room,invite:p,until:Date.now()+ttl})
+      openInvite(req,res,s,room,{invite:p})
     }else if(!invite&&!art){
       const cookie=up.headers.getSetCookie().findLast(v=>v.startsWith(check?'STUDIO_CHECK_SID=':'STUDIO_PRIVATE_SID='))
       if(cookie)s.cookie=cookie.split(';')[0]
       for(const c of up.headers.getSetCookie())if(c.startsWith('__Host-0km-remember=')){
         res.appendHeader('Set-Cookie',c)
-        const seconds=Math.min(2592000,Number(/Max-Age=(\d+)/i.exec(c)?.[1]||0))
-        res.appendHeader('Set-Cookie','__Host-0km-invite='+(seconds?s.invite.split('/').pop():'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+seconds)
+        const seconds=s.invite&&Math.min(2592000,Number(/Max-Age=(\d+)/i.exec(c)?.[1]||0))
+        res.appendHeader('Set-Cookie','__Host-0km-invite='+(seconds?s.invite.split('/').pop():'')+'; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age='+(seconds||0))
       }
       if(callback){
         const location=up.headers.get('location')||''

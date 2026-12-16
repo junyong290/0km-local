@@ -157,3 +157,19 @@ CREATE TABLE IF NOT EXISTS passport_photo(
   jpeg MEDIUMBLOB NOT NULL,
   FOREIGN KEY(session_id) REFERENCES focus_session(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Admission numbers never replace durable bookings or their link tokens.
+CREATE TABLE IF NOT EXISTS study_number (
+  flight_id CHAR(36) PRIMARY KEY,
+  digits CHAR(6) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  proof CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+  FOREIGN KEY(flight_id) REFERENCES study_flight(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS study_controller (
+  user_id CHAR(36) PRIMARY KEY,
+  device CHAR(64) NOT NULL,
+  generation BIGINT NOT NULL DEFAULT 1,
+  gate CHAR(36), seen BIGINT NOT NULL,
+  background BOOLEAN NOT NULL DEFAULT FALSE,
+  FOREIGN KEY(user_id) REFERENCES member(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

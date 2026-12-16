@@ -48,6 +48,7 @@ export async function api<T>(
   } catch {
     throw new ApiError(response.status, 'UNAVAILABLE', '서비스 연결을 확인해 주세요.')
   }
+  if (!response.ok && result?.code==='DEVICE_MOVED') window.dispatchEvent(new Event('study-controller'))
   if (!response.ok)
     throw new ApiError(
       response.status,

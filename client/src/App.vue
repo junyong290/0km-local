@@ -8,9 +8,11 @@ import { useStudio } from './store';
 import {guestRoom,guestPath} from './guest';
 import { still,setStill } from './motion';
 import ThemeSwitch from './ThemeSwitch.vue';
+import StudyOwner from './StudyOwner.vue'
 import StudyAlerts from './StudyAlerts.vue';
 const store = useStudio(),
   route = useRoute();
+const suspended=ref(false)
 const stopMate = startMateSync(store);
 onBeforeUnmount(stopMate);
 const nav = [
@@ -127,7 +129,8 @@ function closeOutside(e: FocusEvent) {
     </div>
   </header>
   <StudyAlerts v-if="!guestRoom" />
-  <main id="content" tabindex="-1">
+  <StudyOwner v-if="store.me" :key="store.me.id" @block="suspended=$event"/>
+  <main v-if="!store.me||!suspended" id="content" tabindex="-1">
     <div :inert="overlay" :style="{display:overlay?'none':'contents'}">
       <RouterView :route="held" :key="held.path + String(held.query.party || '')"/>
     </div>

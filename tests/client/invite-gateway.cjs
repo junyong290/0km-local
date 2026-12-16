@@ -55,7 +55,7 @@ async function main(){
         await button('가입하기').click()
         await button('저장했어요').click()
       }else await p.locator('form button.btn.dark').click()
-      await button('함께 탑승하기').waitFor()
+      await button('함께 비행하기').waitFor()
     }
     const media=origin+'/boarding-media/'+created.id+'/'
     const warm=media+'departure-web.mp4'
@@ -125,7 +125,9 @@ async function main(){
     await loginPage(false)
     const frames=[]
     p.on('websocket',ws=>ws.on('framereceived',e=>frames.push(e.payload)))
-    await button('함께 탑승하기').click()
+    await button('함께 비행하기').click()
+    await p.locator('.lounge-tag').nth(1).waitFor()
+    await p.goto(origin+'/#'+room)
     await p.locator('.sf-people li').nth(1).waitFor()
     await shot('joined')
     assert.equal((await b.request.head(warm)).status(),403)
@@ -231,6 +233,7 @@ async function main(){
     assert.equal(restored.mine.journeyId,g.mine.journeyId)
     p=await b.newPage()
     await p.goto(origin+'/#/flight?party='+created.id)
+    await p.getByRole('button',{name:'이 기기에서 이어서 공부하기'}).click()
     await p.locator('.air-player').waitFor({timeout:90000})
     await shot('recovered')
     pass('Fresh gateway, fresh mobile session, original invitation and login recovered the same room, 04A/04F and same journey in Chrome.')

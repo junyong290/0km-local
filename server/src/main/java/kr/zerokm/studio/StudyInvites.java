@@ -71,9 +71,11 @@ class StudyInvites {
 
   void create(String id) {
     s.db.update("INSERT INTO study_invite(flight_id,token,artwork) VALUES(?,?,?)",id,random(32),random(16));
+    StudyNumbers.issue(s,id,null);
   }
 
   void check(String id,Object token) {
+    if ((token==null || "".equals(token)) && StudyNumbers.granted(s,id)) return;
     if (!(token instanceof String t) || !t.matches("[a-f0-9]{64}") ||
         s.first("SELECT flight_id FROM study_invite WHERE flight_id=? AND token=?",id,t)==null)
       throw new Fault(410,"INVITE_INVALID");
@@ -81,6 +83,7 @@ class StudyInvites {
 
   void rotate(String id,Object previous) {
     check(id,previous);
+    StudyNumbers.rotate(s,id);
     s.db.update("UPDATE study_invite SET token=?,artwork=? WHERE flight_id=?",random(32),random(16),id);
   }
 
@@ -92,6 +95,8 @@ class StudyInvites {
     if ("CANCELLED".equals(room.get("phase")) || "ARRIVED".equals(room.get("phase")) ||
         number(room,"serverMs")>number(room,"cutoff")) return;
     var invite=s.require("SELECT token,artwork FROM study_invite WHERE flight_id=?",id);
+    var pass=s.first("SELECT digits FROM study_number WHERE flight_id=?",id);
+    if(pass!=null)room.put("joinCode",pass.get("digits"));
     room.put("inviteToken",invite.get("token"));
     room.put("inviteImage",BASE+"art/"+invite.get("artwork")+".png");
     String origin=activeOrigin();

@@ -42,7 +42,7 @@ class KakaoLogin {
   static String enc(String t){return URLEncoder.encode(t,StandardCharsets.UTF_8);}
   static String safe(Object value){
     String v=Objects.toString(value,"/");
-    return v.matches("/(?:mypage|avatar-studio|journal|community|spaces|flight|study-flights(?:/[a-f0-9-]{36}(?:\\?invite=[a-f0-9]{64})?)?)?")?v:"/";
+    return v.matches("/(?:mypage|avatar-studio|journal|community|spaces|flight|study-flights(?:\\?code=resume|/[a-f0-9-]{36}(?:\\?(?:invite=[a-f0-9]{64}|action=join))?)?)?")?v:"/";
   }
   @GetMapping("/status")
   Object status(Principal p,HttpServletRequest r,HttpServletResponse res){

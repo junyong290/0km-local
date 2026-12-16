@@ -28,6 +28,7 @@ export interface Space {
   reviewCount?: number
 }
 export interface Membership {
+  slug?: string
   jump?: number
   jumpStart?: number
   run?: boolean

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import StudyCode from './StudyCode.vue'
 import {nextTick} from 'vue'
 import {useRouter} from 'vue-router'
 import {ArrowRight, Check, UserRound, UsersRound} from 'lucide-vue-next'
@@ -35,4 +36,5 @@ async function choose(shared:boolean){
      <span class="fm-direction"><Check v-if="!!together===!!i" :size="16"/><ArrowRight v-else :size="16"/></span>
    </button>
  </div>
+ <StudyCode/>
 </template>

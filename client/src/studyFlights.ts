@@ -15,6 +15,7 @@ export type Party = {
   messages?: LoungeMessage[]
   mine?: { seat?: string; ticket?: string; readyMs?: number; journeyId?: string }
   journeyState?: string; focusedSeconds?: number
+  joinCode?:string; crew?: {kind:string;nickname?:string}[]
   inviteToken?: string; inviteImage?: string; shareUrl?: string
 }
 export const path = (id: string) => '/study-flights/' + encodeURIComponent(id)
@@ -27,6 +28,9 @@ export const dateText = (ms:number, zone:string) => departureText(ms,zone) + ' �
 export const phaseText = {SCHEDULED:'탑승 대기', FLYING:'비행 중', ARRIVED:'도착', CANCELLED:'취소됨'}
 export function explain(e: unknown) {
   const messages: Record<string,string> = {
+    NUMBER_INVALID:'코드가 맞지 않거나 만료됐어요. 친구에게 현재 코드를 확인해 주세요.',
+    NUMBER_RATE:'시도 횟수를 초과했어요. 5분 후 다시 입력해 주세요.',
+    DEVICE_MOVED:'다른 기기에서 이어서 공부하고 있어요.',
     CHAT_RATE:'잠시 후 다시 보내 주세요.',
     INVALID_DEPARTURE_STEP:'출발 시각은 5분 단위로 선택해 주세요.',
     INVALID_DEPARTURE:'앞으로 1년 안의 출발 시간을 골라 주세요. 서머타임 전환으로 중복되거나 없는 시각은 선택할 수 없어요.',
@@ -75,4 +79,14 @@ export function calendar(r: Party) {
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')],{type:'text/calendar;charset=utf-8'}))
   a.download='0km-'+r.id+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+
+export type PriorStudy = {
+  name:string; count:number; host:boolean; close:boolean; otherDevice:boolean
+  stamp:string; previous?:string; slug?:string; flying:boolean; seat?:string
+  seconds:number; state:'FOCUS'|'PAUSED'|'WAITING'|'PRESENT'
+}
+export function enter(room: Party, invite?:string, prior?:PriorStudy, close=false) {
+  return api<{room:Party;conflict?:never}|{conflict:PriorStudy;room?:never}>(
+    path(room.id)+'/enter','POST',{revision:room.revision,invite,confirm:prior?.stamp,close})
 }

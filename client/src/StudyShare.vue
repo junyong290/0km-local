@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, watch, ref, shallowRef, useId, nextTick } from 'vue'
+import {guestRoom} from './guest'
 import qrcode from 'qrcode-generator'
 import { Link2, QrCode, MessageCircle, CalendarPlus, ChevronDown, LoaderCircle, Ticket, Info, X } from 'lucide-vue-next'
 import { calendar, dateText, inviteUrl, type Party } from './studyFlights'
@@ -7,6 +8,13 @@ import { flightTime } from './components/destinations'
 import { kakaoConfigured, loadKakao, type ShareSDK } from './studyKakao'
 
 const props=defineProps<{room:Party}>()
+const emit=defineEmits<{rotate:[]}>()
+const copiedNumber=ref('')
+const joinUrl=computed(()=>url.value && new URL(url.value).hostname.endsWith('.ts.net')?new URL('/join',url.value).href:'')
+async function copyNumber(){
+  try{await navigator.clipboard.writeText(props.room.joinCode!);copiedNumber.value='코드를 복사했어요.'}
+  catch{copiedNumber.value='숫자를 길게 눌러 직접 복사해 주세요.'}
+}
 const hintId=useId(), qrId=useId()
 const url=computed(()=>inviteUrl(props.room))
 const qr=computed(()=>{
@@ -81,6 +89,15 @@ async function share(){
         친구가 로그인해 참가하면 대기실에 표시돼요. 캘린더에는 출발 일정만 저장됩니다.
       </div>
     </details>
+    <div class="flight-number" v-if="room.joinCode">
+      <div>참여 코드 · {{room.count}}명 탑승 중 · {{room.capacity-room.count}}자리 남음
+        <strong>{{room.joinCode.slice(0,3)}} {{room.joinCode.slice(3)}}</strong>
+      </div>
+      <button @click="copyNumber">코드 복사</button>
+      <button v-if="room.host&&!guestRoom" @click="emit('rotate')">재발급</button>
+      <small v-if="joinUrl">코드 입력 <a :href="joinUrl" target="_blank" rel="noopener">{{joinUrl}}</a></small>
+      <small v-if="copiedNumber" role="status">{{copiedNumber}}</small>
+    </div>
     <div class="sf-actions sf-share-buttons" :class="{'sf-offline':!url}">
       <button ref="kakao" class="sf-kakao" data-brand="kakao" :disabled="!ready"
         :aria-busy="busy" :aria-describedby="reason?hintId:undefined" @click="share">
@@ -119,3 +136,12 @@ async function share(){
     </details>
   </section>
 </template>
+
+<style scoped>
+.flight-number{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--action) 12%,transparent);font-size:.84rem}
+.flight-number div{margin-right:auto}
+.flight-number strong{display:block;letter-spacing:.12em;font-size:1.6rem;font-variant-numeric:tabular-nums;user-select:all}
+.flight-number small{flex-basis:100%;overflow-wrap:anywhere}
+.flight-number a{color:inherit;text-decoration:underline}
+.sf-share .flight-number button{min-height:40px;padding:8px 13px;font-size:.85rem}
+</style>

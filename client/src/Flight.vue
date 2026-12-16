@@ -18,7 +18,7 @@ import {guestRoom} from './guest'
 import FlightPlayer from "./FlightPlayer.vue";
 import { flightClips } from "./flightMedia";
 import DestinationPicker from "./components/DestinationPicker.vue";
-import { change, explain, path as partyPath, type Party } from "./studyFlights";
+import { change, enter, explain, path as partyPath, type Party } from "./studyFlights";
 import "./study-flights.css";
 import RouteMap from "./RouteMap.vue";
 import { routeLand } from "./routeLand";
@@ -67,6 +67,14 @@ let partyPoll = 0;
 async function prepareParty(generation: number) {
   const r = await api<Party>(partyPath(partyId));
   if (destroyed || generation !== recovery) return;
+  if(r.mine && !r.mine.journeyId && (r.phase==='SCHEDULED'||r.phase==='FLYING'&&(r.mine.readyMs||r.serverMs<=r.cutoff))){
+    const check=await enter(r)
+    if(destroyed||generation!==recovery)return
+    if(check.conflict){
+      await router.replace({path:partyPath(partyId),query:{action:'enter'}})
+      return
+    }
+  }
   if(r.mine && (r.mine.readyMs || route.query.lounge==='1') && (r.phase==='SCHEDULED'||r.phase==='FLYING')){
     waitForParty(r,r.phase==='FLYING')
     return

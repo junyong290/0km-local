@@ -78,8 +78,11 @@ export const useStudio = defineStore('zerokm-studio', () => {
     return boot
   }
   async function auth(type: 'login' | 'signup', body: object) {
-    me.value = await api<Member>('/auth/' + type, 'POST', body)
+    const signedIn = await api<Member>('/auth/' + type, 'POST', body)
+    // Session fixation protection rotates the CSRF token at login. Consumers
+    // must not start authenticated writes until the new token is installed.
     await refreshCsrf()
+    me.value = signedIn
     await restore()
   }
   function clearAccount() {

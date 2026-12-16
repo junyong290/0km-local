@@ -92,7 +92,14 @@ class StudyFlights {
     String uid=principal==null?null:principal.getName();
     if (uid!=null && s.first(RIDER,id,uid)!=null) return view(id,uid);
     invites.check(id,invite);
-    return view(id,null);
+    var card=view(id,null);
+    if(uid!=null)card.put("crew",s.rows("""
+      SELECT IF(p.user_id=f.host_id,m.nickname,NULL) AS nickname,
+             COALESCE(JSON_UNQUOTE(JSON_EXTRACT(o.outfit,'$.kind')),m.avatar) AS kind
+      FROM study_passenger p JOIN study_flight f ON f.id=p.flight_id JOIN member m ON m.id=p.user_id
+      LEFT JOIN atlas_outfit o ON o.user_id=m.id WHERE p.flight_id=? ORDER BY p.user_id=f.host_id DESC,p.user_id
+      """,id));
+    return card;
   }
 
   static final long HORIZON_MS = 366L * 86_400_000;
@@ -167,6 +174,8 @@ class StudyFlights {
           id,uid,name,capacity,str(b,"zone",80),start,start+number(route,"routeDurationMs"),s.encode(snapshot));
       s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,System.currentTimeMillis());
       invites.create(id);
+      var owner=StudyControl.owner(s,uid);
+      if(!StudyControl.live(s,uid,owner))StudyControl.claim(s,uid,id);
       alarms(id);
       return obj("id",id);
     });
@@ -183,6 +192,7 @@ class StudyFlights {
   void board(String uid,String id,Map<String,Object> r,Map<String,Object> p) {
     if (p.get("journeyId")!=null || p.get("readyMs")==null || !"FLYING".equals(r.get("phase"))) return;
     clearForBoarding(uid);
+    StudyControl.start(s,uid,id);
     j.cabin((String)p.get("layoutVersion"),(String)p.get("seat"));
     var route=s.decode(s.encode(r.get("route")));
     String draft=s.id(),journey=s.id();
@@ -199,6 +209,21 @@ class StudyFlights {
     s.db.update("UPDATE study_passenger SET journey_id=?,joined_ms=? WHERE flight_id=? AND user_id=?",journey,f.get("startedMs"),id,uid);
   }
 
+  void reserve(String uid,String id,Map<String,Object> b,Map<String,Object> r,boolean open,long now) {
+        invites.check(id,b.get("invite"));
+        if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
+          throw new Fault(409,"ALREADY_LEFT");
+        if (!open) throw new Fault(410,"CANCELLED".equals(r.get("phase"))?"ROOM_CANCELLED":
+            "FLYING".equals(r.get("phase"))?"ALREADY_DEPARTED":"INVITE_EXPIRED");
+        if (b.containsKey("revision") && number(b,"revision")!=number(r,"revision"))
+          throw new Fault(409,"VERSION_CONFLICT");
+        int count=s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
+        if (count>=number(r,"capacity")) throw new Fault(409,"ROOM_FULL");
+        s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,now);
+        GateChat.announce(s,id,uid,true);
+        alarms(id);
+  }
+
   @PostMapping("/{id}/{action}")
   Object change(Principal principal,@PathVariable String id,@PathVariable String action,@RequestBody Map<String,Object> b) {
     String uid=principal.getName();
@@ -212,25 +237,22 @@ class StudyFlights {
       long now=number(r,"serverMs");
       boolean open=scheduled || ("FLYING".equals(r.get("phase")) && now<=number(r,"cutoff"));
       if ("accept".equals(action) && p==null) {
-        invites.check(id,b.get("invite"));
-        if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
-          throw new Fault(409,"ALREADY_LEFT");
-        if (!open) throw new Fault(410,"CANCELLED".equals(r.get("phase"))?"ROOM_CANCELLED":
-            "FLYING".equals(r.get("phase"))?"ALREADY_DEPARTED":"INVITE_EXPIRED");
-        if (b.containsKey("revision") && number(b,"revision")!=number(r,"revision"))
-          throw new Fault(409,"VERSION_CONFLICT");
-        int count=s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
-        if (count>=number(r,"capacity")) throw new Fault(409,"ROOM_FULL");
-        s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,now);
-        GateChat.announce(s,id,uid,true);
-        alarms(id);
+        reserve(uid,id,b,r,open,now);
         return view(id,uid);
       }
       if (p==null) throw new Fault(403,"ACCEPT_REQUIRED");
       if (!"presence".equals(action) && !"accept".equals(action) && number(b,"revision")!=number(r,"revision"))
         throw new Fault(409,"VERSION_CONFLICT");
+      if(Set.of("seat","ready").contains(action))StudyControl.start(s,uid,id);
+      else if(!"accept".equals(action))StudyControl.guard(s,uid);
       switch(action) {
         case "accept" -> {}
+        case "number" -> {
+          if(!host)throw new Fault(403,"HOST_ONLY");
+          if(!open)throw new Fault(410,"INVITE_CLOSED");
+          var old=s.first("SELECT digits FROM study_number WHERE flight_id=?",id);
+          if(old!=null && Objects.equals(old.get("digits"),b.get("previous")))StudyNumbers.rotate(s,id);
+        }
         case "rotate" -> {
           if (!host) throw new Fault(403,"HOST_ONLY");
           if (!scheduled) throw new Fault(410,"INVITE_CLOSED");

@@ -139,6 +139,7 @@ class CabinPresence {
   Object sync(Principal principal,@PathVariable String id,@RequestBody Map<String,Object> body){
     if(principal==null)throw new Fault(401,"LOGIN_REQUIRED");
     String uid=principal.getName();
+    StudyControl.guard(s,uid);
     long now=System.currentTimeMillis();
     // One consistent roster snapshot. Never trust a client-supplied member, outfit or seat.
     var members=s.rows("""
