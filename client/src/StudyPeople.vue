@@ -1,12 +1,12 @@
 <script setup lang="ts">
+import Traveler from './Traveler.vue'
 import type { Party } from './studyFlights'
 defineProps<{room:Party}>()
 </script>
 <template>
   <ul class="sf-people">
     <li v-for="p in room.people" :key="p.nickname">
-      <span class="sf-avatar" :data-avatar="p.avatar" aria-hidden="true">{{Array.from(p.nickname)[0]}}</span>
-      <span>{{p.nickname}} {{p.mine?'· 나':''}} {{p.host?'· 방장':''}}<small>{{room.serverMs-p.seen<16000?'접속 중':'자리 비움'}} · {{p.seat||'좌석 미선택'}}</small></span>
+      <span><Traveler :avatar="p.outfit?.kind||p.avatar" :name="p.nickname" :id="p.speaker" :flight="room.id"/> {{p.mine?'· 나':''}} {{p.host?'· 방장':''}}<small>{{room.serverMs-p.seen<16000?'접속 중':'자리 비움'}} · {{p.seat||'좌석 미선택'}}</small></span>
       <b>{{p.journeyState==='ARRIVED'?'도착':p.journeyState==='CANCELLED'?'하차':p.journeyState?'탑승 중':p.readyMs?'준비 완료':'참여 수락'}}</b>
     </li>
   </ul>

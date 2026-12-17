@@ -6,10 +6,11 @@ import { useRouter, useRoute } from "vue-router";
 import { api, ApiError, errorText } from "./api";
 import { useStudio } from "./store";
 import type { Focus, Space } from "./types";
-import {prepareSound,unlockSound,stopSound,rip,sound,blockedSound} from './flightSound'
+import {prepareSound,unlockSound,stopSound,sound,blockedSound} from './flightSound'
 import BoardingLounge from './BoardingLounge.vue'
 import FlightMix from './FlightMix.vue'
-import { TearGesture } from "./tear";
+import { TearGesture, tearFinish } from "./tear";
+import { usePaperFoley } from "./paperFoley";
 import { useInteractionAudio } from "./interactionAudio";
 import EffectControls from "./EffectControls.vue";
 import { cabins, classOf, type CabinName } from './cabinLayout'
@@ -36,7 +37,7 @@ import {
 import { warmAircraftAsset } from "./aircraftAssets";
 type Route = FlightRoute & { active?: boolean };
 const effects = useInteractionAudio();
-let tornSoundKey = "";
+
 const store = useStudio(),
   router = useRouter(),
   route = useRoute(),
@@ -408,8 +409,13 @@ watch(step, async (state) => {
   stopTear()
   if(state==='flying')return
   if(state!=='waiting'||!readyDeparture)finishPreload()
+  if (state === 'ticket' && sample.value) {
+    key = crypto.randomUUID()
+    paper.warm()
+  }
   if ((state !== "ticket" && state!=='waiting') || sample.value) return;
   prepareSound(String(store.me?.id||'guest'))
+  if (state === 'ticket') paper.warm()
   if(readyDeparture || (guestRoom && state==="waiting" && !party.value?.mine?.ticket))return
   void routeLand(ticketRoute.value?.origin==='GMP').catch(()=>{})
   try {
@@ -596,6 +602,12 @@ const ticketReady=computed(()=>step.value==='ticket' && availability.value==='re
 const canTear=computed(()=>step.value==='ticket' && !!printedPass.value &&
   (ticketReady.value || availability.value==='failed'));
 const gesture = new TearGesture();
+const paper = usePaperFoley(() => {
+  const prefs = effects.prefs.value
+  if (sample.value) return prefs.enabled ? prefs.volume : 0
+  if (!sound.enabled || (prefs.explicit && (!prefs.enabled || !prefs.volume))) return 0
+  return sound.mix.master * sound.fx
+});
 let key = "",
   interval = 0;
 const stage = computed(() =>
@@ -710,6 +722,7 @@ onBeforeUnmount(() => {
   window.removeEventListener("keydown", sceneKey);
   clearInterval(interval);
   stopTear()
+  paper.stop()
   stopSound()
   window.removeEventListener("pointerdown",interruptOther,true)
   document.removeEventListener("visibilitychange",stopTear)
@@ -964,7 +977,7 @@ async function board(event:Event) {
   releaseAt=performance.now()+320
   gesture.count=count.value=32
   boardingModel.value?.tearTo(1)
-  soundTear()
+  paper.finish(key)
   try {
     if (party.value) {
       const ready=await change(party.value,"ready",{ticket:ticket.value.id})
@@ -1004,12 +1017,6 @@ async function board(event:Event) {
     busy.value = false;
   }
 }
-function soundTear() {
-  if (tornSoundKey === key) return;
-  tornSoundKey = key;
-  if(sample.value)void effects.play("tear", () => !destroyed)
-  else rip()
-}
 async function reviewTicket() {
   if (!draft.value?.id || busy.value) return;
   try {
@@ -1026,7 +1033,7 @@ async function reviewTicket() {
   }
 }
 function drag(e:PointerEvent,start=false){
-  if(failure.value||!canTear.value||busy.value||!e.isPrimary)return
+  if(failure.value||!canTear.value||busy.value||!e.isPrimary||(sample.value&&count.value===32))return
   const el=e.currentTarget as HTMLElement
   if(start){
     if(stroke||e.button!==0)return
@@ -1034,12 +1041,14 @@ function drag(e:PointerEvent,start=false){
     const y=e.clientY-box.top-22,len=box.height-44
     if(!gesture.start(e.clientX-box.left-box.width/2-slope*(y/len-.5),y,len))return
     stroke={id:e.pointerId,el,box,slope}
-    el.setPointerCapture(e.pointerId)
+    try { el.setPointerCapture(e.pointerId) } catch { stopTear(); return }
+    paper.begin(gesture.progress)
     if(!sample.value)unlockSound()
     return
   }
   if(!stroke||stroke.id!==e.pointerId)return
   const {box,slope}=stroke,len=box.height-44
+  const before=gesture.progress
   const advance=(p:PointerEvent)=>{
     const y=p.clientY-box.top-22
     gesture.move(p.clientX-box.left-box.width/2-slope*(y/len-.5),y,len)
@@ -1047,14 +1056,15 @@ function drag(e:PointerEvent,start=false){
   e.getCoalescedEvents?.().forEach(advance)
   advance(e)
   // Direct scene target and DOM meter. Pointer frequency never drives page rendering.
-  const p=Math.min(.96,gesture.progress)
+  if (gesture.progress>before) paper.move(gesture.progress)
+  const p=Math.min(tearFinish,gesture.progress)
   boardingModel.value?.tearTo(p)
   if(edge.value)edge.value.style.transform='translate3d(0,'+(p*100)+'%,0)'
   const label=Math.min(31,gesture.count)+' / 32'
   if(meter.value && meter.value.textContent!==label)meter.value.textContent=label
   if(e.type==='pointerup'){
     stopTear()
-    if(gesture.progress>=.92)void board(e)
+    if(gesture.progress>=tearFinish)void board(e)
     else count.value=gesture.count
   }
 }
@@ -1162,7 +1172,10 @@ const edge=ref<HTMLElement>()
         </div>
         <details class="boarding-effects">
           <summary aria-label="효과음 설정">효과음</summary>
-          <EffectControls />
+          <EffectControls>
+            <small>절취음 · <a href="https://freesound.org/people/everythingsounds/sounds/198233/" target="_blank" rel="noopener noreferrer">Perforated Tear — everythingsounds</a>
+              (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, 발췌·편집)</small>
+          </EffectControls>
         </details>
         <button
           type="button"
@@ -1498,6 +1511,8 @@ const edge=ref<HTMLElement>()
   margin-left: auto;
   color: #fff;
 }
+.boarding-effects small { flex-basis: 100%; font-size: .72rem; }
+.boarding-effects small a { color: inherit; text-decoration: underline; }
 .boarding-effects summary {
   display: grid;
   place-items: center;

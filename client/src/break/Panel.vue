@@ -2,6 +2,7 @@
 import { computed,defineAsyncComponent,nextTick,onBeforeUnmount,onMounted,ref,shallowRef } from 'vue'
 import { X, ChevronLeft, Volume2, VolumeX, Gamepad2, Users, User, History as HistoryIcon, MoveRight, Shuffle, Trophy, Hash } from 'lucide-vue-next'
 import { api,ApiError } from '../api'
+import { profile } from '../social'
 import { guestRoom } from '../guest'
 import { useStudio } from '../store'
 import type { Focus } from '../types'
@@ -139,6 +140,7 @@ function receive(reply:Reply,before:number){
   if(active!==playing){playing=active;emit('playing',active)}
   match.value=m
   syncCountdown()
+  if((changed||m?.phase!==old?.phase)&&dialog.value?.querySelector('.travel-mini'))profile.value=undefined
   if(changed||m?.phase!==old?.phase)void nextTick(()=>{dialog.value?.focus({preventScroll:true});dialog.value?.scrollTo(0,0)})
 }
 const errors:Record<string,string>={
@@ -188,7 +190,7 @@ async function pump(){
   }
 }
 function key(e:KeyboardEvent){
-  if(!dialog.value?.open||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
+  if(profile.value||!dialog.value?.open||e.isComposing||e.keyCode===229||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return
   if(e.target instanceof HTMLElement&&(e.target.isContentEditable||e.target.closest('input,textarea,select,[role=textbox]'))){
     if(e.key==='Escape'&&lounge.value)e.preventDefault()
     return
@@ -210,6 +212,7 @@ onMounted(()=>{
   void pump()
 })
 onBeforeUnmount(()=>{
+  if(dialog.value?.querySelector('.travel-mini'))profile.value=undefined
   disposed=true;clearTimeout(retry);clearTimeout(countTimer)
   window.removeEventListener('0km-break',signal)
   window.removeEventListener('keydown',key,true)
@@ -224,7 +227,7 @@ function duration(k:string){
 </script>
 <template>
 <dialog ref="dialog" :class="lounge?'game-lounge':'br'" aria-label="0km 미니게임" @cancel.prevent="exit(true)" @keydown.stop @keyup.stop @pointerdown.stop @wheel.stop>
-  <Lounge v-if="lounge&&match&&me" mode="game" :kind="source.tab?'cafe':'flight'" :title="catalog[match.mode].name"
+  <Lounge :flight="source.tab?undefined:String(store.journey?.partyId||'')" v-if="lounge&&match&&me" mode="game" :kind="source.tab?'cafe':'flight'" :title="catalog[match.mode].name"
     :capacity="match.capacity??8" :people="match.roster" :me="me.id" :messages="match.messages??[]"
     :busy="pending" :notice="error||waiting" :countdown="countdown" @send="sendChat">
     <template #toolbar>

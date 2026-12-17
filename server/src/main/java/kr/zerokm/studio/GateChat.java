@@ -24,7 +24,7 @@ final class GateChat {
     s.db.update("INSERT INTO chat_command VALUES(?,?,?,LAST_INSERT_ID())",uid,scope,client);
   }
   static void announce(Store s,String id,String uid,boolean joined){
-    s.db.update("INSERT INTO room_chat(room_id,user_id,body) VALUES(?,?,?)","n:"+key(id),uid,joined?"님이 입장했어요.":"님이 나갔어요.");
+    s.db.update("INSERT INTO room_chat(room_id,user_id,body) VALUES(?,?,?)","n:"+key(id),uid,joined?"님이 여행에 합류했어요.":"님이 대기실을 떠났어요.");
   }
   static List<Map<String,Object>> recent(Store s,String id){
     String suffix=key(id);

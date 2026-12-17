@@ -39,6 +39,7 @@ export function issuePass(pass,input,res){
 // are deliberately not inherited by new server controllers.
 const routes={
   GET:[
+    /^\/(?:me\/(?:notices|friends(?:\/[a-f0-9-]{36})?|offers)|community\/listings|posts\/[a-f0-9-]{36}\/art)$/,
     /^\/(?:features|routes|me|auth\/(?:csrf|kakao\/status|kakao\/callback)|study-alarms|study-flights(?:\/(?:clock|[a-f0-9-]{36}))?)$/,
     /^\/me\/(?:active-state|favorites|plans(?:\/[\w-]+)?|diary(?:\/tasks)?|focus-records|travel-records|passport(?:\/[\w-]+\/photo)?|wardrobe)$/,
     /^\/(?:spaces|landmarks|destinations)(?:\/[\w-]+(?:\/(?:provenance|spaces|reviews))?)?$/,
@@ -46,6 +47,7 @@ const routes={
     /^\/(?:rooms\/[\w-]+\/(?:summary|messages|snapshot)|(?:journeys|focus-sessions|tickets|trip-drafts)\/[\w-]+)$/,
   ],
   POST:[
+    /^\/(?:me\/(?:notices\/read|friends|presence|offers(?:\/decline)?)|community\/(?:listings|flags)|posts\/[a-f0-9-]{36}\/heart)$/,
     /^\/(?:auth\/(?:login|logout|signup|kakao\/(?:start|finish)|recovery\/(?:issue|email|reset))|session-control\/takeover|break|study-codes\/resolve|study-alarms\/(?:push|read))$/,
     /^\/me\/(?:favorites|plans(?:\/[\w-]+\/items)?|study-control|diary\/tasks)$/,
     /^\/study-flights(?:\/[a-f0-9-]{36}\/(?:enter|accept|presence|seat|ready|unready|standby|cabin|launch|chat|cancel|reschedule|number|rotate|leave))?$/,
@@ -54,7 +56,7 @@ const routes={
   ],
   PUT:[/^\/(?:me\/(?:diary\/(?:selection|\d{4}-\d\d-\d\d)|passport\/[\w-]+\/(?:memo|photo)|wardrobe)|(?:trip-drafts|rooms)\/[\w-]+\/seat|members\/[\w-]+\/follow)$/],
   PATCH:[/^\/(?:me\/profile|(?:me\/plan-items|me\/plans|posts|comments|reviews|trip-drafts)\/[\w-]+)$/],
-  DELETE:[/^\/(?:me\/favorites\/[\w-]+\/[\w-]+|(?:me\/plan-items|me\/plans|me\/diary\/selection|comments|reviews|posts)\/[\w-]+|rooms\/[\w-]+\/seat|members\/[\w-]+\/follow)$/]
+  DELETE:[/^\/community\/listings\/[a-f0-9-]{36}$/,/^\/(?:me\/favorites\/[\w-]+\/[\w-]+|(?:me\/plan-items|me\/plans|me\/diary\/selection|comments|reviews|posts)\/[\w-]+|rooms\/[\w-]+\/seat|members\/[\w-]+\/follow)$/]
 }
 export function betaRoute(method,p){
   return Object.hasOwn(routes,method)&&routes[method].some(rule=>rule.test(p))

@@ -341,12 +341,12 @@ defineExpose({
   >
     <div class="boarding-canvas" ref="host"></div>
     <template v-if="chatVisible">
-      <SpeechLayer v-if="mySpeaker && !syncIssue" ref="speechLayer" :walking="walking" :chat="chat" :self="mySpeaker" :people="speakers"/>
+      <SpeechLayer :flight="partyId" v-if="mySpeaker && !syncIssue" ref="speechLayer" :walking="walking" :chat="chat" :self="mySpeaker" :people="speakers"/>
       <button v-show="!chatOpen" class="cabin-chat-toggle" aria-label="채팅" type="button"
         @pointerdown.stop @click.stop="chatOpen=true"><MessageCircle :size="17"/> 채팅
         <i v-if="chat.unread && !chat.quiet" class="chat-indicator"/>
       </button>
-      <SpaceChat :open="chatOpen" :online="!!mySpeaker && !syncIssue" :chat="chat" :self="mySpeaker"
+      <SpaceChat :flight="partyId" :open="chatOpen" :online="!!mySpeaker && !syncIssue" :chat="chat" :self="mySpeaker"
         :send="sendLine" @close="chatOpen=false"/>
     </template>
     <button

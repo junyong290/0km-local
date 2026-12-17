@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch, onBeforeUnmount } from 'vue'
 import { BellOff, Bell, Send, X, ArrowDown } from 'lucide-vue-next'
+import Traveler from './Traveler.vue'
 import type { Conversation, Line } from './spatialChat'
 const props = defineProps<{
-  chat: Conversation; open: boolean; online: boolean; self: string
+  flight?:string; chat: Conversation; open: boolean; online: boolean; self: string
   send: (line: Line) => boolean
 }>()
 const emit = defineEmits<{close:[]}>()
@@ -86,8 +87,9 @@ onBeforeUnmount(()=>{clearTimeout(timer);props.chat.input(false)})
     </header>
     <div class="messages" role="log" ref="log" @scroll="scroll">
       <div class="empty-chat" v-if="!chat.messages.length">아직 대화가 없습니다.</div>
-      <div v-for="m in chat.messages" :key="m.messageId??m.id" class="chat-line" :class="{mine:m.userId===self}">
-        <b>{{m.userId===self?'나':m.nickname||'참석자'}}</b><span>{{m.text}}</span>
+      <div v-for="m in chat.messages" :key="m.messageId??m.id" class="chat-line" :class="{mine:!m.system&&m.userId===self,'system-note':m.system}">
+        <template v-if="m.system"><Traveler v-if="m.text.startsWith('님')" :flight="flight" :id="m.userId" :name="m.nickname"/>{{m.text}}</template>
+        <template v-else><b><Traveler :id="m.userId" :flight="flight" :name="m.userId===self?'나':m.nickname||'참석자'"/></b><span>{{m.text}}</span></template>
       </div>
     </div>
     <button type="button" class="jump" v-if="missed" @click="bottom"><ArrowDown :size="14"/> 새 메시지 {{missed}}</button>

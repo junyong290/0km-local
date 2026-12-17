@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, watch, ref, shallowRef, useId, nextTick } from 'vue'
+import {invite} from './social'
+import {UsersRound} from 'lucide-vue-next'
 import {guestRoom} from './guest'
 import qrcode from 'qrcode-generator'
 import { Link2, QrCode, MessageCircle, CalendarPlus, ChevronDown, LoaderCircle, Ticket, Info, X } from 'lucide-vue-next'
@@ -99,6 +101,7 @@ async function share(){
       <small v-if="copiedNumber" role="status">{{copiedNumber}}</small>
     </div>
     <div class="sf-actions sf-share-buttons" :class="{'sf-offline':!url}">
+      <button v-if="room.host&&!guestRoom&&room.phase==='SCHEDULED'" class="sf-primary" @click="invite('FLIGHT',room.id)"><UsersRound/>0km 친구 초대</button>
       <button ref="kakao" class="sf-kakao" data-brand="kakao" :disabled="!ready"
         :aria-busy="busy" :aria-describedby="reason?hintId:undefined" @click="share">
         <LoaderCircle v-if="busy" class="sf-spin" aria-hidden="true"/>

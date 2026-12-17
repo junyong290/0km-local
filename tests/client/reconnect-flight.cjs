@@ -27,6 +27,44 @@ async function api(ctx,host,p,data,expected=200){
   assert.equal(r.status(),expected,p.split('?')[0]+' returned '+r.status())
   if(expected===200)return r.json()
 }
+async function checkPaper(page, touch){
+  const seam=page.locator('.tear-track')
+  const count=()=>page.evaluate(()=>window.tears.length)
+  const box=await seam.boundingBox()
+  const session=touch?await page.context().newCDPSession(page):null
+  const pointer=async(kind,f)=>{
+    const x=box.x+box.width/2+Math.sin(f*4)*5,y=box.y+22+(box.height-44)*f
+    if(session){
+      const type={down:'touchStart',move:'touchMove',up:'touchEnd'}[kind]
+      await session.send('Input.dispatchTouchEvent',{type,touchPoints:kind==='up'?[]:[{x,y}]})
+    }else{
+      if(kind!=='up')await page.mouse.move(x,y)
+      if(kind!=='move')await page.mouse[kind]()
+    }
+  }
+  await pointer('down',0)
+  await wait(100)
+  assert.equal(await count(),0)
+  for(const f of [.08,.18,.31,.45]){await pointer('move',f);await wait(53)}
+  const mid=await count()
+  assert(mid>=2)
+  await wait(240)
+  await pointer('move',.16)
+  await pointer('move',.44)
+  await wait(100)
+  assert.equal(await count(),mid)
+  await pointer('up',.44)
+  await pointer('down',.4)
+  await pointer('move',.73)
+  await pointer('move',.99)
+  await pointer('up',.99)
+  await page.locator('.lounge-tag').first().waitFor()
+  const sounds=await page.evaluate(()=>window.tears)
+  assert.equal(sounds.filter(n=>Math.abs(n-.076)<.001).length,1)
+  assert(sounds.length>mid && sounds.length<=7)
+  if(session)await session.detach()
+  log(touch?'touch':'mouse','pause, backward, release, resume, one final fibre', sounds.length)
+}
 async function main(){
   const {gateway}=await import('../../scripts/invite-gateway.mjs')
   const start=()=>gateway({origin,tls:{key:fs.readFileSync(state+'/invite.key'),cert:fs.readFileSync(state+'/invite.crt')}})
@@ -37,7 +75,7 @@ async function main(){
   const a={request:await request.newContext()}
   const options={channel:'chrome',args:['--host-resolver-rules=MAP localhost 127.0.0.1']}
   let launcher=await chromium.launchServer(options),browser=await chromium.connect(launcher.wsEndpoint())
-  let b=await browser.newContext({ignoreHTTPSErrors:true,viewport})
+  let b=await browser.newContext({ignoreHTTPSErrors:true,viewport,hasTouch:true})
   const user=label=>({email:randomUUID()+'@test.invalid',password:randomUUID(),nickname:label+randomUUID().slice(0,5)})
   const A=user('하늘'),B=user('바다'),host=(...args)=>api(a,local,...args),guest=(...args)=>api(b,origin,...args)
   try{
@@ -56,6 +94,14 @@ async function main(){
      const page=await context.newPage()
      page.setDefaultTimeout(55000)
      try{
+       await page.addInitScript(()=>{
+         window.tears=[]
+         const start=AudioBufferSourceNode.prototype.start
+         AudioBufferSourceNode.prototype.start=function(){
+           if(document.querySelector('[data-ticket-ready=true]') && !this.loop)window.tears.push(this.buffer.duration)
+           return start.apply(this,arguments)
+         }
+       })
        await page.goto(base+'/#/flight?party='+id)
        await page.locator('[data-camera="cutaway"][data-scene-status="ready"]').waitFor()
        await page.locator('[data-class="Economy"]').click()
@@ -65,7 +111,8 @@ async function main(){
        await page.getByRole('button',{name:seat+' 좌석 확정',exact:true}).click()
        await page.locator('[data-ticket-ready="true"]').waitFor()
        await page.screenshot({path:out+'/seat-'+seat+'.png'})
-       await page.getByRole('button',{name:'탑승권 절취 · 준비 완료',exact:true}).click()
+       await page.evaluate(()=>window.tears.length=0)
+       await checkPaper(page,base===origin)
        await page.locator('.lounge-tag').nth(1).waitFor()
        log('issued via Chrome',seat)
      }catch(err){

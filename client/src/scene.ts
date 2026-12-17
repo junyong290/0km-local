@@ -791,6 +791,20 @@ export async function createRoomScene(
     controls.project?.(camera,findHead,blocked)
   });
   return {
+    pickTraveler(event:PointerEvent){
+      const rect=renderer.domElement.getBoundingClientRect()
+      const pointer=new THREE.Vector2(2*(event.clientX-rect.left)/rect.width-1,1-2*(event.clientY-rect.top)/rect.height)
+      const ray=new THREE.Raycaster()
+      ray.setFromCamera(pointer,camera)
+      let result:string|undefined
+      ray.far=24
+      for(const [id,actor] of avatars){
+        if(!actor.model.visible)continue
+        const hit=ray.intersectObject(actor.model,true).find(h=>h.object.visible)
+        if(hit&&hit.distance<ray.far){result=id;ray.far=hit.distance}
+      }
+      if(result&&!ray.intersectObject(model,true).some(h=>h.object.visible&&h.distance<ray.far-.02))return result
+    },
     dispose,
     pose(p: Vec3, s?: Seat) {
       if (s?.seatId !== seated?.seatId) {

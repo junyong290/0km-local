@@ -1,3 +1,26 @@
+export const tearFinish = .96
+
+// Keep audio on the same monotonically advancing edge as the projected paper.
+// Each perforation can contribute a main crackle and two quieter fibres.
+export class Perforations {
+  private edge = 0
+  private at = 0
+  start(progress: number, now: number) {
+    this.edge = progress
+    this.at = now
+  }
+  advance(progress: number, now: number) {
+    if (!Number.isFinite(progress) || progress <= this.edge) return
+    const elapsed = now - this.at
+    if (elapsed < 15 || Math.floor(progress * 96) <= Math.floor(this.edge * 96)) return
+    const accent = Math.floor(progress * 32) > Math.floor(this.edge * 32)
+    const speed = Math.min(1, (progress - this.edge) * 330 / elapsed)
+    this.edge = progress
+    this.at = now
+    return { accent, speed }
+  }
+}
+
 // CSS pixels on the projected seam. Only the continuous, downward frontier counts.
 export class TearGesture {
   progress = 0
@@ -36,7 +59,7 @@ export class TearGesture {
       hi = Math.min(1, Math.max(a, b))
     if (hi <= lo || ay + lo * (y - ay) > this.progress * length + 3) return false
     this.progress = Math.max(this.progress, Math.min(1, (ay + hi * (y - ay)) / length))
-    return this.progress >= 0.92
+    return this.progress >= tearFinish
   }
   stop() {
     this.tracking = false

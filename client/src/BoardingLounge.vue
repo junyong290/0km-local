@@ -132,7 +132,7 @@ onBeforeUnmount(stop)
 </script>
 <template>
   <p v-if="departed" class="surface" role="status">비행방에서 나왔어요. 이 창을 닫아도 됩니다.</p>
-  <Lounge v-else class="departure-wait-room" mode="flight" :title="room.name" :capacity="room.capacity"
+  <Lounge v-else :flight="room.id" class="departure-wait-room" mode="flight" :title="room.name" :capacity="room.capacity"
     :people="crew" :me="me" :messages="room.messages||[]" :busy="busy" :notice="tip" :countdown="final"
     @send="act('chat',$event)">
     <template #toolbar>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import {useRoute} from 'vue-router'
 import FlightModes from '../FlightModes.vue'
 import {Plane} from 'lucide-vue-next'
 import { computed, ref } from 'vue'
 import { filterRoutes, flightTime, recommendRoutes, type FlightRoute, type RouteFilters } from './destinations'
 const props = defineProps<{routes: FlightRoute[]; loading: boolean}>()
 const emit = defineEmits<{choose: [route: FlightRoute, goal: number, pause: number]; prime: []; preview: []}>()
-const goal = ref(90), pause = ref(10), includeBreak = ref(false), query = ref('')
+const goal = ref(90), pause = ref(10), includeBreak = ref(false), query = ref(String(useRoute().query.airport||''))
 const filters = ref<RouteFilters>({ region:'', country:'', duration:'' })
 const countries = computed(() => [...new Map(filterRoutes(props.routes, {region:filters.value.region})
   .filter(r=>r.countryCode && r.countryName).map(r=>[r.countryCode!,r.countryName!])).entries()]

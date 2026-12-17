@@ -335,7 +335,7 @@ class BreakGames {
     List<Map<String,Object>> roster=new ArrayList<>();
     for(var p:t.seats.values()){
       int live=p.board!=null&&t.phase.equals("play")?(t.challenge()?p.board.score():p.board.raw):0;
-      roster.add(obj("id",p.id,"me",p==self,"name",p.place.name,"avatar",p.place.avatar,
+      roster.add(obj("id",p.id,"speaker",t.scope.startsWith("party:")?CabinChat.speaker(t.scope.substring(6),p.place.uid):p.place.uid,"me",p==self,"name",p.place.name,"avatar",p.place.avatar,
         "outfit",lounge?p.outfit:null,"ready",p.ready,"host",p.place.uid.equals(t.host),"online",now-p.seen<ONLINE_MS,
         "points",p.total+live,"hits",p.board==null?p.solves:p.board.hits,
         "solved",t.solved.containsKey(p.place.uid),"artist",p.place.uid.equals(t.artist()),
@@ -409,6 +409,7 @@ class BreakGames {
       boolean group=Boolean.TRUE.equals(b.get("group"));
       if(group&&v.scope.startsWith("solo:"))throw new Fault(403,"BREAK_SOLO");
       t=new Table(mode,group,v,now,group?newCode(v.scope):"");tables.put(t.id,t);add(t,v,now);
+      if(group)SystemLines.add(db,v.scope.substring(v.scope.indexOf(':')+1),v.uid,v.scope.startsWith("party:"),"님이 함께할 미니게임을 열었어요.");
       if(!group){
         try{start(t,now);}catch(RuntimeException ex){leave(t,uid,now);throw ex;}
       }

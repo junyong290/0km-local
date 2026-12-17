@@ -12,6 +12,7 @@ import RouteMap from './RouteMap.vue'
 import TransferSheet from './TransferSheet.vue'
 import {enter,handOff,type PriorStudy} from './studyFlights'
 import {portrait} from './break/games'
+import {invite as inviteFriends} from './social'
 import StudyShare from './StudyShare.vue'
 import StudyPeople from './StudyPeople.vue'
 import StudyPush from './StudyPush.vue'
@@ -153,6 +154,8 @@ async function refresh(init=false){
     const r=await readRoom()
     if(token!==epoch)return
     adopt(r);error.value=''
+    if(init && route.query.action==='accept' && store.me && !r.mine && /^(direct|listing)-/.test(invitation.value)){void join();return}
+    if(init&&r.host&&route.query.friend)inviteFriends('FLIGHT',r.id,String(route.query.friend))
     if(init&&r.mine&&!r.mine.journeyId&&(invitation.value||['join','enter'].includes(String(route.query.action)))&&live.value){
       await nextTick()
       if(token===epoch)void join()
@@ -282,7 +285,7 @@ async function act(action:string){
       if(token!==epoch)return
       if(!result.id)throw Error('저장된 방 번호를 확인하지 못했어요. 같은 내용으로 다시 시도해 주세요.')
       saved.value=result.id
-      if(!await router.push(path(result.id)))sessionStorage.removeItem(storageKey)
+      if(!await router.push({path:path(result.id),query:{friend:route.query.friend}}))sessionStorage.removeItem(storageKey)
     }else if(room.value){
       const r=await change(room.value,action,action==='number'?{previous:room.value.joinCode}:action==='rotate'?{invite:room.value.inviteToken}:schedule)
       if(token!==epoch)return
@@ -329,6 +332,7 @@ function startEdit(){
     <div v-if="!id" class="sf-grid sf-planner">
       <section class="sf-sheet">
         <h2>함께 떠나는 공부</h2>
+        <p v-if="route.query.friend">방을 만든 뒤 선택한 여행 친구에게 초대를 보낼 수 있어요.</p>
         <form v-if="store.me" @submit.prevent="act('create')">
           <div class="sf-group" @focusin="part=0">
             <label>목적지

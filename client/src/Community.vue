@@ -1,194 +1,151 @@
 <script setup lang="ts">
 import AtlasCover from './AtlasCover.vue'
-import { computed, ref, onMounted } from 'vue';
-import { Search, MessagesSquare, Plus, ArrowLeft, ArrowUpRight } from 'lucide-vue-next';
-import { api, errorText } from './api';
-import { useStudio } from './store';
-interface Post {
-  id: string;
-  title: string;
-  body: string;
-  userId?: string;
-  authorId?: string;
-  nickname?: string;
-  createdAt?: string;
+import Traveler from './Traveler.vue'
+import StoryEditor from './StoryEditor.vue'
+import Departures from './Departures.vue'
+import {computed,ref,watch,nextTick,onBeforeUnmount} from 'vue'
+import {Heart,MessageCircle,PenLine,Search,ArrowLeft,ArrowRight,Link2,Camera,Flag} from 'lucide-vue-next'
+import {RouterLink,useRoute,useRouter} from 'vue-router'
+import {api,errorText} from './api'
+import {useStudio} from './store'
+import {ago} from './social'
+import {duration} from './passport'
+type Comment={id:string;userId:string;nickname:string;avatar:string;createdAt:string;body:string}
+type Story=Comment&{category:string;title:string;image:boolean;facts?:string;hearts:number;liked:boolean;replies:number}
+const props=defineProps<{peek?:{post:string;comment?:string}}>()
+const route=useRoute(),router=useRouter(),store=useStudio()
+const selectedPost=computed(()=>props.peek?.post||route.query.post)
+const selectedComment=computed(()=>props.peek?.comment||route.query.comment)
+const list=ref<Story[]>([]),detail=ref<Story>(),comments=ref<Comment[]>([]),editing=ref<Story>()
+const category=ref(''),popular=ref(false),query=ref(''),writing=ref(false),busy=ref(false),loading=ref(true)
+const tabs=[['','전체'],['STUDY_PROOF','오늘의 한 컷'],['STORIES','자유 이야기']]
+const error=ref(''),feedback=ref(''),reply=ref(''),edit=ref(''),draft=ref(''),page=ref(0),more=ref(false)
+const url=(id:string)=>({path:'/community',query:{post:id}})
+const signed=()=>{if(store.me)return true;void router.push({path:'/auth',query:{next:route.fullPath}});return false}
+function compose(s?:Story){if(!signed())return;editing.value=s;writing.value=true}
+function facts(s:Story){return s.facts?JSON.parse(s.facts):undefined}
+const picture=(s:Story)=>'/api/v1/posts/'+s.id+'/art'
+let seq=0,delay=0,ticker=0
+async function load(append=false){
+  const epoch=++seq,id=selectedPost.value
+  error.value=feedback.value='';loading.value=true
+  try{
+    if(id){
+      const [row,replies]=await Promise.all([api<Story>('/posts/'+id),api<Comment[]>('/posts/'+id+'/comments')])
+      if(epoch!==seq)return
+      detail.value=row;comments.value=replies
+      await nextTick()
+      const focus=document.getElementById('comment-'+selectedComment.value)||document.getElementById('story')
+      focus?.scrollIntoView({block:'center',behavior:'instant'})
+    }else{
+      detail.value=undefined
+      const next=append?page.value+1:0
+      const rows=await api<Story[]>('/posts?category='+category.value+'&popular='+popular.value+'&q='+encodeURIComponent(query.value)+'&page='+next)
+      if(epoch!==seq)return
+      more.value=rows.length===30;page.value=next
+      list.value=append?[...list.value,...rows.filter(x=>!list.value.some(y=>y.id===x.id))]:rows
+    }
+  }catch(e){if(epoch===seq)error.value=id?'삭제됐거나 볼 수 없는 글이에요.':errorText(e)}
+  finally{if(epoch===seq)loading.value=false}
 }
-interface Comment {
-  id: string;
-  body: string;
-  userId?: string;
-  authorId?: string;
-  nickname?: string;
+watch(()=>route.fullPath,()=>{edit.value=reply.value='';detail.value=undefined;clearTimeout(delay);void load()},{immediate:true})
+watch([category,popular,query],()=>{clearTimeout(delay);delay=window.setTimeout(()=>load(),230)})
+onBeforeUnmount(()=>{seq++;clearTimeout(delay);clearTimeout(ticker)})
+function note(s:string){feedback.value=s;clearTimeout(ticker);ticker=window.setTimeout(()=>feedback.value='',2600)}
+async function act(f:()=>Promise<void>){
+  if(busy.value||!signed())return
+  busy.value=true;error.value=''
+  try{await f()}catch(e){error.value=errorText(e)}finally{busy.value=false}
 }
-const store = useStudio(),
-  posts = ref<Post[]>([]),
-  selected = ref<Post>(),
-  comments = ref<Comment[]>([]),
-  error = ref(''),
-  mode = ref('list'),
-  title = ref(''),
-  body = ref(''),
-  reply = ref(''),
-  busy = ref(false),
-  editing = ref(''),
-  editText = ref('');
-const query = ref('');
-const results = computed(() => {
-  const term = query.value.trim().toLocaleLowerCase();
-  return term ? posts.value.filter(p => [p.title, p.nickname, p.body].some(t => t?.toLocaleLowerCase().includes(term))) : posts.value;
-});
-const own = (r: { userId?: string; authorId?: string }) =>
-  !!store.me && (r.userId === store.me.id || r.authorId === store.me.id);
-async function list() {
-  try {
-    posts.value = await api('/posts');
-    error.value = '';
-    mode.value = 'list';
-  } catch (e) {
-    error.value = errorText(e);
-  }
+function like(s:Story){return act(async()=>{Object.assign(s,await api<Story>('/posts/'+s.id+'/heart','POST',{liked:!s.liked}))})}
+async function copy(id:string){
+  const link=location.origin+location.pathname+router.resolve(url(id)).href.replace(/^.*#/,'#')
+  try{await navigator.clipboard.writeText(link);note('링크를 복사했어요.')}catch{prompt('이 링크를 복사해 주세요.',link)}
 }
-async function open(id: string) {
-  try {
-    const [post, rows] = await Promise.all([
-      api<Post>('/posts/' + id),
-      api<Comment[]>('/posts/' + id + '/comments'),
-    ]);
-    selected.value = post;
-    comments.value = rows;
-    reply.value = '';
-    error.value = '';
-    mode.value = 'detail';
-  } catch (e) {
-    error.value = errorText(e);
-  }
+function flag(id:string){
+  return act(async()=>{const reason=prompt('신고 사유를 적어주세요.');if(reason?.trim()){await api('/community/flags','POST',{id,reason});note('신고를 접수했어요.')}})
 }
-function write(edit = false) {
-  mode.value = edit ? 'edit' : 'write';
-  title.value = edit ? selected.value!.title : '';
-  body.value = edit ? selected.value!.body : '';
+function remove(s:Story){
+  return act(async()=>{
+    if(!confirm('이 글과 댓글을 삭제할까요? 원본 공부 기록은 그대로 남아요.'))return
+    await api('/posts/'+s.id,'DELETE')
+    await router.replace('/community')
+  })
 }
-async function act(f: () => Promise<void>) {
-  if (busy.value) return;
-  busy.value = true;
-  try {
-    error.value = '';
-    await f();
-  } catch (e) {
-    error.value = errorText(e);
-  } finally {
-    busy.value = false;
-  }
+let key=crypto.randomUUID(),previous=''
+function comment(c?:Comment,del=false){
+  return act(async()=>{
+    const s=detail.value!
+    if(c){
+      if(del&&!confirm('이 댓글을 삭제할까요?'))return
+      await api('/comments/'+c.id,del?'DELETE':'PATCH',del?undefined:{body:draft.value})
+      edit.value=''
+    }else{
+      if(previous!==s.id+reply.value){previous=s.id+reply.value;key=crypto.randomUUID()}
+      await api('/posts/'+s.id+'/comments','POST',{body:reply.value},key)
+      reply.value='';key=crypto.randomUUID()
+    }
+    if(detail.value!==s)return
+    comments.value=await api<Comment[]>('/posts/'+s.id+'/comments')
+    s.replies=comments.value.length
+  })
 }
-async function save() {
-  await act(async () => {
-    const result = await api<Post>(
-      mode.value === 'edit' ? '/posts/' + selected.value!.id : '/posts',
-      mode.value === 'edit' ? 'PATCH' : 'POST',
-      { category: 'FREE', title: title.value, body: body.value },
-    );
-    await open(result.id);
-  });
-}
-async function remove() {
-  if (!window.confirm('이 게시글을 삭제할까요?')) return;
-  await act(async () => {
-    await api('/posts/' + selected.value!.id, 'DELETE');
-    await list();
-  });
-}
-async function saveComment(id?: string) {
-  await act(async () => {
-    const p = selected.value!;
-    await api(id ? '/comments/' + id : '/posts/' + p.id + '/comments', id ? 'PATCH' : 'POST', {
-      body: id ? editText.value : reply.value,
-    });
-    editing.value = '';
-    await open(p.id);
-  });
-}
-async function delComment(id: string) {
-  if (!window.confirm('이 댓글을 삭제할까요?')) return;
-  await act(async () => {
-    await api('/comments/' + id, 'DELETE');
-    await open(selected.value!.id);
-  });
-}
-onMounted(list);
 </script>
 <template>
-  <section class="wrap subpage column-edition hero-page">
-    <AtlasCover view="salon" />
-    <div v-if="mode === 'list'" class="surface">
-      <div class="panel-heading">
-        <h2>자유 게시판</h2>
-        <button v-if="store.me" class="btn dark" @click="write()"><Plus :size="16" /> 글쓰기</button
-        ><RouterLink v-else class="btn outline" to="/auth?next=/community"
-          >로그인하고 글쓰기</RouterLink
-        >
+<section :class="peek?'reading':'wrap subpage column-edition hero-page'">
+  <AtlasCover v-if="!peek" view="salon"/>
+  <div class="salon">
+    <template v-if="!selectedPost">
+      <Departures/>
+      <header><h2>여행자들의 이야기</h2><button class="accent" @click="compose()"><PenLine/>글쓰기</button></header>
+      <div class="story-tools">
+        <nav aria-label="이야기 분류"><button v-for="[value,name] in tabs" :key="name" :aria-pressed="category===value" @click="category=value">{{name}}</button></nav>
+        <label><Search/><input type="search" placeholder="제목, 내용, 닉네임" v-model="query"></label>
+        <select aria-label="정렬" v-model="popular"><option :value="false">최신순</option><option :value="true">인기순</option></select>
       </div>
-      <label class="salon-search"><Search :size="18"/><input type="search" v-model="query" placeholder="제목, 작성자, 본문 검색" aria-label="게시글 검색"/>
-        <span aria-live="polite">{{ results.length }}개</span>
-      </label>
-      <p v-if="posts.length && !results.length" class="empty">검색 결과가 없습니다. 다른 단어로 찾아보세요.</p>
-      <button v-for="p in results" :key="p.id" class="post-row" @click="open(p.id)">
-        <span
-          >{{ p.title }}<small>{{ p.nickname }} {{ p.createdAt?.slice(0, 10) }}</small></span
-        ><ArrowUpRight :size="17" />
-      </button>
-      <div v-if="!posts.length && !error" class="empty">아직 게시글이 없습니다.</div>
+      <div v-if="!loading&&!error&&!list.length" class="salon-empty">
+        <h3>{{query?'검색 결과가 없어요.':'첫 번째 이야기를 들려주세요.'}}</h3>
+        <p>{{query?'다른 검색어로 찾아보세요.':'오늘 공부한 이야기부터 함께 떠날 여행까지, 무엇이든 자유롭게 나눠보세요.'}}</p>
+        <button @click="query?query='':compose()">{{query?'검색 초기화':'첫 게시글 작성하기'}}</button>
+      </div>
+    </template>
+    <button v-else-if="!peek" @click="router.push('/community')"><ArrowLeft/> 이야기 목록</button>
+    <p v-if="error" role="alert">{{error}} <button @click="load()">다시 시도</button></p>
+    <p v-if="feedback" role="status" class="travel-layer hub-toast">{{feedback}}</p>
+    <div :class="detail?'story-view':'stories'" v-if="!selectedPost||detail">
+      <article class="story" v-for="s in detail?[detail]:list" :key="s.id" :id="detail?'story':undefined">
+        <header><Traveler :id="s.userId" :avatar="s.avatar" :name="s.nickname"/><small>{{ago(Date.parse(s.createdAt))}}</small>
+          <small class="kind"><Camera v-if="s.category==='STUDY_PROOF'"/>{{s.category==='STUDY_PROOF'?'오늘의 한 컷':'자유 이야기'}}</small>
+        </header>
+        <component :is="detail?'div':RouterLink" :to="detail?undefined:url(s.id)" class="story-copy"><img v-if="s.image" :src="picture(s)" :alt="s.title" loading="lazy"><div><h3>{{s.title}}</h3><p>{{s.body}}</p></div></component>
+        <RouterLink class="stamp-link" v-if="s.facts&&!peek" :to="facts(s).slug?'/spaces/'+facts(s).slug:'/flight?airport='+(facts(s).airport||'')">
+          {{facts(s).spaceName||facts(s).destination||'공부 기록'}} · {{facts(s).date}} · {{duration(facts(s).focusedSeconds)}} <ArrowRight/>
+        </RouterLink>
+        <footer>
+          <button :aria-pressed="!!s.liked" aria-label="좋아요" :disabled="busy" @click="like(s)"><Heart :fill="s.liked?'currentColor':'none'"/>{{s.hearts}}</button>
+          <button v-if="!detail" @click="router.push(url(s.id))"><MessageCircle/>댓글 {{s.replies}}</button>
+          <button @click="copy(s.id)" aria-label="링크 복사"><Link2/></button>
+          <template v-if="store.me?.id===s.userId&&!peek"><button @click="compose(s)">수정</button><button @click="remove(s)">삭제</button></template>
+          <button v-else-if="store.me?.id!==s.userId" aria-label="게시글 신고" @click="flag(s.id)"><Flag/></button>
+        </footer>
+      </article>
     </div>
-    <form v-else-if="mode === 'write' || mode === 'edit'" class="surface" @submit.prevent="save">
-      <h2>{{ mode === 'edit' ? '글 수정' : '글쓰기' }}</h2>
-      <label>제목<input v-model.trim="title" required maxlength="160" /></label
-      ><label
-        >내용<textarea v-model.trim="body" required rows="8" maxlength="8000"></textarea>
-      </label>
-      <div class="actions">
-        <button class="btn dark" :disabled="busy">저장</button
-        ><button type="button" class="outline" @click="list">취소</button>
-      </div>
-    </form>
-    <article v-else-if="selected" class="surface">
-      <button class="back" @click="list"><ArrowLeft :size="16" /> 게시판</button>
-      <h2>{{ selected.title }}</h2>
-      <RouterLink v-if="selected.userId" class="back" :to="'/members/' + selected.userId"
-        >{{ selected.nickname || '작성자' }} 프로필</RouterLink
-      >
-      <p class="body-text">{{ selected.body }}</p>
-      <div v-if="own(selected)" class="actions">
-        <button @click="write(true)">수정</button><button @click="remove">삭제</button>
-      </div>
-      <h3>댓글 {{ comments.length }}</h3>
-      <div v-for="c in comments" :key="c.id" class="comment">
-        <RouterLink v-if="c.userId" :to="'/members/' + c.userId"
-          ><b>{{ c.nickname || '회원' }}</b></RouterLink
-        ><template v-if="editing === c.id"
-          ><input v-model.trim="editText" aria-label="수정할 댓글" /><button
-            @click="saveComment(c.id)"
-          >
-            저장
-          </button></template
-        ><template v-else
-          ><p>{{ c.body }}</p>
-          <button
-            v-if="own(c)"
-            @click="
-              editing = c.id;
-              editText = c.body;
-            "
-          >
-            수정</button
-          ><button v-if="own(c)" @click="delComment(c.id)">삭제</button></template
-        >
-      </div>
-      <form v-if="store.me" @submit.prevent="saveComment()">
-        <label>댓글<input v-model.trim="reply" required maxlength="1500" /></label
-        ><button class="outline" :disabled="busy">댓글 등록</button>
-      </form>
-    </article>
-    <p v-if="error" class="notice" role="alert">
-      {{ error }} <button @click="list">다시 조회</button>
-    </p>
-  </section>
+    <p v-if="loading" role="status">이야기를 불러오고 있어요…</p>
+    <button v-if="!detail&&more&&!selectedPost" :disabled="loading" @click="load(true)">이야기 더 보기</button>
+    <section class="responses" v-if="detail">
+      <h3>댓글 {{comments.length}}</h3>
+      <article v-for="c in comments" :key="c.id" :id="'comment-'+c.id" :class="{highlighted:selectedComment===c.id}">
+        <header><Traveler :id="c.userId" :name="c.nickname" :avatar="c.avatar"/><small>{{ago(Date.parse(c.createdAt))}}</small>
+          <template v-if="store.me?.id===c.userId"><button @click="edit=c.id;draft=c.body">수정</button><button @click="comment(c,true)">삭제</button></template>
+          <button v-else @click="flag(c.id)" aria-label="댓글 신고"><Flag/></button>
+        </header>
+        <form v-if="edit===c.id" @submit.prevent="comment(c)"><textarea v-model="draft" maxlength="3000" required/><button>저장</button><button type="button" @click="edit=''">취소</button></form>
+        <p v-else>{{c.body}}</p>
+      </article>
+      <form @submit.prevent="comment()"><textarea v-model="reply" required maxlength="3000" placeholder="댓글을 남겨 주세요."/><button class="accent" :disabled="busy||!reply.trim()">등록</button></form>
+    </section>
+    <StoryEditor v-if="writing" :post="editing" @close="writing=false" @saved="id=>{if(id===detail?.id)load()}"/>
+  </div>
+</section>
 </template>
+<style src="./salon.css"></style>

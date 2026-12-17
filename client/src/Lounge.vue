@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { ArrowDown, Check, ChevronDown, ChevronLeft, ChevronRight, Clock3, Crown, Gamepad2, Info, MessageCircle, Plane, Send, Users, WifiOff, X } from 'lucide-vue-next'
+import Traveler from './Traveler.vue'
+import {traveler} from './social'
 import { viewOf, type LoungeProps } from './lounge'
 import { crewKind } from './wardrobe'
 import type { makeLounge } from './loungeScene'
@@ -130,7 +132,7 @@ onBeforeUnmount(()=>{
       <div class="lounge-toolbar"><slot name="toolbar"/></div>
     </div>
     <div class="lounge-field" ref="area" aria-label="참여자" @click="escape">
-      <div v-for="person in group" :key="person.id" class="lounge-tag" :data-guest="person.id"
+      <div v-for="person in group" :key="person.id" class="lounge-tag" @click.stop="traveler(person.speaker||String(person.id),$event,flight)" :data-guest="person.id"
         :class="{'lounge-me':String(person.id)===String(me)}">
         <transition name="lounge-pop">
           <span v-if="balloons.has(String(person.id))" class="lounge-balloon" :key="balloons.get(String(person.id))!.id"
@@ -138,7 +140,7 @@ onBeforeUnmount(()=>{
         </transition>
         <div class="lounge-name">
           <Crown v-if="person.host" aria-label="방장" :size="13"/>
-          <b :title="person.name">{{person.name}}</b>
+          <Traveler :id="person.speaker||String(person.id)" :flight="flight" :name="person.name"/>
           <em v-if="String(person.id)===String(me)">나</em>
         </div>
         <span class="lounge-state">
@@ -168,7 +170,7 @@ onBeforeUnmount(()=>{
         <div class="lounge-log" role="log" ref="log" @scroll="scroll">
           <p v-if="!messages.length" class="lounge-empty">친구에게 첫인사를 건네 보세요.</p>
           <p v-for="m in messages" :key="m.id" :class="{'lounge-event':m.system,'lounge-mine':String(m.author)===String(me)}">
-            <strong v-if="!m.system">{{String(m.author)===String(me)?'나':m.name}}</strong>{{m.text}}</p>
+            <Traveler :id="people.find(u=>u.id===m.author)?.speaker||String(m.author||'')" :name="!m.system&&String(m.author)===String(me)?'나':m.name" :flight="flight"/>{{m.system&&m.name?m.text.replace(m.name,''):' '+m.text}}</p>
         </div>
         <button v-if="unread" type="button" class="lounge-unread" @click="bottom"><ArrowDown :size="13"/>새 메시지 {{unread}}</button>
         <form class="lounge-compose" @submit.prevent="submit">

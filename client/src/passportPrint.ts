@@ -33,7 +33,7 @@ function wrap(ctx:CanvasRenderingContext2D, text:string, width:number, height:nu
   throw Error('Overflow')
 }
 
-export async function downloadPage(page:Page, photo:string, memo:string) {
+export async function printPage(page:Page, photo:string, memo:string) {
   const [scene] = await Promise.all([
     picture(photo),
     document.fonts.load('700 44px ' + font, place(page) + '집중 시간' + memo),
@@ -111,6 +111,10 @@ export async function downloadPage(page:Page, photo:string, memo:string) {
     ctx.fillStyle='#f3ebdd';ctx.beginPath();ctx.arc(540,1208,66,0,Math.PI*2);ctx.fill()
     label('✈',540,1231,66,red,'center')
   }
+  return canvas
+}
+export async function downloadPage(page:Page,photo:string,memo:string){
+  const canvas=await printPage(page,photo,memo)
   const blob=await new Promise<Blob>((resolve,reject)=>
     canvas.toBlob(b=>b?.size && b.type==='image/png'?resolve(b):reject(Error('PNG failed')),'image/png'))
   const link=document.createElement('a')

@@ -2,6 +2,7 @@ import type { Outfit } from './wardrobe'
 
 export type MemberId = number | string
 export type Guest = {
+  speaker?:string
   id: MemberId
   name: string
   outfit?: Outfit | null
@@ -20,6 +21,7 @@ export type LoungeMessage = {
   at?: number | string
 }
 export type LoungeProps = {
+  flight?:string
   mode: 'flight' | 'game'
   kind?: 'flight' | 'cafe'
   title: string

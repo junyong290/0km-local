@@ -19,7 +19,7 @@ export const games=Object.keys(catalog).filter(k=>k!=='trio')
 export const portrait=(key:string)=>'/models/atelier/'+(['boy','girl','sheep','croc','giraffe','snow','beagle','hamster','siam','leopard','gecko'].includes(key)?key:'boy')+'.webp'
 export const format=(game:string,n:number)=>game==='circle'?(n/10).toFixed(1)+'%':n.toLocaleString()+'점'
 export type Result={game:string;points:number;raw:number;hits:number;combo:number;misses:number;holds:number;perfect:number;traps:number;word?:string;seconds?:number}
-export type Player={record:boolean;id:string;name:string;avatar:string;outfit?:Outfit|null;me:boolean;host:boolean;online:boolean;ready:boolean;points:number;hits:number;artist:boolean;solved:boolean;results:Result[]}
+export type Player={speaker?:string;record:boolean;id:string;name:string;avatar:string;outfit?:Outfit|null;me:boolean;host:boolean;online:boolean;ready:boolean;points:number;hits:number;artist:boolean;solved:boolean;results:Result[]}
 export type Board={
  hits:number;misses:number;combo:number;bestCombo:number;raw:number;score:number;label:string;flash:number;flashAt:number
  holes:number[][];cell:number;caught:number;attempts:number[];lights:number[]

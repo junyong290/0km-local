@@ -86,6 +86,10 @@ class StudyAlarms {
         SET a.status=IF(f.departure>?, 'AVAILABLE','EXPIRED')
         WHERE a.status='WAITING' AND a.due<=? AND f.phase='SCHEDULED'
         """,now,now);
+    for(var a:s.rows("SELECT a.user_id,a.flight_id,a.revision,f.name "+LIVE+
+        " AND NOT EXISTS(SELECT 1 FROM atlas_notice n WHERE n.recipient=a.user_id AND n.event_key=CONCAT('alarm:',a.flight_id,':',a.revision))",now))
+      Inbox.send(s,(String)a.get("user_id"),null,"ALARM",(String)a.get("flight_id"),(String)a.get("name"),
+          "alarm:"+a.get("flight_id")+":"+a.get("revision"));
     if (!sending.compareAndSet(false,true)) return;
     Thread.startVirtualThread(()->{
       try {

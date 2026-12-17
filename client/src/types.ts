@@ -122,6 +122,7 @@ export interface Snapshot {
   roomVersion: number
 }
 export interface Chat {
+  system?: boolean
   id?: string
   messageId?: string
   clientMessageId?: string

@@ -29,7 +29,13 @@ class FlightExit {
       s.db.update("UPDATE study_flight SET phase='CANCELLED',revision=revision+1 WHERE id=? AND phase<>'ARRIVED'",flight);
       s.db.update("UPDATE study_alarm SET status='VOID' WHERE flight_id=?",flight);
     } else {
-      s.db.update("UPDATE study_flight SET host_id=? WHERE id=? AND host_id=?",next.get("uid"),flight,uid);
+      if(s.db.update("UPDATE study_flight SET host_id=? WHERE id=? AND host_id=?",next.get("uid"),flight,uid)>0){
+        String host=(String)next.get("uid");
+        s.db.update("DELETE FROM community_listing WHERE flight_id=?",flight);
+        s.db.update("INSERT INTO room_chat(room_id,user_id,body) VALUES(?,?,?)","n:"+flight.replace("-",""),host,"님이 방장이 되었어요.");
+        if(s.first("SELECT id FROM study_flight WHERE id=? AND phase='FLYING'",flight)!=null)
+          SystemLines.add(s,flight,host,true,"님이 방장이 되었어요.");
+      }
     }
   }
 
@@ -72,7 +78,7 @@ class FlightExit {
           LEFT JOIN atlas_outfit o ON o.user_id=d.user_id WHERE d.id=? AND d.user_id=?
           """,id,uid,flight,now,ms,trip.get("draft"),uid);
       s.db.update("UPDATE journey SET state='LEFT',version=version+1 WHERE id=? AND state='ACTIVE'",id);
-      if(flight!=null)release(s,flight,uid);
+      if(flight!=null){SystemLines.add(s,flight,uid,true,"님이 비행을 마쳤어요."); release(s,flight,uid);}
       return trips.trip(uid,id);
   }
 }

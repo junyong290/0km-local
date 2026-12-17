@@ -39,10 +39,14 @@ class StudyFlights {
         SELECT id FROM study_flight WHERE (phase='SCHEDULED' AND departure<=?)
         OR (phase='FLYING' AND arrival<=?) ORDER BY id
         """,now,now))
-      s.db.update("""
+      if(s.db.update("""
           UPDATE study_flight SET phase=IF(arrival<=?,'ARRIVED','FLYING')
           WHERE id=? AND ((phase='SCHEDULED' AND departure<=?) OR (phase='FLYING' AND arrival<=?))
-          """,now,row.get("id"),now,now);
+          """,now,row.get("id"),now,now)>0){
+        String flight=(String)row.get("id");
+        var state=s.require("SELECT host_id,phase FROM study_flight WHERE id=?",flight);
+        SystemLines.add(s,flight,(String)state.get("host_id"),true,"FLYING".equals(state.get("phase"))?"✈ 함께하는 비행이 출발했어요.":"✈ 목적지에 도착했어요.");
+      }
     s.db.update("UPDATE journey j JOIN study_passenger p ON p.journey_id=j.id SET j.state='ARRIVED',j.version=j.version+1 WHERE j.state='ACTIVE' AND j.end_ms<=?",now);
   }
 
@@ -119,7 +123,7 @@ class StudyFlights {
     String uid=principal==null?null:principal.getName();
     if ("member".equals(viewer) && uid==null) throw new Fault(401,"AUTH_REQUIRED");
     if (uid!=null && s.first(RIDER,id,uid)!=null) return view(id,uid);
-    invites.check(id,invite);
+    if(!TravelOffers.check(s,uid,id,"FLIGHT",invite,false))invites.check(id,invite);
     var card=view(id,null);
     if(uid!=null)card.put("crew",s.rows("""
       SELECT IF(p.user_id=f.host_id,m.nickname,NULL) AS nickname,
@@ -234,13 +238,14 @@ class StudyFlights {
     s.db.update("INSERT INTO journey(id,draft_id,user_id,focus_id,start_ms,end_ms,state) VALUES(?,?,?,?,?,?,'ACTIVE')",
         journey,draft,uid,f.get("id"),r.get("departure"),r.get("arrival"));
     s.db.update("INSERT INTO journey_route_snapshot VALUES(?,?)",journey,s.encode(route));
+    SystemLines.add(s,id,uid,true,"님이 탑승했어요.");
     s.db.update("UPDATE study_passenger SET journey_id=?,joined_ms=? WHERE flight_id=? AND user_id=?",journey,f.get("startedMs"),id,uid);
   }
 
   // Both admission paths hold the flight row lock. Only new passengers consume capacity.
   void checkNew(String uid,String id,Map<String,Object> b,Map<String,Object> r,boolean open) {
     if(r.containsKey("scheduledMs") && "SCHEDULED".equals(r.get("phase"))) throw new Fault(409,"COUNTING_DOWN");
-    invites.check(id,b.get("invite"));
+    if(!TravelOffers.check(s,uid,id,"FLIGHT",b.get("invite"),true))invites.check(id,b.get("invite"));
     if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
       throw new Fault(409,"ALREADY_LEFT");
     if (!open) throw new Fault(410,"CANCELLED".equals(r.get("phase"))?"ROOM_CANCELLED":
@@ -254,6 +259,7 @@ class StudyFlights {
         checkNew(uid,id,b,r,open);
         s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,now);
         GateChat.announce(s,id,uid,true);
+        TravelOffers.joined(s,uid,id,"FLIGHT",b.get("invite"),(String)r.get("name"));
         alarms(id);
   }
 
@@ -401,6 +407,11 @@ class StudyFlights {
             invites.refreshArtwork(id);
             alarms(id);
           }
+          for(var rider:s.rows("SELECT user_id FROM study_passenger WHERE flight_id=?",id))
+            Inbox.send(s,(String)rider.get("user_id"),uid,action.equals("cancel")?"CANCEL":"CHANGE",id,
+                r.get("name")+"|"+r.get("departure"),"schedule:"+id+":"+r.get("revision"));
+          for(var offer:s.rows("SELECT recipient FROM travel_offer WHERE destination=? AND state='PENDING'",id))
+            Inbox.refresh(s,(String)offer.get("recipient"));
         }
         default -> throw new Fault(404,"NOT_FOUND");
       }

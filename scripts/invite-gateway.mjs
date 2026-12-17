@@ -336,7 +336,7 @@ export function gateway({origin,tls,proof}){
         headers['Content-Type']=photo?'image/jpeg':'application/json'
         const chunks=[]
         let size=0
-        for await(const part of req){if((size+=part.length)>(photo?4*1024*1024:beta?128*1024:32768))return deny(res,413);chunks.push(part)}
+        for await(const part of req){if((size+=part.length)>(photo?4*1024*1024:beta&&p==='/api/v1/posts'&&method==='POST'?3*1024*1024:beta?128*1024:32768))return deny(res,413);chunks.push(part)}
         body=Buffer.concat(chunks)
         if(!beta&&/^\/api\/v1\/auth\/(login|signup|kakao\/(start|finish))$/.test(p)){
           const token=s.invite?.split('/').pop()
@@ -425,7 +425,7 @@ export function gateway({origin,tls,proof}){
   server.on('upgrade',(req,client,head)=>{
     const s=session(req)
     const beta=canBrowse(req),space=req.url==='/ws'
-    const route=beta?(space||/^\/ws\/study\/[a-f0-9-]{36}$/.test(req.url)):s?.room&&req.url==='/ws/study/'+s.room
+    const route=beta?(space||req.url==='/ws/inbox'||/^\/ws\/study\/[a-f0-9-]{36}$/.test(req.url)):s?.room&&req.url==='/ws/study/'+s.room
     if(!trusted(req)||req.headers.origin!==origin||!s?.auth||!s.cookie||!route||
        req.headers.upgrade?.toLowerCase()!=='websocket'||!limit(req,'ws',30))return client.destroy()
     const out=http.request(base+req.url,{headers:{Connection:'Upgrade',Upgrade:'websocket',Origin:base,

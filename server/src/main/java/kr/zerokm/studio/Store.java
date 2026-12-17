@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.*;
 @Component
 class Store {
   final JdbcTemplate db;
+  @org.springframework.beans.factory.annotation.Autowired
+  org.springframework.context.ApplicationEventPublisher events;
   final ObjectMapper json;
   final org.springframework.transaction.support.TransactionTemplate tx;
 

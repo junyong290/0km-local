@@ -57,7 +57,7 @@ export function useSpatialChat() {
     if (chat.messages.some(old => key(old) === key(m))) return
     chat.messages.push(m)
     if (chat.messages.length > 500) chat.messages.shift()
-    if (!live) return
+    if (!live || m.system) return
     const id = m.userId
     activity(id, 'CLEAR')
     if (id !== self && !reading) chat.unread++

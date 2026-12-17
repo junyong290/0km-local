@@ -23,6 +23,8 @@ import { api, tabId, errorText, ApiError } from './api';
 import { useStudio } from './store';
 import { concepts } from './catalog';
 import type { Layout, Vec3, Membership, Seat, Snapshot, Chat, Focus } from './types';
+import {traveler,invite,profile,panel as travelPanel} from './social'
+import Traveler from './Traveler.vue'
 import SpaceChat from './SpaceChat.vue'
 import SpeechLayer from './SpeechLayer.vue'
 import { useSpatialChat, type Activity, type Line } from './spatialChat'
@@ -365,6 +367,20 @@ async function build() {
       scene.dispose();
       return;
     }
+    if(!preview) {
+      let start:PointerEvent|undefined
+      const canvas=host.value.querySelector('canvas')!
+      canvas.addEventListener('pointerdown',e=>{start=e.isPrimary&&e.button===0?e:undefined},{signal:aborter.signal})
+      canvas.addEventListener('pointermove',e=>{
+        if(start&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)>6)start=undefined
+      },{signal:aborter.signal})
+      canvas.addEventListener('pointerup',e=>{
+        if(!start||start.pointerId!==e.pointerId||e.timeStamp-start.timeStamp>430||panel.value||profile.value)return
+        start=undefined
+        const id=scene?.pickTraveler(e)
+        if(id){stop();traveler(id,e)}
+      },{signal:aborter.signal})
+    }
     host.value.querySelector('canvas')?.addEventListener(
       'webglcontextlost',
       (e) => {
@@ -483,7 +499,7 @@ function controlKey(e: KeyboardEvent) {
 }
 function refreshAppearance(){if(!preview)void queueSnapshot()}
 function down(e: KeyboardEvent) {
-  if(stage.value?.closest('[inert]') || document.documentElement.classList.contains('break-open') ||
+  if(profile.value||travelPanel.value||stage.value?.closest('[inert]') || document.documentElement.classList.contains('break-open') ||
      document.querySelector('dialog[open]')){stop();return}
   if(e.defaultPrevented || e.isComposing)return
   const k = controlKey(e);
@@ -1002,7 +1018,7 @@ function releaseStick(e: PointerEvent) {
       >
         {{ highQuality ? '고품질' : '절전' }}
       </button>
-      <button v-if="!preview" @click="panel = panel === 'members' ? '' : 'members'">
+      <button v-if="!preview" title="참여자 · 친구 초대 · 알림" @click="panel = panel === 'members' ? '' : 'members'">
         <UsersRound :size="16" />{{ actors.length }} / 30</button
       ><button aria-label="좌석 목록" @click="panel = panel === 'seats' ? '' : 'seats'">
         <Armchair :size="17" /> 좌석
@@ -1131,8 +1147,10 @@ function releaseStick(e: PointerEvent) {
       >
       <SoundMixer ref="ambient" v-show="panel === 'audio'" :scene="slug" />
       <template v-if="panel === 'members'"
-        ><p v-for="m in actors" :key="m.id">
-          {{ m.nickname || '참석자' }} ·
+        ><button v-if="store.membership" @click="invite('SPACE',store.membership.roomId)">0km 친구 초대</button>
+          <button @click="travelPanel='notices'">알림</button>
+          <p v-for="m in actors" :key="m.id">
+          <Traveler :id="m.userId" :name="m.nickname||'참석자'"/> ·
           {{
             m.studyState === 'FOCUS'
               ? '공부 중'

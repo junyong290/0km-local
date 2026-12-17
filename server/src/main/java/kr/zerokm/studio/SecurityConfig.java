@@ -40,7 +40,7 @@ class SecurityConfig {
         .authorizeHttpRequests(
             a ->
                 a.requestMatchers(
-                        "/ws", "/ws/study/**",
+                        "/ws", "/ws/study/**", "/ws/inbox", "/api/v1/community/**",
                         "/api/v1/me/**",
                         "/api/v1/study-flights", "/api/v1/study-alarms/**",
                         "/api/v1/rooms/*/snapshot",
@@ -244,6 +244,7 @@ class Accounts {
             String room = (String) m.get("roomId");
             s.require("SELECT id FROM room WHERE id=? FOR UPDATE", room);
             s.db.update("DELETE FROM membership WHERE id=?", m.get("id"));
+            SystemLines.leave(s,(String)m.get("roomId"),uid);
             rooms.changed(room);
             rooms.after(
                 () ->

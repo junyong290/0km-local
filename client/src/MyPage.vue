@@ -1,4 +1,12 @@
 <script setup lang="ts">
+import {visible} from './social'
+async function shareActivity(e:Event){
+  const field=e.target as HTMLInputElement
+  field.disabled=true
+  try{visible.value=(await api<{visible:boolean}>('/me/presence','POST',{visible:field.checked})).visible}
+  catch{field.checked=visible.value;window.alert('공개 설정을 저장하지 못했어요. 다시 시도해 주세요.')}
+  finally{field.disabled=false}
+}
 import MateConnection from "./MateConnection.vue";
 import { reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -91,6 +99,7 @@ async function logout() {
               <option value="sand">모래색</option><option value="sage">세이지</option>
               <option value="ink">먹색</option><option value="clay">점토색</option>
             </select></label>
+            <label class="check"><input type="checkbox" :checked="visible" @change="shareActivity"/>여행 친구에게 접속·활동 상태 공개</label>
             <label class="check"><input type="checkbox" v-model="profile.shareState"/>집중 상태 공개</label>
             <label class="check"><input type="checkbox" v-model="profile.shareFollows"/>팔로우 목록 공개</label>
             <button class="btn dark" :disabled="saving">{{saving ? '저장 중…' : '변경 저장'}}</button>

@@ -2,10 +2,11 @@
 import { onBeforeUnmount, onMounted, onUpdated, ref } from 'vue'
 import { BookOpen, Coffee, Gamepad2, Moon } from 'lucide-vue-next'
 import { Vector3 } from 'three'
+import Traveler from './Traveler.vue'
 import type { Project } from './headAnchor'
 import type { Speaker, Conversation } from './spatialChat'
 
-const props=defineProps<{people:Speaker[]; self:string; chat:Conversation; walking?:string}>()
+const props=defineProps<{people:Speaker[]; self:string; chat:Conversation; walking?:string; flight?:string}>()
 const root=ref<HTMLElement>()
 const states={
   FOCUS: [BookOpen,'공부 중'], PAUSED: [Coffee,'휴식 중'],
@@ -155,7 +156,7 @@ const paint:Project=(camera,find,blocked)=>{
 defineExpose({paint})
 </script>
 <template>
-  <div class="speech-layer" ref="root" :data-motion="walking" aria-hidden="true">
+  <div class="speech-layer" ref="root" :data-motion="walking">
     <div class="head-tag" v-for="person in people" :key="person.id" :data-anchor="person.anchor"
       :class="{own:self===person.id}">
       <Transition name="speech">
@@ -165,7 +166,7 @@ defineExpose({paint})
       </Transition>
       <div class="name-tag">
         <component v-if="status(person)" :is="status(person)![0]" :aria-label="status(person)![1]" :size="13"/>
-        <span>{{person.nickname}}</span>
+        <Traveler :id="person.id" :flight="flight" :name="person.nickname"><span>{{person.nickname}}</span></Traveler>
       </div>
     </div>
   </div>

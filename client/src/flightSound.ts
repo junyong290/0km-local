@@ -10,7 +10,6 @@ import {
   warmEngine,
 } from './soundMix'
 import type { FlightPhase } from './flightMedia'
-import { clip } from './interactionAudio'
 
 // One local flight at a time. Never replicate preferences through the party API.
 function read(k: string) {
@@ -92,7 +91,6 @@ export function prepareSound(user: string, legacyVolume?: number) {
   }
   try {
     warmEngine()
-    clip(sharedAudioOutput().audio, 'tear')
     void loadChime().catch(() => {}) // Retry at the cue if preloading failed.
   } catch {
     blockedSound.value = true
@@ -186,25 +184,7 @@ function play(buffer: AudioBuffer, kind: Effect, at: number) {
   }
   node.start(at)
 }
-export function rip() {
-  if (!sound.enabled || !sound.fx || !sound.mix.master) return
-  try {
-    const { audio } = sharedAudioOutput(),
-      token = epoch,
-      at = performance.now()
-    const fire = () => {
-      if (token === epoch && sound.enabled && audio.state === 'running' && performance.now() - at < 180)
-        play(clip(audio, 'tear'), 'fx', audio.currentTime)
-    }
-    if (audio.state === 'running') fire()
-    else
-      void audio.resume().then(fire, () => {
-        blockedSound.value = true
-      })
-  } catch {
-    blockedSound.value = true
-  }
-}
+
 function flushChime() {
   if (!pending) return
   const { audio } = sharedAudioOutput()

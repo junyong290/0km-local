@@ -271,6 +271,7 @@ class Rooms {
     if (sp.get("primaryLandmarkId") == null) throw new Fault(409, "LANDMARK_UNVERIFIED");
     if (!Boolean.TRUE.equals(sp.get("ready"))) throw new Fault(409, "ASSET_NOT_READY");
     if (((Number) sp.get("occupancy")).intValue() >= 30) throw new Fault(409, "ROOM_FULL");
+    if(b.containsKey("offer")&&!TravelOffers.check(s,user,room,"SPACE",b.get("offer"),true))throw new Fault(403,"FORBIDDEN");
     var trip = journeys.active(user);
     if (trip != null) {
       if (trip.get("partyId")!=null) throw new Fault(409,"USE_PERSONAL_EXIT");
@@ -283,6 +284,7 @@ class Rooms {
     }
     if (old != null) {
       s.db.update("DELETE FROM membership WHERE user_id=?", user);
+      SystemLines.leave(s,oldRoom,user);
       changed(oldRoom);
     }
     s.db.update(
@@ -293,6 +295,8 @@ class Rooms {
         room,
         tab);
     s.db.update("INSERT IGNORE INTO visit VALUES(?,?)", user, sp.get("id"));
+    SystemLines.add(s,room,user,false,"님이 공간에 들어왔어요.");
+    TravelOffers.joined(s,user,room,"SPACE",b.get("offer"),(String)sp.get("name"));
     changed(room);
     var joined = membership(user);
     after(() -> actor(joined));
@@ -357,6 +361,7 @@ class Rooms {
     version(m, b);
     s.require("SELECT id FROM room WHERE id=? FOR UPDATE", room);
     s.db.update("DELETE FROM membership WHERE user_id=?", user);
+    SystemLines.leave(s,room,user);
     changed(room);
     after(() -> actors.computeIfPresent(user, (k, a) -> a.member.equals(m.get("id")) ? null : a));
     return Map.of("ok", true);
@@ -401,6 +406,7 @@ class Rooms {
                     "DELETE FROM membership WHERE id=? AND expires_at<=CURRENT_TIMESTAMP(3)",
                     m.get("id"))
                 > 0) {
+              SystemLines.leave(s,(String)m.get("roomId"),user);
               changed((String) m.get("roomId"));
               after(
                   () ->
@@ -480,10 +486,10 @@ class RoomApi {
     rooms.member(p.getName(), id);
     return s.rows(
             "SELECT c.id,c.body AS text,c.user_id AS userId,m.nickname,c.created_at AS createdAt"
-                + ", k.client_id AS clientMessageId FROM room_chat c JOIN member m ON m.id=c.user_id"
+                + ", c.room_id<>? AS `system`, k.client_id AS clientMessageId FROM room_chat c JOIN member m ON m.id=c.user_id"
                 + " LEFT JOIN chat_command k ON k.chat_id=c.id AND k.room_id=c.room_id AND k.user_id=?"
-                + " WHERE c.room_id=? AND c.id<? ORDER BY c.id DESC LIMIT 50",
-            p.getName(), id,
+                + " WHERE c.room_id IN (?,?) AND c.id<? ORDER BY c.id DESC LIMIT 50",
+            id,p.getName(), id,SystemLines.key(id,false),
             before)
         .reversed();
   }

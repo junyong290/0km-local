@@ -271,6 +271,8 @@ export function makeLounge(host:HTMLElement,area:HTMLElement,view:ReturnType<typ
       py=Math.round(Math.min(height,Math.max(35,py)))
       if(px!==p.x || py!==p.y || !p.tag.style.visibility){
         p.tag.style.left=px+'px';p.tag.style.top=py+'px'
+        const feet=camHorizon-top+(camY-y)*focal/(camZ-z)
+        p.tag.style.setProperty('--figure-height',Math.max(0,Math.round(feet-py))+'px')
         p.tag.style.visibility='visible'
         p.x=px;p.y=py
       }

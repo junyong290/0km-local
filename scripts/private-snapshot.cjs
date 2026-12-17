@@ -19,7 +19,9 @@ const entries=git('ls-tree','-rz','HEAD').split('\0').filter(Boolean).map(row=>{
 })
 const banned=/^(?:tests\/evidence\/|assets\/(?:source-media|blender)\/|docs\/.*\.(?:png|jpe?g)|client\/public\/media\/(?:departure|landing|cruise|intro-flight)\.jpg$)|\.(?:mp3|mp4|mov|wav|webm|m4a|blend\d*|pem|key|token|pass|pfx|p12|jks|sqlite3?|db|dump|log|bak|jar|class)$/i
 const unsafe=/(?:^|\/)(?:\.env(?!\.example$)|\.runtime|node_modules|dist|target|__pycache__|secrets|credentials|kakao-login\.properties|invite-origin\.properties)(?:\/|$)/i
-const included=entries.filter(({f})=>!banned.test(f)&&!unsafe.test(f)&&!/^docs\/.*\.(pdf|docx|zip)$/i.test(f))
+// The single licensed perforation edit is fingerprinted below. No local chime or video.
+const paperFile='client/src/perforated-ticket.mp3'
+const included=entries.filter(({f})=>(f===paperFile||!banned.test(f))&&!unsafe.test(f)&&!/^docs\/.*\.(pdf|docx|zip)$/i.test(f))
 const errors=[],rewrites={},output=[],omitted=entries.length-included.length
 const blob=b=>run(['hash-object','-w','--stdin'],b).toString().trim()
 const cleanHtml=s=>s.replace(/;jsessionid=[a-z0-9._-]+/gi,'').replace(/AIza[\w-]{35}/g,'REMOVED_PUBLIC_MAP_KEY')
@@ -35,6 +37,7 @@ const attributionHashes=new Map([
 ])
 function include(e,b){
  let {f,id,mode}=e
+ if(f===paperFile)assert.equal(hash(b),'334b2338e182ad3f25ad7b23455e4cddc3203ce5431d50fc71ef47fb3af0551a','unreviewed ticket audio')
  if(b.length>95e6)errors.push([f,'large'])
  // This is an append-only Blender data library. Never publish raw editing
  // sessions. A new library must be separately audited before updating the pin.

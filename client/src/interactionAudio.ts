@@ -4,7 +4,7 @@ import { sharedAudioOutput } from './soundMix'
 import manifest from './interaction-audio-manifest.json'
 
 type Effect = 'ui' | 'door' | 'tear' | 'shutter'
-interface Settings { enabled: boolean; volume: number }
+interface Settings { enabled: boolean; volume: number; explicit: boolean }
 const accounts = new Map<string, Settings>()
 const buffers = new WeakMap<AudioContext, Map<Effect, AudioBuffer>>()
 const voices = new Set<{ identity: string; audio: AudioContext; gain: GainNode }>()
@@ -15,6 +15,7 @@ function settings(id: string) {
     let saved: Partial<Settings> = {}
     try { saved = JSON.parse(localStorage.getItem(id) || '{}') || {} } catch { /* private mode */ }
     prefs = reactive({
+      explicit: typeof saved.enabled === 'boolean',
       enabled: saved.enabled === true,
       volume: Number.isFinite(saved.volume) ? Math.max(0, Math.min(1, saved.volume!)) : 0.45,
     })
@@ -78,6 +79,7 @@ export function useInteractionAudio() {
         if (audio.state !== 'running' || id !== identity()) return false
       } catch { return false }
     }
+    prefs.value.explicit = true
     prefs.value.enabled = enabled
     save()
     return true

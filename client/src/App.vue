@@ -7,6 +7,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { useStudio } from './store';
 import {guestRoom,guestPath} from './guest';
 import { still,setStill } from './motion';
+import TravelHub from './TravelHub.vue'
+import './social.css'
 import ThemeSwitch from './ThemeSwitch.vue';
 import StudyOwner from './StudyOwner.vue'
 import StudyAlerts from './StudyAlerts.vue';
@@ -28,7 +30,7 @@ const nav = [
 const router=useRouter()
 const held=shallowRef(router.currentRoute.value)
 watch(router.currentRoute, next=>{
-  if (['/mypage','/avatar-studio'].includes(next.path) &&
+  if ((['/mypage','/avatar-studio'].includes(next.path)||next.path==='/community'&&!!next.query.post) &&
       ((held.value.path==='/flight' && store.journey) || held.value.path.startsWith('/rooms/'))) return
   held.value=next
 })
@@ -121,6 +123,7 @@ function closeOutside(e: FocusEvent) {
       </nav>
       <div class="sky-tools">
       <ThemeSwitch/>
+      <div id="travel-tools"></div>
       <RouterLink
         class="account-link"
         to="/mypage"
@@ -130,6 +133,7 @@ function closeOutside(e: FocusEvent) {
       </div>
     </div>
   </header>
+  <TravelHub v-if="store.me&&!guestRoom" :key="store.me.id" :uid="store.me.id" :header="!route.path.startsWith('/rooms/')"/>
   <StudyAlerts v-if="!guestRoom" />
   <StudyOwner v-if="store.me" :key="store.me.id" @block="suspended=$event"/>
   <main v-if="!store.me||!suspended" id="content" tabindex="-1">

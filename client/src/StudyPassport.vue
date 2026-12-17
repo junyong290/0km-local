@@ -5,6 +5,25 @@ import { ChevronLeft, ChevronRight, Camera, Download, Plane, BookOpen, Clock3 } 
 import { api } from './api'
 import type { Member } from './types'
 import { type Page, duration, place, createNote } from './passport'
+import StoryEditor from './StoryEditor.vue'
+const sharing=ref<{jpeg:string;id:string;title:string;hand?:string}>()
+async function share(){
+  const entry=page.value
+  if(!entry||!art.value||generating.value)return
+  generating.value=true;failure.value=false
+  try{
+    const {printPage}=await import('./passportPrint')
+    let image=art.value,hand:string|undefined
+    // A hand-frame photo may include real faces. Reconstruct a non-camera keepsake locally.
+    if(entry.photoKind==='HAND'){
+      hand=(await printPage(entry,image,'')).toDataURL('image/jpeg',.93)
+      const {spaceShot,source}=await import('./keepsake')
+      image=await source((await spaceShot(entry,new AbortController().signal)).blob)
+    }
+    const card=await printPage(entry,image,'')
+    if(page.value===entry)sharing.value={hand,id:entry.id,title:place(entry)+'에서의 한 컷',jpeg:card.toDataURL('image/jpeg',.93)}
+  }catch{failure.value=true}finally{generating.value=false}
+}
 import PassportPhoto from './PassportPhoto.vue'
 
 const props = defineProps<{owner:Member, target:string, finished:string, shoot:boolean}>()
@@ -211,7 +230,9 @@ async function save() {
           <button type="button" :disabled="!page.older || loading || generating" @click="load(page.older)">
             다음<ChevronRight :size="16"/></button>
         </nav>
+        <StoryEditor v-if="sharing" :page="sharing" @close="sharing=undefined"/>
         <div class="pass-export">
+          <button class="btn outline" :disabled="generating||loading||!art" @click="share">커뮤니티에 공유</button>
           <label v-if="hasMemo"><input v-model="include" type="checkbox" :disabled="generating"/> 한 줄 메모 포함</label>
           <button class="btn" :disabled="generating || loading || !art || writer.state.composing" @click="save">
             <Download :size="17"/> {{generating?'이미지 만드는 중…':!art?'사진 준비 중…':failure?'다시 저장':'이미지로 저장'}}

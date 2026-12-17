@@ -100,6 +100,10 @@ function prepare(intent=false) {
     .then(([w,m])=>warmFigure(w.avatarAsset(m.outfit.kind))).catch(()=>{})
 }
 const full=computed(()=>!!space.value && space.value.occupancy>=space.value.capacity && store.membership?.roomId!==space.value.roomId)
+watch(()=>[space.value?.ready,store.me?.id,route.query.offer],()=>{
+  if(space.value?.ready&&store.me&&route.query.offer&&route.query.action==='accept'&&!busy.value)
+    void enter()
+},{immediate:true,flush:'post'})
 async function enter(mode = '3d') {
   if(busy.value)return
   if(mode==='3d')prepare(true)
@@ -131,6 +135,7 @@ async function enter(mode = '3d') {
       'POST',
       {
         tabId,
+        ...(route.query.offer?{offer:route.query.offer}:{}),
         transitionIntent: current
           ? 'SWITCH_ROOM'
           : store.journey
@@ -208,9 +213,11 @@ async function enter(mode = '3d') {
           서버에서 입장 상태를 확인하지 못했어요. <button @click="store.loadCatalog(true)">다시 연결</button>
         </p>
         <div v-if="confirm" class="notice">
-          현재 방을 나가거나 진행 중인 비행을 취소하고 이동합니다. 집중 기록은 유지됩니다.
+          현재 진행 중인 기록을 저장하고 이동할까요? {{store.journey?'진행 중인 비행은 중도 종료돼요.':''}}
           <div>
-            <button @click="enter()">전환하기</button><button @click="confirm = false">취소</button>
+            <button @click="enter()">기록 저장하고 이동하기</button>
+            <button @click="router.push(store.membership?'/rooms/'+store.membership.slug:'/flight')">기존 공간으로 돌아가기</button>
+            <button @click="confirm = false">취소</button>
           </div>
         </div>
         <p v-if="error" class="notice" role="alert">{{ error }}</p>

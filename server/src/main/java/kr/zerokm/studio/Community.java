@@ -120,31 +120,60 @@ class Community {
           + " createdAt FROM post p JOIN member m ON m.id=p.user_id ";
   static final String COMMENTS =
       "SELECT c.id,c.user_id AS userId,c.post_id AS postId,m.nickname,c.body,c.created_at AS"
-          + " createdAt FROM comment_entry c JOIN member m ON m.id=c.user_id ";
+          + " createdAt,COALESCE(o.outfit->>'$.kind',m.avatar) AS avatar FROM comment_entry c JOIN member m ON m.id=c.user_id LEFT JOIN atlas_outfit o ON o.user_id=m.id ";
   static final String REVIEWS =
       "SELECT r.id,r.user_id AS userId,r.space_id AS"
           + " spaceId,m.nickname,r.rating,r.body,r.created_at AS createdAt FROM review r JOIN"
           + " member m ON m.id=r.user_id ";
 
+  static final String FEED="""
+      SELECT p.id,p.user_id AS userId,m.nickname,p.category,p.title,p.body,p.created_at AS createdAt,
+        COALESCE(o.outfit->>'$.kind',m.avatar) AS avatar, a.post_id IS NOT NULL AS image,CAST(a.facts AS CHAR) AS facts,
+        (SELECT COUNT(*) FROM comment_entry c WHERE c.post_id=p.id) AS replies,
+        (SELECT COUNT(*) FROM post_heart h WHERE h.post_id=p.id) AS hearts,
+        EXISTS(SELECT 1 FROM post_heart h WHERE h.post_id=p.id AND h.user_id=?) AS liked
+      FROM post p JOIN member m ON m.id=p.user_id LEFT JOIN atlas_outfit o ON o.user_id=m.id
+      LEFT JOIN post_art a ON a.post_id=p.id
+      """;
   @GetMapping("/posts")
-  Object posts(
-      @RequestParam(defaultValue = "") String q,
-      @RequestParam(defaultValue = "") String category,
-      @RequestParam(defaultValue = "0") int page) {
-    return s.rows(
-        POSTS
-            + "WHERE (p.title LIKE ? OR p.body LIKE ?) AND (?='' OR p.category=?) ORDER BY"
-            + " p.created_at DESC,p.id LIMIT 30 OFFSET ?",
-        "%" + q + "%",
-        "%" + q + "%",
-        category,
-        category,
-        Math.max(0L, page) * 30);
+  Object posts(Principal p,@RequestParam(defaultValue="") String q,@RequestParam(defaultValue="") String category,
+      @RequestParam(defaultValue="false") boolean popular,@RequestParam(defaultValue="0") int page) {
+    String pattern="%"+q+"%";
+    return s.rows(FEED+" WHERE (p.title LIKE ? OR p.body LIKE ? OR m.nickname LIKE ?) AND"
+        +" (?='' OR p.category=? OR (?='STORIES' AND p.category<>'STUDY_PROOF')) ORDER BY "
+        +(popular?" (hearts*2+replies)/POW(1+GREATEST(0,TIMESTAMPDIFF(HOUR,p.created_at,NOW()))/24,1.3) DESC,":"")
+        +"p.created_at DESC,p.id LIMIT 30 OFFSET ?",p==null?"":p.getName(),pattern,pattern,pattern,category,category,category,Math.max(0L,page)*30);
   }
 
   @GetMapping("/posts/{id}")
-  Object post(@PathVariable String id) {
-    return s.require(POSTS + "WHERE p.id=?", id);
+  Object detail(Principal p,@PathVariable String id) {
+    return s.require(FEED+"WHERE p.id=?",p==null?"":p.getName(),id);
+  }
+
+  Object post(String id){return s.require(POSTS+"WHERE p.id=?",id);}
+
+  @GetMapping(value="/posts/{id}/art",produces="image/jpeg")
+  byte[] image(@PathVariable String id){return (byte[])s.require("SELECT jpeg FROM post_art WHERE post_id=?",id).get("jpeg");}
+
+  @PostMapping("/posts/{id}/heart")
+  Object heart(Principal p,@PathVariable String id,@RequestBody Map<String,Object> b){
+    String uid=p.getName();
+    return s.tx.execute(tx->{
+      var row=s.require("SELECT user_id FROM post WHERE id=? FOR UPDATE",id);
+      if(Boolean.TRUE.equals(b.get("liked"))){
+        if(s.db.update("INSERT IGNORE INTO post_heart VALUES(?,?,?)",id,uid,System.currentTimeMillis())>0)
+          Inbox.send(s,(String)row.get("user_id"),uid,"LIKE",id,"","like:"+id+uid);
+      } else s.db.update("DELETE FROM post_heart WHERE post_id=? AND user_id=?",id,uid);
+      return detail(p,id);
+    });
+  }
+
+  @PostMapping("/community/flags")
+  Object flag(Principal p,@RequestBody Map<String,Object> b){
+    String target=str(b,"id",36);
+    s.require("SELECT id FROM post WHERE id=? UNION SELECT id FROM comment_entry WHERE id=? UNION SELECT id FROM community_listing WHERE id=?",target,target,target);
+    s.db.update("INSERT IGNORE INTO community_flag VALUES(?,?,?,?)",target,p.getName(),str(b,"reason",300),System.currentTimeMillis());
+    return obj("ok",true);
   }
 
   String category(Map<String, Object> b) {
@@ -155,16 +184,29 @@ class Community {
   }
 
   @PostMapping("/posts")
-  Object createPost(Principal p, @RequestBody Map<String, Object> b) {
-    String id = s.id();
-    s.db.update(
-        "INSERT INTO post(id,user_id,category,title,body) VALUES(?,?,?,?,?)",
-        id,
-        p.getName(),
-        category(b),
-        str(b, "title", 160),
-        str(b, "body", 10000));
-    return post(id);
+  Object createPost(Principal p,@RequestBody Map<String,Object> b,@RequestHeader(value="Idempotency-Key",required=false) String key) {
+    return s.command(p.getName(),"post",key==null?s.id():key,b,()->{
+      String id=s.id();
+      s.db.update("INSERT INTO post(id,user_id,category,title,body) VALUES(?,?,?,?,?)",id,p.getName(),
+          category(b),str(b,"title",160),str(b,"body",10000));
+      if(b.containsKey("jpeg")){
+        String encoded=str(b,"jpeg",2800000);
+        if(!encoded.startsWith("data:image/jpeg;base64,"))throw new Fault(422,"INVALID_PHOTO");
+        byte[] image;
+        try{image=PassportPhotos.normalize(Base64.getDecoder().decode(encoded.substring(23)),false);}
+        catch(IllegalArgumentException e){throw new Fault(422,"INVALID_PHOTO");}
+        String facts=null;
+        if(b.containsKey("page")){
+          var page=(Map<?,?>)new Passport(s).get(p,str(b,"page",36));
+          var safe=new LinkedHashMap<String,Object>();
+          for(String field:List.of("spaceName","slug","origin","destination","airport","date","focusedSeconds"))
+            safe.put(field,page.get(field));
+          facts=s.encode(safe);
+        }
+        s.db.update("INSERT INTO post_art VALUES(?,?,?)",id,image,facts);
+      }
+      return s.require(POSTS+"WHERE p.id=?",id);
+    });
   }
 
   void owner(String uid, Map<String, Object> row) {
@@ -200,16 +242,15 @@ class Community {
   }
 
   @PostMapping("/posts/{id}/comments")
-  Object addComment(Principal p, @PathVariable String id, @RequestBody Map<String, Object> b) {
-    post(id);
-    String cid = s.id();
-    s.db.update(
-        "INSERT INTO comment_entry(id,user_id,post_id,body) VALUES(?,?,?,?)",
-        cid,
-        p.getName(),
-        id,
-        str(b, "body", 3000));
-    return s.require(COMMENTS + "WHERE c.id=?", cid);
+  Object addComment(Principal p,@PathVariable String id,@RequestBody Map<String,Object> b,
+      @RequestHeader(value="Idempotency-Key",required=false) String key) {
+    return s.command(p.getName(),"comment/"+id,key==null?s.id():key,b,()->{
+      String cid=s.id();
+      var row=s.require("SELECT user_id FROM post WHERE id=? FOR UPDATE",id);
+      s.db.update("INSERT INTO comment_entry(id,user_id,post_id,body) VALUES(?,?,?,?)",cid,p.getName(),id,str(b,"body",3000));
+      Inbox.send(s,(String)row.get("user_id"),p.getName(),"COMMENT",id,cid,"comment:"+cid);
+      return s.require(COMMENTS+"WHERE c.id=?",cid);
+    });
   }
 
   @PatchMapping("/comments/{id}")

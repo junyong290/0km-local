@@ -41,10 +41,10 @@ final class CabinChat {
       });
       out.put("chatResult",result);
     }
-    String query = "SELECT c.id,c.user_id AS userId,m.nickname,c.body AS text,c.created_at AS createdAt"
-        + " FROM room_chat c JOIN member m ON m.id=c.user_id WHERE c.room_id=? ";
-    var messages = after < 0 ? s.rows(query+"ORDER BY c.id DESC LIMIT 50",scope).reversed()
-        : s.rows(query+"AND c.id>? ORDER BY c.id LIMIT 50",scope,after);
+    String query = "SELECT c.room_id<>? AS `system`,c.id,c.user_id AS userId,m.nickname,c.body AS text,c.created_at AS createdAt"
+        + " FROM room_chat c JOIN member m ON m.id=c.user_id WHERE c.room_id IN (?,?) ";
+    var messages = after < 0 ? s.rows(query+"ORDER BY c.id DESC LIMIT 50",scope,scope,SystemLines.key(flight,true)).reversed()
+        : s.rows(query+"AND c.id>? ORDER BY c.id LIMIT 50",scope,scope,SystemLines.key(flight,true),after);
     for (var m : messages) m.put("userId",speaker(flight,(String)m.get("userId")));
     out.put("messages",messages);
   }

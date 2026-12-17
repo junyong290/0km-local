@@ -20,6 +20,7 @@ async function toggle() {
     </button>
     <label>효과음 음량<input aria-label="효과음 음량" type="range" min="0" max="1" step=".01"
       :value="prefs.volume" @input="volume(Number(($event.target as HTMLInputElement).value))" /></label>
+    <slot />
     <small v-if="message" role="status">{{ message }}</small>
   </div>
 </template>

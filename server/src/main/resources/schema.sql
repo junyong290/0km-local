@@ -184,3 +184,51 @@ CREATE TABLE IF NOT EXISTS study_launch(
  flight_id CHAR(36) PRIMARY KEY, booked_ms BIGINT NOT NULL, requested_ms BIGINT NOT NULL,
  FOREIGN KEY(flight_id) REFERENCES study_flight(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Optional community data. No pre-existing reservation is listed implicitly.
+CREATE TABLE IF NOT EXISTS community_listing (
+ id CHAR(36) PRIMARY KEY, owner_id CHAR(36) NOT NULL, flight_id CHAR(36) UNIQUE, room_id CHAR(36),
+ title VARCHAR(80) NOT NULL, intro VARCHAR(300) NOT NULL, created_ms BIGINT NOT NULL,
+ UNIQUE(owner_id,room_id), FOREIGN KEY(owner_id) REFERENCES member(id),
+ FOREIGN KEY(flight_id) REFERENCES study_flight(id), FOREIGN KEY(room_id) REFERENCES room(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS post_art (
+ post_id CHAR(36) PRIMARY KEY, jpeg MEDIUMBLOB NOT NULL, facts JSON,
+ FOREIGN KEY(post_id) REFERENCES post(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS post_heart (
+ post_id CHAR(36) NOT NULL, user_id CHAR(36) NOT NULL, created_ms BIGINT NOT NULL,
+ PRIMARY KEY(post_id,user_id), FOREIGN KEY(post_id) REFERENCES post(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES member(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS community_flag (
+ target_id CHAR(36) NOT NULL, reporter CHAR(36) NOT NULL, reason VARCHAR(300) NOT NULL,
+ created_ms BIGINT NOT NULL, PRIMARY KEY(target_id,reporter), FOREIGN KEY(reporter) REFERENCES member(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS atlas_notice (
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, recipient CHAR(36) NOT NULL, actor CHAR(36),
+ kind VARCHAR(20) NOT NULL, target CHAR(36) NOT NULL, detail VARCHAR(180) NOT NULL,
+ event_key VARCHAR(110) NOT NULL, created_ms BIGINT NOT NULL, seen BOOLEAN NOT NULL DEFAULT FALSE,
+ UNIQUE(recipient,event_key), INDEX(recipient,id), INDEX(recipient,seen,id),
+ FOREIGN KEY(recipient) REFERENCES member(id), FOREIGN KEY(actor) REFERENCES member(id)
+) ENGINE=InnoDB;
+
+-- One canonical pair, independent blocks. A request ID prevents stale actions on later requests.
+CREATE TABLE IF NOT EXISTS travel_pair (
+ lo CHAR(36) NOT NULL, hi CHAR(36) NOT NULL, sender CHAR(36), request_id CHAR(36),
+ friends BOOLEAN NOT NULL DEFAULT FALSE, lo_block BOOLEAN NOT NULL DEFAULT FALSE,
+ hi_block BOOLEAN NOT NULL DEFAULT FALSE, requested_ms BIGINT NOT NULL DEFAULT 0,
+ PRIMARY KEY(lo,hi), INDEX(hi), INDEX(sender,requested_ms), CHECK(lo<hi),
+ FOREIGN KEY(lo) REFERENCES member(id), FOREIGN KEY(hi) REFERENCES member(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS travel_presence (
+ user_id CHAR(36) PRIMARY KEY, visible BOOLEAN NOT NULL DEFAULT FALSE, last_ms BIGINT NOT NULL,
+ FOREIGN KEY(user_id) REFERENCES member(id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS travel_offer (
+ id CHAR(36) PRIMARY KEY, sender CHAR(36) NOT NULL, recipient CHAR(36) NOT NULL,
+ mode VARCHAR(8) NOT NULL, destination CHAR(36) NOT NULL, visit_id CHAR(36),
+ state VARCHAR(12) NOT NULL DEFAULT 'PENDING', created_ms BIGINT NOT NULL,
+ INDEX(recipient,mode,destination,state), INDEX(sender,created_ms),
+ FOREIGN KEY(sender) REFERENCES member(id), FOREIGN KEY(recipient) REFERENCES member(id)
+) ENGINE=InnoDB;

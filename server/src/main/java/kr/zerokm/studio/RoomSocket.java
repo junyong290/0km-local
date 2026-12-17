@@ -293,6 +293,11 @@ class RoomSocket {
     send(change.room(), "SEAT_CHANGED", obj("member", change.member(), "committedMs", change.committedMs()), change.version());
   }
 
+  @org.springframework.transaction.event.TransactionalEventListener
+  public void systemLine(SystemLines.Posted line){
+    send(line.room(),"CHAT",line.payload(),version(line.room()));
+  }
+
   void send(String room, String type, Object payload, long version) {
     deliver(room, type, version, () -> payload, null);
   }

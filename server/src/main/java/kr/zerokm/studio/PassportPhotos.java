@@ -79,6 +79,10 @@ class PassportPhotos {
   // Bound the decoded dimensions before allocating pixels. Decode one image and
   // re-encode its pixels in memory, discarding EXIF, thumbnails and camera data.
   private static byte[] normalize(byte[] source) {
+    return normalize(source,true);
+  }
+
+  static byte[] normalize(byte[] source, boolean passport) {
     int n = source.length;
     if (n < 4 || source[n - 2] != (byte) 0xff || source[n - 1] != (byte) 0xd9)
       throw new Fault(422, "INVALID_PHOTO");
@@ -87,9 +91,10 @@ class PassportPhotos {
     try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(source))) {
       reader.setInput(input, false, true);
       reader.addIIOReadWarningListener((r, warning) -> { throw new Fault(422, "INVALID_PHOTO"); });
-      if (reader.getWidth(0) != 1440 || reader.getHeight(0) != 960 || reader.getNumImages(true) != 1)
+      int width=reader.getWidth(0),height=reader.getHeight(0);
+      if (width>2048 || height>2048 || (passport && (width!=1440 || height!=960)) || reader.getNumImages(true)!=1)
         throw new Fault(422, "INVALID_PHOTO");
-      var pixels = new BufferedImage(1440, 960, BufferedImage.TYPE_3BYTE_BGR);
+      var pixels = new BufferedImage(width, height, BufferedImage.TYPE_3BYTE_BGR);
       var params = reader.getDefaultReadParam();
       params.setDestination(pixels);
       reader.read(0, params);

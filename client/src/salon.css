@@ -1,0 +1,68 @@
+.salon{width:100%;min-width:0;margin:0 auto 72px;color:var(--ink);text-align:left}
+.salon header,.salon footer,.story-tools,.story-tools nav,.responses form,.stamp-link,.kind{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.salon>header{justify-content:space-between;margin:30px 0 18px}
+.salon h2,.salon h3{margin:0;letter-spacing:-.045em;font-weight:780;overflow-wrap:anywhere}
+.salon h2{font-size:clamp(22px,2vw,30px)}
+.salon h3{font-size:19px;line-height:1.45}
+.salon p{white-space:pre-wrap;font-size:15px;line-height:1.75;color:var(--ink);overflow-wrap:anywhere}
+.salon small,.salon-empty p{font-size:14px;color:var(--muted)}
+.salon .salon-empty,.salon .journey-card,.salon .story,.salon .responses{border-radius:var(--atlas-radius,20px);border:1px solid var(--border);background:var(--paper-glass);box-shadow:var(--atlas-shadow);padding:clamp(17px,2vw,30px);min-width:0}
+.salon-empty{text-align:center}
+.salon-empty.travel-start{display:flex;align-items:center;justify-content:center;gap:20px}
+.travel-start>img{width:70px;height:76px;object-fit:contain}
+.travel-form{display:grid;gap:12px}
+.salon .departures{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 36px)/3);gap:18px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px}
+.salon .journey-card{padding:0;overflow:hidden;scroll-snap-align:start}
+.salon .journey-card>div{padding:18px}
+.salon .journey-card footer{margin-top:14px;gap:0}
+.salon .journey-card footer small{padding:0 8px}
+.salon .journey-card footer>button:last-child,.salon .kind{margin-left:auto}
+html body .salon button.trip-image{width:100%;height:152px;position:relative;display:block;background:#28252b;text-align:left;padding:18px;color:white;overflow:hidden;border:0;border-radius:0}
+.trip-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.trip-image:after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 30%,#181623b5)}
+.salon .trip-image small,.trip-image strong{position:absolute;left:18px;z-index:1}
+.salon .trip-image small{color:#fff;top:15px;background:#191a20c7;border-radius:24px;padding:5px 10px;font-size:12px}
+.trip-image strong{bottom:14px;font-size:23px;letter-spacing:-.04em}
+.salon .story-tools{margin-bottom:18px}
+.story-tools label{display:flex;align-items:center;position:relative;margin-left:auto;min-width:135px}
+.story-tools label svg{position:absolute;left:12px}
+html body .salon .story-tools input[type=search]{padding:9px 12px 9px 37px;font-size:14px}
+html body .salon .story-tools select{width:auto;padding:8px;font-size:14px}
+.salon .stories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.story,.story-copy{display:flex;flex-direction:column;gap:16px}
+.story-copy{color:inherit;text-decoration:none;flex:1}
+.story-copy:hover h3{text-decoration:underline;text-underline-offset:4px}
+.story-copy img{width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:14px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.stories .story-copy{flex-direction:row-reverse;justify-content:space-between;align-items:start}
+.stories .story-copy img{width:34%;max-height:215px}
+.stories .story-copy p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.salon .story-copy p{margin:6px 0 0}
+.story-copy div{min-width:0}
+.story-view,.responses{max-width:850px;margin:18px auto}
+.story-view .story-copy img{max-height:70dvh}
+.salon .stamp-link{color:var(--copper);font-weight:680;font-size:14px}
+.salon .story footer{position:static;min-height:0;gap:6px;padding:0;background:none}
+.salon .responses article{padding:17px 0;border-top:1px solid var(--border);margin-top:12px}
+.salon .responses article.highlighted{border-color:var(--copper);background:color-mix(in srgb,var(--apricot) 12%,transparent)}
+.responses form{margin-top:14px}
+.responses textarea{flex:1;resize:vertical}
+@media(max-width:940px){
+ .salon .departures{grid-auto-columns:46%}.salon .stories{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+ .salon .departures{grid-auto-columns:89%}
+ .salon-empty.travel-start{flex-direction:column;gap:6px}
+ .story-tools label{flex:1;margin-left:0}.story-tools nav{width:100%;gap:4px}
+ .salon .story header{gap:6px}.salon small{font-size:12px}
+ html body .salon .story footer button{padding:7px 9px}
+}
+
+.stories .story-copy>div{flex:1}
+.salon .story h3,.story-copy p{word-break:keep-all}
+.salon .journey-card footer>.traveler-link{margin-right:4px}
+.salon .departures:has(.journey-card:only-child){grid-auto-columns:min(100%,480px)}
+@media(min-width:940px){.salon .departures:has(.journey-card:nth-child(2):last-child){grid-auto-columns:calc((100% - 18px)/2)}}
+
+#content .hero-page.column-edition>.salon{width:100%;max-width:none}
+.salon .journey-card footer>.traveler-link+.traveler-link{margin-left:-10px}
+.salon .journey-card footer>.traveler-link img{background:var(--panel);border:1px solid var(--border)}
