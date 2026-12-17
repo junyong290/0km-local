@@ -153,7 +153,7 @@ class Fault extends RuntimeException {
 @RestControllerAdvice
 class FaultAdvice {
   @ExceptionHandler(Fault.class)
-  ResponseEntity<?> fault(Fault f) {
+  ResponseEntity<?> fault(Fault f, jakarta.servlet.http.HttpServletRequest req) {
     var response =
         Store.obj(
             "code",
@@ -161,7 +161,7 @@ class FaultAdvice {
             "message",
             f.getMessage(),
             "requestId",
-            UUID.randomUUID().toString(),
+            SecurityConfig.failure(req, f.status, f.getMessage()),
             "retryable",
             false);
     if (f.currentFocus != null) response.put("currentFocus", f.currentFocus);
@@ -169,7 +169,7 @@ class FaultAdvice {
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)
-  ResponseEntity<?> conflict() {
-    return fault(new Fault(409, "DUPLICATE_OR_INVALID_REFERENCE"));
+  ResponseEntity<?> conflict(jakarta.servlet.http.HttpServletRequest req) {
+    return fault(new Fault(409, "DUPLICATE_OR_INVALID_REFERENCE"), req);
   }
 }

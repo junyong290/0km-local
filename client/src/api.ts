@@ -1,9 +1,30 @@
-let csrf = ''
+type SessionToken = { token: string; account: string }
+let csrf: SessionToken | undefined
+let renewing: Promise<SessionToken> | undefined
+let signedIn = ''
+const studyWrite = (path: string) => path === '/me/study-control' ||
+  /^\/study-flights\/[0-9a-f-]{36}\/(enter|accept|presence|seat|ready|standby|unready|launch|chat|cabin)$/.test(path)
+
+async function renewStudyToken(stale: SessionToken) {
+  // A login in another tab can rotate the session between two seat updates.
+  // Never replay the former passenger's write under a different account.
+  if (csrf === stale) {
+    const current = await (renewing ??= api<SessionToken>('/auth/csrf')
+      .finally(() => { renewing = undefined }))
+    if (!current.account) throw new ApiError(401, 'AUTH_REQUIRED', '로그인이 만료됐어요.')
+    if (!stale.account || current.account !== stale.account || current.account !== signedIn)
+      throw new ApiError(403, 'ACCOUNT_CHANGED', '로그인 계정이 바뀌었어요. 초대를 다시 열어 주세요.')
+    if (csrf === stale) csrf = current
+  }
+  if (!csrf || !signedIn || csrf.account !== stale.account || csrf.account !== signedIn)
+    throw new ApiError(403, 'ACCOUNT_CHANGED', '계정을 확인하고 초대를 다시 열어 주세요.')
+}
 export class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
     message: string,
+    public requestId?: string,
   ) {
     super(message)
   }
@@ -14,8 +35,13 @@ export async function api<T>(
   body?: unknown,
   key?: string,
   timeout = method === 'GET' ? 30000 : 12000,
+  retried = false,
 ): Promise<T> {
   if (method !== 'GET' && !csrf) await refreshCsrf()
+  const token = csrf
+  const guarded = method !== 'GET' && studyWrite(path)
+  if (guarded && signedIn && token?.account !== signedIn)
+    throw new ApiError(403, 'ACCOUNT_CHANGED', '로그인 정보를 다시 확인해 주세요.')
   let response: Response
   let data: string
   try {
@@ -25,7 +51,7 @@ export async function api<T>(
       headers: {
         Accept: 'application/json',
         ...(body === undefined ? {} : { 'Content-Type': body instanceof Blob ? body.type : 'application/json' }),
-        ...(method === 'GET' ? {} : { 'X-CSRF-TOKEN': csrf }),
+        ...(method === 'GET' ? {} : { 'X-CSRF-TOKEN': token!.token }),
         ...(key ? { 'Idempotency-Key': key } : {}),
       },
       body: body === undefined ? undefined : body instanceof Blob ? body : JSON.stringify(body),
@@ -48,17 +74,29 @@ export async function api<T>(
   } catch {
     throw new ApiError(response.status, 'UNAVAILABLE', '서비스 연결을 확인해 주세요.')
   }
+  const trace = /^[a-f0-9]{12}$/.test(result?.requestId) ? result.requestId as string : undefined
+  if (guarded && !retried && token && response.status === 403 && result?.code === 'CSRF_STALE') {
+    try { await renewStudyToken(token) }
+    catch (e) {
+      if (e instanceof ApiError) e.requestId ??= trace
+      throw e
+    }
+    return api<T>(path, method, body, key, timeout, true)
+  }
   if (!response.ok && result?.code==='DEVICE_MOVED') window.dispatchEvent(new Event('study-controller'))
   if (!response.ok)
     throw new ApiError(
       response.status,
       result?.code ?? 'UNAVAILABLE',
       result?.message ?? '서비스 연결을 확인해 주세요.',
+      trace,
     )
+  if (path === '/me' || path === '/auth/login' || path === '/auth/signup') signedIn = result?.id || ''
+  if (path === '/auth/logout') signedIn = ''
   return result as T
 }
 export async function refreshCsrf() {
-  csrf = (await api<{ token: string }>('/auth/csrf')).token
+  csrf = await api<SessionToken>('/auth/csrf')
 }
 const navigation = performance.getEntriesByType('navigation')[0] as
   | PerformanceNavigationTiming
@@ -76,6 +114,8 @@ const recovery: Record<string, string> = {
   SAME_PASSWORD: '이전과 다른 비밀번호를 입력해 주세요.',
   AUTH_REQUIRED: '로그인 후 다시 시도해 주세요.',
   INVALID_CREDENTIALS: '이메일과 비밀번호를 확인해 주세요.',
+  CSRF_STALE: '로그인 연결이 갱신됐어요. 화면을 다시 열어 주세요.',
+  ACCOUNT_CHANGED: '로그인 계정이 바뀌었어요. 초대를 다시 열어 주세요.',
   FORBIDDEN: '이 작업을 수행할 권한이 없습니다.',
   VALIDATION_FAILED: '입력값과 길이를 확인해 주세요.',
   VERSION_CONFLICT: '다른 곳에서 상태가 변경되었습니다. 최신 상태를 확인해 주세요.',

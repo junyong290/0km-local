@@ -15,7 +15,7 @@ export type Party = {
   phase: 'SCHEDULED' | 'FLYING' | 'ARRIVED' | 'CANCELLED'; cutoff: number; serverMs: number
   route: FlightRoute & {studyTargetMinutes?:number}; count: number; capacity: number; host: boolean; people?: Passenger[]
   messages?: LoungeMessage[]
-  mine?: { seat?: string; ticket?: string; readyMs?: number; journeyId?: string }
+  mine?: { seat?: string; layoutVersion?: string; ticket?: string; readyMs?: number; journeyId?: string }
   journeyState?: string; focusedSeconds?: number
   joinCode?:string; crew?: {kind:string;nickname?:string}[]
   inviteToken?: string; inviteImage?: string; shareUrl?: string

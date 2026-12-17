@@ -19,6 +19,7 @@ import FlightPlayer from "./FlightPlayer.vue";
 import { flightClips } from "./flightMedia";
 import DestinationPicker from "./components/DestinationPicker.vue";
 import { change, enter, takeAdmission, explain, path as partyPath, type Party } from "./studyFlights";
+import { issueSeat, seatProblem, transient } from './seatSync'
 import "./study-flights.css";
 import RouteMap from "./RouteMap.vue";
 import { routeLand } from "./routeLand";
@@ -69,12 +70,43 @@ function seatLabel(id:string){
   if(owner)return owner.mine?'내 좌석':owner.nickname+' · 확정'
   return seatPreview(id)?.nickname?seatPreview(id)!.nickname+' · 선택 중':seat.value===id?'내가 선택 중':'선택 가능'
 }
+const failure = ref<ReturnType<typeof seatProblem>>()
+const reconnecting = ref(false), copyStatus = ref('')
 let stopSeats=()=>{}
+function stopWithError(e:unknown, stage:Parameters<typeof seatProblem>[1]) {
+  stopSeats()
+  reconnecting.value=false
+  failure.value=seatProblem(e,stage)
+  copyStatus.value=''
+  error.value=''
+}
+async function retrySeats(){
+  if(busy.value || !failure.value)return
+  if(failure.value.code==='SEAT_OCCUPIED'){
+    failure.value=undefined
+    seatMapOpen.value=true
+    followSeats()
+    return
+  }
+  if(failure.value.reconnect){location.reload();return}
+  busy.value=true
+  failure.value=undefined
+  try { await recover() } finally { busy.value=false }
+}
+async function copyProblem(){
+  if(!failure.value)return
+  try {
+    await navigator.clipboard.writeText(failure.value.details)
+    copyStatus.value='복사했어요'
+  }catch{copyStatus.value='복사할 수 없어요. 확인 번호를 이용해 주세요.'}
+}
 function followSeats(){
   stopSeats()
+  reconnecting.value=false
+  let misses=0, nextTry=0
   let closed=false, running=false, dirty=false, retry=0, socket:WebSocket|undefined
   const pump=async()=>{
-    if(closed||!party.value||!choosing()||document.hidden)return
+    if(closed||!party.value||!choosing()||document.hidden||Date.now()<nextTry)return
     if(running||busy.value){dirty=true;return}
     running=true;dirty=false
     const old=party.value
@@ -84,6 +116,7 @@ function followSeats(){
         candidate:step.value==='cabin'&&seat.value&&seat.value!==old.mine?.seat?seat.value:undefined
       })
       if(closed||busy.value||party.value!==old)return
+      misses=0;reconnecting.value=false
       if(!fresh.mine||fresh.revision!==old.revision||fresh.phase==='CANCELLED'||fresh.phase==='ARRIVED'||
           (!fresh.mine.readyMs&&fresh.serverMs>fresh.cutoff)){
         stopSeats()
@@ -97,8 +130,14 @@ function followSeats(){
         seat.value=''
         error.value='방금 다른 여행자가 선택한 좌석이에요. 다른 좌석을 선택해 주세요.'
         seatMapOpen.value=true
-      }else if(error.value.startsWith('좌석 동기화'))error.value=''
-    }catch(e){if(!closed)error.value='좌석 동기화 중 · '+explain(e)}
+      }
+    }catch(e){
+      if(closed||busy.value||party.value!==old)return
+      if(transient(e)&&++misses<=2){
+        nextTry=Date.now()+1500
+        reconnecting.value=true
+      }else stopWithError(e,'presence')
+    }
     finally{running=false;if(dirty&&!closed&&!busy.value)void pump()}
   }
   const sync=()=>{void pump()}
@@ -287,7 +326,10 @@ watch(
 );
 function pickSeat(id: string) {
   if (occupied(id)) { error.value = "동행이 이미 선택한 좌석입니다."; return; }
-  if (partyId) error.value = "";
+  if (partyId) {
+    error.value = ""
+    if(failure.value?.code==='SEAT_OCCUPIED'){failure.value=undefined;followSeats()}
+  }
   if (step.value !== "cabin" || busy.value) return;
   const changed = seat.value !== id;
   seat.value = id;
@@ -599,7 +641,7 @@ async function recover() {
   const generation = ++recovery;
   if (!store.me) return;
   try {
-    if (partyId) { stopSeats(); await prepareParty(generation); return; }
+    if (partyId) { stopSeats(); failure.value=undefined; await prepareParty(generation); return; }
     const st = await api<any>("/me/active-state");
     if (destroyed || generation !== recovery) return;
     if (st.journey) {
@@ -642,7 +684,9 @@ async function recover() {
       } else sessionStorage.removeItem(lastJourneyKey.value);
     }
   } catch (e) {
-    error.value = errorText(e);
+    if(partyId){
+      if(!destroyed && generation===recovery)stopWithError(e,'read')
+    }else error.value = errorText(e);
   }
 }
 watch(() => store.me?.id, recover, { immediate: true });
@@ -813,7 +857,7 @@ async function begin(r?: Route) {
   }
 }
 async function issue() {
-  if (!seat.value || busy.value || walking.value || (step.value==='cabin'&&!seatReady.value)) return;
+  if (failure.value || !seat.value || busy.value || walking.value || (step.value==='cabin'&&!seatReady.value)) return;
   if(party.value?.mine?.ticket && party.value.mine.seat===seat.value && party.value.mine.ticket===ticket.value?.id){
     gesture.count=count.value=0;
     step.value='ticket';
@@ -823,9 +867,12 @@ async function issue() {
   busy.value = true;
   try {
     if (party.value) {
-      const r = await change(party.value, "seat", { seat:seat.value, layoutVersion:version.value });
+      const r = await issueSeat(party.value,seat.value,version.value);
       if (destroyed || !r.mine?.ticket) return;
       party.value = r;
+      seat.value = r.mine.seat!
+      reconnecting.value=false
+      if(r.mine.readyMs){waitForParty(r,true);return}
       setTicket({ ticketId:r.mine.ticket, ticketIssuedMs:r.departure });
     } else if (!sample.value) {
       draft.value = await api(
@@ -852,10 +899,12 @@ async function issue() {
     if (ticket.value?.id) sessionStorage.setItem("zerokm-ticket-" + ticket.value.id, key);
     step.value = "ticket";
   } catch (e) {
-    error.value = partyId?explain(e):errorText(e);
+    if(destroyed)return
+    if(partyId)stopWithError(e,'seat')
+    else error.value=errorText(e)
     if(partyId && e instanceof ApiError && e.code==='SEAT_OCCUPIED'){
       seat.value=''
-      seatMapOpen.value=true
+      seatMapOpen.value=false
     }
   } finally {
     busy.value = false;
@@ -898,7 +947,7 @@ function requestSoloBoarding() {
     );
 }
 async function board(event:Event) {
-  if (busy.value || needsNewTicket.value || !canTear.value) return;
+  if (failure.value || busy.value || needsNewTicket.value || !canTear.value) return;
   error.value = "";
   busy.value = true;
   stopTear()
@@ -944,7 +993,8 @@ async function board(event:Event) {
     }catch{/* keep the same ticket and idempotency key for manual retry */}
     taking.value=false
     if(document.fullscreenElement===studio.value)void document.exitFullscreen().catch(()=>{})
-    error.value=partyId?explain(e):errorText(e)
+    if(partyId)stopWithError(e,'ready')
+    else error.value=errorText(e)
     gesture.count=count.value=0
     if(edge.value)edge.value.style.transform=''
     boardingModel.value?.tearTo(0)
@@ -975,7 +1025,7 @@ async function reviewTicket() {
   }
 }
 function drag(e:PointerEvent,start=false){
-  if(!canTear.value||busy.value||!e.isPrimary)return
+  if(failure.value||!canTear.value||busy.value||!e.isPrimary)return
   const el=e.currentTarget as HTMLElement
   if(start){
     if(stroke||e.button!==0)return
@@ -1013,11 +1063,20 @@ const edge=ref<HTMLElement>()
 <template>
   <section v-if="guestExited" class="wrap subpage"><p class="surface" role="status">비행에서 나왔어요. 이 창을 닫아도 됩니다.</p></section>
   <section v-else ref="studio" class="wrap subpage journey-studio" :class="{ 'hero-page': !partyId && (step === 'routes' || preparingDeparture), 'is-flying': step === 'flying', 'flight-edge':taking||step==='waiting'||(step==='flying'&&(stage!=='ARRIVED'||finishLanding)), 'departing':taking }">
+      <div v-if="failure" class="boarding-error seat-failure" role="alert">
+        <span>{{failure.message}}</span>
+        <small v-if="failure.id">오류 확인 번호 {{ failure.id }}</small>
+        <div>
+          <button type="button" :disabled="busy" @click="retrySeats">{{ failure.code==='SEAT_OCCUPIED' ? '다른 좌석 선택' : '다시 시도' }}</button>
+          <button type="button" @click="copyProblem">오류 정보 복사</button>
+        </div>
+        <small v-if="copyStatus" role="status">{{copyStatus}}</small>
+      </div>
     <BoardingLounge v-if="step==='waiting' && party" :initial="party" :full="sceneFull"
       @fullscreen="sceneFullscreen" @seats="selectPartySeat"
       @fly="trip=>beginFilm(trip,restoredTrip || trip.phase!=='DEPARTURE',false)" />
     <div v-if="partyId && step === 'routes'" class="surface">
-      <p>{{error || '스터디 비행 탑승권을 확인하고 있어요.'}}</p>
+      <p v-if="!failure" role="status">{{error || '좌석 정보를 불러오고 있어요.'}}</p>
       <RouterLink :to="partyPath(partyId)">대기실로 돌아가기</RouterLink>
     </div>
     <div v-else-if="step === 'routes' || preparingDeparture" class="route-chooser" :inert="preparingDeparture">
@@ -1225,10 +1284,10 @@ const edge=ref<HTMLElement>()
           <button
             v-if="seat"
             class="stage-primary"
-            :disabled="busy || !seatReady"
+            :disabled="busy || !!failure || !seatReady"
             @click="issue"
           >
-            {{ party?.mine?.seat===seat ? seat+' 탑승권 보기' : seat+' 좌석 확정' }} <Ticket :size="15" />
+            {{ party && busy ? '좌석 확인 중…' : party?.mine?.seat===seat ? seat+' 탑승권 보기' : seat+' 좌석 확정' }} <Ticket :size="15" />
           </button>
         </div>
         <div class="boarding-actions" v-else>
@@ -1247,7 +1306,7 @@ const edge=ref<HTMLElement>()
           </button>
           <button
             class="stage-primary"
-            :disabled="busy || !canTear || needsNewTicket || (sample && count === 32)"
+            :disabled="busy || !!failure || !canTear || needsNewTicket || (sample && count === 32)"
             @click="board"
           >
             {{
@@ -1354,7 +1413,7 @@ const edge=ref<HTMLElement>()
           </template>
         </div>
       </div>
-      <p v-if="error" class="boarding-error" role="alert">{{ error }}</p>
+      <p v-if="!failure && (error || reconnecting)" class="boarding-error" role="status">{{ error || '연결이 잠시 끊겼어요. 다시 연결하고 있어요.' }}</p>
     </div>
     <div v-if="step === 'flying' && stage === 'ARRIVED' && !finishLanding" class="surface">
       <h2>도착 라운지</h2>
@@ -1425,6 +1484,10 @@ const edge=ref<HTMLElement>()
   </section>
 </template>
 <style scoped>
+.boarding-error.seat-failure{position:fixed;top:max(76px,env(safe-area-inset-top));z-index:1150;display:grid;gap:8px;max-width:min(92vw,410px);width:max-content;text-align:center;line-height:1.5}
+.seat-failure div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.seat-failure button{background:transparent;border:1px solid currentColor;border-radius:16px;color:inherit;padding:8px 13px;font:inherit;cursor:pointer}
+.seat-failure small{font-variant-numeric:tabular-nums}
 .plane-seats button[data-availability="mine"]{box-shadow:inset 0 0 0 2px var(--focus)}
 .plane-seats button[data-availability="preview"]{outline:1px dashed currentColor;outline-offset:-2px}
 .plane-seats button[data-availability] small{white-space:nowrap;font-size:10px}

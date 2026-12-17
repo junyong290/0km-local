@@ -48,6 +48,33 @@ class StudyFlightTest {
     return LocalDateTime.ofInstant(Instant.ofEpochMilli(slot*300_000L),ZoneOffset.UTC).toString();
   }
 
+  @Test void staleSeatTokenNeverCommitsAndOnlySameBrowserKeepsControl()throws Exception{
+    var host=synthetic();var guest=synthetic();var stranger=synthetic();
+    String room=BASE_PATH+create(host,30,4).path("id").asText();
+    var entry=b("invite",host.call("GET",room,null,200).path("inviteToken"),"revision",1);
+    guest.call("POST",room+"/enter",entry,200);
+    var preview=b("stage","seat","candidate","10D","layoutVersion","6.0.0");
+    guest.call("POST",room+"/presence",preview,200);
+    var login=b("email",guest.email,"password",guest.pass);
+    guest.call("POST","/auth/login",login,200);
+    var rejected=guest.call("POST",room+"/presence",preview,403);
+    assertEquals("CSRF_STALE",rejected.path("code").asText());
+    assertTrue(rejected.path("requestId").asText().matches("[0-9a-f]{12}"));
+    assertEquals("CSRF_STALE",seat(guest,room,"10D",403).path("code").asText());
+    assertFalse(guest.call("GET",room,null,200).path("mine").hasNonNull("ticket"));
+    assertEquals(guest.user,guest.call("GET","/auth/csrf",null,200).path("account").asText());
+    guest.token();
+    guest.call("POST",room+"/presence",preview,200);
+    var ticket=seat(guest,room,"10D",200).at("/mine/ticket");
+    assertEquals(ticket,seat(guest,room,"10D",200).at("/mine/ticket"));
+    assertEquals("ACCEPT_REQUIRED",seat(stranger,room,"06C",403).path("code").asText());
+    assertEquals("HOST_ONLY",guest.call("POST",room+"/cancel",b("revision",1),403).path("code").asText());
+    stranger.call("POST","/auth/login",login,200);
+    stranger.token();
+    assertEquals("DEVICE_MOVED",seat(stranger,room,"06C",409).path("code").asText());
+    assertEquals("10D",guest.call("GET",room,null,200).at("/mine/seat").asText());
+  }
+
   @Test void hostLaunchUsesActualRosterAndOneDurableClock()throws Exception{
     var a=synthetic();var bUser=synthetic();var outside=synthetic();
     String room=BASE_PATH+create(a,25,4).path("id").asText();

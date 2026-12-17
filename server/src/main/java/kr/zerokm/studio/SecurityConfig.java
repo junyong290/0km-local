@@ -58,16 +58,33 @@ class SecurityConfig {
                     .authenticated())
         .exceptionHandling(
             e ->
-                e.authenticationEntryPoint((req, res, x) -> deny(res, 401, "AUTH_REQUIRED"))
-                    .accessDeniedHandler((req, res, x) -> deny(res, 403, "FORBIDDEN")))
+                e.authenticationEntryPoint((req, res, x) -> deny(req, res, 401, "AUTH_REQUIRED"))
+                    .accessDeniedHandler((req, res, x) -> deny(req, res, 403,
+                        x instanceof CsrfException ? "CSRF_STALE" : "FORBIDDEN")))
         .logout(l -> l.disable())
         .build();
   }
 
-  static void deny(HttpServletResponse res, int status, String code) throws java.io.IOException {
+  // Correlate failures without logging the URL, room, user, cookie or request body.
+  static String failure(HttpServletRequest req, int status, String code) {
+    String id = UUID.randomUUID().toString();
+    String path = req.getRequestURI();
+    if (path.matches("/api/v1/study-flights/[0-9a-f-]{36}(/(enter|presence|seat|ready|standby|unready))?")) {
+      id = id.replace("-", "").substring(0, 12);
+      String stage = path.endsWith("seat") || path.endsWith("presence") || path.endsWith("enter")
+          || path.endsWith("ready") || path.endsWith("standby") ? path.substring(path.lastIndexOf('/')+1) : "read";
+      org.slf4j.LoggerFactory.getLogger(SecurityConfig.class).warn(
+          "Boarding trace={} stage={} status={} reason={} guest={}", id, stage, status,
+          code.matches("[A-Z_]{1,48}") ? code : "REQUEST_FAILED", DeviceLogin.guest(req));
+    }
+    return id;
+  }
+
+  static void deny(HttpServletRequest req, HttpServletResponse res, int status, String code) throws java.io.IOException {
+    String trace = failure(req, status, code);
     res.setStatus(status);
     res.setContentType("application/json");
-    res.getWriter().write("{\"code\":\"" + code + "\",\"message\":\"" + code + "\"}");
+    res.getWriter().write("{\"code\":\"" + code + "\",\"message\":\"" + code + "\",\"requestId\":\"" + trace + "\"}");
   }
 }
 
@@ -103,8 +120,8 @@ class Accounts {
   }
 
   @GetMapping("/auth/csrf")
-  Object csrf(CsrfToken token) {
-    return Map.of("token", token.getToken());
+  Object csrf(CsrfToken token, java.security.Principal user) {
+    return Map.of("token", token.getToken(), "account", user == null ? "" : user.getName());
   }
 
   @GetMapping("/health")
@@ -171,9 +188,16 @@ class Accounts {
   }
 
   Object signIn(String id, HttpServletRequest req, HttpServletResponse res, boolean remember) {
+    // Only transfer ownership from this very session, after verifying the same
+    // principal's credentials. Another browser still needs explicit handover.
+    String previous = req.getSession(false) != null && id.equals(req.getRemoteUser())
+        ? StudyControl.device() : null;
     devices.forget(req,res);
     if (req.getSession(false) != null) req.getSession().invalidate();
     bind(id,req,res);
+    if (previous != null)
+      s.db.update("UPDATE study_controller SET device=? WHERE user_id=? AND device=?",
+          StudyControl.device(), id, previous);
     if(remember)devices.issue(id,req,res);
     return me(() -> id);
   }
