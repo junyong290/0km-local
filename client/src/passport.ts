@@ -24,7 +24,7 @@ export interface Page {
 }
 
 export const place = (page: Page) => page.destination || page.airport || page.spaceName || '나의 공부 공간'
-export function duration({focusedSeconds: s}: Page) {
+export function duration({focusedSeconds: s}: Pick<Page,'focusedSeconds'>) {
   return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60]
     .map(n => String(n).padStart(2, '0')).join(':')
 }

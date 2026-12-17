@@ -9,9 +9,10 @@ import {RouterLink,useRoute,useRouter} from 'vue-router'
 import {api,errorText} from './api'
 import {useStudio} from './store'
 import {ago} from './social'
-import {duration} from './passport'
+import {duration,type Page} from './passport'
+type Stamp=Pick<Page,'spaceName'|'slug'|'destination'|'airport'|'date'|'focusedSeconds'>
 type Comment={id:string;userId:string;nickname:string;avatar:string;createdAt:string;body:string}
-type Story=Comment&{category:string;title:string;image:boolean;facts?:string;hearts:number;liked:boolean;replies:number}
+type Story=Comment&{category:string;title:string;image:boolean;facts?:string;stamp?:Stamp;hearts:number;liked:boolean;replies:number}
 const props=defineProps<{peek?:{post:string;comment?:string}}>()
 const route=useRoute(),router=useRouter(),store=useStudio()
 const selectedPost=computed(()=>props.peek?.post||route.query.post)
@@ -23,7 +24,13 @@ const error=ref(''),feedback=ref(''),reply=ref(''),edit=ref(''),draft=ref(''),pa
 const url=(id:string)=>({path:'/community',query:{post:id}})
 const signed=()=>{if(store.me)return true;void router.push({path:'/auth',query:{next:route.fullPath}});return false}
 function compose(s?:Story){if(!signed())return;editing.value=s;writing.value=true}
-function facts(s:Story){return s.facts?JSON.parse(s.facts):undefined}
+function withStamp(s:Story){
+  if(s.facts){
+    const stamp:Stamp=JSON.parse(s.facts)
+    if(Number.isFinite(stamp?.focusedSeconds))s.stamp=stamp
+  }
+  return s
+}
 const picture=(s:Story)=>'/api/v1/posts/'+s.id+'/art'
 let seq=0,delay=0,ticker=0
 async function load(append=false){
@@ -33,7 +40,7 @@ async function load(append=false){
     if(id){
       const [row,replies]=await Promise.all([api<Story>('/posts/'+id),api<Comment[]>('/posts/'+id+'/comments')])
       if(epoch!==seq)return
-      detail.value=row;comments.value=replies
+      detail.value=withStamp(row);comments.value=replies
       await nextTick()
       const focus=document.getElementById('comment-'+selectedComment.value)||document.getElementById('story')
       focus?.scrollIntoView({block:'center',behavior:'instant'})
@@ -42,6 +49,7 @@ async function load(append=false){
       const next=append?page.value+1:0
       const rows=await api<Story[]>('/posts?category='+category.value+'&popular='+popular.value+'&q='+encodeURIComponent(query.value)+'&page='+next)
       if(epoch!==seq)return
+      rows.forEach(withStamp)
       more.value=rows.length===30;page.value=next
       list.value=append?[...list.value,...rows.filter(x=>!list.value.some(y=>y.id===x.id))]:rows
     }
@@ -118,8 +126,8 @@ function comment(c?:Comment,del=false){
           <small class="kind"><Camera v-if="s.category==='STUDY_PROOF'"/>{{s.category==='STUDY_PROOF'?'오늘의 한 컷':'자유 이야기'}}</small>
         </header>
         <component :is="detail?'div':RouterLink" :to="detail?undefined:url(s.id)" class="story-copy"><img v-if="s.image" :src="picture(s)" :alt="s.title" loading="lazy"><div><h3>{{s.title}}</h3><p>{{s.body}}</p></div></component>
-        <RouterLink class="stamp-link" v-if="s.facts&&!peek" :to="facts(s).slug?'/spaces/'+facts(s).slug:'/flight?airport='+(facts(s).airport||'')">
-          {{facts(s).spaceName||facts(s).destination||'공부 기록'}} · {{facts(s).date}} · {{duration(facts(s).focusedSeconds)}} <ArrowRight/>
+        <RouterLink class="stamp-link" v-if="s.stamp&&!peek" :to="s.stamp.slug?'/spaces/'+s.stamp.slug:'/flight?airport='+(s.stamp.airport||'')">
+          {{s.stamp.spaceName||s.stamp.destination||'공부 기록'}} · {{s.stamp.date}} · {{duration(s.stamp)}} <ArrowRight/>
         </RouterLink>
         <footer>
           <button :aria-pressed="!!s.liked" aria-label="좋아요" :disabled="busy" @click="like(s)"><Heart :fill="s.liked?'currentColor':'none'"/>{{s.hearts}}</button>
