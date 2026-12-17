@@ -11,6 +11,11 @@ const router=useRouter(),sheet=ref<HTMLDialogElement>(),agree=ref(false),hint=re
 const host=computed(()=>props.room.crew?.[0]||props.room.people?.find(p=>p.host))
 const avatar=computed(()=>{const p=host.value;return p&&('kind' in p?p.kind:p.outfit?.kind||p.avatar)})
 const status={FOCUS:'집중 중',PAUSED:'일시정지',WAITING:'탑승 대기',PRESENT:'이용 중'}
+// A new login can take over the same waiting seat without ending a session.
+const resume=computed(()=>{
+  const p=props.previous
+  return !!props.room.mine && p.otherDevice && p.state==='PRESENT' && !p.previous && !p.slug && !p.flying
+})
 function back(){
   const p=props.previous
   if(guestRoom){
@@ -32,24 +37,25 @@ onMounted(()=>sheet.value?.showModal())
  <Teleport to="body">
   <dialog ref="sheet" class="study-transfer" aria-labelledby="transfer-title" @cancel.prevent="!busy&&emit('cancel')">
     <div class="cap">0km &nbsp; / &nbsp; TRANSFER <button aria-label="닫기" :disabled="busy" @click="emit('cancel')"><X :size="18"/></button></div>
-    <h2 id="transfer-title">다른 여행을 진행하고 있어요</h2>
-    <p>{{previous.otherDevice?'다른 기기에서 이용 중이에요. 이동하면 이 기기에서만 조작할 수 있어요.':'지금까지의 기록을 저장하고 새 비행에 합류할까요?'}}</p>
-    <section>
+    <h2 id="transfer-title">{{resume?'이 기기에서 비행을 이어갈까요?':'다른 여행을 진행하고 있어요'}}</h2>
+    <p v-if="resume">이전에 참여한 비행이에요. 이어가면 이 기기에서만 조작할 수 있어요.</p>
+    <p v-else>{{previous.otherDevice?'다른 기기에서 이용 중이에요. 이동하면 이 기기에서만 조작할 수 있어요.':'지금까지의 기록을 저장하고 새 비행에 합류할까요?'}}</p>
+    <section v-if="!resume">
       <strong><Clock3 :size="17"/> {{previous.name}}</strong>
       <span>{{status[previous.state]}} · {{Math.floor(previous.seconds/60)}}분 {{previous.seconds%60}}초 · {{previous.count}}명 {{previous.seat?'· '+previous.seat:''}}</span>
     </section>
     <section class="target">
       <img v-if="avatar" :src="portrait(avatar)" alt="">
       <div><small>{{host?.nickname}} {{host?.nickname?'· ':''}}{{room.route.origin}} → {{room.route.arrivalAirport}} · {{room.count}} / {{room.capacity}}명</small>
-        <strong>{{room.name}}</strong><span>{{room.phase==='FLYING'?'비행 중':dateText(room.departure,room.zone)}}</span>
+        <strong>{{room.name}}{{resume && room.mine?.seat?' · 내 좌석 '+room.mine.seat:''}}</strong><span>{{room.phase==='FLYING'?'비행 중':dateText(room.departure,room.zone)}}</span>
       </div>
     </section>
     <p v-if="previous.flying">기존 비행은 중도 종료로 기록돼요.</p>
     <label v-if="previous.close"><input type="checkbox" v-model="agree"> 마지막 참여자예요. 기존 방을 닫는 데 동의해요.</label>
     <p v-else-if="previous.host">남은 동행에게 방장을 넘겨요.</p>
     <p v-if="note||hint" role="status">{{note||hint}}</p>
-    <button class="go" :disabled="busy||previous.close&&!agree" @click="emit('confirm',agree)">{{busy?'확인 중…':'기록 저장하고 합류하기'}} <ArrowRight :size="17"/></button>
-    <div class="choices"><button :disabled="busy" @click="back">기존 공간으로 돌아가기</button><button :disabled="busy" @click="emit('cancel')">취소</button></div>
+    <button class="go" :disabled="busy||previous.close&&!agree" @click="emit('confirm',agree)">{{busy?'확인 중…':resume?'이 기기에서 이어하기':'기록 저장하고 합류하기'}} <ArrowRight :size="17"/></button>
+    <div class="choices"><button v-if="!resume" :disabled="busy" @click="back">기존 공간으로 돌아가기</button><button :disabled="busy" @click="emit('cancel')">취소</button></div>
   </dialog>
  </Teleport>
 </template>
