@@ -117,7 +117,7 @@ async function logout() {
                   <span>{{active.journey?.seatId || active.draft?.confirmedSeatId || '좌석을 선택해 주세요'}}</span>
                 </div><ChevronRight :size="19"/>
               </RouterLink>
-              <RouterLink v-for="f in flights" :key="f.id" :to="path(f.id)" class="booking">
+              <RouterLink v-for="f in flights" :key="f.id" :to="{path:path(f.id),query:{action:'enter'}}" class="booking">
                 <div><small>{{phaseText[f.phase]}} · {{f.origin}} → {{f.airport}}<template v-if="f.seat"> · {{f.seat}}</template></small>
                   <strong>{{f.name}}</strong><span>{{dateText(f.departure,f.zone)}}</span></div><ChevronRight :size="19"/>
               </RouterLink>

@@ -74,7 +74,7 @@ async function main(){
     await guest.getByRole('heading',{name:'스터디 비행 초대장'}).waitFor()
     await shot(guest,'invite-mobile')
     assert.equal((await request(a,room)).count,1)
-    await guest.getByRole('link',{name:'로그인하고 초대 확인하기'}).click()
+    await guest.getByRole('link',{name:'로그인하고 참여하기'}).click()
     await guest.locator('input[type=email]').fill(B.email)
     await guest.locator('input[type=password]').fill(B.password)
     await guest.locator('form').filter({has:guest.locator('input[type=email]')}).locator('button.btn.dark').click()

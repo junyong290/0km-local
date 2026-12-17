@@ -9,7 +9,12 @@ async function renewStudyToken(stale: SessionToken) {
   // A login in another tab can rotate the session between two seat updates.
   // Never replay the former passenger's write under a different account.
   if (csrf === stale) {
-    const current = await (renewing ??= api<SessionToken>('/auth/csrf')
+    const current = await (renewing ??= (async()=>{
+      // Only /me may restore a remembered login. Verify before retrying a write.
+      const me=await api<{id:string}>('/me','GET',undefined,undefined,6000)
+      if (!stale.account || me.id!==stale.account) throw new ApiError(403,'ACCOUNT_CHANGED','계정이 변경됐어요.')
+      return api<SessionToken>('/auth/csrf','GET',undefined,undefined,6000)
+    })()
       .finally(() => { renewing = undefined }))
     if (!current.account) throw new ApiError(401, 'AUTH_REQUIRED', '로그인이 만료됐어요.')
     if (!stale.account || current.account !== stale.account || current.account !== signedIn)
@@ -37,7 +42,7 @@ export async function api<T>(
   timeout = method === 'GET' ? 30000 : 12000,
   retried = false,
 ): Promise<T> {
-  if (method !== 'GET' && !csrf) await refreshCsrf()
+  if (method !== 'GET' && (!csrf || (studyWrite(path) && signedIn && csrf.account!==signedIn))) await refreshCsrf()
   const token = csrf
   const guarded = method !== 'GET' && studyWrite(path)
   if (guarded && signedIn && token?.account !== signedIn)
@@ -48,8 +53,10 @@ export async function api<T>(
     response = await fetch('/api/v1' + path, {
       method,
       credentials: 'same-origin',
+      cache: 'no-store',
       headers: {
         Accept: 'application/json',
+        ...(signedIn && method==='GET' && path.startsWith('/study-flights/') ? {'X-Study-Viewer':'member'} : {}),
         ...(body === undefined ? {} : { 'Content-Type': body instanceof Blob ? body.type : 'application/json' }),
         ...(method === 'GET' ? {} : { 'X-CSRF-TOKEN': token!.token }),
         ...(key ? { 'Idempotency-Key': key } : {}),
@@ -83,6 +90,7 @@ export async function api<T>(
     }
     return api<T>(path, method, body, key, timeout, true)
   }
+  if (response.status===401 && path==='/me'){signedIn='';csrf=undefined}
   if (!response.ok && result?.code==='DEVICE_MOVED') window.dispatchEvent(new Event('study-controller'))
   if (!response.ok)
     throw new ApiError(

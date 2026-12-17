@@ -1,4 +1,4 @@
-import {guestRoom} from './guest'
+import {guestRoom,privateBeta} from './guest'
 import { reactive, ref, watch } from 'vue'
 import {
   acquireAudio,
@@ -56,7 +56,7 @@ function boardingBell(audio:BaseAudioContext){
 function loadChime() {
   if (!bell) {
     const { audio } = sharedAudioOutput()
-    bell = guestRoom ? Promise.resolve(boardingBell(audio)) : fetch('/audio/cabin-chime.mp3')
+    bell = guestRoom || privateBeta ? Promise.resolve(boardingBell(audio)) : fetch('/audio/cabin-chime.mp3')
       .then(r => {
         if (!r.ok) throw Error('chime')
         return r.arrayBuffer()

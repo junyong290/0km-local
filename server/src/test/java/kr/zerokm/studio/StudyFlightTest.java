@@ -311,6 +311,32 @@ class StudyFlightTest {
     assertEquals("ROOM_CANCELLED",c.call("POST",room+"/accept",b("invite",token),410).path("code").asText());
     assertEquals(0,db.queryForObject("SELECT COUNT(*) FROM study_alarm WHERE flight_id=? AND status<>'VOID'",Integer.class,id));
   }
+  @Test void returningPassengerNeverConsumesAnotherPlace()throws Exception{
+    var a=synthetic();var b=synthetic();var c=synthetic();var d=synthetic();var e=synthetic();
+    String room=BASE_PATH+create(a,30,4).path("id").asText();
+    var token=a.call("GET",room,null,200).path("inviteToken");
+    var join=b("invite",token,"revision",1);
+    for(int i=0;i<3;i++){
+      var state=b.call("POST",room+"/enter",join,200).path("room");
+      assertEquals(2,state.path("count").asInt());
+      assertEquals("MEMBER",state.path("admission").asText());
+      assertEquals(2,b.call("POST",room+"/accept",join,200).path("count").asInt());
+    }
+    assertEquals(3,c.call("POST",room+"/enter",join,200).path("room").path("count").asInt());
+    d.call("POST",room+"/enter",join,200);
+    assertEquals("FULL",e.call("GET",room+"?invite="+token.asText(),null,200).path("admission").asText());
+    assertEquals("ROOM_FULL",e.call("POST",room+"/enter",join,409).path("code").asText());
+    a.call("POST",room+"/rotate",join,200);
+    assertTrue(b.call("POST",room+"/enter",join,200).path("rejoined").asBoolean());
+    assertEquals(4,b.call("GET",room+"?invite="+token.asText(),null,200).path("count").asInt());
+    c.call("POST",room+"/leave",b("revision",1),200);
+    var fresh=a.call("GET",room,null,200);
+    assertEquals(3,fresh.path("count").asInt());
+    e.call("POST",room+"/enter",b("invite",fresh.path("inviteToken"),"revision",1),200);
+    assertEquals(4,b.call("GET",room,null,200).path("people").size());
+    a.call("POST",room+"/cancel",b("revision",1),200);
+  }
+
   @Test void privatePreviewRotationAndCapacityRace()throws Exception{
     Person a=synthetic(),b=synthetic(),c=synthetic();
     var route=a.call("GET","/routes",null,200).get(0);

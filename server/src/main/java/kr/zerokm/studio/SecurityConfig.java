@@ -69,9 +69,9 @@ class SecurityConfig {
   static String failure(HttpServletRequest req, int status, String code) {
     String id = UUID.randomUUID().toString();
     String path = req.getRequestURI();
-    if (path.matches("/api/v1/study-flights/[0-9a-f-]{36}(/(enter|presence|seat|ready|standby|unready))?")) {
+    if (path.matches("/api/v1/study-flights/[0-9a-f-]{36}(/(enter|accept|presence|seat|ready|standby|unready))?")) {
       id = id.replace("-", "").substring(0, 12);
-      String stage = path.endsWith("seat") || path.endsWith("presence") || path.endsWith("enter")
+      String stage = path.endsWith("seat") || path.endsWith("presence") || path.endsWith("enter") || path.endsWith("accept")
           || path.endsWith("ready") || path.endsWith("standby") ? path.substring(path.lastIndexOf('/')+1) : "read";
       org.slf4j.LoggerFactory.getLogger(SecurityConfig.class).warn(
           "Boarding trace={} stage={} status={} reason={} guest={}", id, stage, status,
@@ -163,14 +163,21 @@ class Accounts {
     String pwd = b.get("password") instanceof String raw ? raw : "";
     String hash = u == null ? "" : (String) u.get("password_hash");
     if ("1".equals(req.getHeader("X-Study-Guest")) &&
-        (u==null || !trialMember((String)u.get("id")))) throw new Fault(401,"INVALID_CREDENTIALS");
+        (u==null || !remoteMember(req,(String)u.get("id")))) throw new Fault(401,"INVALID_CREDENTIALS");
     if (u == null || !matches(pwd, hash)) throw new Fault(401, "INVALID_CREDENTIALS");
     return signIn((String) u.get("id"), req, res, Boolean.TRUE.equals(b.get("remember")));
     });
   }
 
-  // Only members enrolled for this PC's invitation trial may log in remotely.
-  // Administrative and unrelated local/test accounts stay on loopback.
+  // The loopback gateway validates the beta pass or invitation. Still require
+  // credentials / OAuth / a device grant. Never admit the administrator.
+  boolean remoteMember(HttpServletRequest req,String id) {
+    if(admin.equals(id))return false;
+    return ("127.0.0.1".equals(req.getRemoteAddr()) && DeviceLogin.guest(req)
+        && "1".equals(req.getHeader("X-Study-Access"))) || trialMember(id);
+  }
+
+  // Legacy temporary invitation tunnels retain their enrolment list.
   boolean trialMember(String id) {
     String runtime=System.getenv("ZKM_V5_RUNTIME");
     if(runtime==null || admin.equals(id))return false;

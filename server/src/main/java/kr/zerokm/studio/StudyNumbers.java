@@ -92,6 +92,7 @@ class StudyNumbers {
     var session=req.getSession(false);
     Object proof="1".equals(req.getHeader("X-Study-Guest"))?req.getHeader("X-Study-Proof"):
       session==null?null:session.getAttribute("join:"+id);
+    if(proof==null && session!=null)proof=session.getAttribute("join:"+id);
     if(!(proof instanceof String p)||!p.matches("[0-9a-f]{64}"))return false;
     long now=System.currentTimeMillis();
     return s.first("SELECT f.id FROM study_number n JOIN study_flight f ON f.id=n.flight_id WHERE f.id=? AND n.proof=? AND "+LIVE,id,p,now,now-StudyFlights.GRACE)!=null;

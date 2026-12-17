@@ -182,7 +182,8 @@ async function prepareParty(generation: number) {
   selectedRoute.value = r.route;
   targetMinutes.value = r.route.durationMinutes;
   sample.value = false;
-  seat.value = r.mine.seat || "";
+  const candidate=r.people?.find(p=>p.mine)?.candidate
+  seat.value = r.mine.seat || (candidate && !occupied(candidate) ? candidate : "");
   if (r.mine.ticket) {
     setTicket({ ticketId:r.mine.ticket, ticketIssuedMs:r.departure });
     key = crypto.randomUUID();
@@ -412,7 +413,7 @@ watch(step, async (state) => {
   if(readyDeparture || (guestRoom && state==="waiting" && !party.value?.mine?.ticket))return
   void routeLand(ticketRoute.value?.origin==='GMP').catch(()=>{})
   try {
-    const clips = await flightClips();
+    const clips = await flightClips(partyId);
     if (
       !destroyed &&
       requestEpoch === preloadEpoch &&

@@ -10,6 +10,7 @@ import { still,setStill } from './motion';
 import ThemeSwitch from './ThemeSwitch.vue';
 import StudyOwner from './StudyOwner.vue'
 import StudyAlerts from './StudyAlerts.vue';
+const betaEntry=!!document.querySelector('meta[name="beta-entry"]')
 const store = useStudio(),
   route = useRoute();
 const suspended=ref(false)
@@ -67,8 +68,9 @@ function closeOutside(e: FocusEvent) {
 <template>
   <a class="skip" href="#content" @click.prevent="$el.ownerDocument.getElementById('content')?.focus()">본문으로 이동</a>
   <header v-if="guestRoom" class="topbar guest-header">
-    <div class="topinner"><RouterLink :to="guestPath" class="wordmark"><Orbit :size="27"/><b>0km</b></RouterLink>
+    <div class="topinner"><a :href="betaEntry?'/beta':'/#'+guestPath" class="wordmark" aria-label="0km 홈페이지 체험"><Orbit :size="27"/><b>0km</b></a>
       <RouterLink :to="guestPath">초대받은 비행</RouterLink>
+      <a v-if="betaEntry" href="/beta">전체 체험</a>
       <ThemeSwitch/>
       <button v-if="store.me" @click="store.logout().then(()=>router.replace({path:'/auth',query:{next:route.fullPath}}))">로그아웃</button>
     </div>

@@ -33,8 +33,16 @@ class StudyFlights {
   @Scheduled(fixedDelay = 1000)
   public void depart() {
     long now = System.currentTimeMillis();
-    s.db.update("UPDATE study_flight SET phase='FLYING' WHERE phase='SCHEDULED' AND departure<=?",now);
-    s.db.update("UPDATE study_flight SET phase='ARRIVED' WHERE phase='FLYING' AND arrival<=?",now);
+    // Avoid locking a range of future departures in the opposite order to
+    // reschedule/cancel. Recheck the deadline under the individual row lock.
+    for(var row:s.rows("""
+        SELECT id FROM study_flight WHERE (phase='SCHEDULED' AND departure<=?)
+        OR (phase='FLYING' AND arrival<=?) ORDER BY id
+        """,now,now))
+      s.db.update("""
+          UPDATE study_flight SET phase=IF(arrival<=?,'ARRIVED','FLYING')
+          WHERE id=? AND ((phase='SCHEDULED' AND departure<=?) OR (phase='FLYING' AND arrival<=?))
+          """,now,row.get("id"),now,now);
     s.db.update("UPDATE journey j JOIN study_passenger p ON p.journey_id=j.id SET j.state='ARRIVED',j.version=j.version+1 WHERE j.state='ACTIVE' AND j.end_ms<=?",now);
   }
 
@@ -51,10 +59,20 @@ class StudyFlights {
     return r;
   }
 
+  int passengers(String id) {
+    return s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
+  }
+
   Map<String,Object> view(String id, String uid) {
     var r=room(id,false);
     var p=uid==null?null:s.first(RIDER,id,uid);
-    r.put("count",s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id));
+    int n=passengers(id);
+    r.put("count",n);
+    r.put("admission",p!=null?"MEMBER":
+        !"SCHEDULED".equals(r.get("phase")) && !"FLYING".equals(r.get("phase"))?"ENDED":
+        number(r,"serverMs")>number(r,"cutoff")?"CLOSED":
+        r.containsKey("scheduledMs") && "SCHEDULED".equals(r.get("phase"))?"COUNTING_DOWN":
+        n>=number(r,"capacity")?"FULL":"OPEN");
     r.put("mine",p);
     r.put("host",Objects.equals(r.remove("hostId"),uid));
     if (p!=null) {
@@ -92,8 +110,14 @@ class StudyFlights {
   }
 
   @GetMapping("/{id}")
-  Object invite(Principal principal,@PathVariable String id,@RequestParam(required=false) String invite) {
+  public Object invite(Principal principal,
+      @RequestHeader(value="X-Study-Viewer",required=false) String viewer,@PathVariable String id,@RequestParam(required=false) String invite) {
+    return s.tx.execute(status -> inviteState(principal,viewer,id,invite));
+  }
+
+  private Object inviteState(Principal principal,String viewer,String id,String invite) {
     String uid=principal==null?null:principal.getName();
+    if ("member".equals(viewer) && uid==null) throw new Fault(401,"AUTH_REQUIRED");
     if (uid!=null && s.first(RIDER,id,uid)!=null) return view(id,uid);
     invites.check(id,invite);
     var card=view(id,null);
@@ -213,17 +237,21 @@ class StudyFlights {
     s.db.update("UPDATE study_passenger SET journey_id=?,joined_ms=? WHERE flight_id=? AND user_id=?",journey,f.get("startedMs"),id,uid);
   }
 
+  // Both admission paths hold the flight row lock. Only new passengers consume capacity.
+  void checkNew(String uid,String id,Map<String,Object> b,Map<String,Object> r,boolean open) {
+    if(r.containsKey("scheduledMs") && "SCHEDULED".equals(r.get("phase"))) throw new Fault(409,"COUNTING_DOWN");
+    invites.check(id,b.get("invite"));
+    if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
+      throw new Fault(409,"ALREADY_LEFT");
+    if (!open) throw new Fault(410,"CANCELLED".equals(r.get("phase"))?"ROOM_CANCELLED":
+        "FLYING".equals(r.get("phase"))?"ALREADY_DEPARTED":"INVITE_EXPIRED");
+    if (b.containsKey("revision") && number(b,"revision")!=number(r,"revision"))
+      throw new Fault(409,"VERSION_CONFLICT");
+    if(passengers(id)>=number(r,"capacity"))throw new Fault(409,"ROOM_FULL");
+  }
+
   void reserve(String uid,String id,Map<String,Object> b,Map<String,Object> r,boolean open,long now) {
-        if(r.containsKey("scheduledMs") && "SCHEDULED".equals(r.get("phase"))) throw new Fault(409,"COUNTING_DOWN");
-        invites.check(id,b.get("invite"));
-        if(s.first("SELECT journey_id FROM journey_exit WHERE flight_id=? AND user_id=?",id,uid)!=null)
-          throw new Fault(409,"ALREADY_LEFT");
-        if (!open) throw new Fault(410,"CANCELLED".equals(r.get("phase"))?"ROOM_CANCELLED":
-            "FLYING".equals(r.get("phase"))?"ALREADY_DEPARTED":"INVITE_EXPIRED");
-        if (b.containsKey("revision") && number(b,"revision")!=number(r,"revision"))
-          throw new Fault(409,"VERSION_CONFLICT");
-        int count=s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
-        if (count>=number(r,"capacity")) throw new Fault(409,"ROOM_FULL");
+        checkNew(uid,id,b,r,open);
         s.db.update("INSERT INTO study_passenger(flight_id,user_id,seen) VALUES(?,?,?)",id,uid,now);
         GateChat.announce(s,id,uid,true);
         alarms(id);

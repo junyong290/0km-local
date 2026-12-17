@@ -42,7 +42,7 @@ async function main(){
       p.on('pageerror',e=>console.log('page error',e.name))
       p.on('response',r=>{if(r.status()>=400&&r.status()!==401)console.log('HTTP',r.status(),new URL(r.url()).pathname.replace(/[a-f0-9]{32,}/g,'redacted').slice(0,90))})
       await p.goto(link)
-      const login=p.getByRole('link',{name:'로그인하고 초대 확인하기'})
+      const login=p.getByRole('link',{name:'로그인하고 참여하기'})
       await login.waitFor()
       if(signup)await shot('invite')
       await login.click()
@@ -141,7 +141,7 @@ async function main(){
     const revision=plan.revision
     for(const [client,seat] of [[host,'04A'],[guest,'04F']]){
       if(client===guest){
-        await p.getByRole('link',{name:/좌석 선택 · 탑승권/}).click()
+        await p.getByRole('button',{name:/내 좌석 선택하기|좌석 선택 이어하기/}).click()
         await p.locator('[data-camera="cutaway"][data-scene-status="ready"]').waitFor()
         await p.locator('[data-class="Economy"]').tap()
         await p.locator('[data-zone="Economy"][data-arrived="true"]').waitFor()

@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import { createRouter, createWebHashHistory } from 'vue-router'
-import { guestRoom, guestPath } from './guest'
+import { guestRoom, guestPath, privateBeta } from './guest'
 import { preloadCover } from './coverImages'
 import App from './App.vue'
 import Landing from './Landing.vue'
@@ -47,6 +47,7 @@ const router = createRouter({
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
+if(privateBeta)router.beforeEach(to=>to.path==='/admin'?'/':true)
 if(guestRoom)router.beforeEach(to=>{
   if(to.path===guestPath || to.path==='/auth')return true
   if(to.path==='/flight' && (!to.query.party || to.query.party===guestRoom))return true

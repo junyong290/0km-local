@@ -133,7 +133,7 @@ class KakaoLogin {
       back(res,"join",f.next());return;
     }
     String uid=(String)row.get("user_id");
-    if(DeviceLogin.guest(r)&&!accounts.trialMember(uid)){back(res,"restricted",f.next());return;}
+    if(DeviceLogin.guest(r)&&!accounts.remoteMember(r,uid)){back(res,"restricted",f.next());return;}
     accounts.signIn(uid,r,res,f.remember());
     back(res,"ok",f.next());
   }

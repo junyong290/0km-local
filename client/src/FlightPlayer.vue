@@ -134,6 +134,8 @@ function firstFrame(){
 function presentScene(){
   if(presented===phase.value||disposed)return
   presented=phase.value
+  // Let the active decoder render before sharing the connection with cruise.
+  if(phase.value==='DEPARTURE' && instrumentsReady.value && !standby)preload()
   visualReady()
   presentSound(props.trip.id,phase.value,phase.value!==restoredPhase && phase.value!=='CRUISE')
   if(phase.value==='CRUISE' && restoredPhase!=='CRUISE'){
@@ -379,10 +381,17 @@ function filmPosition(v:HTMLVideoElement){
 function alignParty(){
   const v=clip.value
   if(!props.trip.partyId || !v || cabin.value || aerial.value || v.paused || v.seeking ||
-    v.readyState<3 || !Number.isFinite(v.duration) || performance.now()-alignedAt<2000)return
+    v.readyState<2 || !Number.isFinite(v.duration) || performance.now()-alignedAt<1200)return
   now.value=Math.max(now.value,clockBase+performance.now()-clockTick)
   const t=filmPosition(v)
-  if(t>0 && t<v.duration-.25 && Math.abs(v.currentTime-t)>.75){
+  if(t>0 && t<v.duration-.25 && Math.abs(v.currentTime-t)>.50){
+    // A partially buffered Safari video can have a decoded target while
+    // readyState still reports HAVE_CURRENT_DATA. Never seek into a gap.
+    if(v.readyState<3){
+      let buffered=false
+      for(let i=0;i<v.buffered.length;i++)if(v.buffered.start(i)<=t&&v.buffered.end(i)>t+.15)buffered=true
+      if(!buffered)return
+    }
     alignedAt=performance.now()
     v.currentTime=t
   }
@@ -520,7 +529,7 @@ function attach(host:HTMLElement, prepared?:HTMLVideoElement) {
     seeking:()=>{lastCueMedia=-1},
     seeked:()=>{lastCueMedia=v.currentTime},
     loadstart:()=>waiting.value=true, waiting:()=>waiting.value=true,
-    stalled:()=>waiting.value=true, canplay:()=>waiting.value=false,
+    stalled:()=>waiting.value=true, canplay:()=>{waiting.value=false;alignParty()},
     error:()=>problem.value='영상에 연결하지 못했어요. 인터넷 연결과 탑승 상태를 확인한 뒤 다시 시도해 주세요.',
     playing:()=>{
       alignParty()
@@ -744,11 +753,11 @@ function onVisibility() {
 }
 async function load() {
   try {
-    const result = await flightClips();
+    const result = await flightClips(props.trip.partyId,props.trip.id);
     if (!disposed) {
       library.value = result;
       loaded.value = true;
-      if(instrumentsReady.value || phase.value!=='DEPARTURE')preload();
+      if(phase.value!=='DEPARTURE')preload();
     }
   } catch {
     problem.value = "영상 목록을 불러오지 못했습니다.";

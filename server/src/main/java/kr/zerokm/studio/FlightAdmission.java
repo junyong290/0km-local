@@ -23,9 +23,6 @@ class FlightAdmission {
     tx.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);
   }
 
-  private int count(String id){
-    return s.db.queryForObject("SELECT COUNT(*) FROM study_passenger WHERE flight_id=?",Integer.class,id);
-  }
 
   // Only the actual active gate is surrendered. Other future reservations are
   // independent. A prompt contains a fingerprint, never a client-chosen exit ID.
@@ -46,10 +43,7 @@ class FlightAdmission {
       var passenger=s.first(StudyFlights.RIDER,id,uid);
       boolean open="SCHEDULED".equals(room.get("phase")) ||
         ("FLYING".equals(room.get("phase")) && now<=number(room,"cutoff"));
-      if(passenger==null){
-        flights.invites.check(id,b.get("invite"));
-        if(count(id)>=number(room,"capacity"))throw new Fault(409,"ROOM_FULL");
-      }
+      if(passenger==null)flights.checkNew(uid,id,b,room,open);
       if(!open && !(passenger!=null && passenger.get("readyMs")!=null && "FLYING".equals(room.get("phase"))))
         throw new Fault(410,"CANCELLED".equals(room.get("phase"))?"ROOM_CANCELLED":
             "FLYING".equals(room.get("phase"))?"ALREADY_DEPARTED":"INVITE_EXPIRED");
@@ -77,7 +71,7 @@ class FlightAdmission {
         String name=space!=null?(String)space.get("name"):oldFlight!=null?(String)oldFlight.get("name"):
           route!=null?route.get("name")+"행 비행":lastLocation!=null?(String)lastLocation.get("name"):"개인 공부";
         boolean host=oldFlight!=null&&uid.equals(oldFlight.get("hostId"));
-        int n=old!=null?count(old):space!=null?(int)number(space,"n"):1;
+        int n=old!=null?flights.passengers(old):space!=null?(int)number(space,"n"):1;
         boolean close=host&&n==1;
         var proof=Arrays.asList(uid,id,room.get("revision"),old,seat,host,close,
           oldFlight==null?null:oldFlight.get("revision"),prior==null?null:prior.get("id"),

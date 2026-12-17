@@ -78,7 +78,7 @@ class DeviceLogin {
     if(row==null)return;
     String uid=(String)row.get("user_id"),token=StudyInvites.random(32);
     long now=System.currentTimeMillis(),seconds=(((Number)row.get("expires_ms")).longValue()-now)/1000;
-    if(seconds<1 || guest(r)&&!accounts.trialMember(uid))return;
+    if(seconds<1 || guest(r)&&!accounts.remoteMember(r,uid))return;
     if(s.db.update("UPDATE device_login SET token_hash=? WHERE id=? AND token_hash=? AND expires_ms>?",
         digest(token),row.get("id"),old,now)!=1)return;
     if(r.getSession(false)!=null)r.getSession().invalidate();

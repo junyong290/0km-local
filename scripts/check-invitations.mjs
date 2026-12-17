@@ -19,7 +19,10 @@ for(const port of [18387,18388]){
 assert.equal(await (await request(origin,'/invite-health',200)).text(),'0km invite')
 const entry=await request(origin,'/join',200)
 assert.match(await entry.text(),/name="code"/)
-for(const path of ['/','/api/v1/me','/api/v1/study-invites/entry','/media/departure.mp4']){
+const active=await read('beta-pass.json').then(v=>JSON.parse(v).enabled,()=>false)
+const gate=await request(origin,'/',active?200:403)
+if(active)assert.match(await gate.text(),/name="beta"/)
+for(const path of ['/beta-media/home/intro-flight.mp4','/api/v1/me','/api/v1/study-invites/entry','/media/departure.mp4']){
   await (await request(origin,path,403)).body?.cancel()
 }
 const lease=await read('invite-origin.properties')

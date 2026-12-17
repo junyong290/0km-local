@@ -11,6 +11,7 @@ export type Passenger = {
 }
 export type Party = {
   id: string; name: string; zone: string; departure: number; arrival: number; revision: number
+  admission?:'MEMBER'|'FULL'|'OPEN'|'CLOSED'|'ENDED'|'COUNTING_DOWN'
   scheduledMs?:number
   phase: 'SCHEDULED' | 'FLYING' | 'ARRIVED' | 'CANCELLED'; cutoff: number; serverMs: number
   route: FlightRoute & {studyTargetMinutes?:number}; count: number; capacity: number; host: boolean; people?: Passenger[]
@@ -54,7 +55,7 @@ export function explain(e: unknown) {
     ROOM_LEAVE_REQUIRED:'현재 공간에서 퇴장한 뒤 탑승해 주세요.',
     VERSION_CONFLICT:'일정이 바뀌었습니다. 대기실에서 새 출발 시각을 확인해 주세요.',
     ACCEPT_REQUIRED:'먼저 초대에 참여해 주세요.',
-    ROOM_FULL:'정원이 찼습니다.',
+    ROOM_FULL:'현재 모든 자리가 찼어요.',
   }
   return (e instanceof ApiError && messages[e.code]) || errorText(e)
 }
@@ -105,5 +106,5 @@ export function takeAdmission(id:string){
 }
 export function enter(room: Party, invite?:string, prior?:PriorStudy, close=false) {
   return api<{room:Party;conflict?:never}|{conflict:PriorStudy;room?:never}>(
-    path(room.id)+'/enter','POST',{revision:room.revision,invite,confirm:prior?.stamp,close})
+    path(room.id)+'/enter','POST',{revision:room.revision,invite,confirm:prior?.stamp,close},undefined,10000)
 }

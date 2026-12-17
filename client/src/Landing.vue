@@ -4,13 +4,14 @@ import {
   ArrowRight, ArrowUpRight, ChevronRight, Compass, MapPin, Orbit,
   Plane, UsersRound, Shirt, BookOpen, FileText, Send, ChevronDown,
 } from 'lucide-vue-next'
+import { privateBeta } from './guest'
 import { quiet } from './motion'
 import { concepts } from './catalog'
 import { useStudio } from './store'
 import './landing.css'
 
 const store = useStudio()
-const localPreview = import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname)
+const localPreview = privateBeta || import.meta.env.DEV && ['localhost', '127.0.0.1'].includes(location.hostname)
 const life = new AbortController()
 const hero = ref<HTMLElement>(), story = ref<HTMLElement>()
 const reveal = ref(!quiet.value && !location.search && !location.hash.includes('?') && scrollY < 10)
@@ -37,8 +38,8 @@ function playing(i:number){
   else show()
 }
 const clips = ref([
-  {id:'intro-flight', source:localPreview ? '/media/intro-flight.mp4' : '', poster:localPreview ? '/media/intro-flight.jpg' : '/models/hangang-sunset.jpg', playing:false, failed:false},
-  {id:'departure-web', source:localPreview ? '/media/departure-web.mp4' : '', poster:localPreview ? '/media/departure.jpg' : '/models/gwangalli-ocean.jpg', playing:false, failed:false},
+  {id:'intro-flight', source:privateBeta ? '/beta-media/home/intro-flight.mp4' : localPreview ? '/media/intro-flight.mp4' : '', poster:localPreview ? '/media/intro-flight.jpg' : '/models/hangang-sunset.jpg', playing:false, failed:false},
+  {id:'departure-web', source:privateBeta ? '/beta-media/home/departure-web.mp4' : localPreview ? '/media/departure-web.mp4' : '', poster:localPreview ? '/media/departure.jpg' : '/models/gwangalli-ocean.jpg', playing:false, failed:false},
 ])
 const film = (i:number) => (i === 0 ? hero : story).value?.querySelector('video')
 const list = computed(() => store.catalogStatus === 'ready'

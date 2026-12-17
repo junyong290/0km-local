@@ -2,7 +2,8 @@
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Plane, ArrowRight, Users, Clock3, Ticket, RefreshCw, CalendarDays, LogOut, ChevronRight, ChevronDown, Bell, CircleX } from 'lucide-vue-next'
-import { api } from './api'
+import { api, ApiError } from './api'
+import {seatProblem,transient} from './seatSync'
 import { useStudio } from './store'
 import { flightTime, type FlightRoute } from './components/destinations'
 import { change, dateText, departureText, explain, path, phaseText, type Party } from './studyFlights'
@@ -98,7 +99,37 @@ function adopt(r:Party){
   room.value=r
   if(r.mine?.journeyId && r.journeyState==='ACTIVE')void router.replace('/flight')
 }
+const fault=ref<{message:string;details:string;id?:string;login:boolean}>()
+const copyState=ref('')
+const full=computed(()=>room.value?.admission==='FULL'&&!room.value.mine)
+const continuation=computed(()=>{
+  const r=room.value
+  if(r?.mine?.journeyId)return '비행 이어하기'
+  if(r?.mine?.readyMs)return '대기 라운지로 돌아가기'
+  if(r?.mine?.ticket)return '대기 라운지 입장하기'
+  return r?.people?.some(p=>p.mine&&p.candidate)?'좌석 선택 이어하기':'내 좌석 선택하기'
+})
+const readRoom=()=>api<Party>(path(id.value)+(invitation.value?'?invite='+encodeURIComponent(invitation.value):''),'GET',undefined,undefined,8000)
+function showFailure(e:unknown,action='enter'){
+  const err=e instanceof ApiError?e:undefined
+  const login=err?.status===401||err?.code==='ACCOUNT_CHANGED'
+  const diagnostic=seatProblem(e,'read')
+  const known=['INVITE_EXPIRED','ROOM_CANCELLED','ALREADY_LEFT','COUNTING_DOWN','ALREADY_DEPARTED','INVITE_CLOSED','DEVICE_MOVED','VERSION_CONFLICT']
+  const message=login?'로그인 상태를 다시 확인해 주세요.':err?.code==='INVITE_INVALID'?'초대장이 만료되었어요.':
+    err&&known.includes(err.code)?explain(err):err?.code==='ROOM_FULL'&&full.value?'현재 모든 자리가 찼어요.':
+    err?.code==='CSRF_STALE'?'로그인 연결이 바뀌었어요. 다시 시도해 주세요.':
+    transient(e)?'서버 연결이 지연되고 있어요. 연결을 확인한 뒤 다시 시도해 주세요.':'비행에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.'
+  fault.value={message,login,id:diagnostic.id,details:diagnostic.details.replace(' · read · ',' · '+action+' · ')
+    .replace('REQUEST_FAILED',err&&[...known,'ROOM_FULL','AUTH_REQUIRED','INVITE_INVALID'].includes(err.code)?err.code:'REQUEST_FAILED')}
+  copyState.value=''
+}
+async function copyFailure(){
+  if(!fault.value)return
+  try{await navigator.clipboard.writeText(fault.value.details);copyState.value='복사했어요.'}
+  catch{copyState.value=fault.value.details}
+}
 async function refresh(init=false){
+  if(id.value&&(busy.value||prior.value||fault.value))return
   const token=++epoch
   clearTimeout(timer)
   try{
@@ -117,7 +148,9 @@ async function refresh(init=false){
       }
       return
     }
-    const r=!init&&room.value?.mine?await change(room.value,'presence'):await api<Party>(path(id.value)+(invitation.value?'?invite='+encodeURIComponent(invitation.value):''))
+    if(store.identity==='loading')await store.init()
+    if(token!==epoch)return
+    const r=await readRoom()
     if(token!==epoch)return
     adopt(r);error.value=''
     if(init&&r.mine&&!r.mine.journeyId&&(invitation.value||['join','enter'].includes(String(route.query.action)))&&live.value){
@@ -134,9 +167,9 @@ async function refresh(init=false){
       await nextTick()
       document.querySelector(action==='invite'?'.sf-share':action==='edit'?'.sf-pass form':'.sf-pass .sf-actions:last-child')?.scrollIntoView({block:'center'})
     }
-  }catch(e){if(token===epoch)error.value=explain(e)}
+  }catch(e){if(token===epoch){if(id.value)showFailure(e,'read');else error.value=explain(e)}}
   finally{
-    if(token===epoch&&id.value)timer=window.setTimeout(()=>refresh(),room.value?.mine&&remaining.value<30?1200:4000)
+    if(token===epoch&&id.value&&!fault.value)timer=window.setTimeout(()=>refresh(),4000)
   }
 }
 const prior=ref<PriorStudy>(),handover=ref(''),inApp=/KAKAOTALK/i.test(navigator.userAgent)
@@ -152,7 +185,19 @@ async function join(close=false){
   clearTimeout(timer)
   busy.value=true;error.value=''
   try{
-    const result=await enter(room.value,invitation.value,prior.value,close)
+    const before=room.value
+    const result=await enter(before,invitation.value,prior.value,close).catch(async e=>{
+      if(!transient(e)&&!(e instanceof ApiError&&e.code==='ROOM_FULL'))throw e
+      const state=await readRoom().catch(()=>null)
+      if(token!==epoch||!state||state.id!==before.id)throw e
+      room.value=state
+      if(!state.mine||state.revision!==before.revision)throw e
+      if(!before.mine)return {room:state,conflict:undefined}
+      // A returning passenger can lose the re-entry reply after a network change.
+      // Verify the device again. Do not replay a previous transfer confirmation.
+      if(transient(e)&&!close&&!prior.value)return enter(state,invitation.value)
+      throw e
+    })
     if(token!==epoch)return
     if(result.conflict){
       handover.value=prior.value?'상태가 바뀌었어요. 다시 확인해 주세요.':''
@@ -160,24 +205,43 @@ async function join(close=false){
       return
     }
     prior.value=undefined
-    await store.restore().catch(()=>{})
+    const joined=result.room
+    if(!joined.mine||joined.id!==before.id)throw Error('membership')
+    room.value=joined
+    if(close||store.membership||store.journey||store.focus||joined.mine.journeyId)await store.restore()
     if(token!==epoch)return
-    const {room:joined}=result
-    if(joined.mine?.journeyId){await router.replace('/flight');return}
+    if(joined.mine.journeyId){await router.replace('/flight');return}
     handOff(joined)
-    await router.replace({path:'/flight',query:{party:joined.id,lounge:joined.mine?.readyMs?'1':undefined}})
+    const failed=await router.replace({path:'/flight',query:{party:joined.id,lounge:joined.mine.readyMs?'1':undefined}})
+    if(failed||router.currentRoute.value.path!=='/flight')throw Error('navigation')
   }catch(e){
-    if(token===epoch){error.value=explain(e);prior.value=undefined}
+    if(token===epoch){showFailure(e);prior.value=undefined}
   }finally{
-    if(token===epoch){busy.value=false;if(!prior.value)timer=window.setTimeout(()=>refresh(),4000)}
+    if(token===epoch){busy.value=false;if(!prior.value&&!fault.value)timer=window.setTimeout(()=>refresh(),4000)}
   }
+}
+async function retryJoin(){
+  if(busy.value)return
+  const token=++epoch
+  busy.value=true
+  try{
+    if(!store.me){location.reload();return}
+    const current=await api<{id:string}>('/me','GET',undefined,undefined,6000)
+    if(current.id!==store.me.id){location.reload();return}
+    const state=await readRoom()
+    if(token!==epoch)return
+    fault.value=undefined;room.value=state;busy.value=false
+    if(state.mine||state.admission==='OPEN')await join()
+    else void refresh()
+  }catch(e){if(token===epoch)showFailure(e)}
+  finally{if(token===epoch)busy.value=false}
 }
 function dismiss(){
   prior.value=undefined;handover.value=''
   void refresh()
 }
 watch([id,invitation,()=>store.me?.id],(_,previous)=>{
-  prior.value=undefined;handover.value='';busy.value=false; saved.value='';part.value=0;manual.value=false;local.value=''
+  fault.value=undefined;prior.value=undefined;handover.value='';busy.value=false; saved.value='';part.value=0;manual.value=false;local.value=''
   mine.value=[];room.value=undefined;error.value='';note.value='';edit.value=false;confirm.value=''
   if(previous?.[2]!==store.me?.id){name.value='';capacity.value=4;target.value=0;routeId.value=''}
   void refresh(true)
@@ -243,6 +307,14 @@ function startEdit(){
     <FlightModes v-if="!id" together/>
     <div class="sf-page" :class="{'sf-new':!id}">
     <RouterLink v-if="id&&!guestRoom" class="sf-back" to="/study-flights">← 내 스터디 비행</RouterLink>
+    <section v-if="fault" role="alert" class="sf-error">
+      <strong>{{fault.message}}</strong>
+      <span v-if="fault.id">오류 확인 번호 {{fault.id}}</span>
+      <button :disabled="busy" @click="retryJoin">다시 시도</button>
+      <button @click="copyFailure">오류 정보 복사</button>
+      <a v-if="fault.login" :href="router.resolve(auth).href" @click.prevent="store.clearAccount();router.replace(auth)">다시 로그인</a>
+      <small role="status">{{copyState}}</small>
+    </section>
     <p v-if="error" role="alert" class="sf-error">{{error}}
       <RouterLink v-if="!store.me" :to="auth">로그인</RouterLink>
       <RouterLink v-else to="/journal">내 기록</RouterLink>
@@ -312,7 +384,7 @@ function startEdit(){
             <small>{{dateText(r.departure,r.zone)}}</small>
             <b class="sf-eta">{{r.departure>now?'출발까지 '+durationClock(r.departure-now):'비행 중'}}</b>
             <div class="sf-actions">
-              <RouterLink class="sf-primary" :to="path(r.id)">비행방 입장 <ChevronRight :size="16"/></RouterLink>
+              <RouterLink class="sf-primary" :to="{path:path(r.id),query:{action:'enter'}}">비행으로 돌아가기 <ChevronRight :size="16"/></RouterLink>
               <RouterLink v-if="now<r.departure+300000" :to="{path:path(r.id),query:{action:'invite'}}">초대하기</RouterLink>
               <template v-if="r.host&&now<r.departure">
                 <RouterLink :to="{path:path(r.id),query:{action:'edit'}}">예약 변경</RouterLink>
@@ -394,11 +466,12 @@ function startEdit(){
           </div>
           <h2>{{room.crew?.[0]?.nickname?room.crew[0].nickname+'님의 초대':'스터디 비행 초대장'}}</h2>
           <p>{{room.phase==='FLYING'?'지금 합류하면 현재 비행 시점부터 함께해요.':'같은 비행기에서 함께 집중해요.'}} 참여하면 동행에게 닉네임과 준비 상태가 보여요.</p>
-          <p v-if="!accepting">{{room.phase==='CANCELLED'?'방장이 취소한 비행이에요.':room.phase==='ARRIVED'?'도착한 비행이라 초대가 만료되었어요.':'이미 출발했고 늦은 탑승 시간이 지났어요.'}}</p>
-          <p v-else-if="room.count>=room.capacity">정원이 찼어요.</p>
-          <RouterLink v-else-if="!store.me" class="sf-primary" :to="auth">로그인하고 초대 확인하기</RouterLink>
-          <button v-else class="sf-primary" :disabled="busy" @click="join()">{{busy?'확인 중…':'함께 비행하기'}}</button>
-          <RouterLink v-if="!store.me && (!accepting||room.count>=room.capacity)" :to="auth">이미 참여했다면 로그인해 내 탑승권 확인</RouterLink>
+          <p v-if="room.admission==='ENDED'">종료된 비행입니다.</p>
+          <RouterLink v-else-if="!store.me" class="sf-primary" :to="auth">로그인하고 참여하기</RouterLink>
+          <p v-else-if="!accepting">출발 후 신규 탑승 시간이 지났어요.</p>
+          <p v-else-if="room.admission==='COUNTING_DOWN'">출발 준비 중이에요. 잠시 후 다시 확인해 주세요.</p>
+          <p v-else-if="full">현재 모든 자리가 찼어요.</p>
+          <button v-else-if="!fault" class="sf-primary" :disabled="busy" @click="join()">{{busy?'참여 정보를 확인하고 있어요…':'함께 비행하기'}}</button>
           <p v-if="inApp">로그인이 어렵다면 외부 브라우저에서 {{invitation?'초대 링크를 열어':'참여 코드를 다시 입력해'}} 주세요. <button @click="copyOriginal">주소 복사</button><small role="status">{{copyHelp}}</small></p>
           <small>초대 수락 후 내 좌석을 고르면 개인 탑승권이 발급됩니다. 새 탑승은 출발 후 5분까지 가능해요.</small>
         </template>
@@ -408,14 +481,14 @@ function startEdit(){
           <p v-if="room.journeyState==='CANCELLED'">내 비행을 종료했어요.</p>
           <template v-else-if="live">
             <div v-if="room.mine.seat" class="sf-personal"><Ticket :size="23"/><span>내 탑승권 · {{store.me?.nickname}}</span><strong>{{room.mine.seat}}</strong></div>
-            <p v-if="room.mine.readyMs">준비 완료 · 예정 시각에 함께 출발합니다. 이 화면을 열어 두세요.</p>
+            <p v-if="room.mine.readyMs">준비 완료 · 라운지로 돌아가 출발을 기다려 주세요.</p>
             <p v-else-if="accepting">좌석을 고르고 탑승권을 찢으면 준비가 끝나요. 진행 중인 공부가 있다면 이동 전에 확인할 수 있어요.</p>
             <p v-else>늦은 탑승 시간이 지났습니다.</p>
-            <RouterLink v-if="accepting&&!room.mine.readyMs" class="sf-primary" :to="{path:'/flight',query:{party:room.id}}">{{room.mine.ticket?'내 탑승권 · 탑승 준비':'좌석 선택 · 탑승권'}} <ArrowRight :size="17"/></RouterLink>
+            <button v-if="!fault&&(accepting||room.mine.readyMs)" class="sf-primary" :disabled="busy" @click="join()">{{busy?'참여 정보를 확인하고 있어요…':continuation}} <ArrowRight :size="17"/></button>
             <button v-if="room.mine.readyMs&&room.phase==='SCHEDULED'" :disabled="busy" @click="act('unready')">준비 취소 · 좌석 풀기</button>
             <small>새 탑승은 출발 후 5분까지 가능해요. 준비를 마친 분은 도착 전까지 다시 입장할 수 있습니다. 집중은 실제 탑승 때 시작해요.</small>
           </template>
-          <RouterLink v-if="live && accepting && !room.mine.journeyId" class="sf-primary" :to="{path:'/flight',query:{party:room.id,lounge:'1'}}"><Users :size="16"/> 탑승 라운지 · 함께 대기</RouterLink>
+          <RouterLink v-if="live && accepting && !room.mine.journeyId && !room.mine.readyMs" class="sf-primary" :to="{path:'/flight',query:{party:room.id,lounge:'1'}}"><Users :size="16"/> 탑승 라운지 · 함께 대기</RouterLink>
           <StudyPeople :room="room"/>
           <template v-if="live && !room.mine.journeyId">
             <div v-if="confirm==='leave'" class="sf-actions"><button :disabled="busy" @click="act('leave')">예약 해제하고 나가기</button><button @click="confirm=''">돌아가기</button></div>
@@ -425,7 +498,7 @@ function startEdit(){
         </template>
       </section>
     </div>
-    <p v-else-if="!error" role="status">탑승권을 확인하고 있어요.</p>
+    <p v-else-if="!error&&!fault" role="status">탑승권을 확인하고 있어요.</p>
     </div>
   </div>
 </template>
